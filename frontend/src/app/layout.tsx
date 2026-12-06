@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import ScrollProgress from "@/components/ScrollProgress";
 import FloatingActions from "@/components/FloatingActions";
+import BottomNav from "@/components/BottomNav";
 import CookieBanner from "@/components/CookieBanner";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import { ToastProvider } from "@/components/Toast";
@@ -151,6 +152,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer settings={settings} lang={lang} />
           <BackToTop />
           <FloatingActions />
+          <BottomNav />
           <DeferredGlobalTools />
           <CookieBanner />
         </ToastProvider>

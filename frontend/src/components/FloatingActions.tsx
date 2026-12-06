@@ -8,7 +8,7 @@ import { useTr } from "@/lib/useLang";
 export default function FloatingActions() {
   const { t: tx } = useTr();
   return (
-    <div className="fixed bottom-6 left-4 z-40 flex flex-col gap-2.5">
+    <div className="fixed bottom-24 left-4 z-40 flex flex-col gap-2.5 lg:bottom-6">
       {/* Emergency blood request */}
       <Link
         href="/request-blood"
