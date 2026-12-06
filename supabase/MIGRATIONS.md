@@ -12,6 +12,7 @@ this order in the Supabase SQL Editor (or via `supabase db push` if using the CL
 | 3 | `requester-followup.sql` | Device-ownership token + secure status RPC (Phase 1) |
 | 4 | `phase2-privacy.sql` | **Phase 2** — base-table read lockdown, donor opt-out, leaderboard RPC |
 | 5 | `phase2-consent-retention.sql` | **Phase 2** — scheduled retention cleanup + cron |
+| 6 | `phase3-roles-finance.sql` | **Phase 3** — 7-tier RBAC, organizations, dues/finance, approval workflow, donor-phone lockdown |
 
 `enable-realtime.sql` is optional and only needed if the base-table realtime
 publication is re-enabled (it is currently disabled for privacy reasons — the
@@ -38,6 +39,24 @@ frontend uses safe-view polling instead).
 - `run_retention_cleanup()`: applies the retention policy (90d contact events,
   180d activity logs, 180d soft-deleted hard-delete, 365d request archival).
 - Schedule it with pg_cron (see the file's header comment).
+
+### `phase3-roles-finance.sql`
+- **৭ টিয়ার রোল:** `founder, president, general_secretary, cashier, moderator,
+  partner_org, member` (legacy `admin` = founder-level; `user`/`donor` → `member`)।
+- **নতুন টেবিল:** `organizations` (সহযোগী সংগঠন), `dues_payments` (মাসিক চাঁদা),
+  `finance_transactions` (ভাউচার/আয়-ব্যয়, স্বয়ংক্রিয় `VCH-YYYY-NNNN`), `approval_requests`।
+- **profiles:** `org_id`, `member_no` (স্বয়ংক্রিয় `SC-YYYY-NNNN`), `blood_group`,
+  `address`, `upazila`, `joined_at`, `is_active`।
+- **হেল্পার:** `is_admin` (founder/president) • `is_staff` (+GS/cashier/moderator) •
+  `is_officer` • `is_finance` (cashier+) • `is_partner` • `my_org_id` • `has_role` •
+  `set_member_role` / `set_member_status` (রোল পরিবর্তন শুধু ফাংশন দিয়ে — audit লগসহ)।
+- **ডোনার নম্বর লকডাউন:** `get_donor_contact` এখন শুধু authenticated স্টাফ/নিজ-সংগঠনের
+  সহযোগী প্রতিনিধি — **ভিজিটররা আর নম্বর পাবে না**; প্রতিবার `accessed_by` সহ লগ।
+  ড্যাশবোর্ডের জন্য `get_donor_phone(uuid)`।
+- **privilege-escalation ফিক্স:** profiles INSERT/UPDATE কলাম-লক (role/org_id সরাসরি
+  বদলানো যায় না)।
+- **RLS:** চাঁদা = নিজের/finance • ফিনান্স = লগইন করা সদস্য (ভিজিটর নয়) •
+  সহযোগী সংগঠন = শুধু নিজ সংগঠনের ডোনার (restrictive policy)।
 
 ## ⚠️ IMPORTANT — verify against production
 
