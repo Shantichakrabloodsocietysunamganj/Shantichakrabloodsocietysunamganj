@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, CheckCircle2, CircleDollarSign, Users, AlertCircle, AlertTriangle, Copy } from "lucide-react";
+import { Search, CheckCircle2, CircleDollarSign, Users, AlertCircle, AlertTriangle, Copy, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
 import { isFinanceRole, roleLabelBn } from "@/lib/roles";
@@ -150,6 +150,27 @@ export default function DuesPage() {
       .filter((r) => r.dueCount > 0)
       .sort((a, b) => b.dueCount - a.dueCount);
   }, [members, allDues, defaultAmount, year, thisYear, thisMonth]);
+
+  const exportArrears = () => {
+    const rows = [
+      ["নাম", "সদস্য নং", "পরিশোধিত মাস", "বকেয়া মাস", "বকেয়া টাকা"],
+      ...arrears.map((r) => [
+        r.member.full_name ?? "",
+        r.member.member_no ?? "",
+        String(r.paidCount),
+        String(r.dueCount),
+        String(r.dueAmount),
+      ]),
+    ];
+    const csv =
+      "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `bokkeya-${year}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
 
   const copyReminder = async (name: string, dueCount: number, dueAmount: number) => {
     const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
@@ -387,6 +408,10 @@ export default function DuesPage() {
             <span className="rounded-full bg-blood-50 px-2.5 py-0.5 text-xs font-semibold text-blood-700 dark:bg-blood-500/15">
               {num(arrears.length, lang)} {t("জন বকেয়াদার")}
             </span>
+            <button onClick={exportArrears} className="btn-ghost ml-auto !px-3 !py-1.5 text-xs">
+              <Download className="h-3.5 w-3.5" />
+              {t("Excel/CSV")}
+            </button>
           </div>
 
           <div className="card divide-y divide-zinc-100 dark:divide-white/10">
