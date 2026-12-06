@@ -2,9 +2,11 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
+import { canViewDonorPhone } from "@/lib/roles";
 import DonorCard from "@/components/DonorCard";
 import Reveal from "@/components/Reveal";
 import {t} from "@/lib/i18n";
@@ -36,6 +38,49 @@ function DonorsContent() {
   const [donors, setDonors] = useState<PublicDonor[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // রক্তের গ্রুপ অনুযায়ী মোট দাতা (পাবলিক কাউন্ট)
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [totalDonors, setTotalDonors] = useState(0);
+
+  // ভিউয়ার অনুমোদিত কিনা (ফোন নম্বর দেখার অনুমতি)
+  const [viewerRole, setViewerRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.rpc("get_blood_group_counts");
+        if (!cancelled && Array.isArray(data)) {
+          const map: Record<string, number> = {};
+          let total = 0;
+          for (const row of data as { blood_group: string; donor_count: number | string }[]) {
+            const n = Number(row.donor_count) || 0;
+            map[row.blood_group] = n;
+            total += n;
+          }
+          setCounts(map);
+          setTotalDonors(total);
+        }
+      } catch {
+        /* কাউন্ট না এলেও তালিকা চলবে */
+      }
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!cancelled && user) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .maybeSingle();
+          if (!cancelled) setViewerRole(profile?.role ?? null);
+        }
+      } catch {
+        /* লগইন না থাকলে ভিজিটর */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [supabase]);
 
   const fetchDonors = useCallback(async () => {
     setLoading(true);
@@ -94,6 +139,49 @@ function DonorsContent() {
         <p className="mt-4 text-ink/60">{t("donors.desc", lang)}</p>
       </header>
 
+      {/* রক্তের গ্রুপ অনুযায়ী দাতার সংখ্যা — ক্লিক করলে সেই গ্রুপের তালিকা */}
+      {totalDonors > 0 && (
+        <div className="mt-8">
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <h2 className="text-sm font-semibold text-ink/70">
+              {lang === "en" ? "Donors by blood group" : "রক্তের গ্রুপ অনুযায়ী দাতা"}
+            </h2>
+            <span className="rounded-full bg-blood-50 px-2.5 py-0.5 text-xs font-semibold text-blood-600">
+              {lang === "en" ? "Total" : "সর্বমোট"} {totalDonors.toLocaleString(lang === "en" ? "en-US" : "bn-BD")}{" "}
+              {lang === "en" ? "donors" : "জন"}
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+            {BLOOD_GROUPS.map((g) => {
+              const active = group === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGroup(active ? "" : g)}
+                  className={`card p-3 text-center transition ${
+                    active ? "ring-2 ring-blood-500 bg-blood-50" : "hover:-translate-y-0.5 hover:shadow-soft"
+                  }`}
+                  aria-pressed={active}
+                >
+                  <div
+                    className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-extrabold ${
+                      active ? "bg-blood-500 text-white" : "bg-blood-50 text-blood-600"
+                    }`}
+                  >
+                    {g}
+                  </div>
+                  <div className="mt-2 text-lg font-bold text-ink">
+                    {(counts[g] ?? 0).toLocaleString(lang === "en" ? "en-US" : "bn-BD")}
+                  </div>
+                  <div className="text-[11px] text-ink/50">{lang === "en" ? "donors" : "জন"}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="mt-8 card p-5">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -119,7 +207,7 @@ function DonorsContent() {
           </div>
           <div>
             <label className="label">{t("donors.search", lang)}</label>
-            <input className="input" placeholder={lang === "en" ? "e.g. Rahim, 01..." : "যেমন: রহিম, ছাতক, 01..."} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input" placeholder={lang === "en" ? "e.g. Rahim, Chhatak" : "যেমন: রহিম, ছাতক"} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
 
@@ -142,6 +230,23 @@ function DonorsContent() {
       </div>
 
       <div className="mt-8">
+        {/* গোপনীয়তা নোটিশ — নম্বর শুধু অনুমোদিত সদস্যদের জন্য */}
+        {!canViewDonorPhone(viewerRole) && (
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50/60 p-4">
+            <svg className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            <p className="text-sm text-ink/70">
+              {lang === "en"
+                ? "Donor phone numbers are hidden for privacy. Only approved members of the organization can see and call them. Need blood? Post a request instead."
+                : "দাতাদের ফোন নম্বর গোপনীয়তার কারণে লুকানো — শুধু সংগঠনের অনুমোদিত সদস্যরাই নম্বর দেখতে ও যোগাযোগ করতে পারেন। রক্তের প্রয়োজন? রক্তের অনুরোধ করুন।"}{" "}
+              <Link href="/request-blood" className="font-semibold text-brand-600 hover:underline">
+                {lang === "en" ? "Request blood →" : "রক্তের অনুরোধ করুন →"}
+              </Link>
+            </p>
+          </div>
+        )}
         {error ? (
           <div className="card p-10 text-center">
             <p className="text-3xl">⚠️</p>
@@ -166,7 +271,7 @@ function DonorsContent() {
                   <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">{list.length.toLocaleString("bn-BD")} {lang === "en" ? "donors" : "জন"}</span>
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {list.map((d, i) => (<Reveal key={d.id} delay={(i % 3) * 80}><DonorCard donor={d} lang={lang} /></Reveal>))}
+                  {list.map((d, i) => (<Reveal key={d.id} delay={(i % 3) * 80}><DonorCard donor={d} lang={lang} canContact={canViewDonorPhone(viewerRole)} /></Reveal>))}
                 </div>
               </section>
             ))}

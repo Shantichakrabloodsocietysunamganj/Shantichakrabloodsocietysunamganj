@@ -1,20 +1,108 @@
 // =============================================================
 //  Role helpers — single source of truth for authorization.
-//  Database roles: 'user' | 'donor' | 'admin' | 'moderator'.
-//  ("staff" is NOT a database role — it maps to admin OR moderator.)
+//  Database roles (Phase 3 RBAC):
+//    founder | president | general_secretary | cashier |
+//    moderator | partner_org | member
+//  Legacy roles still present: 'admin' (= founder-level) and
+//  'user'/'donor' (migrated to 'member').
+//  ("staff" is NOT a database role — it is the staff tier below.)
 // =============================================================
 
-export const ADMIN_ROLE = "admin" as const;
+export const ADMIN_ROLE = "admin" as const; // legacy, founder-level
+export const FOUNDER_ROLE = "founder" as const;
+export const PRESIDENT_ROLE = "president" as const;
+export const GENERAL_SECRETARY_ROLE = "general_secretary" as const;
+export const CASHIER_ROLE = "cashier" as const;
 export const MODERATOR_ROLE = "moderator" as const;
-export const STAFF_ROLES = [ADMIN_ROLE, MODERATOR_ROLE] as const;
+export const PARTNER_ROLE = "partner_org" as const;
+export const MEMBER_ROLE = "member" as const;
 
-export type Role = "user" | "donor" | "admin" | "moderator";
+export type Role =
+  | typeof ADMIN_ROLE
+  | typeof FOUNDER_ROLE
+  | typeof PRESIDENT_ROLE
+  | typeof GENERAL_SECRETARY_ROLE
+  | typeof CASHIER_ROLE
+  | typeof MODERATOR_ROLE
+  | typeof PARTNER_ROLE
+  | typeof MEMBER_ROLE
+  | "user" // legacy
+  | "donor"; // legacy
 
-export function isAdminRole(role: string | null | undefined): boolean {
-  return role === ADMIN_ROLE;
+/** গুরুত্বপূর্ণ স্তর: সেটিংস, রোল ব্যবস্থাপনা, অনুমোদন — is_admin() */
+export const ADMIN_TIER_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE] as const;
+
+/** দৈনন্দিন ব্যবস্থাপনা: ডোনার, ইভেন্ট, কনটেন্ট — is_staff() */
+export const STAFF_ROLES = [
+  ADMIN_ROLE,
+  FOUNDER_ROLE,
+  PRESIDENT_ROLE,
+  GENERAL_SECRETARY_ROLE,
+  CASHIER_ROLE,
+  MODERATOR_ROLE,
+] as const;
+
+/** ব্যবস্থাপনা পর্যায়: সদস্য তালিকা, সহযোগী সংগঠন — is_officer() */
+export const OFFICER_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE, GENERAL_SECRETARY_ROLE] as const;
+
+/** আর্থিক: ভাউচার, চাঁদা — is_finance() */
+export const FINANCE_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE, GENERAL_SECRETARY_ROLE, CASHIER_ROLE] as const;
+
+/** ডোনারের ফোন নম্বর দেখতে পারবেন (স্টাফ টিয়ার) */
+export const PHONE_ACCESS_ROLES = STAFF_ROLES;
+
+function includes<T extends string>(list: readonly T[], role: string | null | undefined): boolean {
+  return !!role && (list as readonly string[]).includes(role);
 }
 
-/** admin OR moderator — allowed to manage blood-related content. */
+/** গুরুত্বপূর্ণ কাজ (settings, users, role management)। */
+export function isAdminRole(role: string | null | undefined): boolean {
+  return includes(ADMIN_TIER_ROLES, role);
+}
+
+/** admin/স্টাফ টিয়ার — ডোনার/কনটেন্ট ব্যবস্থাপনা। */
 export function isStaffRole(role: string | null | undefined): boolean {
-  return role === ADMIN_ROLE || role === MODERATOR_ROLE;
+  return includes(STAFF_ROLES, role);
+}
+
+export function isOfficerRole(role: string | null | undefined): boolean {
+  return includes(OFFICER_ROLES, role);
+}
+
+export function isFinanceRole(role: string | null | undefined): boolean {
+  return includes(FINANCE_ROLES, role);
+}
+
+export function isPartnerRole(role: string | null | undefined): boolean {
+  return role === PARTNER_ROLE;
+}
+
+/** ডোনারের ফোন নম্বর দেখার অনুমতি (স্টাফ বা সহযোগী সংগঠন)। */
+export function canViewDonorPhone(role: string | null | undefined): boolean {
+  return includes(PHONE_ACCESS_ROLES, role) || isPartnerRole(role);
+}
+
+/** রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য) */
+export function roleLabelBn(role: string | null | undefined): string {
+  switch (role) {
+    case FOUNDER_ROLE:
+    case ADMIN_ROLE:
+      return "প্রতিষ্ঠাতা";
+    case PRESIDENT_ROLE:
+      return "সভাপতি";
+    case GENERAL_SECRETARY_ROLE:
+      return "সাধারণসম্পাদক";
+    case CASHIER_ROLE:
+      return "ক্যাশিয়ার";
+    case MODERATOR_ROLE:
+      return "মডারেটর";
+    case PARTNER_ROLE:
+      return "সহযোগী সংগঠন";
+    case MEMBER_ROLE:
+    case "user":
+    case "donor":
+      return "সদস্য";
+    default:
+      return "সদস্য";
+  }
 }
