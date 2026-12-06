@@ -1,0 +1,230 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Search, ShieldCheck, UserCog, Users } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { isAdminRole, roleLabelBn, type Role } from "@/lib/roles";
+import { num } from "@/lib/format";
+import { useTr } from "@/lib/useLang";
+
+// =============================================================
+//  সদস্য ব্যবস্থাপনা — রোল প্রদান/পরিবর্তন (শুধু প্রতিষ্ঠাতা/সভাপতি)
+//  সব পরিবর্তন set_member_role / set_member_status RPC হয়ে যায় —
+//  ডেটাবেসে অডিট লগ জমা পড়ে, সেলফ-এসকেলেশন সম্ভব নয়।
+// =============================================================
+
+type MemberRow = {
+  id: string;
+  full_name: string | null;
+  member_no: string | null;
+  role: string | null;
+  blood_group: string | null;
+  is_active: boolean;
+};
+
+const ASSIGNABLE_ROLES: Role[] = [
+  "member",
+  "moderator",
+  "cashier",
+  "general_secretary",
+  "president",
+  "founder",
+  "partner_org",
+];
+
+export default function MembersPage() {
+  const { lang, t } = useTr();
+  const supabase = createClient();
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(true);
+  const [allowed, setAllowed] = useState(false);
+  const [members, setMembers] = useState<MemberRow[]>([]);
+  const [search, setSearch] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    const ok = isAdminRole(profile?.role);
+    setAllowed(ok);
+    if (!ok) {
+      setLoading(false);
+      return;
+    }
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, full_name, member_no, role, blood_group, is_active")
+      .order("full_name", { ascending: true });
+    setMembers((data ?? []) as MemberRow[]);
+    setLoading(false);
+  }, [supabase, router]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return members;
+    return members.filter(
+      (m) =>
+        (m.full_name ?? "").toLowerCase().includes(q) ||
+        (m.member_no ?? "").toLowerCase().includes(q),
+    );
+  }, [members, search]);
+
+  const changeRole = async (m: MemberRow, newRole: string) => {
+    if (!m.id || busyId) return;
+    setBusyId(m.id);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_member_role", {
+      p_target: m.id,
+      p_new_role: newRole,
+    });
+    setBusyId(null);
+    if (error) setStatus(`❌ ${error.message}`);
+    else {
+      setStatus(`✅ ${t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
+      await load();
+    }
+  };
+
+  const toggleActive = async (m: MemberRow) => {
+    if (busyId) return;
+    setBusyId(m.id);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_member_status", {
+      p_target: m.id,
+      p_is_active: !m.is_active,
+    });
+    setBusyId(null);
+    if (error) setStatus(`❌ ${error.message}`);
+    else {
+      setStatus(`✅ ${m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`);
+      await load();
+    }
+  };
+
+  if (loading) {
+    return <div className="card h-80 animate-pulse" />;
+  }
+
+  if (!allowed) {
+    return (
+      <div className="card p-10 text-center">
+        <p className="text-3xl">🔒</p>
+        <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
+        <p className="mt-1 text-sm text-ink/50">
+          {t("সদস্য ব্যবস্থাপনা শুধু প্রতিষ্ঠাতা ও সভাপতিরা করতে পারেন।")}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
+            <Users className="h-6 w-6 text-brand-600" />
+            {t("সদস্য ব্যবস্থাপনা")}
+          </h1>
+          <p className="text-sm text-ink/60">
+            {t("রোল দিন বা পরিবর্তন করুন — প্রতিটি পরিবর্তন অডিট লগে সংরক্ষিত হয়।")}
+          </p>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+          <input
+            className="input !w-64 !py-2 pl-9"
+            placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {status && (
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+          {status}
+        </p>
+      )}
+
+      <div className="card divide-y divide-zinc-100 overflow-hidden dark:divide-white/10">
+        {filtered.map((m) => (
+          <div key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-bold text-white">
+              {(m.full_name ?? "?").trim().charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink">
+                {m.full_name ?? t("সদস্য")}
+                {!m.is_active && (
+                  <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-ink/50 dark:bg-white/10">
+                    {t("নিষ্ক্রিয়")}
+                  </span>
+                )}
+              </p>
+              <p className="text-[11px] text-ink/50">
+                {m.member_no ?? "—"} · {m.blood_group ?? "—"}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+                <ShieldCheck className="h-3 w-3" />
+                {roleLabelBn(m.role)}
+              </span>
+              <select
+                className="input !w-44 !py-1.5 text-xs"
+                value={m.role ?? "member"}
+                disabled={busyId === m.id}
+                onChange={(e) => changeRole(m, e.target.value)}
+              >
+                {ASSIGNABLE_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {roleLabelBn(r)}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => toggleActive(m)}
+                disabled={busyId === m.id}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  m.is_active
+                    ? "bg-zinc-100 text-ink/60 hover:bg-blood-50 hover:text-blood-600 dark:bg-white/10"
+                    : "bg-success-50 text-success-700 hover:bg-success-100"
+                }`}
+              >
+                {m.is_active ? t("নিষ্ক্রিয় করুন") : t("সক্রিয় করুন")}
+              </button>
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <p className="p-10 text-center text-sm text-ink/50">{t("কেউ পাওয়া যায়নি")}</p>
+        )}
+      </div>
+
+      <p className="flex items-start gap-2 text-xs text-ink/50">
+        <UserCog className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        {t(
+          "নোট: প্রতিষ্ঠাতা রোল শুধু প্রতিষ্ঠাতারাই পরিবর্তন করতে পারেন; কেউ নিজের রোল বদলাতে পারেন না। মোট ৪ জন প্রতিষ্ঠাতা থাকার কথা।",
+        )}
+      </p>
+    </div>
+  );
+}
