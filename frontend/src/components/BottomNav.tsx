@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Droplets, Plus, Siren, User } from "lucide-react";
+import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 
 // =============================================================
@@ -20,7 +21,7 @@ const items = [
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const { t } = useTr();
+  const { lang, t } = useTr();
 
   return (
     <nav
@@ -57,7 +58,7 @@ export default function BottomNav() {
                     strokeWidth={active ? 2.4 : 2}
                   />
                 )}
-                <span className={accent ? "-mt-0.5" : ""}>{t(key)}</span>
+                <span className={accent ? "-mt-0.5" : ""}>{tKey(key, lang)}</span>
               </Link>
             </li>
           );
