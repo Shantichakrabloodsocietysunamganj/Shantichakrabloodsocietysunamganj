@@ -48,7 +48,7 @@ describe("getDonorStatus", () => {
     expect(s.label).toContain("প্রস্তুত");
   });
   it("available + not eligible → days remaining", () => {
-    const s = getDonorStatus(true, "2026-08-01", false);
+    const s = getDonorStatus(true, "2026-08-01", false, NOW);
     expect(s.label).toContain("দিন পর");
   });
 });

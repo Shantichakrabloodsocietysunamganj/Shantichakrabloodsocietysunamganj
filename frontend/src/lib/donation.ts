@@ -56,8 +56,9 @@ export function getDonorStatus(
   isAvailable: boolean,
   lastDonationDate: string | null | undefined,
   en = false,
+  now: Date = new Date(),
 ): DonorStatus {
-  const elig = getEligibility(lastDonationDate);
+  const elig = getEligibility(lastDonationDate, now);
   if (!isAvailable) {
     return {
       label: en ? "Unavailable" : "এই মুহূর্তে অনুপস্থিত",

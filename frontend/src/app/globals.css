@@ -297,6 +297,10 @@ body::before {
   .text-balance {
     text-wrap: balance;
   }
+  /* iPhone safe-area (notch) — bottom nav */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
   .mask-fade-r {
     -webkit-mask-image: linear-gradient(to right, black 80%, transparent);
     mask-image: linear-gradient(to right, black 80%, transparent);
@@ -352,6 +356,11 @@ body::before {
   .container-page { padding-left: 1rem; padding-right: 1rem; }
 }
 
+/* মোবাইল বটম নেভিগেশনের জন্য পেজের শেষে জায়গা — কনটেন্ট যেন বারের নিচে না যায় */
+@media (max-width: 1023px) {
+  body { padding-bottom: 5.25rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:focus-within,
   html {
@@ -368,4 +377,18 @@ body::before {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+/* ===== প্রিন্ট/PDF রিপোর্ট — শুধু মূল কনটেন্ট ছাপা হয় ===== */
+@media print {
+  header, footer, aside, nav, button, [data-float], .print\:hidden, .no-print {
+    display: none !important;
+  }
+  main { padding: 0 !important; }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  body { background: white !important; color: black !important; }
 }
