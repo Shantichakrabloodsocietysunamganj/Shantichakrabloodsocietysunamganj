@@ -1,0 +1,252 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { KeyRound, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { useTr } from "@/lib/useLang";
+
+// =============================================================
+//  নিরাপত্তা সেটিংস — ২-স্তরের যাচাই (২FA, TOTP)
+//  Google Authenticator / Microsoft Authenticator-এর মতো
+//  অ্যাপে QR স্ক্যান বা ম্যানুয়াল কী যোগ করে চালু করুন
+// =============================================================
+
+type TotpFactor = {
+  id: string;
+  friendly_name?: string | null;
+  status: string;
+};
+
+export default function SecuritySettingsPage() {
+  const { t } = useTr();
+  const supabase = createClient();
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(true);
+  const [factors, setFactors] = useState<TotpFactor[]>([]);
+  const [qrCode, setQrCode] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (!error && data) {
+      setFactors((data.all ?? []) as TotpFactor[]);
+    }
+    setLoading(false);
+  }, [supabase, router]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const verified = factors.find((f) => f.status === "verified");
+
+  const enroll = async () => {
+    if (busy) return;
+    setBusy(true);
+    setStatus(null);
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp" });
+    setBusy(false);
+    if (error) {
+      setStatus(`❌ ${error.message}`);
+      return;
+    }
+    const factor = data as unknown as {
+      id: string;
+      totp?: { qr_code?: string; secret?: string; uri?: string };
+    };
+    setPendingId(factor.id);
+    setQrCode(factor.totp?.qr_code ?? null);
+    setSecret(factor.totp?.secret ?? factor.totp?.uri ?? null);
+    setStatus(t("🔐 QR কোড স্ক্যান করুন — তারপর ৬-সংখ্যার কোড দিয়ে নিশ্চিত করুন।"));
+  };
+
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingId || busy) return;
+    if (code.trim().length < 6) {
+      setStatus(t("৬-সংখ্যার কোড দিন।"));
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: pendingId,
+      code: code.trim(),
+    });
+    setBusy(false);
+    if (error) {
+      setStatus(`❌ ${error.message}`);
+    } else {
+      setStatus(t("✅ ২FA সফলভাবে চালু হয়েছে!"));
+      setQrCode(null);
+      setSecret(null);
+      setPendingId(null);
+      setCode("");
+      await load();
+    }
+  };
+
+  const unenroll = async () => {
+    if (!verified || busy) return;
+    if (!confirm(t("২FA বন্ধ করবেন? নিরাপত্তা কমে যাবে।"))) return;
+    setBusy(true);
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: verified.id });
+    setBusy(false);
+    if (error) setStatus(`❌ ${error.message}`);
+    else {
+      setStatus(t("২FA বন্ধ করা হয়েছে।"));
+      await load();
+    }
+  };
+
+  if (loading) return <div className="card h-80 animate-pulse" />;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
+          <ShieldCheck className="h-6 w-6 text-brand-600" />
+          {t("নিরাপত্তা সেটিংস")}
+        </h1>
+        <p className="text-sm text-ink/60">
+          {t("অ্যাকাউন্টের নিরাপত্তা বাড়ান — ২-স্তরের যাচাই (২FA) চালু করুন।")}
+        </p>
+      </div>
+
+      {status && (
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+          {status}
+        </p>
+      )}
+
+      {/* ২FA স্ট্যাটাস */}
+      <div className="card space-y-4 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span
+              className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
+                verified
+                  ? "bg-success-50 text-success-600 dark:bg-success-500/15"
+                  : "bg-zinc-100 text-ink/50 dark:bg-white/10"
+              }`}
+            >
+              <KeyRound className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="font-semibold text-ink">
+                {t("২-স্তরের যাচাই (২FA)")}
+              </p>
+              <p className="text-xs text-ink/50">
+                {verified
+                  ? t("চালু আছে ✅ — লগইনের সময় অ্যাপ থেকে কোড লাগবে।")
+                  : t("বন্ধ আছে — সুপারিশ: চালু রাখুন।")}
+              </p>
+            </div>
+          </div>
+          {verified ? (
+            <button onClick={unenroll} disabled={busy} className="btn-ghost !px-4 !py-2 text-blood-600">
+              <Trash2 className="h-4 w-4" />
+              {t("২FA বন্ধ করুন")}
+            </button>
+          ) : (
+            !pendingId && (
+              <button onClick={enroll} disabled={busy} className="btn-primary !px-5">
+                <Smartphone className="h-4 w-4" />
+                {busy ? t("চলছে…") : t("২FA চালু করুন")}
+              </button>
+            )
+          )}
+        </div>
+
+        {/* এনরোলমেন্ট: QR + কোড যাচাই */}
+        {pendingId && (
+          <div className="space-y-4 rounded-2xl bg-zinc-50 p-5 dark:bg-white/5">
+            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink/70">
+              <li>{t("Google Authenticator বা Microsoft Authenticator অ্যাপ খুলুন।")}</li>
+              <li>{t("QR কোড স্ক্যান করুন — অথবা নিচের কী-টি হাতে লিখে যোগ করুন।")}</li>
+              <li>{t("অ্যাপে যে ৬-সংখ্যার কোড দেখাবে, সেটি নিচে লিখে নিশ্চিত করুন।")}</li>
+            </ol>
+
+            <div className="flex flex-wrap items-center gap-5">
+              {qrCode && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={qrCode}
+                  alt="২FA QR কোড"
+                  className="h-40 w-40 rounded-2xl border border-zinc-200 bg-white p-2 dark:border-white/10"
+                />
+              )}
+              {secret && (
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-ink/60">{t("ম্যানুয়াল কী")}</p>
+                  <code className="mt-1 block break-all rounded-xl bg-white px-3 py-2 text-xs text-ink dark:bg-white/10">
+                    {secret}
+                  </code>
+                </div>
+              )}
+            </div>
+
+            <form onSubmit={verify} className="flex flex-wrap items-center gap-2">
+              <input
+                className="input !w-40 !py-2 text-center tracking-[0.4em]"
+                placeholder="১২৩৪৫৬"
+                inputMode="numeric"
+                maxLength={8}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+              <button disabled={busy} className="btn-primary">
+                {busy ? t("যাচাই হচ্ছে…") : t("নিশ্চিত করুন")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingId(null);
+                  setQrCode(null);
+                  setSecret(null);
+                  setCode("");
+                }}
+                className="btn-ghost"
+              >
+                {t("বাতিল")}
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+
+      {/* লগইন পদ্ধতি */}
+      <div className="card space-y-3 p-6">
+        <h2 className="font-semibold text-ink">{t("লগইন পদ্ধতি")}</h2>
+        <ul className="space-y-2 text-sm text-ink/70">
+          <li className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-success-500" />
+            {t("ইমেইল + পাসওয়ার্ড")}
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-success-500" />
+            {t("মোবাইল OTP (SMS)")}
+          </li>
+        </ul>
+        <p className="text-xs text-ink/50">
+          {t(
+            "পাসওয়ার্ড রিসেট করতে লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” ব্যবহার করুন। যেকোনো সমস্যায় সংগঠনের পদাধিকারীদের সাথে যোগাযোগ করুন।",
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}

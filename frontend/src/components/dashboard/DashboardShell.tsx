@@ -11,6 +11,8 @@ import {
   Home,
   Users,
   ClipboardList,
+  Droplet,
+  ShieldCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { t as tKey } from "@/lib/i18n";
@@ -18,6 +20,7 @@ import { useTr } from "@/lib/useLang";
 import {
   isAdminRole,
   isFinanceRole,
+  isPartnerRole,
   isStaffRole,
   roleLabelBn,
 } from "@/lib/roles";
@@ -52,6 +55,7 @@ export default function DashboardShell({
   const finance = isFinanceRole(role);
   const staff = isStaffRole(role);
   const admin = isAdminRole(role);
+  const partner = isPartnerRole(role);
 
   const nav: { href: string; key: string; Icon: typeof Home; badge?: string }[] = [
     { href: "/dashboard", key: "ড্যাশবোর্ড", Icon: LayoutDashboard },
@@ -59,7 +63,9 @@ export default function DashboardShell({
   ];
   if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
+  if (staff || partner) nav.push({ href: "/dashboard/donors", key: "ডোনার ব্যবস্থাপনা", Icon: Droplet });
   if (staff) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
+  nav.push({ href: "/dashboard/settings", key: "নিরাপত্তা", Icon: ShieldCheck });
   if (staff) nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
 
   const logout = async () => {
