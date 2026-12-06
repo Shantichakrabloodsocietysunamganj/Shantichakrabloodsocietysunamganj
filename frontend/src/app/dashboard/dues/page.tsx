@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, CheckCircle2, CircleDollarSign, Users, AlertCircle } from "lucide-react";
+import { Search, CheckCircle2, CircleDollarSign, Users, AlertCircle, AlertTriangle, Copy } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
 import { isFinanceRole, roleLabelBn } from "@/lib/roles";
@@ -130,6 +130,36 @@ export default function DuesPage() {
   }, [allDues, selectedId]);
 
   const selectedMember = members.find((m) => m.id === selectedId) ?? null;
+
+  // বকেয়া হিসাব — চলতি বছরের ক্ষেত্রে শুধু চলতি মাস পর্যন্ত; অতীত বছরের পুরোটা
+  const arrears = useMemo(() => {
+    const limit = year < thisYear ? 12 : year === thisYear ? thisMonth : 0;
+    return members
+      .filter((m) => m.is_active)
+      .map((m) => {
+        const paid = new Set(allDues.filter((d) => d.member_id === m.id).map((d) => d.month));
+        let dueCount = 0;
+        for (let mo = 1; mo <= limit; mo++) if (!paid.has(mo)) dueCount++;
+        return {
+          member: m,
+          dueCount,
+          dueAmount: dueCount * defaultAmount,
+          paidCount: paid.size,
+        };
+      })
+      .filter((r) => r.dueCount > 0)
+      .sort((a, b) => b.dueCount - a.dueCount);
+  }, [members, allDues, defaultAmount, year, thisYear, thisMonth]);
+
+  const copyReminder = async (name: string, dueCount: number, dueAmount: number) => {
+    const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(`📋 ${t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।")}`);
+    } catch {
+      setStatus(t("কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।"));
+    }
+  };
 
   // চাঁদা মার্ক/আনমার্ক (ক্যাশিয়ার)
   const toggleMonth = async (month: number) => {
@@ -343,6 +373,61 @@ export default function DuesPage() {
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {/* ===== বকেয়া তালিকা ও রিমাইন্ডার (ক্যাশিয়ার/ব্যবস্থাপনা) ===== */}
+      {finance && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-blood-600" />
+            <h2 className="font-display text-lg font-extrabold text-ink">
+              {t("বকেয়া তালিকা ও রিমাইন্ডার")}
+            </h2>
+            <span className="rounded-full bg-blood-50 px-2.5 py-0.5 text-xs font-semibold text-blood-700 dark:bg-blood-500/15">
+              {num(arrears.length, lang)} {t("জন বকেয়াদার")}
+            </span>
+          </div>
+
+          <div className="card divide-y divide-zinc-100 dark:divide-white/10">
+            {arrears.map((r) => (
+              <div key={r.member.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-ink">
+                    {r.member.full_name ?? t("সদস্য")}
+                  </p>
+                  <p className="text-[11px] text-ink/50">
+                    {r.member.member_no ?? "—"} · {t("পরিশোধিত")} {num(r.paidCount, lang)}/{num(year === thisYear ? thisMonth : 12, lang)} {t("মাস")}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-bold text-blood-600">
+                    ৳{num(r.dueAmount, lang)}
+                  </p>
+                  <p className="text-[11px] text-ink/50">
+                    {num(r.dueCount, lang)} {t("মাসের বকেয়া")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyReminder(r.member.full_name ?? t("সদস্য"), r.dueCount, r.dueAmount)}
+                  className="btn-ghost !px-3 !py-1.5 text-xs"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  {t("রিমাইন্ডার কপি")}
+                </button>
+              </div>
+            ))}
+            {arrears.length === 0 && (
+              <p className="p-8 text-center text-sm text-ink/50">
+                🎉 {t("কোনো বকেয়া নেই — সবাই চাঁদা দিয়েছেন!")}
+              </p>
+            )}
+          </div>
+
+          <p className="text-xs text-ink/50">
+            {t("রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। প্রতি মাসের চাঁদা ৳")} {num(defaultAmount, lang)}।
+          </p>
         </section>
       )}
     </div>

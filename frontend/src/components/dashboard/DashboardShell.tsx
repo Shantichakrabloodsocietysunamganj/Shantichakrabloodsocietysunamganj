@@ -10,6 +10,7 @@ import {
   LogOut,
   Home,
   Users,
+  ClipboardList,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { t as tKey } from "@/lib/i18n";
@@ -58,6 +59,7 @@ export default function DashboardShell({
   ];
   if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
+  if (staff) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
   if (staff) nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
 
   const logout = async () => {

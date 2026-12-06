@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, TrendingUp, TrendingDown, Wallet, FileText, Trash2 } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Wallet, FileText, Trash2, Download, Printer } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyChart";
 import { isFinanceRole } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
@@ -108,6 +109,52 @@ export default function FinancePage() {
     [txns, filter],
   );
 
+  // মাসভিত্তিক আয়-ব্যয় (চার্টের জন্য)
+  const monthly = useMemo<MonthlyPoint[]>(() => {
+    const pts: MonthlyPoint[] = Array.from({ length: 12 }, (_, i) => ({
+      month: i + 1,
+      income: 0,
+      expense: 0,
+    }));
+    for (const x of txns) {
+      if (x.deleted_at) continue;
+      const m = Number(x.txn_date?.slice(5, 7) ?? 0);
+      if (m >= 1 && m <= 12) {
+        if (x.txn_type === "income") pts[m - 1].income += Number(x.amount);
+        else pts[m - 1].expense += Number(x.amount);
+      }
+    }
+    return pts;
+  }, [txns]);
+
+  // CSV এক্সপোর্ট (Excel-এ খোলে) — বাংলা টেক্সটের জন্য BOM-সহ UTF-8
+  const exportCsv = () => {
+    const rows = [
+      ["তারিখ", "ভাউচার নং", "ধরন", "খাত", "পরিমাণ", "মাধ্যম", "বিবরণ"],
+      ...visible
+        .filter((x) => !x.deleted_at)
+        .map((x) => [
+          x.txn_date,
+          x.voucher_no ?? "",
+          x.txn_type === "income" ? "আয়" : "ব্যয়",
+          x.category,
+          String(x.amount),
+          x.method ?? "",
+          x.description ?? "",
+        ]),
+    ];
+    const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `hisab-${year}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  // PDF — ব্রাউজারের প্রিন্ট ডায়ালগ থেকে "Save as PDF"
+  const printReport = () => window.print();
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId || saving) return;
@@ -201,6 +248,27 @@ export default function FinancePage() {
           value={`৳${num(summary.balance, lang)}`}
           tone="brand"
         />
+      </div>
+
+      {/* মাসিক আয়-ব্যয় চার্ট + এক্সপোর্ট */}
+      <div className="card space-y-4 p-5 print:border-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-semibold text-ink">
+            <TrendingUp className="h-4 w-4 text-brand-600" />
+            {t("মাসিক আয়-ব্যয়ের চিত্র")} — {num(year, lang)}
+          </h2>
+          <div className="flex items-center gap-2">
+            <button onClick={exportCsv} className="btn-ghost !px-3 !py-1.5 text-xs">
+              <Download className="h-3.5 w-3.5" />
+              {t("Excel/CSV")}
+            </button>
+            <button onClick={printReport} className="btn-ghost !px-3 !py-1.5 text-xs">
+              <Printer className="h-3.5 w-3.5" />
+              {t("প্রিন্ট/PDF")}
+            </button>
+          </div>
+        </div>
+        <MonthlyChart data={monthly} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">

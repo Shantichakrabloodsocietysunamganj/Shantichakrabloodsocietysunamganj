@@ -378,3 +378,17 @@ body::before {
     transition-delay: 0ms !important;
   }
 }
+
+/* ===== প্রিন্ট/PDF রিপোর্ট — শুধু মূল কনটেন্ট ছাপা হয় ===== */
+@media print {
+  header, footer, aside, nav, button, [data-float], .print\:hidden, .no-print {
+    display: none !important;
+  }
+  main { padding: 0 !important; }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  body { background: white !important; color: black !important; }
+}
