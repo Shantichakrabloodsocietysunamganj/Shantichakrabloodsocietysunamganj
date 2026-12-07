@@ -48,8 +48,14 @@ export const OFFICER_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE, GENERAL_
 /** আর্থিক: ভাউচার, চাঁদা — is_finance() */
 export const FINANCE_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE, GENERAL_SECRETARY_ROLE, CASHIER_ROLE] as const;
 
-/** ডোনারের ফোন নম্বর দেখতে পারবেন (স্টাফ টিয়ার) */
-export const PHONE_ACCESS_ROLES = STAFF_ROLES;
+/** ডোনার ফোনের ডিফল্ট অ্যাক্সেস; মডারেটরের জন্য DB-তে আলাদা grant লাগে। */
+export const PHONE_ACCESS_ROLES = [
+  ADMIN_ROLE,
+  FOUNDER_ROLE,
+  PRESIDENT_ROLE,
+  GENERAL_SECRETARY_ROLE,
+  CASHIER_ROLE,
+] as const;
 
 function includes<T extends string>(list: readonly T[], role: string | null | undefined): boolean {
   return !!role && (list as readonly string[]).includes(role);
@@ -77,9 +83,9 @@ export function isPartnerRole(role: string | null | undefined): boolean {
   return role === PARTNER_ROLE;
 }
 
-/** ডোনারের ফোন নম্বর দেখার অনুমতি (স্টাফ বা সহযোগী সংগঠন)। */
+/** ডিফল্ট ফোন-অ্যাক্সেস; পার্টনার/বিশেষ গ্র্যান্টে DB permission check লাগবে। */
 export function canViewDonorPhone(role: string | null | undefined): boolean {
-  return includes(PHONE_ACCESS_ROLES, role) || isPartnerRole(role);
+  return includes(PHONE_ACCESS_ROLES, role);
 }
 
 /** রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য) */

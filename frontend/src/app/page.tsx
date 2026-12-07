@@ -5,7 +5,6 @@ import Hero from "@/components/home/Hero";
 import HeartbeatLine from "@/components/home/HeartbeatLine";
 import BloodGroupFinder from "@/components/home/BloodGroupFinder";
 import BloodAvailability from "@/components/home/BloodAvailability";
-import Leaderboard from "@/components/home/Leaderboard";
 import CompatibilityChart from "@/components/home/CompatibilityChart";
 import Faq from "@/components/home/Faq";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -46,24 +45,28 @@ export const metadata: Metadata = {
 async function getData() {
   const supabase = createClient();
   try {
-    const [donors, openReqs, featured, events, testimonials, faqItems, partnersData] = await Promise.all([
-      supabase.from("public_donors").select("id", { count: "exact", head: true }),
+    const [donorCounts, openReqs, featured, events, testimonials, faqItems, partnersData] = await Promise.all([
+      supabase.rpc("get_blood_group_counts"),
       supabase.from("public_blood_requests").select("id", { count: "exact", head: true }).in("status", ["pending", "approved"]),
-      supabase.from("public_donors").select("id, full_name, blood_group, gender, age, district, upazila, photo_url, last_donation_date, is_available, is_verified, approved, created_at").order("is_available", { ascending: false }).order("created_at", { ascending: false }).limit(3),
+      supabase.from("public_donors").select("id, full_name, blood_group, district, upazila").order("full_name", { ascending: true }).limit(3),
       supabase.from("events").select("*").eq("status", "upcoming").order("event_date", { ascending: true }).limit(3),
       supabase.from("testimonials").select("*").eq("approved", true).order("created_at", { ascending: false }).limit(3),
       supabase.from("faqs").select("question, answer").order("order", { ascending: true }),
       supabase.from("partners").select("name, logo_url").order("order", { ascending: true }),
     ]);
+    const donorCount = ((donorCounts.data ?? []) as Array<{ donor_count: number | string }>).reduce(
+      (total, row) => total + (Number(row.donor_count) || 0),
+      0,
+    );
     return {
-      donorCount: donors.count ?? 0,
+      donorCount,
       openRequestCount: openReqs.count ?? 0,
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
       testimonials: (testimonials.data as any[] | null) ?? [],
       faqs: (faqItems.data as any[] | null) ?? [],
       partners: (partnersData.data as any[] | null) ?? [],
-      ok: !donors.error,
+      ok: !donorCounts.error,
     };
   } catch {
     return { donorCount: 0, openRequestCount: 0, featuredDonors: [], events: [], testimonials: [], faqs: [], partners: [], ok: false };
@@ -114,17 +117,6 @@ export default async function Home() {
       <section className="container-page py-12">
         <Reveal><SectionHeading eyebrow={lang === "en" ? "Live Status" : "লাইভ স্ট্যাটাস"} title={lang === "en" ? "Blood Group Availability" : "রক্তের গ্রুপ অনুযায়ী দাতা"} subtitle={lang === "en" ? "Real-time donor availability by blood group." : "প্রতিটি গ্রুপে কতজন প্রস্তুত দাতা আছেন — লাইভ।"} /></Reveal>
         <div className="mt-8"><BloodAvailability lang={lang} /></div>
-      </section>
-
-      {/* Leaderboard */}
-      <section className="bg-white py-12">
-        <div className="container-page">
-          <Reveal><SectionHeading eyebrow={lang === "en" ? "Top Donors" : "শীর্ষ দাতা"} title={lang === "en" ? "Donor Leaderboard" : "দাতা তালিকা"} subtitle={lang === "en" ? "Our heroes who stepped up first." : "যারা প্রথম এগিয়ে এলেন — আমাদের নায়ক।"} /></Reveal>
-          <div className="mt-8"><Leaderboard lang={lang} /></div>
-          <div className="mt-8 flex justify-center">
-            <Link href="/become-donor" className="btn-primary">{lang === "en" ? "Apply to be a donor →" : "রক্তদাতা হিসেবে আবেদন করুন →"}</Link>
-          </div>
-        </div>
       </section>
 
       {/* কীভাবে কাজ করে */}
@@ -197,7 +189,7 @@ export default async function Home() {
               <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
                 <Droplets className="h-7 w-7" />
               </div>
-              <p className="font-medium text-ink">{lang === "en" ? "No donors registered yet" : "এখনো কেউ নিবন্ধন করেননি"}</p>
+              <p className="font-medium text-ink">{lang === "en" ? "No donors have opted into the public directory yet" : "এখনো কেউ প্রকাশ্য দাতা তালিকায় সম্মতি দেননি"}</p>
               <p className="mt-1 text-sm text-ink/60">{lang === "en" ? "Be the first to join!" : "প্রথম রক্তদাতা হিসেবে যুক্ত হোন!"}</p>
               <Link href="/become-donor" className="btn-primary mt-5">{t("nav.becomeDonor", lang)}</Link>
             </div>

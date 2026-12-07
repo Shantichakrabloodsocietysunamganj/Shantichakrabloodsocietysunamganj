@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
 export default function AdminSettingsPage() {
@@ -26,7 +27,7 @@ export default function AdminSettingsPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin") { setReady(true); return; }
+    if (!isAdminRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
 
     const [s, g] = await Promise.all([

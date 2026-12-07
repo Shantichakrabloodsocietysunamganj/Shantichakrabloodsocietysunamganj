@@ -39,6 +39,7 @@ export default function BecomeDonorPage() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [publicVisible, setPublicVisible] = useState(false);
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -67,12 +68,16 @@ export default function BecomeDonorPage() {
       let photo_url: string | null = null;
       if (photo) { const fd = new FormData(); fd.append("file", photo); const res = await fetch("/api/upload", { method: "POST", body: fd }); const json = await res.json(); if (!res.ok) throw new Error(json.error); photo_url = json.url; }
       const { error } = await supabase.from("donors").insert({
-        user_id: userId, full_name: parsed.data.full_name, phone: normalizeBdPhone(parsed.data.phone),
+        ...(userId ? { user_id: userId } : {}),
+        full_name: parsed.data.full_name,
+        phone: normalizeBdPhone(parsed.data.phone),
         blood_group: parsed.data.blood_group, gender: parsed.data.gender || null,
         age: parsed.data.age ?? null, district: parsed.data.district, upazila: parsed.data.upazila,
         area: parsed.data.area || null, photo_url,
         last_donation_date: parsed.data.last_donation_date || null,
-        is_available: parsed.data.is_available, notes: parsed.data.notes || null,
+        is_available: parsed.data.is_available,
+        notes: parsed.data.notes || null,
+        public_visible: publicVisible,
       });
       if (error) throw new Error("error");
       setDone(true); scrollToPageTop();
@@ -84,7 +89,7 @@ export default function BecomeDonorPage() {
       <div className="container-page py-20"><div className="mx-auto max-w-md card p-10 text-center">
         <div className="mx-auto mb-4 flex h-16 w-16 animate-pop items-center justify-center rounded-full bg-emerald-50 text-3xl">✓</div>
         <h1 className="text-2xl font-bold text-zinc-900">{en ? "Thank you, hero! 🙏" : "ধন্যবাদ, নায়ক! 🙏"}</h1>
-        <p className="mt-2 text-zinc-600">{en ? "Welcome to Shantichakra Blood Society. Your information has been saved — you're now live on the donor list." : "আপনাকে শান্তিচক্র ব্লাড সোসাইটিতে স্বাগতম। আপনার তথ্য সংরক্ষিত হয়েছে — এখন থেকে আপনি দাতা তালিকায় দৃশ্যমান।"}</p>
+        <p className="mt-2 text-zinc-600">{en ? (publicVisible ? "Welcome to Shantichakra Blood Society. Your donor listing preference has been saved." : "Welcome to Shantichakra Blood Society. Your record is saved privately; you can opt into the public directory later.") : (publicVisible ? "আপনার তথ্য ও প্রকাশ্য তালিকায় দেখানোর সম্মতি সংরক্ষিত হয়েছে।" : "আপনার তথ্য ব্যক্তিগতভাবে সংরক্ষিত হয়েছে; চাইলে পরে পাবলিক তালিকায় দেখানোর সম্মতি দিতে পারবেন।")}</p>
         <div className="mt-6 flex flex-col gap-3"><Link href="/donors" className="btn-primary">{en ? "View Donors" : "রক্তদাতা তালিকা দেখুন"}</Link><Link href="/" className="btn-ghost">{en ? "Home" : "হোমে ফিরুন"}</Link></div>
       </div></div>
     );
@@ -124,10 +129,14 @@ export default function BecomeDonorPage() {
         </div>
         <div className="mt-5"><Field label={en ? "Additional Info (optional)" : "অতিরিক্ত তথ্য (ঐচ্ছিক)"}><textarea className="input min-h-24" value={form.notes} onChange={(e) => set("notes", e.target.value)} /></Field></div>
         <label className="mt-4 flex items-start gap-3 rounded-xl bg-emerald-50 p-4"><input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500" /><span className="text-sm font-medium text-emerald-800">{en ? "I am currently available to donate blood." : "আমি বর্তমানে রক্তদানে প্রস্তুত আছি।"}</span></label>
+        <label className="mt-3 flex items-start gap-3 rounded-xl border border-zinc-200 p-4 dark:border-white/10">
+          <input type="checkbox" checked={publicVisible} onChange={(e) => setPublicVisible(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500" />
+          <span className="text-sm text-ink/75">{en ? "I agree to show only my name, blood group, district, and upazila in the public donor directory." : "আমি সম্মতি দিচ্ছি—প্রকাশ্য দাতা তালিকায় শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা দেখানো যাবে।"}</span>
+        </label>
         <p className="mt-4 rounded-xl bg-zinc-50 p-3 text-xs leading-relaxed text-ink/60">
           {en
-            ? "By registering, you agree that your name, blood group and upazila may be shown in the public donor directory. Your phone number is never shown in page HTML — it is revealed only after someone taps Call/WhatsApp, and that click is logged (with a hashed IP) to prevent abuse. You can request to hide yourself from the directory or delete your data anytime."
-            : "নিবন্ধন করলে আপনি সম্মতি দিচ্ছেন যে আপনার নাম, রক্তের গ্রুপ ও উপজেলা প্রকাশ্য দাতা তালিকায় দেখানো হতে পারে। আপনার ফোন নম্বর পেজের HTML-এ কখনো থাকে না — কেউ 'কল/WhatsApp' চাপলেই তা দেখা যায় এবং অপব্যবহার রোধে সেই ক্লিক (হ্যাশ করা IP সহ) লগ হয়। চাইলে যেকোনো সময় তালিকা থেকে লুকানো বা তথ্য মুছে ফেলার অনুরোধ করতে পারেন।"}
+            ? "Your donor record is private by default. Your phone number is never shown in the public list; only approved people can reveal it after signing in. You can change your listing choice later from your profile."
+            : "ডিফল্টভাবে আপনার দাতা-তথ্য প্রকাশ্য তালিকায় থাকবে না। ফোন নম্বর কখনো পাবলিক তালিকায় দেখানো হয় না—অনুমোদিত ব্যক্তিরা লগইন করে আলাদাভাবে দেখতে পারেন। পরে নিজের প্রোফাইল থেকেও তালিকায় দেখানোর সিদ্ধান্ত বদলাতে পারবেন।"}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end"><Link href="/" className="btn-ghost">{en ? "Cancel" : "বাতিল"}</Link><button type="submit" disabled={submitting} className="btn-primary">{submitting ? (en ? "Registering…" : "নিবন্ধন হচ্ছে…") : (en ? "Complete Registration" : "নিবন্ধন সম্পন্ন করুন")}</button></div>
       </form>

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import StatusBadge from "@/components/StatusBadge";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
@@ -12,6 +13,29 @@ import { exportCSV } from "@/lib/csv";
 import { logActivity } from "@/lib/activity";
 import DonutChart from "@/components/DonutChart";
 import { useTr } from "@/lib/useLang";
+import { isAdminRole, isStaffRole } from "@/lib/roles";
+
+type DonorListRow = Pick<
+  Donor,
+  | "id"
+  | "full_name"
+  | "blood_group"
+  | "gender"
+  | "age"
+  | "district"
+  | "upazila"
+  | "area"
+  | "last_donation_date"
+  | "is_available"
+  | "is_verified"
+  | "notes"
+  | "user_id"
+  | "union_name"
+  | "deleted_at"
+  | "approved"
+  | "public_visible"
+  | "created_at"
+> & { org_id: string | null };
 
 type Tab = "overview" | "requests" | "donors" | "contacts";
 
@@ -25,7 +49,10 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const [stats, setStats] = useState({ donors: 0, requests: 0, pending: 0, contacts: 0, completed: 0, volunteers: 0 });
   const [requests, setRequests] = useState<BloodRequest[]>([]);
-  const [donors, setDonors] = useState<Donor[]>([]);
+  const [donors, setDonors] = useState<DonorListRow[]>([]);
+  const [revealedPhones, setRevealedPhones] = useState<Record<string, string>>({});
+  const [phoneBusyId, setPhoneBusyId] = useState<string | null>(null);
+  const [phoneNotice, setPhoneNotice] = useState<string | null>(null);
   const [contacts, setContacts] = useState<any[]>([]);
 
   // Bulk selection
@@ -35,20 +62,21 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
+    setRevealedPhones({});
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin" && prof?.role !== "moderator") { setLoading(false); return; }
+    if (!isStaffRole(prof?.role)) { setLoading(false); return; }
     setAuthed(true);
     setRole(prof?.role ?? "");
 
     const [d, br, c, v] = await Promise.all([
-      supabase.from("donors").select("*").is("deleted_at", null).order("approved", { ascending: true }),
+      supabase.from("donors").select("id, full_name, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, notes, user_id, union_name, deleted_at, approved, public_visible, org_id, created_at").is("deleted_at", null).order("approved", { ascending: true }),
       supabase.from("blood_requests").select("*").is("deleted_at", null).order("created_at", { ascending: false }),
       supabase.from("contacts").select("*").order("created_at", { ascending: false }),
       supabase.from("volunteers").select("*", { count: "exact", head: true }),
     ]);
     const reqs = (br.data as BloodRequest[]) ?? [];
-    setDonors((d.data as Donor[]) ?? []);
+    setDonors((d.data as DonorListRow[] | null) ?? []);
     setRequests(reqs);
     setContacts(c.data ?? []);
     setStats({
@@ -63,6 +91,27 @@ export default function AdminPage() {
   }, [supabase, router]);
 
   useEffect(() => { load(); }, [load]);
+
+  async function revealDonorPhone(id: string) {
+    if (phoneBusyId) return;
+    setPhoneNotice(null);
+    if (revealedPhones[id]) {
+      setRevealedPhones((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
+      return;
+    }
+    setPhoneBusyId(id);
+    const { data, error } = await supabase.rpc("get_donor_phone", { p_donor_id: id });
+    setPhoneBusyId(null);
+    if (error || typeof data !== "string") {
+      setPhoneNotice(error?.code === "42900" ? tx("ফোন নম্বর দেখার সীমা অতিক্রম হয়েছে।") : tx("এই নম্বর দেখার অনুমতি নেই।"));
+      return;
+    }
+    setRevealedPhones((current) => ({ ...current, [id]: data }));
+  }
 
   async function deleteContact(id: string) {
     await supabase.from("contacts").delete().eq("id", id);
@@ -120,12 +169,12 @@ export default function AdminPage() {
     <div className="container-page py-10">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">{role === "admin" ? tx("🛡️ অ্যাডমিন ড্যাশবোর্ড") : tx("🔹 মডারেটর ড্যাশবোর্ড")}</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">{tx("🛡️ ব্যবস্থাপনা ড্যাশবোর্ড")}</h1>
           <p className="text-sm text-ink/60">{tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}</p>
         </div>
         <div className="flex gap-2">
           <Link href="/" className="btn-outline">{tx("হোমে যান")}</Link>
-          {role === "admin" && <Link href="/admin/settings" className="btn-primary">{tx("⚙️ সেটিংস")}</Link>}
+          {isAdminRole(role) && <Link href="/admin/settings" className="btn-primary">{tx("⚙️ সেটিংস")}</Link>}
         </div>
       </header>
 
@@ -237,6 +286,7 @@ export default function AdminPage() {
           <div className="flex justify-end border-b border-zinc-100 p-3">
             <button onClick={() => exportCSV("donors.csv", donors)} className="btn-outline !py-1.5 text-xs">{tx("⬇️ CSV ডাউনলোড")}</button>
           </div>
+          {phoneNotice && <p className="mx-3 my-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800" role="status">{phoneNotice}</p>}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-canvas text-left text-xs uppercase text-ink/50">
@@ -252,7 +302,16 @@ export default function AdminPage() {
                     <td className="p-3 font-medium text-ink">{d.full_name}{d.is_verified && <span title="verified"> ✓</span>}{!d.approved && <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">{tx("⏳ অপেক্ষমাণ")}</span>}</td>
                     <td className="p-3"><span className="font-semibold">{d.blood_group}</span></td>
                     <td className="p-3 text-ink/60">{d.upazila}</td>
-                    <td className="p-3 text-ink/60">{d.phone}</td>
+                    <td className="p-3 text-ink/60">
+                      <button
+                        type="button"
+                        onClick={() => revealDonorPhone(d.id)}
+                        disabled={phoneBusyId !== null && phoneBusyId !== d.id}
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        {phoneBusyId === d.id ? tx("লোড হচ্ছে…") : revealedPhones[d.id] ? <><EyeOff className="h-3 w-3" />{revealedPhones[d.id]}</> : <><Eye className="h-3 w-3" />{tx("নম্বর দেখুন")}</>}
+                      </button>
+                    </td>
                     <td className="p-3">{d.is_available ? <span className="text-success-700">{tx("প্রস্তুত")}</span> : <span className="text-ink/40">{tx("অনুপস্থিত")}</span>}</td>
                     <td className="p-3 text-right"><DonorActions donor={d} onChanged={load} /></td>
                   </tr>
@@ -300,7 +359,7 @@ function RequestActions({ req, onChanged }: { req: BloodRequest; onChanged: () =
   );
 }
 
-function DonorActions({ donor, onChanged }: { donor: Donor; onChanged: () => void }) {
+function DonorActions({ donor, onChanged }: { donor: Pick<Donor, "id" | "full_name" | "approved">; onChanged: () => void }) {
   const { t: tx } = useTr();
   const supabase = createClient();
   async function toggleApproved() {

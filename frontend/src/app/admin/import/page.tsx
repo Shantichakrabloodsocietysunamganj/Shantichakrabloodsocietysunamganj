@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isStaffRole } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
 
@@ -22,7 +23,7 @@ export default function AdminImportPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push("/login"); return; }
       const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-      if (prof?.role !== "admin") { setReady(true); return; }
+      if (!isStaffRole(prof?.role)) { setReady(true); return; }
       setAuthed(true); setReady(true);
     })();
   }, [supabase, router]);

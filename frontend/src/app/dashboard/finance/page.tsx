@@ -10,9 +10,8 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
 // =============================================================
-//  আর্থিক হিসাব — ভাউচার এন্ট্রি, আয়-ব্যয়ের স্বয়ংক্রিয় হিসাব
-//  শুধু ক্যাশিয়ার/সা.সম্পাদক/সভাপতি/প্রতিষ্ঠাতা এন্ট্রি করতে পারেন;
-//  লগইন করা সদস্যরা হিসাব দেখতে পারেন (ভিজিটর নন)।
+//  নিরাপদ আর্থিক লেজার — সবার জন্য শুধু public-safe projection;
+//  কাঁচা ভাউচার ও এন্ট্রি/বাতিল কেবল finance permission-এ।
 // =============================================================
 
 type Txn = {
@@ -23,9 +22,15 @@ type Txn = {
   txn_date: string;
   description: string | null;
   voucher_no: string | null;
-  method: string;
+  method: string | null;
   deleted_at: string | null;
+  voided_at: string | null;
+  reversal_of: string | null;
+  is_reversal: boolean;
+  public_visible: boolean;
 };
+
+type FinanceSummary = { income: number; expense: number; balance: number };
 
 const EXPENSE_CATEGORIES = [
   "ইভেন্ট খরচ",
@@ -43,10 +48,13 @@ export default function FinancePage() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
   const [canEdit, setCanEdit] = useState(false);
   const [year, setYear] = useState<number>(new Date().getFullYear());
   const [txns, setTxns] = useState<Txn[]>([]);
+  const [summary, setSummary] = useState<FinanceSummary>({ income: 0, expense: 0, balance: 0 });
+  const [monthly, setMonthly] = useState<MonthlyPoint[]>(() =>
+    Array.from({ length: 12 }, (_, index) => ({ month: index + 1, income: 0, expense: 0 })),
+  );
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -59,6 +67,8 @@ export default function FinancePage() {
     txn_date: new Date().toISOString().slice(0, 10),
     description: "",
     method: "cash",
+    public_visible: false,
+    public_note: "",
   });
 
   const load = useCallback(async () => {
@@ -69,7 +79,6 @@ export default function FinancePage() {
       router.push("/login");
       return;
     }
-    setUserId(user.id);
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
@@ -78,54 +87,85 @@ export default function FinancePage() {
     const finance = isFinanceRole(profile?.role);
     setCanEdit(finance);
 
-    const { data } = await supabase
-      .from("finance_transactions")
-      .select("id, txn_type, amount, category, txn_date, description, voucher_no, method, deleted_at")
-      .gte("txn_date", `${year}-01-01`)
-      .lte("txn_date", `${year}-12-31`)
-      .order("txn_date", { ascending: false })
-      .limit(200);
-    setTxns(((data ?? []) as Txn[]).filter((x) => !x.deleted_at || finance));
+    const [ledgerResult, summaryResult, monthlyResult] = finance
+      ? await Promise.all([
+          supabase
+            .from("finance_transactions")
+            .select("id, txn_type, amount, category, txn_date, description, voucher_no, method, deleted_at, voided_at, reversal_of, public_visible")
+            .is("deleted_at", null)
+            .gte("txn_date", `${year}-01-01`)
+            .lte("txn_date", `${year}-12-31`)
+            .order("txn_date", { ascending: false })
+            .limit(200),
+          supabase.rpc("get_finance_summary", { p_year: year }),
+          supabase.rpc("get_finance_monthly", { p_year: year }),
+        ])
+      : await Promise.all([
+          supabase.rpc("get_public_finance_entries", { p_year: year, p_limit: 100, p_offset: 0 }),
+          supabase.rpc("get_public_finance_summary", { p_year: year }),
+          supabase.rpc("get_public_finance_monthly", { p_year: year }),
+        ]);
+
+    if (finance) {
+      const privateRows = (ledgerResult.data ?? []) as Array<Txn & { reversal_of: string | null; public_visible: boolean }>;
+      setTxns(privateRows.filter((row) => !row.deleted_at).map((row) => ({
+        ...row,
+        is_reversal: Boolean(row.reversal_of),
+      })));
+    } else {
+      const publicRows = (ledgerResult.data ?? []) as Array<{
+        id: string;
+        txn_type: "income" | "expense";
+        amount: number | string;
+        txn_date: string;
+        category: string | null;
+        note: string | null;
+        is_reversal: boolean;
+      }>;
+      setTxns(publicRows.map((row) => ({
+        id: row.id,
+        txn_type: row.txn_type,
+        amount: Number(row.amount),
+        txn_date: row.txn_date,
+        category: row.category ?? t("অন্যান্য"),
+        description: row.note,
+        voucher_no: null,
+        method: null,
+        deleted_at: null,
+        voided_at: null,
+        reversal_of: null,
+        is_reversal: row.is_reversal,
+        public_visible: true,
+      })));
+    }
+
+    const summaryRow = Array.isArray(summaryResult.data) ? summaryResult.data[0] : null;
+    setSummary({
+      income: Number(summaryRow?.total_income ?? 0),
+      expense: Number(summaryRow?.total_expense ?? 0),
+      balance: Number(summaryRow?.balance ?? 0),
+    });
+    const monthlyRows = (monthlyResult.data ?? []) as Array<{
+      month: number;
+      income: number | string;
+      expense: number | string;
+    }>;
+    const monthlyMap = new Map(monthlyRows.map((row) => [Number(row.month), row]));
+    setMonthly(Array.from({ length: 12 }, (_, index) => {
+      const row = monthlyMap.get(index + 1);
+      return { month: index + 1, income: Number(row?.income ?? 0), expense: Number(row?.expense ?? 0) };
+    }));
     setLoading(false);
-  }, [supabase, router, year]);
+  }, [supabase, router, year, t]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const summary = useMemo(() => {
-    let income = 0;
-    let expense = 0;
-    for (const x of txns) {
-      if (x.deleted_at) continue;
-      if (x.txn_type === "income") income += Number(x.amount);
-      else expense += Number(x.amount);
-    }
-    return { income, expense, balance: income - expense };
-  }, [txns]);
-
   const visible = useMemo(
     () => (filter === "all" ? txns : txns.filter((x) => x.txn_type === filter)),
     [txns, filter],
   );
-
-  // মাসভিত্তিক আয়-ব্যয় (চার্টের জন্য)
-  const monthly = useMemo<MonthlyPoint[]>(() => {
-    const pts: MonthlyPoint[] = Array.from({ length: 12 }, (_, i) => ({
-      month: i + 1,
-      income: 0,
-      expense: 0,
-    }));
-    for (const x of txns) {
-      if (x.deleted_at) continue;
-      const m = Number(x.txn_date?.slice(5, 7) ?? 0);
-      if (m >= 1 && m <= 12) {
-        if (x.txn_type === "income") pts[m - 1].income += Number(x.amount);
-        else pts[m - 1].expense += Number(x.amount);
-      }
-    }
-    return pts;
-  }, [txns]);
 
   // CSV এক্সপোর্ট (Excel-এ খোলে) — বাংলা টেক্সটের জন্য BOM-সহ UTF-8
   const exportCsv = () => {
@@ -157,37 +197,57 @@ export default function FinancePage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId || saving) return;
+    if (!canEdit || saving) return;
     const amount = Number(form.amount);
     if (!amount || amount <= 0) {
       setStatus(t("টাকার পরিমাণ সঠিকভাবে দিন।"));
       return;
     }
+    if (form.public_visible && form.public_note.trim().length > 240) {
+      setStatus(t("প্রকাশ্য বিবরণ ২৪০ অক্ষরের মধ্যে রাখুন।"));
+      return;
+    }
     setSaving(true);
     setStatus(null);
-    const { error } = await supabase.from("finance_transactions").insert({
-      txn_type: form.txn_type,
-      amount,
-      category: form.category,
-      txn_date: form.txn_date,
-      description: form.description || null,
-      method: form.method,
-      created_by: userId,
+    const { error } = await supabase.rpc("record_finance_transaction", {
+      p_txn_type: form.txn_type,
+      p_amount: amount,
+      p_category: form.category,
+      p_txn_date: form.txn_date,
+      p_description: form.description || null,
+      p_method: form.method,
+      p_public_visible: form.public_visible,
+      p_public_category: form.public_visible ? form.category : null,
+      p_public_note: form.public_visible ? form.public_note.trim() || null : null,
     });
     setSaving(false);
     if (error) {
       setStatus(error.message);
     } else {
       setStatus(t("✅ ভাউচার সংরক্ষিত হয়েছে — মোট হিসাব আপডেট হয়েছে।"));
-      setForm({ ...form, amount: "", description: "" });
+      setForm({ ...form, amount: "", description: "", public_note: "" });
       await load();
     }
   };
 
-  const remove = async (id: string) => {
+  const voidTransaction = async (id: string) => {
     if (!canEdit) return;
-    const { error } = await supabase.from("finance_transactions").delete().eq("id", id);
-    if (!error) await load();
+    const reason = window.prompt(t("লেনদেন বাতিলের কারণ লিখুন (কমপক্ষে ৮ অক্ষর):"));
+    if (!reason) return;
+    if (reason.trim().length < 8 || reason.trim().length > 500) {
+      setStatus(t("বাতিলের কারণ ৮–৫০০ অক্ষরের মধ্যে হতে হবে।"));
+      return;
+    }
+    setStatus(null);
+    const { error } = await supabase.rpc("void_finance_transaction", {
+      p_transaction_id: id,
+      p_reason: reason.trim(),
+    });
+    if (error) setStatus(error.message);
+    else {
+      setStatus(t("লেনদেন বাতিল করে বিপরীত এন্ট্রি তৈরি হয়েছে।"));
+      await load();
+    }
   };
 
   if (loading) {
@@ -209,7 +269,7 @@ export default function FinancePage() {
           <p className="text-sm text-ink/60">
             {canEdit
               ? t("ভাউচার যোগ করুন — মোট আয়-ব্যয় স্বয়ংক্রিয়ভাবে হিসাব হয়। চাঁদার এন্ট্রি নিজে থেকেই আয়ে যুক্ত হয়।")
-              : t("সংগঠনের আয়-ব্যয়ের হিসাব। শুধু সদস্যরা দেখতে পারেন।")}
+              : t("প্রকাশযোগ্য আয়-ব্যয়ের নিরাপদ হিসাব; ব্যক্তিগত ভাউচার তথ্য দেখানো হয় না।")}
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm font-medium text-ink/70">
@@ -362,6 +422,28 @@ export default function FinancePage() {
                 placeholder={t("কোন কাজে খরচ/আয় হলো…")}
               />
             </div>
+            <label className="flex items-start gap-2 text-xs text-ink/70">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4"
+                checked={form.public_visible}
+                onChange={(e) => setForm({ ...form, public_visible: e.target.checked })}
+              />
+              <span>{t("ব্যক্তিগত বিবরণ বাদ দিয়ে এই এন্ট্রিটি নিরাপদ পাবলিক লেজারে প্রকাশ করুন।")}</span>
+            </label>
+            {form.public_visible && (
+              <div>
+                <label className="label">{t("পাবলিক সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)")}</label>
+                <textarea
+                  className="input min-h-[3.5rem]"
+                  maxLength={240}
+                  value={form.public_note}
+                  onChange={(e) => setForm({ ...form, public_note: e.target.value })}
+                  placeholder={t("কোনো ব্যক্তিগত নাম, ফোন বা সংবেদনশীল তথ্য দেবেন না।")}
+                />
+                <p className="mt-1 text-right text-[11px] text-ink/45">{form.public_note.length}/240</p>
+              </div>
+            )}
             <button disabled={saving} className="btn-primary w-full">
               <Plus className="h-4 w-4" />
               {saving ? t("সংরক্ষণ হচ্ছে…") : t("ভাউচার সংরক্ষণ")}
@@ -418,6 +500,7 @@ export default function FinancePage() {
                   </p>
                   <p className="text-[11px] text-ink/50">
                     {x.voucher_no ?? "—"} · {x.txn_date}
+                    {x.is_reversal ? ` · ${t("বাতিলের বিপরীত এন্ট্রি")}` : x.voided_at ? ` · ${t("বাতিল করা হয়েছে")}` : ""}
                   </p>
                 </div>
                 <p
@@ -427,11 +510,12 @@ export default function FinancePage() {
                 >
                   {x.txn_type === "income" ? "+" : "−"}৳{num(Number(x.amount), lang)}
                 </p>
-                {canEdit && (
+                {canEdit && !x.voided_at && !x.is_reversal && (
                   <button
-                    onClick={() => remove(x.id)}
+                    onClick={() => voidTransaction(x.id)}
                     className="rounded-lg p-1.5 text-ink/35 transition hover:bg-blood-50 hover:text-blood-600"
-                    aria-label={t("মুছুন")}
+                    aria-label={t("বাতিল করুন")}
+                    title={t("বাতিল করুন")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

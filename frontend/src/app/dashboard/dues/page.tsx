@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, CheckCircle2, CircleDollarSign, Users, AlertCircle, AlertTriangle, Copy, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
-import { isFinanceRole, roleLabelBn } from "@/lib/roles";
+import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
@@ -40,10 +40,16 @@ export default function DuesPage() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
   const [role, setRole] = useState<string>("member");
   const [year, setYear] = useState<number>(new Date().getFullYear());
   const [defaultAmount, setDefaultAmount] = useState<number>(50);
+  const [monthlyRates, setMonthlyRates] = useState<Record<number, number | null>>({});
+  const [rateInput, setRateInput] = useState("50");
+  const [effectiveMonth, setEffectiveMonth] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  });
+  const [savingRate, setSavingRate] = useState(false);
 
   // নিজের চাঁদা
   const [myDues, setMyDues] = useState<Record<number, DuesMonth>>({});
@@ -69,27 +75,28 @@ export default function DuesPage() {
       router.push("/login");
       return;
     }
-    setUserId(user.id);
-
     const [{ data: profile }, { data: settings }] = await Promise.all([
       supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
       supabase.from("site_settings").select("monthly_dues_amount").maybeSingle(),
     ]);
     const myRole = profile?.role ?? "member";
     setRole(myRole);
-    if (settings?.monthly_dues_amount) setDefaultAmount(Number(settings.monthly_dues_amount));
+    const currentAmount = Number(settings?.monthly_dues_amount ?? 50);
+    setDefaultAmount(currentAmount);
+    setRateInput(String(currentAmount));
 
     const { data: mine } = await supabase
       .from("dues_payments")
       .select("id, amount, paid_on, month")
       .eq("member_id", user.id)
-      .eq("year", year);
+      .eq("year", year)
+      .is("deleted_at", null);
     const map: Record<number, DuesMonth> = {};
     for (const d of (mine ?? []) as (DuesMonth & { month: number })[]) map[d.month] = d;
     setMyDues(map);
 
     if (isFinanceRole(myRole)) {
-      const [{ data: profs }, { data: dues }] = await Promise.all([
+      const [{ data: profs }, { data: dues }, { data: rates }] = await Promise.all([
         supabase
           .from("profiles")
           .select("id, full_name, member_no, blood_group, role, is_active")
@@ -98,14 +105,30 @@ export default function DuesPage() {
         supabase
           .from("dues_payments")
           .select("id, member_id, year, month, amount, paid_on")
-          .eq("year", year),
+          .eq("year", year)
+          .is("deleted_at", null),
+        supabase.rpc("get_monthly_dues_rates", { p_year: year }),
       ]);
       setMembers((profs ?? []) as MemberRow[]);
       setAllDues((dues ?? []) as DuesRow[]);
+      const rateMap: Record<number, number | null> = {};
+      for (const rate of (rates ?? []) as Array<{ month: number; monthly_amount: number | string | null }>) {
+        rateMap[Number(rate.month)] = rate.monthly_amount === null ? null : Number(rate.monthly_amount);
+      }
+      setMonthlyRates(rateMap);
+      const selectedRate = rateMap[thisMonth];
+      if (selectedRate !== undefined && selectedRate !== null && year === thisYear) {
+        setDefaultAmount(selectedRate);
+        setRateInput(String(selectedRate));
+      }
+    } else {
+      setMembers([]);
+      setAllDues([]);
+      setMonthlyRates({});
     }
 
     setLoading(false);
-  }, [supabase, router, year]);
+  }, [supabase, router, year, thisMonth, thisYear]);
 
   useEffect(() => {
     load();
@@ -139,27 +162,42 @@ export default function DuesPage() {
       .map((m) => {
         const paid = new Set(allDues.filter((d) => d.member_id === m.id).map((d) => d.month));
         let dueCount = 0;
-        for (let mo = 1; mo <= limit; mo++) if (!paid.has(mo)) dueCount++;
+        let dueAmount = 0;
+        let unknownRateCount = 0;
+        for (let mo = 1; mo <= limit; mo++) {
+          if (!paid.has(mo)) {
+            dueCount++;
+            const rate = monthlyRates[mo];
+            if (rate === undefined || rate === null) {
+              dueAmount += defaultAmount;
+              unknownRateCount++;
+            } else {
+              dueAmount += rate;
+            }
+          }
+        }
         return {
           member: m,
           dueCount,
-          dueAmount: dueCount * defaultAmount,
+          dueAmount,
+          unknownRateCount,
           paidCount: paid.size,
         };
       })
       .filter((r) => r.dueCount > 0)
       .sort((a, b) => b.dueCount - a.dueCount);
-  }, [members, allDues, defaultAmount, year, thisYear, thisMonth]);
+  }, [members, allDues, defaultAmount, monthlyRates, year, thisYear, thisMonth]);
 
   const exportArrears = () => {
     const rows = [
-      ["নাম", "সদস্য নং", "পরিশোধিত মাস", "বকেয়া মাস", "বকেয়া টাকা"],
+      ["নাম", "সদস্য নং", "পরিশোধিত মাস", "বকেয়া মাস", "বকেয়া টাকা", "অজানা হারের মাস"],
       ...arrears.map((r) => [
         r.member.full_name ?? "",
         r.member.member_no ?? "",
         String(r.paidCount),
         String(r.dueCount),
         String(r.dueAmount),
+        String(r.unknownRateCount),
       ]),
     ];
     const csv =
@@ -172,8 +210,9 @@ export default function DuesPage() {
     URL.revokeObjectURL(a.href);
   };
 
-  const copyReminder = async (name: string, dueCount: number, dueAmount: number) => {
-    const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
+  const copyReminder = async (name: string, dueCount: number, dueAmount: number, estimated: boolean) => {
+    const estimateNote = estimated ? " (আনুমানিক; পুরোনো হার নথিভুক্ত নেই)" : "";
+    const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}${estimateNote}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
     try {
       await navigator.clipboard.writeText(text);
       setStatus(`📋 ${t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।")}`);
@@ -182,35 +221,71 @@ export default function DuesPage() {
     }
   };
 
-  // চাঁদা মার্ক/আনমার্ক (ক্যাশিয়ার)
+  // চাঁদা রেকর্ড/বাতিল (একই atomic RPC-তে লেজার sync হয়)
   const toggleMonth = async (month: number) => {
-    if (!selectedId || !userId || busyMonth !== null) return;
+    if (!selectedId || busyMonth !== null) return;
     setBusyMonth(month);
     setStatus(null);
     const existing = memberDues[month];
     try {
       if (existing) {
-        // আনমার্ক — রেকর্ড মুছে ফেলা হয় (সংযুক্ত আয়ের ভাউচারও সফট-ডিলিট হবে)
-        const { error } = await supabase.from("dues_payments").delete().eq("id", existing.id);
-        if (error) throw error;
-        setStatus(t("চাঁদা বাদ দেওয়া হয়েছে।"));
-      } else {
-        const { error } = await supabase.from("dues_payments").insert({
-          member_id: selectedId,
-          year,
-          month,
-          amount: defaultAmount,
-          method: "cash",
-          recorded_by: userId,
+        const reason = window.prompt(t("চাঁদা বাতিলের কারণ লিখুন (কমপক্ষে ৮ অক্ষর):"));
+        if (!reason) return;
+        if (reason.trim().length < 8 || reason.trim().length > 500) {
+          setStatus(t("বাতিলের কারণ ৮–৫০০ অক্ষরের মধ্যে হতে হবে।"));
+          return;
+        }
+        const { error } = await supabase.rpc("void_dues_payment", {
+          p_dues_payment_id: existing.id,
+          p_reason: reason.trim(),
         });
         if (error) throw error;
-        setStatus(t("চাঁদা রেকর্ড হয়েছে — আয়ের হিসাবেও যুক্ত হয়েছে।"));
+        setStatus(t("চাঁদা বাতিল হয়েছে; লেজারে বিপরীত এন্ট্রি সংরক্ষিত হয়েছে।"));
+      } else {
+        const amount = monthlyRates[month] ?? defaultAmount;
+        if (amount <= 0) {
+          setStatus(t("মাসিক চাঁদার হার শূন্যের বেশি হতে হবে।"));
+          return;
+        }
+        const { error } = await supabase.rpc("record_dues_payment", {
+          p_member_id: selectedId,
+          p_year: year,
+          p_month: month,
+          p_amount: amount,
+          p_paid_on: new Date().toISOString().slice(0, 10),
+          p_method: "cash",
+          p_note: null,
+        });
+        if (error) throw error;
+        setStatus(t("চাঁদা রেকর্ড হয়েছে — আয়ের হিসাবে একবার যুক্ত হয়েছে।"));
       }
       await load();
     } catch (e: any) {
       setStatus(e?.message ?? t("কাজটি করা যায়নি।"));
     } finally {
       setBusyMonth(null);
+    }
+  };
+
+  const saveRate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!isAdminRole(role) || savingRate) return;
+    const amount = Number(rateInput);
+    if (!Number.isFinite(amount) || amount < 0 || amount > 100000 || !/^\d{4}-\d{2}$/.test(effectiveMonth)) {
+      setStatus(t("চাঁদার হার বা কার্যকর মাস সঠিক নয়।"));
+      return;
+    }
+    setSavingRate(true);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_monthly_dues_amount", {
+      p_amount: amount,
+      p_effective_from: `${effectiveMonth}-01`,
+    });
+    setSavingRate(false);
+    if (error) setStatus(error.message);
+    else {
+      setStatus(t("চাঁদার হার কার্যকর মাসসহ সংরক্ষিত হয়েছে।"));
+      await load();
     }
   };
 
@@ -238,19 +313,48 @@ export default function DuesPage() {
           </p>
         </div>
         {finance && (
-          <label className="flex items-center gap-2 text-sm font-medium text-ink/70">
-            {t("ডিফল্ট চাঁদা")}
-            <input
-              type="number"
-              min={0}
-              value={defaultAmount}
-              onChange={(e) => setDefaultAmount(Number(e.target.value))}
-              className="input !w-24 !py-1.5"
-            />
-            ৳
-          </label>
+          <span className="rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+            {t("বর্তমান মাসিক হার")}: ৳{num(defaultAmount, lang)}
+          </span>
         )}
       </div>
+
+      {finance && isAdminRole(role) && (
+        <form onSubmit={saveRate} className="card flex flex-wrap items-end gap-3 p-4">
+          <div>
+            <label className="label">{t("নতুন মাসিক হার")}</label>
+            <input
+              className="input !w-36"
+              type="number"
+              min={0}
+              max={100000}
+              step="0.01"
+              value={rateInput}
+              onChange={(event) => setRateInput(event.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label">{t("কার্যকর মাস")}</label>
+            <input
+              className="input !w-44"
+              type="month"
+              min={`${thisYear}-${String(thisMonth).padStart(2, "0")}`}
+              value={effectiveMonth}
+              onChange={(event) => setEffectiveMonth(event.target.value)}
+            />
+          </div>
+          <button type="submit" className="btn-primary" disabled={savingRate}>
+            {savingRate ? t("সংরক্ষণ হচ্ছে…") : t("হার সংরক্ষণ")}
+          </button>
+          <p className="w-full text-xs text-ink/50">{t("আগের মাসের হার পরিবর্তন করা যাবে না; নথিভুক্ত নয় এমন পুরোনো হারের বকেয়া আনুমানিক দেখানো হবে।")}</p>
+        </form>
+      )}
+
+      {status && (
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300" role="status">
+          {status}
+        </p>
+      )}
 
       {/* ===== সদস্য: নিজের সামারি + ক্যালেন্ডার ===== */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -378,11 +482,6 @@ export default function DuesPage() {
                   onToggleMonth={toggleMonth}
                   busyMonth={busyMonth}
                 />
-                {status && (
-                  <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-                    {status}
-                  </p>
-                )}
               </div>
             ) : (
               <div className="card flex h-full min-h-[16rem] flex-col items-center justify-center p-10 text-center">
@@ -432,10 +531,15 @@ export default function DuesPage() {
                   <p className="text-[11px] text-ink/50">
                     {num(r.dueCount, lang)} {t("মাসের বকেয়া")}
                   </p>
+                  {r.unknownRateCount > 0 && (
+                    <p className="text-[10px] font-medium text-amber-700">
+                      {num(r.unknownRateCount, lang)} {t("মাসের পুরোনো হার অজানা — আনুমানিক")}
+                    </p>
+                  )}
                 </div>
                 <button
                   type="button"
-                  onClick={() => copyReminder(r.member.full_name ?? t("সদস্য"), r.dueCount, r.dueAmount)}
+                  onClick={() => copyReminder(r.member.full_name ?? t("সদস্য"), r.dueCount, r.dueAmount, r.unknownRateCount > 0)}
                   className="btn-ghost !px-3 !py-1.5 text-xs"
                 >
                   <Copy className="h-3.5 w-3.5" />
@@ -451,7 +555,7 @@ export default function DuesPage() {
           </div>
 
           <p className="text-xs text-ink/50">
-            {t("রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। প্রতি মাসের চাঁদা ৳")} {num(defaultAmount, lang)}।
+            {t("রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। পুরোনো হার অনুপস্থিত থাকলে বকেয়ার অঙ্ক বর্তমান হার ধরে আনুমানিক দেখানো হয়।")}
           </p>
         </section>
       )}

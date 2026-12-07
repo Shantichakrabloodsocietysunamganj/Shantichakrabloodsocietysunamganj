@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isAdminRole } from "@/lib/roles";
 import { useToast } from "@/components/Toast";
 import { useTr } from "@/lib/useLang";
 
@@ -22,7 +23,7 @@ export default function AdminBroadcastPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin") { setReady(true); return; }
+    if (!isAdminRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
     const { data: r } = await supabase.from("notifications").select("title, body, created_at").order("created_at", { ascending: false }).limit(8);
     setRecent(r ?? []);

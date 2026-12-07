@@ -12,6 +12,7 @@ import { bnDate, fmtDate, num } from "@/lib/format";
 import type { Donor, BloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
 import type { Lang } from "@/lib/i18n";
+import { isValidBdPhone, toBdE164 } from "@/lib/phone";
 
 // রক্তদানের সংখ্যা অনুযায়ী ব্যাজ
 function badgeOf(count: number, lang: Lang = "bn"): { icon: string; name: string; next: string | null } | null {
@@ -37,12 +38,17 @@ export default function DashboardPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const [{ data: p }, { data: d }, { data: r }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).single(),
-      supabase.from("donors").select("*").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("id, full_name, avatar_url, role, is_verified, created_at, updated_at, org_id, member_no, blood_group, address, upazila, joined_at, is_active").eq("id", user.id).single(),
+      supabase.from("donors").select("id, user_id, full_name, blood_group, gender, age, district, upazila, union_name, area, photo_url, last_donation_date, is_available, is_verified, notes, approved, public_visible, deleted_at, created_at").eq("user_id", user.id).is("deleted_at", null).maybeSingle(),
       supabase.from("blood_requests").select("*").eq("requested_by", user.id).order("created_at", { ascending: false }),
     ]);
     setProfile(p);
-    setDonor(d as Donor | null);
+    let ownDonor: Donor | null = null;
+    if (d) {
+      const { data: phone } = await supabase.rpc("get_donor_phone", { p_donor_id: d.id });
+      ownDonor = { ...d, phone: typeof phone === "string" ? phone : "" } as Donor;
+    }
+    setDonor(ownDonor);
     setRequests((r as BloodRequest[]) ?? []);
     let myDons: any[] = [];
     if (d) {
@@ -234,24 +240,116 @@ function DonorProfile({ donor, donations, onChanged }: { donor: Donor; donations
   const [saving, setSaving] = useState(false);
   const [available, setAvailable] = useState(donor.is_available);
   const [form, setForm] = useState({
-    upazila: donor.upazila, area: donor.area ?? "", phone: donor.phone, last_donation_date: donor.last_donation_date ?? "",
+    upazila: donor.upazila, area: donor.area ?? "", last_donation_date: donor.last_donation_date ?? "",
   });
+  const [phoneInput, setPhoneInput] = useState(donor.phone ?? "");
+  const [phoneOtp, setPhoneOtp] = useState("");
+  const [pendingPhone, setPendingPhone] = useState<string | null>(null);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneBusy, setPhoneBusy] = useState(false);
+  const [phoneStatus, setPhoneStatus] = useState<string | null>(null);
+  const [publicVisible, setPublicVisible] = useState(Boolean(donor.public_visible));
+  const [consentBusy, setConsentBusy] = useState(false);
+  const [consentStatus, setConsentStatus] = useState<string | null>(null);
+  const [profileStatus, setProfileStatus] = useState<string | null>(null);
 
   const toggleAvailable = async () => {
     const next = !available;
     setAvailable(next);
-    await supabase.from("donors").update({ is_available: next }).eq("id", donor.id);
-    onChanged();
+    const { error } = await supabase.from("donors").update({ is_available: next }).eq("id", donor.id);
+    if (error) setAvailable(!next);
+    else onChanged();
   };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    await supabase.from("donors").update({
-      upazila: form.upazila, area: form.area, phone: form.phone,
+    setProfileStatus(null);
+    const { error } = await supabase.from("donors").update({
+      upazila: form.upazila,
+      area: form.area,
       last_donation_date: form.last_donation_date || null,
     }).eq("id", donor.id);
     setSaving(false);
+    setProfileStatus(error ? tx("প্রোফাইল সংরক্ষণ করা যায়নি।") : tx("প্রোফাইল সংরক্ষিত হয়েছে।"));
+    if (!error) onChanged();
+  };
+
+  const requestPhoneOtp = async () => {
+    if (phoneBusy) return;
+    const phoneE164 = toBdE164(phoneInput);
+    if (!phoneE164 || !isValidBdPhone(phoneInput)) {
+      setPhoneStatus(tx("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"));
+      return;
+    }
+    if (phoneE164 === toBdE164(donor.phone)) {
+      setPhoneStatus(tx("এটি আপনার বর্তমান নম্বর।"));
+      return;
+    }
+    setPhoneBusy(true);
+    setPhoneStatus(null);
+    const { error } = await supabase.auth.updateUser({ phone: phoneE164 });
+    setPhoneBusy(false);
+    if (error) {
+      setPhoneStatus(tx("যাচাইকরণ কোড পাঠানো যায়নি। পরে আবার চেষ্টা করুন।"));
+      return;
+    }
+    setPendingPhone(phoneE164);
+    setPhoneVerified(false);
+    setPhoneOtp("");
+    setPhoneStatus(tx("নতুন নম্বরে পাঠানো OTP কোডটি লিখুন।"));
+  };
+
+  const saveVerifiedPhone = async () => {
+    if (!pendingPhone || phoneBusy) return;
+    setPhoneBusy(true);
+    const { error } = await supabase.rpc("update_my_profile_phone", { p_phone: pendingPhone });
+    setPhoneBusy(false);
+    if (error) {
+      setPhoneStatus(tx("নম্বর যাচাই হয়েছে, কিন্তু প্রোফাইলে সংরক্ষণ হয়নি। আবার সংরক্ষণ চেষ্টা করুন।"));
+      return;
+    }
+    setPhoneInput(pendingPhone);
+    setPendingPhone(null);
+    setPhoneVerified(false);
+    setPhoneOtp("");
+    setPhoneStatus(tx("যাচাইকৃত ফোন নম্বর সংরক্ষিত হয়েছে।"));
+    onChanged();
+  };
+
+  const verifyPhoneOtp = async () => {
+    if (!pendingPhone || !phoneOtp.trim() || phoneBusy) return;
+    setPhoneBusy(true);
+    setPhoneStatus(null);
+    const { error } = await supabase.auth.verifyOtp({
+      phone: pendingPhone,
+      token: phoneOtp.trim(),
+      type: "phone_change",
+    });
+    setPhoneBusy(false);
+    if (error) {
+      setPhoneStatus(tx("OTP কোডটি সঠিক নয় বা মেয়াদ শেষ হয়েছে।"));
+      return;
+    }
+    setPhoneVerified(true);
+    await saveVerifiedPhone();
+  };
+
+  const changePublicConsent = async (next: boolean) => {
+    if (consentBusy) return;
+    setConsentBusy(true);
+    setConsentStatus(null);
+    const { error } = await supabase.rpc("set_donor_public_consent", {
+      p_donor_id: donor.id,
+      p_public_visible: next,
+    });
+    setConsentBusy(false);
+    if (error) {
+      setConsentStatus(tx("প্রকাশ্য তালিকার সম্মতি পরিবর্তন করা যায়নি।"));
+      return;
+    }
+    setPublicVisible(next);
+    setConsentStatus(next ? tx("আপনার নাম প্রকাশ্য তালিকায় দেখানোর সম্মতি সংরক্ষিত হয়েছে।") : tx("আপনার নাম প্রকাশ্য তালিকা থেকে সরানো হয়েছে।"));
     onChanged();
   };
 
@@ -274,10 +372,6 @@ function DonorProfile({ donor, donations, onChanged }: { donor: Donor; donations
         <h2 className="mb-4 font-semibold text-ink">{tx("প্রোফাইল সম্পাদনা")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label">{tx("ফোন")}</label>
-            <input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          </div>
-          <div>
             <label className="label">{tx("উপজেলা (")}{donor.district})</label>
             <select className="input" value={form.upazila} onChange={(e) => setForm({ ...form, upazila: e.target.value })}>
               {upazilasOf(donor.district).map((u) => <option key={u} value={u}>{tx(u)}</option>)}
@@ -292,8 +386,69 @@ function DonorProfile({ donor, donations, onChanged }: { donor: Donor; donations
             <input type="date" className="input" value={form.last_donation_date} onChange={(e) => setForm({ ...form, last_donation_date: e.target.value })} />
           </div>
         </div>
+        <label className="mt-5 flex items-start gap-3 rounded-xl border border-zinc-200 p-3 text-sm text-ink/70 dark:border-white/10">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4"
+            checked={publicVisible}
+            disabled={consentBusy}
+            onChange={(e) => changePublicConsent(e.target.checked)}
+          />
+          <span>{tx("সম্মতিসাপেক্ষে প্রকাশ্য তালিকায় শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা দেখান। ফোন নম্বর বা অন্য তথ্য প্রকাশ করা হবে না।")}</span>
+        </label>
+        {consentStatus && <p className="mt-2 text-xs text-ink/60" role="status">{consentStatus}</p>}
         <button disabled={saving} className="btn-primary mt-5">{saving ? tx("সংরক্ষণ হচ্ছে…") : tx("সংরক্ষণ করুন")}</button>
+        {profileStatus && <p className="mt-3 text-sm text-ink/60" role="status">{profileStatus}</p>}
       </form>
+
+      <section className="card space-y-4 p-6">
+        <div>
+          <h2 className="font-semibold text-ink">{tx("যাচাইকৃত ফোন নম্বর")}</h2>
+          <p className="mt-1 text-sm text-ink/60">{tx("ফোন পরিবর্তনের আগে নতুন নম্বরে OTP যাচাই করতে হবে।")}</p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            className="input"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phoneInput}
+            disabled={phoneBusy || Boolean(pendingPhone)}
+            onChange={(e) => setPhoneInput(e.target.value)}
+            aria-label={tx("ফোন নম্বর")}
+          />
+          <button type="button" className="btn-outline shrink-0" disabled={phoneBusy || Boolean(pendingPhone)} onClick={requestPhoneOtp}>
+            {phoneBusy ? tx("অপেক্ষা করুন…") : tx("OTP পাঠান")}
+          </button>
+        </div>
+        {pendingPhone && (
+          <div className="space-y-3 rounded-xl bg-canvas p-4">
+            <p className="text-sm text-ink/70">{tx("OTP পাঠানো হয়েছে")}: {pendingPhone}</p>
+            {!phoneVerified && (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  className="input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={phoneOtp}
+                  onChange={(e) => setPhoneOtp(e.target.value)}
+                  placeholder={tx("OTP কোড")}
+                />
+                <button type="button" className="btn-primary shrink-0" disabled={phoneBusy || !phoneOtp.trim()} onClick={verifyPhoneOtp}>
+                  {phoneBusy ? tx("যাচাই হচ্ছে…") : tx("OTP যাচাই করুন")}
+                </button>
+              </div>
+            )}
+            {phoneVerified && (
+              <button type="button" className="btn-primary" disabled={phoneBusy} onClick={saveVerifiedPhone}>
+                {phoneBusy ? tx("সংরক্ষণ হচ্ছে…") : tx("যাচাইকৃত নম্বর সংরক্ষণ")}
+              </button>
+            )}
+          </div>
+        )}
+        {phoneStatus && <p className="text-sm text-ink/60" role="status">{phoneStatus}</p>}
+      </section>
     </div>
   );
 }

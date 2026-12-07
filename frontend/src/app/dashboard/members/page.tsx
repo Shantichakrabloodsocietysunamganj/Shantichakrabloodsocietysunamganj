@@ -21,7 +21,10 @@ type MemberRow = {
   role: string | null;
   blood_group: string | null;
   is_active: boolean;
+  org_id: string | null;
 };
+
+type OrganizationOption = { id: string; name: string; slug: string };
 
 const ASSIGNABLE_ROLES: Role[] = [
   "member",
@@ -41,6 +44,9 @@ export default function MembersPage() {
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
   const [members, setMembers] = useState<MemberRow[]>([]);
+  const [organizations, setOrganizations] = useState<OrganizationOption[]>([]);
+  const [partnerAssignment, setPartnerAssignment] = useState<MemberRow | null>(null);
+  const [selectedOrgId, setSelectedOrgId] = useState("");
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -64,11 +70,20 @@ export default function MembersPage() {
       setLoading(false);
       return;
     }
-    const { data } = await supabase
-      .from("profiles")
-      .select("id, full_name, member_no, role, blood_group, is_active")
-      .order("full_name", { ascending: true });
+    const [{ data }, { data: orgs }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, full_name, member_no, role, blood_group, is_active, org_id")
+        .order("full_name", { ascending: true }),
+      supabase
+        .from("organizations")
+        .select("id, name, slug")
+        .eq("type", "partner")
+        .eq("status", "active")
+        .order("name", { ascending: true }),
+    ]);
     setMembers((data ?? []) as MemberRow[]);
+    setOrganizations((orgs ?? []) as OrganizationOption[]);
     setLoading(false);
   }, [supabase, router]);
 
@@ -88,6 +103,11 @@ export default function MembersPage() {
 
   const changeRole = async (m: MemberRow, newRole: string) => {
     if (!m.id || busyId) return;
+    if (newRole === "partner_org") {
+      setPartnerAssignment(m);
+      setSelectedOrgId(m.org_id ?? organizations[0]?.id ?? "");
+      return;
+    }
     setBusyId(m.id);
     setStatus(null);
     const { error } = await supabase.rpc("set_member_role", {
@@ -98,6 +118,24 @@ export default function MembersPage() {
     if (error) setStatus(`❌ ${error.message}`);
     else {
       setStatus(`✅ ${t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
+      await load();
+    }
+  };
+
+  const assignPartnerRole = async () => {
+    if (!partnerAssignment || !selectedOrgId || busyId) return;
+    setBusyId(partnerAssignment.id);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_member_role_scoped", {
+      p_target: partnerAssignment.id,
+      p_new_role: "partner_org",
+      p_org_id: selectedOrgId,
+    });
+    setBusyId(null);
+    if (error) setStatus(`❌ ${error.message}`);
+    else {
+      setStatus(`✅ ${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`);
+      setPartnerAssignment(null);
       await load();
     }
   };
@@ -218,6 +256,44 @@ export default function MembersPage() {
           <p className="p-10 text-center text-sm text-ink/50">{t("কেউ পাওয়া যায়নি")}</p>
         )}
       </div>
+
+      {partnerAssignment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation">
+          <section
+            className="card w-full max-w-md space-y-4 p-5 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="partner-role-title"
+          >
+            <div>
+              <h2 id="partner-role-title" className="font-display text-lg font-bold text-ink">
+                {t("সহযোগী সংগঠন প্রতিনিধি নির্ধারণ")}
+              </h2>
+              <p className="mt-1 text-sm text-ink/60">{partnerAssignment.full_name}</p>
+            </div>
+            <label className="block">
+              <span className="label">{t("সক্রিয় সহযোগী সংগঠন")}</span>
+              <select className="input" value={selectedOrgId} onChange={(event) => setSelectedOrgId(event.target.value)}>
+                <option value="">{t("সংগঠন বেছে নিন")}</option>
+                {organizations.map((organization) => (
+                  <option key={organization.id} value={organization.id}>{organization.name}</option>
+                ))}
+              </select>
+            </label>
+            {organizations.length === 0 && (
+              <p className="text-sm text-amber-700">{t("আগে অন্তত একটি সক্রিয় সহযোগী সংগঠন তৈরি করুন।")}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-outline" onClick={() => setPartnerAssignment(null)} disabled={busyId === partnerAssignment.id}>
+                {t("বাতিল")}
+              </button>
+              <button type="button" className="btn-primary" onClick={assignPartnerRole} disabled={!selectedOrgId || busyId === partnerAssignment.id}>
+                {busyId === partnerAssignment.id ? t("সংরক্ষণ হচ্ছে…") : t("প্রতিনিধি নির্ধারণ")}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <p className="flex items-start gap-2 text-xs text-ink/50">
         <UserCog className="mt-0.5 h-3.5 w-3.5 shrink-0" />

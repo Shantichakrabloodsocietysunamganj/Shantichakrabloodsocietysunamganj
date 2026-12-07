@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Check, Pencil, Plus, Search, Trash2, X, Droplet } from "lucide-react";
+import { Building2, Check, Eye, EyeOff, Pencil, Plus, Search, Trash2, X, Droplet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isPartnerRole, isStaffRole } from "@/lib/roles";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { isValidBdPhone, normalizeBdPhone } from "@/lib/phone";
 
 // =============================================================
 //  ডোনার ব্যবস্থাপনা — মডারেটর/পদাধিকারী: সব ডোনার
@@ -18,7 +19,6 @@ import { useTr } from "@/lib/useLang";
 type DonorRow = {
   id: string;
   full_name: string;
-  phone: string;
   blood_group: string;
   gender: string | null;
   age: number | null;
@@ -65,7 +65,7 @@ const EMPTY_FORM: DonorForm = {
   notes: "",
 };
 
-const FIELDS = "id, full_name, phone, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, notes, org_id, created_at";
+const FIELDS = "id, full_name, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, notes, org_id, created_at";
 
 export default function DonorsManagePage() {
   const { lang, t } = useTr();
@@ -78,6 +78,8 @@ export default function DonorsManagePage() {
   const [role, setRole] = useState<string>("");
   const [myOrgId, setMyOrgId] = useState<string | null>(null);
   const [donors, setDonors] = useState<DonorRow[]>([]);
+  const [revealedPhones, setRevealedPhones] = useState<Record<string, string>>({});
+  const [phoneBusyId, setPhoneBusyId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [bgFilter, setBgFilter] = useState("");
   const [form, setForm] = useState<DonorForm>(EMPTY_FORM);
@@ -95,6 +97,7 @@ export default function DonorsManagePage() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    setRevealedPhones({});
     if (!user) {
       router.push("/login");
       return;
@@ -147,16 +150,36 @@ export default function DonorsManagePage() {
         (!bgFilter || d.blood_group === bgFilter) &&
         (!q ||
           d.full_name.toLowerCase().includes(q) ||
-          d.phone.includes(q) ||
+          (revealedPhones[d.id] ?? "").includes(q) ||
           d.upazila.toLowerCase().includes(q)),
     );
-  }, [donors, search, bgFilter]);
+  }, [donors, search, bgFilter, revealedPhones]);
+
+  const revealPhone = async (donorId: string) => {
+    if (phoneBusyId) return;
+    if (revealedPhones[donorId]) {
+      setRevealedPhones((current) => {
+        const next = { ...current };
+        delete next[donorId];
+        return next;
+      });
+      return;
+    }
+    setPhoneBusyId(donorId);
+    const { data, error } = await supabase.rpc("get_donor_phone", { p_donor_id: donorId });
+    setPhoneBusyId(null);
+    if (error || typeof data !== "string") {
+      setStatus(error?.code === "42900" ? t("ফোন নম্বর দেখার সীমা অতিক্রম হয়েছে।") : t("এই নম্বর দেখার অনুমতি নেই।"));
+      return;
+    }
+    setRevealedPhones((current) => ({ ...current, [donorId]: data }));
+  };
 
   const startEdit = (d: DonorRow) => {
     setForm({
       id: d.id,
       full_name: d.full_name,
-      phone: d.phone,
+      phone: revealedPhones[d.id] ?? "",
       blood_group: d.blood_group,
       gender: d.gender ?? "",
       age: d.age != null ? String(d.age) : "",
@@ -175,15 +198,23 @@ export default function DonorsManagePage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId || saving) return;
-    if (!form.full_name.trim() || !form.phone.trim() || !form.blood_group || !form.upazila) {
-      setStatus(t("নাম, ফোন, রক্তের গ্রুপ ও উপজেলা দিতে হবে।"));
+    if (!form.full_name.trim() || !form.blood_group || !form.upazila || (!form.id && !form.phone.trim())) {
+      setStatus(t("নাম, রক্তের গ্রুপ ও উপজেলা দিন; নতুন ডোনারের জন্য ফোন নম্বরও প্রয়োজন।"));
       return;
     }
+    const normalizedPhone = form.phone.trim() ? normalizeBdPhone(form.phone) : null;
+    if (form.phone.trim() && (!isValidBdPhone(form.phone) || !normalizedPhone)) {
+      setStatus(t("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"));
+      return;
+    }
+    const phoneChanged = Boolean(
+      form.id && normalizedPhone &&
+      normalizedPhone !== normalizeBdPhone(revealedPhones[form.id] ?? ""),
+    );
     setSaving(true);
     setStatus(null);
     const payload = {
       full_name: form.full_name.trim(),
-      phone: form.phone.trim(),
       blood_group: form.blood_group,
       gender: form.gender || null,
       age: form.age ? Number(form.age) : null,
@@ -192,23 +223,65 @@ export default function DonorsManagePage() {
       area: form.area.trim() || null,
       last_donation_date: form.last_donation_date || null,
       is_available: form.is_available,
-      is_verified: form.is_verified,
       notes: form.notes.trim() || null,
     };
-    const result = form.id
-      ? await supabase.from("donors").update(payload).eq("id", form.id)
-      : await supabase.from("donors").insert({
-          ...payload,
-          ...(partner && myOrgId ? { org_id: myOrgId } : {}),
+
+    if (form.id) {
+      const { error: updateError } = await supabase
+        .from("donors")
+        .update({ ...payload, ...(staff ? { is_verified: form.is_verified } : {}) })
+        .eq("id", form.id);
+      if (updateError) {
+        setSaving(false);
+        setStatus(`❌ ${updateError.message}`);
+        return;
+      }
+      if (phoneChanged && normalizedPhone) {
+        const { error: phoneError } = await supabase.rpc("update_donor_phone", {
+          p_donor_id: form.id,
+          p_phone: normalizedPhone,
         });
-    setSaving(false);
-    if (result.error) setStatus(`❌ ${result.error.message}`);
-    else {
-      setStatus(form.id ? t("✅ ডোনার তথ্য আপডেট হয়েছে।") : t("✅ নতুন ডোনার যুক্ত হয়েছে।"));
-      setForm(EMPTY_FORM);
-      setShowForm(false);
-      await load();
+        if (phoneError) {
+          setSaving(false);
+          setStatus(`❌ ${t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${phoneError.message}`);
+          await load();
+          return;
+        }
+      }
+    } else {
+      const { data: created, error: insertError } = await supabase
+        .from("donors")
+        .insert({
+          ...payload,
+          phone: normalizedPhone,
+          ...(partner && myOrgId ? { org_id: myOrgId } : {}),
+        })
+        .select("id")
+        .single();
+      if (insertError) {
+        setSaving(false);
+        setStatus(`❌ ${insertError.message}`);
+        return;
+      }
+      if (staff && form.is_verified && created?.id) {
+        const { error: verifyError } = await supabase
+          .from("donors")
+          .update({ is_verified: true })
+          .eq("id", created.id);
+        if (verifyError) {
+          setSaving(false);
+          setStatus(`❌ ${t("ডোনার যোগ হয়েছে, কিন্তু যাচাইয়ের অবস্থা বদলানো যায়নি।")}`);
+          await load();
+          return;
+        }
+      }
     }
+
+    setSaving(false);
+    setStatus(form.id ? t("✅ ডোনার তথ্য আপডেট হয়েছে।") : t("✅ নতুন ডোনার যুক্ত হয়েছে।"));
+    setForm(EMPTY_FORM);
+    setShowForm(false);
+    await load();
   };
 
   const toggleAvailable = async (d: DonorRow) => {
@@ -234,10 +307,11 @@ export default function DonorsManagePage() {
     e.preventDefault();
     if (!org || orgSaving) return;
     setOrgSaving(true);
-    const { error } = await supabase
-      .from("organizations")
-      .update({ name: orgDraft.name.trim(), logo_url: orgDraft.logo_url.trim() || null })
-      .eq("id", org.id);
+    const { error } = await supabase.rpc("update_organization_profile", {
+      p_org_id: org.id,
+      p_name: orgDraft.name.trim(),
+      p_logo_url: orgDraft.logo_url.trim() || null,
+    });
     setOrgSaving(false);
     if (error) setStatus(`❌ ${error.message}`);
     else {
@@ -343,14 +417,17 @@ export default function DonorsManagePage() {
               />
             </div>
             <div>
-              <label className="label">{t("মোবাইল নম্বর")} *</label>
+              <label className="label">{t("মোবাইল নম্বর")}{form.id ? "" : " *"}</label>
               <input
                 className="input !py-2"
+                type="tel"
+                inputMode="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="01XXXXXXXXX"
-                required
+                placeholder={form.id ? t("বদলাবেন না হলে ফাঁকা রাখুন") : "01XXXXXXXXX"}
+                required={!form.id}
               />
+              {form.id && <p className="mt-1 text-[11px] text-ink/50">{t("ফাঁকা রাখলে বর্তমান নম্বর অপরিবর্তিত থাকবে।")}</p>}
             </div>
             <div>
               <label className="label">{t("রক্তের গ্রুপ")} *</label>
@@ -527,13 +604,21 @@ export default function DonorsManagePage() {
                 )}
               </p>
               <p className="text-[11px] text-ink/50">
-                {d.phone} · {d.upazila}
+                {revealedPhones[d.id] ? `${revealedPhones[d.id]} · ` : `${t("ফোন গোপন")} · `}{d.upazila}
                 {d.area ? ` · ${d.area}` : ""}
                 {d.gender ? ` · ${d.gender}` : ""}
                 {d.age ? ` · ${num(d.age, lang)}` : ""}
               </p>
             </div>
             <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => revealPhone(d.id)}
+                disabled={phoneBusyId !== null && phoneBusyId !== d.id}
+                className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-[11px] font-semibold text-ink/60 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-white/10"
+                title={revealedPhones[d.id] ? t("নম্বর লুকান") : t("নম্বর দেখুন (অডিট হবে)")}
+              >
+                {phoneBusyId === d.id ? t("লোড হচ্ছে…") : revealedPhones[d.id] ? <><EyeOff className="h-3.5 w-3.5" />{t("লুকান")}</> : <><Eye className="h-3.5 w-3.5" />{t("ফোন")}</>}
+              </button>
               <button
                 onClick={() => toggleAvailable(d)}
                 className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
