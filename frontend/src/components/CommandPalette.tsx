@@ -9,9 +9,7 @@ import { useTr } from "@/lib/useLang";
 
 export { openCommandPalette, OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 
-type Row =
-  | { kind: "service"; item: ServiceItem }
-  | { kind: "group"; group: string; href: string };
+type Row = { kind: "service"; item: ServiceItem } | { kind: "group"; group: string; href: string };
 
 export default function CommandPalette() {
   const { t: tx, lang, en } = useTr();
@@ -62,14 +60,22 @@ export default function CommandPalette() {
   }, [open]);
 
   const rows: Row[] = useMemo(() => {
-    const services = (q.trim() ? searchServices(q) : searchServices("")).slice(0, 10).map((item) => ({
-      kind: "service" as const,
-      item,
-    }));
+    const services = (q.trim() ? searchServices(q) : searchServices(""))
+      .slice(0, 10)
+      .map((item) => ({
+        kind: "service" as const,
+        item,
+      }));
     const needle = q.trim().toUpperCase();
-    const groups = BLOOD_GROUPS.filter((g) => !needle || g.includes(needle) || needle.includes(g.replace("+", "").replace("-", "")))
+    const groups = BLOOD_GROUPS.filter(
+      (g) => !needle || g.includes(needle) || needle.includes(g.replace("+", "").replace("-", "")),
+    )
       .slice(0, 4)
-      .map((group) => ({ kind: "group" as const, group, href: `/donors?group=${encodeURIComponent(group)}` }));
+      .map((group) => ({
+        kind: "group" as const,
+        group,
+        href: `/donors?group=${encodeURIComponent(group)}`,
+      }));
     return [...services, ...groups];
   }, [q]);
 
@@ -104,24 +110,36 @@ export default function CommandPalette() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label={tx("কমান্ড প্যালেট")}>
-      <button type="button" className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" aria-label={tx("প্যালেট বন্ধ করুন")} onClick={close} />
-      <div className="relative w-full max-w-xl origin-top animate-panel-in overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 dark:bg-slate-900">
-        <div className="flex items-center gap-2 border-b border-zinc-100 px-4">
-          <span className="text-ink/40">⌘</span>
+    <div
+      className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={tx("কমান্ড প্যালেট")}
+    >
+      <button
+        type="button"
+        className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+        aria-label={tx("প্যালেট বন্ধ করুন")}
+        onClick={close}
+      />
+      <div className="relative w-full max-w-xl origin-top animate-panel-in overflow-hidden rounded-2xl bg-surface shadow-2xl ring-1 ring-black/10">
+        <div className="flex items-center gap-2 border-b border-line px-4">
+          <span className="text-ink-3">⌘</span>
           <input
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={tx("সেবা বা পেজ খুঁজুন")}
-            className="h-14 w-full bg-transparent text-base text-ink outline-none placeholder:text-ink/35"
+            className="h-14 w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
           />
-          <kbd className="hidden rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-ink/50 sm:inline">Esc</kbd>
+          <kbd className="hidden rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-ink-3 sm:inline">
+            Esc
+          </kbd>
         </div>
         <div ref={listRef} className="max-h-[22rem] overflow-y-auto p-2">
           {rows.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-ink/50">{tx("কোনো ফলাফল নেই")}</p>
+            <p className="px-3 py-8 text-center text-sm text-ink-3">{tx("কোনো ফলাফল নেই")}</p>
           ) : (
             <ul>
               {rows.map((row, i) => (
@@ -132,10 +150,12 @@ export default function CommandPalette() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(row)}
                     className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left ${
-                      i === active ? "bg-brand-50 text-brand-800" : "text-ink"
+                      i === active ? "bg-tint text-brand-800" : "text-ink"
                     }`}
                   >
-                    <span className="mt-0.5 text-lg">{row.kind === "service" ? row.item.icon : "🩸"}</span>
+                    <span className="mt-0.5 text-lg">
+                      {row.kind === "service" ? row.item.icon : "🩸"}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold">
                         {row.kind === "service"
@@ -144,7 +164,7 @@ export default function CommandPalette() {
                             ? `${row.group} donors`
                             : `${row.group} দাতা`}
                       </span>
-                      <span className="block truncate text-xs text-ink/50">
+                      <span className="block truncate text-xs text-ink-3">
                         {row.kind === "service"
                           ? serviceDesc(row.item, lang)
                           : en
@@ -158,7 +178,7 @@ export default function CommandPalette() {
             </ul>
           )}
         </div>
-        <p className="border-t border-zinc-100 px-4 py-2 text-[11px] text-ink/40">
+        <p className="border-t border-line px-4 py-2 text-[11px] text-ink-3">
           {tx("নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc")}
         </p>
       </div>

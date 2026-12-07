@@ -17,22 +17,42 @@ export default function AdminTestimonialsPage() {
   const [form, setForm] = useState({ name: "", role: "", message: "", rating: 5 });
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/login"); return; }
-    const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (!isStaffRole(prof?.role)) { setReady(true); return; }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (!isStaffRole(prof?.role)) {
+      setReady(true);
+      return;
+    }
     setAuthed(true);
-    const { data } = await supabase.from("testimonials").select("*").order("created_at", { ascending: false });
+    const { data } = await supabase
+      .from("testimonials")
+      .select("*")
+      .order("created_at", { ascending: false });
     setItems(data ?? []);
     setReady(true);
   }, [supabase, router]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.from("testimonials").insert({ ...form, approved: true });
-    if (!error) { setForm({ name: "", role: "", message: "", rating: 5 }); load(); }
+    if (!error) {
+      setForm({ name: "", role: "", message: "", rating: 5 });
+      load();
+    }
   }
 
   async function toggle(id: string, val: boolean) {
@@ -44,27 +64,66 @@ export default function AdminTestimonialsPage() {
     load();
   }
 
-  if (!ready) return <div className="container-page py-20 text-center text-ink/50">{tx("লোড হচ্ছে…")}</div>;
-  if (!authed) return <div className="container-page py-20 text-center"><p className="text-3xl">🛡️</p><p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p><Link href="/" className="btn-outline mt-4">{tx("হোমে ফিরুন")}</Link></div>;
+  if (!ready)
+    return <div className="container-page py-20 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!authed)
+    return (
+      <div className="container-page py-20 text-center">
+        <p className="text-3xl">🛡️</p>
+        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <Link href="/" className="btn-outline mt-4">
+          {tx("হোমে ফিরুন")}
+        </Link>
+      </div>
+    );
 
   return (
     <div className="container-page py-10">
       <header className="mb-8 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">💬 Testimonials</h1>
-        <Link href="/admin" className="btn-outline">{tx("← ড্যাশবোর্ড")}</Link>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          💬 Testimonials
+        </h1>
+        <Link href="/admin" className="btn-outline">
+          {tx("← ড্যাশবোর্ড")}
+        </Link>
       </header>
 
       <form onSubmit={add} className="card mb-6 p-5">
         <h2 className="mb-3 font-semibold text-ink">{tx("নতুন testimonial যোগ করুন")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input className="input" placeholder={tx("নাম")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input className="input" placeholder={tx("ভূমিকা (যেমন: রোগীর স্বজন)")} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
+          <input
+            className="input"
+            placeholder={tx("নাম")}
+            required
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+          <input
+            className="input"
+            placeholder={tx("ভূমিকা (যেমন: রোগীর স্বজন)")}
+            value={form.role}
+            onChange={(e) => setForm({ ...form, role: e.target.value })}
+          />
         </div>
-        <textarea className="input mt-3" placeholder={tx("মন্তব্য")} required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+        <textarea
+          className="input mt-3"
+          placeholder={tx("মন্তব্য")}
+          required
+          value={form.message}
+          onChange={(e) => setForm({ ...form, message: e.target.value })}
+        />
         <div className="mt-3 flex items-center gap-3">
-          <label className="text-sm text-ink/60">{tx("রেটিং:")}</label>
-          <select className="input !w-auto" value={form.rating} onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}>
-            {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}
+          <label className="text-sm text-ink-2">{tx("রেটিং:")}</label>
+          <select
+            className="input !w-auto"
+            value={form.rating}
+            onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}
+          >
+            {[5, 4, 3, 2, 1].map((n) => (
+              <option key={n} value={n}>
+                {n} ★
+              </option>
+            ))}
           </select>
           <button className="btn-primary">{tx("যোগ করুন")}</button>
         </div>
@@ -75,19 +134,32 @@ export default function AdminTestimonialsPage() {
           <div key={t.id} className="card p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-ink">{t.name} <span className="text-amber-500 text-xs">{"★".repeat(t.rating ?? 5)}</span></p>
-                <p className="text-sm text-ink/60">{t.message}</p>
+                <p className="font-semibold text-ink">
+                  {t.name}{" "}
+                  <span className="text-amber-500 text-xs">{"★".repeat(t.rating ?? 5)}</span>
+                </p>
+                <p className="text-sm text-ink-2">{t.message}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button onClick={() => toggle(t.id, !t.approved)} className={`btn-ghost !px-2 !py-1 text-xs ${t.approved ? "text-success-700" : "text-ink/40"}`}>
+                <button
+                  onClick={() => toggle(t.id, !t.approved)}
+                  className={`btn-ghost !px-2 !py-1 text-xs ${t.approved ? "text-success-700" : "text-ink-3"}`}
+                >
                   {t.approved ? tx("✓ প্রকাশিত") : tx("অপ্রকাশিত")}
                 </button>
-                <button onClick={() => remove(t.id)} className="btn-ghost !px-2 !py-1 text-xs text-blood-600">✕</button>
+                <button
+                  onClick={() => remove(t.id)}
+                  className="btn-ghost btn-sm text-xs text-blood-600"
+                >
+                  ✕
+                </button>
               </div>
             </div>
           </div>
         ))}
-        {items.length === 0 && <p className="text-center text-sm text-ink/50">{tx("কোনো testimonial নেই।")}</p>}
+        {items.length === 0 && (
+          <p className="text-center text-sm text-ink-3">{tx("কোনো testimonial নেই।")}</p>
+        )}
       </div>
     </div>
   );

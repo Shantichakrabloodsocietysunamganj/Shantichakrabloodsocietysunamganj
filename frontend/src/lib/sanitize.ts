@@ -47,6 +47,13 @@ export function toPublicRequest(req: BloodRequest): PublicBloodRequest {
 /** True if an object has none of the sensitive request keys. */
 export function hasNoSensitiveRequestFields(obj: unknown): boolean {
   if (!obj || typeof obj !== "object") return true;
-  const sensitive = ["contact_phone", "hemoglobin", "disease", "requested_by", "patient_age", "patient_gender"] as const;
+  const sensitive = [
+    "contact_phone",
+    "hemoglobin",
+    "disease",
+    "requested_by",
+    "patient_age",
+    "patient_gender",
+  ] as const;
   return sensitive.every((k) => !(k in obj));
 }

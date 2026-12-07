@@ -57,23 +57,45 @@ export default function RegisterPage() {
 
         <div>
           <label className="label">{tx("পুরো নাম")}</label>
-          <input required className="input" value={fullName}
-            onChange={(e) => setFullName(e.target.value)} placeholder={tx("আপনার নাম")} />
+          <input
+            required
+            className="input"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder={tx("আপনার নাম")}
+          />
         </div>
         <div>
           <label className="label">{tx("মোবাইল নম্বর")}</label>
-          <input required className="input" value={phone}
-            onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
+          <input
+            required
+            className="input"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="01XXXXXXXXX"
+          />
         </div>
         <div>
           <label className="label">{tx("ইমেইল")}</label>
-          <input type="email" required className="input" value={email}
-            onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          <input
+            type="email"
+            required
+            className="input"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
         </div>
         <div>
           <label className="label">{tx("পাসওয়ার্ড")}</label>
-          <input type="password" required className="input" value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder={tx("কমপক্ষে ৬ অক্ষর")} />
+          <input
+            type="password"
+            required
+            className="input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={tx("কমপক্ষে ৬ অক্ষর")}
+          />
         </div>
 
         <button disabled={loading} className="btn-primary w-full">
@@ -81,7 +103,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-ink/60">
+      <p className="mt-5 text-center text-sm text-ink-2">
         {tx("আগে থেকে অ্যাকাউন্ট আছে?")}{" "}
         <Link href="/login" className="font-semibold text-brand-600 hover:underline">
           {tx("লগইন করুন")}

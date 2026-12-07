@@ -9,9 +9,9 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
 // =============================================================
-//  সদস্য ব্যবস্থাপনা — রোল প্রদান/পরিবর্তন (শুধু প্রতিষ্ঠাতা/সভাপতি)
-//  সব পরিবর্তন set_member_role / set_member_status RPC হয়ে যায় —
-//  ডেটাবেসে অডিট লগ জমা পড়ে, সেলফ-এসকেলেশন সম্ভব নয়।
+// সদস্য ব্যবস্থাপনা — রোল প্রদান/পরিবর্তন (শুধু প্রতিষ্ঠাতা/সভাপতি)
+// সব পরিবর্তন set_member_role / set_member_status RPC হয়ে যায় —
+// ডেটাবেসে অডিট লগ জমা পড়ে, সেলফ-এসকেলেশন সম্ভব নয়।
 // =============================================================
 
 type MemberRow = {
@@ -134,7 +134,9 @@ export default function MembersPage() {
     setBusyId(null);
     if (error) setStatus(`❌ ${error.message}`);
     else {
-      setStatus(`✅ ${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`);
+      setStatus(
+        `✅ ${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
+      );
       setPartnerAssignment(null);
       await load();
     }
@@ -165,7 +167,7 @@ export default function MembersPage() {
       <div className="card p-10 text-center">
         <p className="text-3xl">🔒</p>
         <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
-        <p className="mt-1 text-sm text-ink/50">
+        <p className="mt-1 text-sm text-ink-3">
           {t("সদস্য ব্যবস্থাপনা শুধু প্রতিষ্ঠাতা ও সভাপতিরা করতে পারেন।")}
         </p>
       </div>
@@ -180,12 +182,12 @@ export default function MembersPage() {
             <Users className="h-6 w-6 text-brand-600" />
             {t("সদস্য ব্যবস্থাপনা")}
           </h1>
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-ink-2">
             {t("রোল দিন বা পরিবর্তন করুন — প্রতিটি পরিবর্তন অডিট লগে সংরক্ষিত হয়।")}
           </p>
         </div>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input
             className="input !w-64 !py-2 pl-9"
             placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
@@ -196,12 +198,10 @@ export default function MembersPage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-          {status}
-        </p>
+        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700">{status}</p>
       )}
 
-      <div className="card divide-y divide-zinc-100 overflow-hidden dark:divide-white/10">
+      <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
         {filtered.map((m) => (
           <div key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-bold text-white">
@@ -211,18 +211,18 @@ export default function MembersPage() {
               <p className="truncate text-sm font-semibold text-ink">
                 {m.full_name ?? t("সদস্য")}
                 {!m.is_active && (
-                  <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-ink/50 dark:bg-white/10">
+                  <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-3 dark:bg-surface">
                     {t("নিষ্ক্রিয়")}
                   </span>
                 )}
               </p>
-              <p className="text-[11px] text-ink/50">
+              <p className="text-[11px] text-ink-3">
                 {m.member_no ?? "—"} · {m.blood_group ?? "—"}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-[11px] font-bold text-brand-700">
                 <ShieldCheck className="h-3 w-3" />
                 {roleLabelBn(m.role)}
               </span>
@@ -243,7 +243,7 @@ export default function MembersPage() {
                 disabled={busyId === m.id}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   m.is_active
-                    ? "bg-zinc-100 text-ink/60 hover:bg-blood-50 hover:text-blood-600 dark:bg-white/10"
+                    ? "bg-surface-2 text-ink-2 hover:bg-blood-50 hover:text-blood-600 dark:bg-surface"
                     : "bg-success-50 text-success-700 hover:bg-success-100"
                 }`}
               >
@@ -253,12 +253,15 @@ export default function MembersPage() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <p className="p-10 text-center text-sm text-ink/50">{t("কেউ পাওয়া যায়নি")}</p>
+          <p className="p-10 text-center text-sm text-ink-3">{t("কেউ পাওয়া যায়নি")}</p>
         )}
       </div>
 
       {partnerAssignment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+        >
           <section
             className="card w-full max-w-md space-y-4 p-5 shadow-2xl"
             role="dialog"
@@ -269,25 +272,43 @@ export default function MembersPage() {
               <h2 id="partner-role-title" className="font-display text-lg font-bold text-ink">
                 {t("সহযোগী সংগঠন প্রতিনিধি নির্ধারণ")}
               </h2>
-              <p className="mt-1 text-sm text-ink/60">{partnerAssignment.full_name}</p>
+              <p className="mt-1 text-sm text-ink-2">{partnerAssignment.full_name}</p>
             </div>
             <label className="block">
               <span className="label">{t("সক্রিয় সহযোগী সংগঠন")}</span>
-              <select className="input" value={selectedOrgId} onChange={(event) => setSelectedOrgId(event.target.value)}>
+              <select
+                className="input"
+                value={selectedOrgId}
+                onChange={(event) => setSelectedOrgId(event.target.value)}
+              >
                 <option value="">{t("সংগঠন বেছে নিন")}</option>
                 {organizations.map((organization) => (
-                  <option key={organization.id} value={organization.id}>{organization.name}</option>
+                  <option key={organization.id} value={organization.id}>
+                    {organization.name}
+                  </option>
                 ))}
               </select>
             </label>
             {organizations.length === 0 && (
-              <p className="text-sm text-amber-700">{t("আগে অন্তত একটি সক্রিয় সহযোগী সংগঠন তৈরি করুন।")}</p>
+              <p className="text-sm text-amber-700">
+                {t("আগে অন্তত একটি সক্রিয় সহযোগী সংগঠন তৈরি করুন।")}
+              </p>
             )}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-outline" onClick={() => setPartnerAssignment(null)} disabled={busyId === partnerAssignment.id}>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setPartnerAssignment(null)}
+                disabled={busyId === partnerAssignment.id}
+              >
                 {t("বাতিল")}
               </button>
-              <button type="button" className="btn-primary" onClick={assignPartnerRole} disabled={!selectedOrgId || busyId === partnerAssignment.id}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={assignPartnerRole}
+                disabled={!selectedOrgId || busyId === partnerAssignment.id}
+              >
                 {busyId === partnerAssignment.id ? t("সংরক্ষণ হচ্ছে…") : t("প্রতিনিধি নির্ধারণ")}
               </button>
             </div>
@@ -295,7 +316,7 @@ export default function MembersPage() {
         </div>
       )}
 
-      <p className="flex items-start gap-2 text-xs text-ink/50">
+      <p className="flex items-start gap-2 text-xs text-ink-3">
         <UserCog className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         {t(
           "নোট: প্রতিষ্ঠাতা রোল শুধু প্রতিষ্ঠাতারাই পরিবর্তন করতে পারেন; কেউ নিজের রোল বদলাতে পারেন না। মোট ৪ জন প্রতিষ্ঠাতা থাকার কথা।",

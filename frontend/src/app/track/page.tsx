@@ -27,7 +27,10 @@ export default async function TrackPage() {
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
           { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
-          { name: tx("অনুরোধ ট্র্যাক করুন"), url: "https://shantichakrabloodsociety.rahatahmed.site/track" },
+          {
+            name: tx("অনুরোধ ট্র্যাক করুন"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/track",
+          },
         ]}
       />
       <TrackClient />

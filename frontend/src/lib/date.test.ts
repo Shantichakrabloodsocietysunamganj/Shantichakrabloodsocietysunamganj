@@ -59,7 +59,9 @@ describe("isPastDateOnly", () => {
 describe("fmtDateOnly", () => {
   it("does not shift a day around the UTC boundary (Bangladesh +6)", () => {
     // 2026-08-13 formatted in en-GB must stay 13 Aug, never 12 Aug.
-    expect(fmtDateOnly("2026-08-13", "en-GB", { day: "numeric", month: "short", year: "numeric" })).toContain("13");
+    expect(
+      fmtDateOnly("2026-08-13", "en-GB", { day: "numeric", month: "short", year: "numeric" }),
+    ).toContain("13");
   });
 });
 

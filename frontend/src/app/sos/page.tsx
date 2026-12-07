@@ -26,7 +26,10 @@ export default async function SosPage() {
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
           { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
-          { name: tx("SOS শেয়ার মেসেজ"), url: "https://shantichakrabloodsociety.rahatahmed.site/sos" },
+          {
+            name: tx("SOS শেয়ার মেসেজ"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/sos",
+          },
         ]}
       />
       <SosClient />

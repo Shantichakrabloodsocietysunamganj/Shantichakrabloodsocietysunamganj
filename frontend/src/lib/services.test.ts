@@ -11,14 +11,18 @@ describe("service catalogue", () => {
 
   it("marks several featured services including the new tools", () => {
     const ids = featuredServices().map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(["compatibility", "guide", "track", "sos", "match"]));
+    expect(ids).toEqual(
+      expect.arrayContaining(["compatibility", "guide", "track", "sos", "match"]),
+    );
   });
 
   it("groups every item into a known category", () => {
     for (const cat of ["emergency", "donor", "tools", "org"] as const) {
       expect(servicesIn(cat).length).toBeGreaterThan(0);
     }
-    expect(SERVICES.every((s) => ["emergency", "donor", "tools", "org"].includes(s.category))).toBe(true);
+    expect(SERVICES.every((s) => ["emergency", "donor", "tools", "org"].includes(s.category))).toBe(
+      true,
+    );
   });
 });
 

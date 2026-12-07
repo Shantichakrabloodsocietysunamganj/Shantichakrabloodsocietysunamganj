@@ -27,7 +27,10 @@ export default async function EligibilityPage() {
       <BreadcrumbJsonLd
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("যোগ্যতা যাচাই"), url: "https://shantichakrabloodsociety.rahatahmed.site/eligibility" },
+          {
+            name: tx("যোগ্যতা যাচাই"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/eligibility",
+          },
         ]}
       />
       <SectionHeading
@@ -41,4 +44,3 @@ export default async function EligibilityPage() {
     </div>
   );
 }
-

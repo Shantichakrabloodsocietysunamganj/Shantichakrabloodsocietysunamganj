@@ -26,7 +26,10 @@ export default async function BecomeDonorPage() {
       <BreadcrumbJsonLd
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("রক্তদাতা নিবন্ধন"), url: "https://shantichakrabloodsociety.rahatahmed.site/become-donor" },
+          {
+            name: tx("রক্তদাতা নিবন্ধন"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/become-donor",
+          },
         ]}
       />
       <BecomeDonorClient />

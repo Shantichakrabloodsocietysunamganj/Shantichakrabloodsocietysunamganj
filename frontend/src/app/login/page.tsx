@@ -37,15 +37,23 @@ export default function LoginPage() {
         <div>
           <label className="label">{tx("ইমেইল")}</label>
           <input
-            type="email" required className="input" value={email}
-            onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
+            type="email"
+            required
+            className="input"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
           />
         </div>
         <div>
           <label className="label">{tx("পাসওয়ার্ড")}</label>
           <input
-            type="password" required className="input" value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+            type="password"
+            required
+            className="input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
           />
         </div>
         <button disabled={loading} className="btn-primary w-full">
@@ -54,13 +62,13 @@ export default function LoginPage() {
       </form>
 
       <div className="mt-5 space-y-2 text-center text-sm">
-        <p className="text-ink/60">
+        <p className="text-ink-2">
           {tx("পাসওয়ার্ড মনে নেই?")}{" "}
           <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">
             {tx("রিসেট করুন")}
           </Link>
         </p>
-        <p className="text-ink/60">
+        <p className="text-ink-2">
           {tx("নতুন এখানে?")}{" "}
           <Link href="/register" className="font-semibold text-brand-600 hover:underline">
             {tx("অ্যাকাউন্ট তৈরি করুন")}

@@ -28,8 +28,7 @@ export default async function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "72px",
           backgroundColor: "#08244a",
-          backgroundImage:
-            "linear-gradient(135deg, #093f7d 0%, #0b4f9c 55%, #630e0e 130%)",
+          backgroundImage: "linear-gradient(135deg, #093f7d 0%, #0b4f9c 55%, #630e0e 130%)",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
@@ -101,6 +100,6 @@ export default async function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   );
 }

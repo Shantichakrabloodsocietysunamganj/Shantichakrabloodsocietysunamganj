@@ -29,7 +29,11 @@ export const optionalBdPhoneSchema = z
   .nullable();
 
 export const fullNameSchema = z.string().min(2, "min").max(120, "max");
-export const emailSchema = z.string().email("invalid").optional().or(z.literal("").transform(() => undefined));
+export const emailSchema = z
+  .string()
+  .email("invalid")
+  .optional()
+  .or(z.literal("").transform(() => undefined));
 export const ageSchema = z.coerce
   .number()
   .int()

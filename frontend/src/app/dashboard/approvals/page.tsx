@@ -9,10 +9,10 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
 // =============================================================
-//  অ্যাপ্রুভাল ওয়ার্কফ্লো — গুরুত্বপূর্ণ পরিবর্তনের অনুরোধ ও অনুমোদন
-//  • যেকোনো স্টাফ/সদস্য-পদাধিকারী অনুরোধ দিতে পারেন
-//  • প্রতিষ্ঠাতা/সভাপতি/সা.সম্পাদক (admin tier) অনুমোদন/প্রত্যাখ্যান করেন
-//  • প্রতিটি সিদ্ধান্ত অনুরোধেই সংরক্ষিত হয় (reviewed_by/review_note)
+// অ্যাপ্রুভাল ওয়ার্কফ্লো — গুরুত্বপূর্ণ পরিবর্তনের অনুরোধ ও অনুমোদন
+// • যেকোনো স্টাফ/সদস্য-পদাধিকারী অনুরোধ দিতে পারেন
+// • প্রতিষ্ঠাতা/সভাপতি/সা.সম্পাদক (admin tier) অনুমোদন/প্রত্যাখ্যান করেন
+// • প্রতিটি সিদ্ধান্ত অনুরোধেই সংরক্ষিত হয় (reviewed_by/review_note)
 // =============================================================
 
 type ApprovalRow = {
@@ -153,7 +153,7 @@ export default function ApprovalsPage() {
       <div className="card p-10 text-center">
         <p className="text-3xl">🔒</p>
         <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
-        <p className="mt-1 text-sm text-ink/50">
+        <p className="mt-1 text-sm text-ink-3">
           {t("অ্যাপ্রুভাল ওয়ার্কফ্লো শুধু পদাধিকারীরা ব্যবহার করতে পারেন।")}
         </p>
       </div>
@@ -167,15 +167,15 @@ export default function ApprovalsPage() {
           <ClipboardList className="h-6 w-6 text-brand-600" />
           {t("অনুমোদন ওয়ার্কফ্লো")}
         </h1>
-        <p className="text-sm text-ink/60">
-          {t("গুরুত্বপূর্ণ পরিবর্তনের অনুরোধ জমা দিন — পদাধিকারীরা পর্যালোচনা করে সিদ্ধান্ত দেবেন।")}
+        <p className="text-sm text-ink-2">
+          {t(
+            "গুরুত্বপূর্ণ পরিবর্তনের অনুরোধ জমা দিন — পদাধিকারীরা পর্যালোচনা করে সিদ্ধান্ত দেবেন।",
+          )}
         </p>
       </div>
 
       {status && (
-        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-          {status}
-        </p>
+        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700">{status}</p>
       )}
 
       {/* নতুন অনুরোধ */}
@@ -202,7 +202,7 @@ export default function ApprovalsPage() {
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
           />
-          <button disabled={saving} className="btn-primary !px-5">
+          <button disabled={saving} className="btn-primary btn-sm">
             {saving ? t("পাঠানো হচ্ছে…") : t("জমা দিন")}
           </button>
         </div>
@@ -217,7 +217,7 @@ export default function ApprovalsPage() {
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
               tab === f
                 ? "bg-brand-600 text-white"
-                : "bg-zinc-100 text-ink/60 hover:bg-brand-50 hover:text-brand-700 dark:bg-white/10"
+                : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand-700 dark:bg-surface"
             }`}
           >
             {f === "pending"
@@ -226,8 +226,7 @@ export default function ApprovalsPage() {
                 ? t("অনুমোদিত")
                 : f === "rejected"
                   ? t("প্রত্যাখ্যাত")
-                  : t("সব")}
-            {" "}
+                  : t("সব")}{" "}
             <span className="opacity-70">
               ({num(f === "all" ? rows.length : rows.filter((r) => r.status === f).length, lang)})
             </span>
@@ -259,10 +258,8 @@ export default function ApprovalsPage() {
                         : t("প্রত্যাখ্যাত")}
                   </span>
                 </p>
-                <p className="mt-1 max-w-xl text-sm text-ink/70">
-                  {String(r.payload?.note ?? "")}
-                </p>
-                <p className="mt-1.5 text-[11px] text-ink/50">
+                <p className="mt-1 max-w-xl text-sm text-ink-2">{String(r.payload?.note ?? "")}</p>
+                <p className="mt-1.5 text-[11px] text-ink-3">
                   {t("অনুরোধকারী")}: {names[r.requested_by] ?? "—"} ·{" "}
                   {new Date(r.created_at).toLocaleDateString("bn-BD")}
                 </p>
@@ -297,7 +294,7 @@ export default function ApprovalsPage() {
             </div>
 
             {r.reviewed_at && (
-              <p className="rounded-xl bg-zinc-50 px-3 py-2 text-xs text-ink/60 dark:bg-white/5">
+              <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink-2 dark:bg-surface">
                 {t("পর্যালোচনা")}: {names[r.reviewed_by ?? ""] ?? "—"} ·{" "}
                 {new Date(r.reviewed_at).toLocaleDateString("bn-BD")}
                 {r.review_note ? ` — ${r.review_note}` : ""}
@@ -306,13 +303,11 @@ export default function ApprovalsPage() {
           </div>
         ))}
         {visible.length === 0 && (
-          <div className="card p-10 text-center text-sm text-ink/50">
-            {t("কোনো অনুরোধ নেই।")}
-          </div>
+          <div className="card p-10 text-center text-sm text-ink-3">{t("কোনো অনুরোধ নেই।")}</div>
         )}
       </div>
 
-      <p className="text-xs text-ink/50">
+      <p className="text-xs text-ink-3">
         {t(
           "নোট: অনুমোদনের পর প্রয়োজনীয় পরিবর্তনটি সংশ্লিষ্ট পেজে প্রয়োগ করুন — এই তালিকা সিদ্ধান্তের রেকর্ড হিসেবে থাকে।",
         )}

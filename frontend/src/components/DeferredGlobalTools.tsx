@@ -28,7 +28,13 @@ export default function DeferredGlobalTools() {
   return (
     <>
       <CommandPalette />
-      {ready ? <><LiveRequestAlert /><RequesterFollowUp /><AIAssistant /></> : null}
+      {ready ? (
+        <>
+          <LiveRequestAlert />
+          <RequesterFollowUp />
+          <AIAssistant />
+        </>
+      ) : null}
     </>
   );
 }

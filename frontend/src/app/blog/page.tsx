@@ -27,7 +27,10 @@ export default async function BlogPage() {
   const supabase = await createClient();
   let dbPosts: any[] = [];
   try {
-    const { data, error } = await supabase.from("blogs").select("*").order("created_at", { ascending: false });
+    const { data, error } = await supabase
+      .from("blogs")
+      .select("*")
+      .order("created_at", { ascending: false });
     if (!error) {
       dbPosts = data ?? [];
     }
@@ -73,7 +76,7 @@ export default async function BlogPage() {
                 />
               )}
               <div className="p-5">
-                <p className="text-xs text-ink/40">
+                <p className="text-xs text-ink-3">
                   {new Date(p.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "bn-BD", {
                     day: "numeric",
                     month: "long",
@@ -81,9 +84,7 @@ export default async function BlogPage() {
                   })}
                 </p>
                 <h3 className="mt-1 font-bold text-ink">{tx(p.title)}</h3>
-                {p.excerpt && (
-                  <p className="mt-2 text-sm text-ink/60">{tx(p.excerpt)}</p>
-                )}
+                {p.excerpt && <p className="mt-2 text-sm text-ink-2">{tx(p.excerpt)}</p>}
               </div>
             </Link>
           ))}

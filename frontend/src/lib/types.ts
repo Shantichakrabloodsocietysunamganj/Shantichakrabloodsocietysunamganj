@@ -98,10 +98,10 @@ export type PublicBloodRequest = {
   created_at: string;
 };
 
-export type NewBloodRequest = Omit<
-  BloodRequest,
-  "id" | "created_at" | "district" | "status"
-> & { district?: string; status?: BloodRequest["status"] };
+export type NewBloodRequest = Omit<BloodRequest, "id" | "created_at" | "district" | "status"> & {
+  district?: string;
+  status?: BloodRequest["status"];
+};
 
 // ---------------------------------------------------------------
 // Misc

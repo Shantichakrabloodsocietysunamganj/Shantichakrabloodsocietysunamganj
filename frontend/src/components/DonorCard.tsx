@@ -2,6 +2,7 @@ import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import BloodGroupBadge from "./BloodGroupBadge";
 import Link from "next/link";
+import { MapPin, ShieldCheck } from "lucide-react";
 
 export default function DonorCard({
   donor,
@@ -16,32 +17,41 @@ export default function DonorCard({
   const initials = donor.full_name.trim().charAt(0).toUpperCase();
 
   return (
-    <article className="ui-surface-card flex h-full flex-col rounded-2xl p-4 transition-shadow hover:shadow-card sm:p-5">
-      <div className="flex items-start gap-3 sm:gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 font-display text-lg font-bold text-brand-700 ring-1 ring-brand-100 dark:bg-brand-900/30 dark:text-brand-200 dark:ring-brand-800">
+    <article className="flex h-full flex-col rounded-3xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card">
+      <div className="flex items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint font-display text-ui-base font-bold text-brand-700 ring-1 ring-brand-100">
           {initials || "?"}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 break-words font-display text-base font-bold leading-snug text-ink">{donor.full_name}</h3>
-          <p className="mt-1.5 break-words text-sm leading-5 text-ink/60">
-            {donor.district}, {donor.upazila}
+          <h3 className="line-clamp-2 break-words font-display text-ui-base font-bold leading-snug text-ink">
+            {donor.full_name}
+          </h3>
+          <p className="mt-1 flex items-center gap-1 text-ui-xs text-ink-2">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+            <span className="truncate">
+              {donor.district}, {donor.upazila}
+            </span>
           </p>
         </div>
         <BloodGroupBadge group={donor.blood_group} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-slate-700">
-        <Link href={`/donor/${donor.id}`} className="btn-ghost min-h-11 !px-3 !py-2 text-xs">
-          {en ? "Public card" : "পাবলিক কার্ড"}
-        </Link>
-        <div className="flex items-center gap-2">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
+        <span className="inline-flex items-center gap-1 text-ui-xs font-medium text-ink-3">
+          <ShieldCheck className="h-3.5 w-3.5 text-success-600" aria-hidden="true" />
+          {en ? "Verified public card" : "যাচাইকৃত পাবলিক কার্ড"}
+        </span>
+        <div className="flex items-center gap-1.5">
+          <Link href={`/donor/${donor.id}`} className="btn-ghost btn-sm">
+            {en ? "View" : "কার্ড"}
+          </Link>
           {canContact ? (
             <>
               <a
                 href={`/api/donors/${donor.id}/contact?channel=whatsapp`}
                 target="_blank"
                 rel="noreferrer"
-                className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#25D366] text-white transition-colors hover:bg-[#1eae54]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#25D366] text-white transition-colors hover:bg-[#1eae54]"
                 aria-label={en ? `WhatsApp ${donor.full_name}` : `${donor.full_name}-কে WhatsApp`}
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -50,31 +60,19 @@ export default function DonorCard({
               </a>
               <a
                 href={`/api/donors/${donor.id}/contact?channel=call`}
-                className="btn-primary min-h-11 !px-3 !py-2 text-xs"
+                className="btn-primary btn-sm"
                 aria-label={en ? `Call ${donor.full_name}` : `${donor.full_name}-কে কল`}
               >
                 {en ? "Call" : "কল"}
               </a>
             </>
           ) : (
-            <span
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-zinc-100 px-3 text-xs font-semibold text-zinc-600 dark:bg-slate-800 dark:text-slate-300"
-              title={en ? "Phone access is restricted" : "ফোন দেখার অনুমতি সীমিত"}
-            >
-              <LockIcon /> {en ? "Number protected" : "নম্বর সুরক্ষিত"}
-            </span>
+            <Link href="/request-blood" className="btn-outline btn-sm">
+              {en ? "Request" : "অনুরোধ"}
+            </Link>
           )}
         </div>
       </div>
     </article>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="5" y="11" width="14" height="9" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
   );
 }

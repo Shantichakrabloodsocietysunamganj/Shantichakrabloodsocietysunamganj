@@ -26,7 +26,10 @@ export default async function RequestBloodPage() {
       <BreadcrumbJsonLd
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("রক্তের অনুরোধ করুন"), url: "https://shantichakrabloodsociety.rahatahmed.site/request-blood" },
+          {
+            name: tx("রক্তের অনুরোধ করুন"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/request-blood",
+          },
         ]}
       />
       <RequestBloodClient />

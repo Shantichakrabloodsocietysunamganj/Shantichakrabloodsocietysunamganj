@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { normalizeBdPhone, toBdE164, toWhatsAppNumber, isValidBdPhone, normalizeBdDigits } from "./phone";
+import {
+  normalizeBdPhone,
+  toBdE164,
+  toWhatsAppNumber,
+  isValidBdPhone,
+  normalizeBdDigits,
+} from "./phone";
 
 describe("normalizeBdDigits", () => {
   it("converts Bangla digits to ASCII", () => {

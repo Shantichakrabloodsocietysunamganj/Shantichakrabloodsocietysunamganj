@@ -1,13 +1,13 @@
 "use client";
 
 // =====================================================================
-//  LiveRequestAlert — সাইটের যেকোনো পেজে থাকা অবস্থায় কেউ নতুন রক্তের
-//  অনুরোধ পোস্ট করলে নিচে-ডানে একটি লাইভ পপ-আপ কার্ড দেখা যায়।
+// LiveRequestAlert — সাইটের যেকোনো পেজে থাকা অবস্থায় কেউ নতুন রক্তের
+// অনুরোধ পোস্ট করলে নিচে-ডানে একটি লাইভ পপ-আপ কার্ড দেখা যায়।
 //
-//  Privacy (Phase 1+2): the base-table postgres_changes subscription was
-//  removed — it delivered raw contact_phone to every client. This component
-//  now polls the safe `public_blood_requests` view and only ever receives
-//  public columns. Contact always goes through the rate-limited endpoint.
+// Privacy (Phase 1+2): the base-table postgres_changes subscription was
+// removed — it delivered raw contact_phone to every client. This component
+// now polls the safe `public_blood_requests` view and only ever receives
+// public columns. Contact always goes through the rate-limited endpoint.
 // =====================================================================
 
 import { useEffect, useMemo, useState } from "react";
@@ -57,7 +57,13 @@ export default function LiveRequestAlert() {
         hideTimer = setTimeout(() => setItem(null), DISMISS_MS);
         // মৃদু নোটিফিকেশন সাউন্ড (ব্রাউজার অনুমতি দিলে)
         try {
-          const Ctx = (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext }).AudioContext ??
+          const Ctx =
+            (
+              window as unknown as {
+                AudioContext?: typeof AudioContext;
+                webkitAudioContext?: typeof AudioContext;
+              }
+            ).AudioContext ??
             (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
           if (!Ctx) continue;
           const ctx = new Ctx();
@@ -95,40 +101,53 @@ export default function LiveRequestAlert() {
 
   return (
     <div className="fixed bottom-24 right-4 z-[48] w-[min(20rem,calc(100vw-2rem))] animate-panel-in sm:right-24 lg:bottom-6">
-      <div className="overflow-hidden rounded-2xl border border-blood-200 bg-white shadow-2xl dark:border-blood-500/30 dark:bg-slate-900">
+      <div className="overflow-hidden rounded-2xl border border-blood-200 bg-surface shadow-2xl dark:border-blood-500/30">
         <div className="flex items-center justify-between bg-gradient-to-r from-blood-600 to-blood-500 px-4 py-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-surface" />
             </span>
             {en ? "NEW BLOOD REQUEST" : "নতুন রক্তের অনুরোধ"}
           </span>
-          <button onClick={() => setItem(null)} aria-label={en ? "Close" : "বন্ধ"} className="text-white/80 transition hover:text-white">
+          <button
+            onClick={() => setItem(null)}
+            aria-label={en ? "Close" : "বন্ধ"}
+            className="text-white/80 transition hover:text-white"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex items-start gap-3 p-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blood-50 font-display text-sm font-extrabold text-blood-600 dark:bg-blood-500/10">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blood-50 font-display text-sm font-extrabold text-blood-600">
             {item.blood_group}
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-ink">
-              {en ? `${maskName(item.patient_name)} needs blood` : `${maskName(item.patient_name)}-এর রক্ত দরকার`}
+              {en
+                ? `${maskName(item.patient_name)} needs blood`
+                : `${maskName(item.patient_name)}-এর রক্ত দরকার`}
             </p>
-            <p className="mt-0.5 truncate text-xs text-ink/55">
+            <p className="mt-0.5 truncate text-xs text-ink-3">
               {item.units_needed} {en ? "unit(s)" : "ব্যাগ"} • {item.hospital}
             </p>
-            <p className="mt-0.5 truncate text-xs text-ink/45">{item.upazila}</p>
+            <p className="mt-0.5 truncate text-xs text-ink-3">{item.upazila}</p>
           </div>
         </div>
 
-        <div className="flex gap-2 border-t border-zinc-100 p-3 dark:border-white/10">
-          <a href={`/api/requests/${item.id}/contact?channel=call`} className="btn-blood flex-1 !py-2 text-xs">
+        <div className="flex gap-2 border-t border-line p-3">
+          <a
+            href={`/api/requests/${item.id}/contact?channel=call`}
+            className="btn-blood btn-sm flex-1 text-xs"
+          >
             <Droplets className="h-3.5 w-3.5" /> {en ? "Call now" : "এখনই কল"}
           </a>
-          <Link href="/blood-seekers" onClick={() => setItem(null)} className="btn-ghost !py-2 text-xs">
+          <Link
+            href="/blood-seekers"
+            onClick={() => setItem(null)}
+            className="btn-ghost btn-sm text-xs"
+          >
             {en ? "See all" : "সব দেখুন"}
           </Link>
         </div>

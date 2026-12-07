@@ -36,7 +36,11 @@ export function getEligibility(
   const today = todayDateOnly(now);
   const remaining = diffDays(today, next); // positive if next is still ahead
   const eligible = remaining <= 0;
-  const nextEligibleText = fmtDateOnly(next, "bn-BD", { day: "numeric", month: "short", year: "numeric" });
+  const nextEligibleText = fmtDateOnly(next, "bn-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
   return {
     eligible,
     daysRemaining: eligible ? 0 : remaining,
@@ -82,7 +86,10 @@ export function getDonorStatus(
 }
 
 /** True if a given "YYYY-MM-DD" donation date is in the future (data sanity check). */
-export function isFutureDonationDate(lastDonationDate: string | null | undefined, now: Date = new Date()): boolean {
+export function isFutureDonationDate(
+  lastDonationDate: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
   if (!lastDonationDate) return false;
   return lastDonationDate > todayDateOnly(now);
 }

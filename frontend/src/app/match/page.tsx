@@ -26,7 +26,10 @@ export default async function MatchPage() {
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
           { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
-          { name: tx("দ্রুত সহায়তা"), url: "https://shantichakrabloodsociety.rahatahmed.site/match" },
+          {
+            name: tx("দ্রুত সহায়তা"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/match",
+          },
         ]}
       />
       <MatchClient />

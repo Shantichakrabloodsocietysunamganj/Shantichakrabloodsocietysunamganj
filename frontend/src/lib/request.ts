@@ -25,12 +25,27 @@ export function hoursUntilNeeded(neededDate: string, now: Date = new Date()): nu
 }
 
 // দাতা কার্ডের status-dot এর মতোই — অনুরোধের লাইভ অবস্থা
-export function getRequestStatus(req: Pick<BloodRequest, "needed_date" | "status">, en = false): RequestStatusInfo {
+export function getRequestStatus(
+  req: Pick<BloodRequest, "needed_date" | "status">,
+  en = false,
+): RequestStatusInfo {
   if (req.status === "completed") {
-    return { key: "closed", label: en ? "Fulfilled" : "রক্ত পাওয়া গেছে", color: "text-emerald-600", dot: "bg-emerald-500", pulse: false };
+    return {
+      key: "closed",
+      label: en ? "Fulfilled" : "রক্ত পাওয়া গেছে",
+      color: "text-emerald-600",
+      dot: "bg-emerald-500",
+      pulse: false,
+    };
   }
   if (req.status === "cancelled") {
-    return { key: "closed", label: en ? "Cancelled" : "বাতিল", color: "text-zinc-400", dot: "bg-zinc-300", pulse: false };
+    return {
+      key: "closed",
+      label: en ? "Cancelled" : "বাতিল",
+      color: "text-zinc-400",
+      dot: "bg-zinc-300",
+      pulse: false,
+    };
   }
 
   const h = hoursUntilNeeded(req.needed_date);
@@ -94,7 +109,11 @@ export function relativeTime(iso: string, en = false): string {
 export function formatDate(d: string, en = false): string {
   // date-only হলে TZ-safe format; timestamp হলে Dhaka-তে দেখাও
   if (/^\d{4}-\d{2}-\d{2}$/.test(d ?? "")) {
-    return fmtDateOnly(d, en ? "en-GB" : "bn-BD", { day: "numeric", month: "short", year: "numeric" });
+    return fmtDateOnly(d, en ? "en-GB" : "bn-BD", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   }
   try {
     return new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", {

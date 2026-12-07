@@ -13,7 +13,11 @@ import type { PublicBloodRequest } from "@/lib/types";
 // Public detail is built only from the safe view — raw contact_phone and
 // medical fields (hemoglobin/disease/age/gender) are never selected.
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
   const { data: req } = await supabase
@@ -51,7 +55,9 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: req } = await supabase
     .from("public_blood_requests")
-    .select("id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at")
+    .select(
+      "id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!req) notFound();
@@ -74,13 +80,23 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   return (
     <div className="container-page py-10">
       <div className="mx-auto max-w-2xl">
-        <Link href="/requests" className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">{tx("← সব অনুরোধ")}</Link>
+        <Link
+          href="/requests"
+          className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"
+        >
+          {tx("← সব অনুরোধ")}
+        </Link>
 
         <div className="card overflow-hidden">
           {/* header */}
           <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 text-white">
             <span className="inline-flex items-center gap-2 text-sm font-bold">
-              {urgent && <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" /></span>}
+              {urgent && (
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-surface" />
+                </span>
+              )}
               {urgent ? tx("🚨 জরুরি") : tx("রক্তের অনুরোধ")}
             </span>
             <StatusPill status={status} lang={lang} />
@@ -90,8 +106,12 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             <div className="flex items-start gap-4">
               <BloodGroupBadge group={r.blood_group} size="lg" />
               <div>
-                <h1 className="font-display text-2xl font-extrabold text-ink">{maskName(r.patient_name)}</h1>
-                <p className="mt-1 text-sm text-ink/50">{r.units_needed} {tx("ইউনিট •")} {r.hospital}</p>
+                <h1 className="font-display text-2xl font-extrabold text-ink">
+                  {maskName(r.patient_name)}
+                </h1>
+                <p className="mt-1 text-sm text-ink-3">
+                  {r.units_needed} {tx("ইউনিট •")} {r.hospital}
+                </p>
               </div>
             </div>
 
@@ -101,39 +121,71 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               <Detail label={tx("লাগবে তারিখ")} value={fmt(r.needed_date, lang)} />
               <Detail label={tx("যোগাযোগ")} value={maskName(r.contact_name)} />
               {r.blood_component && (
-                <Detail label={tx("কী দরকার")} value={
-                  r.blood_component === "platelets" ? tx("প্লেটলেট") :
-                  r.blood_component === "plasma" ? tx("প্লাজমা") : tx("সম্পূর্ণ রক্ত")
-                } />
+                <Detail
+                  label={tx("কী দরকার")}
+                  value={
+                    r.blood_component === "platelets"
+                      ? tx("প্লেটলেট")
+                      : r.blood_component === "plasma"
+                        ? tx("প্লাজমা")
+                        : tx("সম্পূর্ণ রক্ত")
+                  }
+                />
               )}
             </div>
 
             {r.message && (
-              <div className="mt-5 rounded-xl bg-canvas p-4 text-sm leading-relaxed text-ink/70 dark:bg-white/5">
+              <div className="mt-5 rounded-xl bg-surface-2 p-4 text-sm leading-relaxed text-ink-2">
                 {r.message}
               </div>
             )}
 
             {/* status timeline */}
-            <div className="mt-6 flex items-center border-t border-zinc-100 pt-5">
+            <div className="mt-6 flex items-center border-t border-line pt-5">
               {steps.map((s, i) => {
                 const cur = order[status] ?? 0;
                 const done = status !== "cancelled" && cur >= i;
                 return (
                   <div key={s.key} className="flex flex-1 flex-col items-center gap-1.5">
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-brand-600 text-white" : "bg-zinc-200 text-zinc-400"}`}>{done ? "✓" : i + 1}</span>
-                    <span className={`text-[11px] font-medium ${done ? "text-brand-600" : "text-ink/30"}`}>{s.label}</span>
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-brand-600 text-white" : "bg-surface-3 text-ink-3"}`}
+                    >
+                      {done ? "✓" : i + 1}
+                    </span>
+                    <span
+                      className={`text-[11px] font-medium ${done ? "text-brand-600" : "text-ink-3"}`}
+                    >
+                      {s.label}
+                    </span>
                   </div>
                 );
               })}
-              {status === "cancelled" && <span className="ml-3 text-sm font-bold text-blood-600">{tx("✕ বাতিল")}</span>}
+              {status === "cancelled" && (
+                <span className="ml-3 text-sm font-bold text-blood-600">{tx("✕ বাতিল")}</span>
+              )}
             </div>
 
             {/* CTAs — contact always goes through the rate-limited endpoint */}
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-zinc-100 pt-5">
-              <a href={`/api/requests/${id}/contact?channel=call`} className="btn-primary">{tx("📞 কল করুন")}</a>
-              <a href={`/api/requests/${id}/contact?channel=whatsapp`} target="_blank" rel="noreferrer" className="btn bg-[#25D366] text-white hover:opacity-90">{tx("💬 WhatsApp")}</a>
-              <a href={waUrl} target="_blank" rel="noreferrer" className="btn bg-[#0084FF] text-white hover:opacity-90">{tx("📘 Facebook শেয়ার")}</a>
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
+              <a href={`/api/requests/${id}/contact?channel=call`} className="btn-primary">
+                {tx("📞 কল করুন")}
+              </a>
+              <a
+                href={`/api/requests/${id}/contact?channel=whatsapp`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn bg-[#25D366] text-white hover:opacity-90"
+              >
+                {tx("💬 WhatsApp")}
+              </a>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn bg-[#0084FF] text-white hover:opacity-90"
+              >
+                {tx("📘 Facebook শেয়ার")}
+              </a>
             </div>
           </div>
         </div>
@@ -145,17 +197,31 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 function StatusPill({ status, lang }: { status: string; lang: Lang }) {
   const tx = (v: string) => tr(v, lang);
   const map: Record<string, string> = {
-    pending: "bg-amber-500", approved: "bg-brand-500", completed: "bg-success-500", cancelled: "bg-zinc-500",
+    pending: "bg-amber-500",
+    approved: "bg-brand-500",
+    completed: "bg-success-500",
+    cancelled: "bg-surface-20",
   };
-  const labels: Record<string, string> = { pending: tx("লাইভ"), approved: tx("লাইভ"), completed: tx("সম্পন্ন"), cancelled: tx("বাতিল") };
+  const labels: Record<string, string> = {
+    pending: tx("লাইভ"),
+    approved: tx("লাইভ"),
+    completed: tx("সম্পন্ন"),
+    cancelled: tx("বাতিল"),
+  };
   const label = labels[status];
-  return <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${map[status] ?? "bg-zinc-500"}`}>{label ? tx(label) : status}</span>;
+  return (
+    <span
+      className={`rounded-full px-3 py-1 text-xs font-bold text-white ${map[status] ?? "bg-surface-20"}`}
+    >
+      {label ? tx(label) : status}
+    </span>
+  );
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs text-ink/40">{label}</p>
+      <p className="text-xs text-ink-3">{label}</p>
       <p className="font-medium text-ink">{value}</p>
     </div>
   );

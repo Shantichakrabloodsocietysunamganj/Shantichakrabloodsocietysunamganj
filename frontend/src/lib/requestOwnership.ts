@@ -37,7 +37,9 @@ export function getOwnedBloodRequests(): OwnedBloodRequest[] {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]") as OwnedBloodRequest[];
     const cutoff = Date.now() - MAX_AGE_MS;
     return Array.isArray(parsed)
-      ? parsed.filter((item) => item?.id && item?.token && new Date(item.createdAt).getTime() > cutoff)
+      ? parsed.filter(
+          (item) => item?.id && item?.token && new Date(item.createdAt).getTime() > cutoff,
+        )
       : [];
   } catch {
     return [];
@@ -60,7 +62,7 @@ export function rememberOwnedBloodRequest(item: OwnedBloodRequest) {
 
 export function postponeOwnedBloodRequest(id: string, hours = 24) {
   const nextPromptAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
-  write(getOwnedBloodRequests().map((item) => item.id === id ? { ...item, nextPromptAt } : item));
+  write(getOwnedBloodRequests().map((item) => (item.id === id ? { ...item, nextPromptAt } : item)));
   return nextPromptAt;
 }
 

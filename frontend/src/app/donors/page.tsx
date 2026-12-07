@@ -26,7 +26,10 @@ export default async function DonorsPage() {
       <BreadcrumbJsonLd
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("রক্তদাতা খুঁজুন"), url: "https://shantichakrabloodsociety.rahatahmed.site/donors" },
+          {
+            name: tx("রক্তদাতা খুঁজুন"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/donors",
+          },
         ]}
       />
       <DonorsClient />

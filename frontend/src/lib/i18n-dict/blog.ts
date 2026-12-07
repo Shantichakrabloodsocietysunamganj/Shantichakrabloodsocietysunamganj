@@ -24,8 +24,7 @@ export const BLOG: Record<string, string> = {
     "Remember, voluntary blood donation is a completely free, humanitarian service. No payment is ever required.",
 
   // Article 2
-  "রক্তদাতা হওয়ার আগে কী কী জানা প্রয়োজন":
-    "What you should know before becoming a blood donor",
+  "রক্তদাতা হওয়ার আগে কী কী জানা প্রয়োজন": "What you should know before becoming a blood donor",
   "প্রথমবার রক্ত দেওয়ার আগে শারীরিক যোগ্যতা, বয়স, ওজন ও প্রস্তুতি সম্পর্কে জেনে নেওয়া জরুরি।":
     "Before donating for the first time, it is important to understand the physical requirements — age, weight and preparation.",
   "রক্তদান একটি মহৎ ও জীবনরক্ষাকারী কাজ। তবে রক্তদানের আগে নিজের শারীরিক সুস্থতা ও উপযুক্ততা সম্পর্কে নিশ্চিত হওয়া প্রয়োজন। চিকিৎসাবিজ্ঞানের নিয়ম অনুযায়ী রক্তদানের কিছু মৌলিক মানদণ্ড রয়েছে।":
@@ -70,8 +69,7 @@ export const BLOG: Record<string, string> = {
     "Many A positive donors are registered with Shantichakra Blood Society across Sunamganj and Sylhet Division, and you can easily find them on our website when you need them.",
 
   // Article 5 — O-
-  "O- (ও নেগেটিভ) রক্ত কেন এত গুরুত্বপূর্ণ":
-    "Why O- (O negative) blood matters so much",
+  "O- (ও নেগেটিভ) রক্ত কেন এত গুরুত্বপূর্ণ": "Why O- (O negative) blood matters so much",
   "O- রক্তকে ইউনিভার্সাল ডোনার বা সর্বজনীন দাতা বলা হয়। জরুরি দুর্ঘটনায় কেন এই রক্ত সবচেয়ে মূল্যবান তা জানুন।":
     "O- blood is known as the universal donor. Learn why it is the most valuable blood in emergencies.",
   "রক্তের গ্রুপগুলোর মধ্যে O- (ও নেগেটিভ) সবচেয়ে বিরল এবং সবচেয়ে গুরুত্বপূর্ণ গ্রুপগুলোর একটি। চিকিৎসাবিজ্ঞানে ও নেগেটিভ রক্তকে 'Universal Donor' বা সর্বজনীন দাতা বলা হয়।":
@@ -82,8 +80,7 @@ export const BLOG: Record<string, string> = {
     "Remember though that an O- patient can only receive blood from another O- donor, so keeping O negative donors registered and ready is vital.",
 
   // Article 6 — aftercare
-  "রক্তদানের পর কী খাবেন ও কী করণীয়":
-    "What to eat and do after donating blood",
+  "রক্তদানের পর কী খাবেন ও কী করণীয়": "What to eat and do after donating blood",
   "রক্ত দেওয়ার পর দ্রুত শারীরিক সতেজতা ফিরে পেতে সঠিক খাদ্য ও বিশ্রাম গ্রহণ সম্পর্কে প্রয়োজনীয় পরামর্শ।":
     "Practical advice on the food and rest that help you recover quickly after donating.",
   "রক্তদানের পর শরীর দ্রুত তরল পদার্থের ঘাটতি পূরণ করতে শুরু করে। সঠিক পরিচর্যা ও খাদ্যাভ্যাস মেনে চললে কোনো ধরনের ক্লান্তি অনুভব হয় না।":
@@ -110,8 +107,7 @@ export const BLOG: Record<string, string> = {
     "The Shantichakra Blood Society website has an automatic eligibility calculator: enter the date of your last donation and it shows when you can next donate.",
 
   // Article 8 — finding donors
-  "সুনামগঞ্জে রক্তদাতা খুঁজে পাওয়ার সহজ উপায়":
-    "An easy way to find blood donors in Sunamganj",
+  "সুনামগঞ্জে রক্তদাতা খুঁজে পাওয়ার সহজ উপায়": "An easy way to find blood donors in Sunamganj",
   "শান্তিচক্র ব্লাড সোসাইটির অনলাইন প্ল্যাটফর্ম ব্যবহার করে সুনামগঞ্জ ও সিলেট বিভাগে দ্রুত রক্তদাতা খুঁজে নেওয়ার পদ্ধতি।":
     "How to use the Shantichakra Blood Society platform to find donors quickly across Sunamganj and Sylhet Division.",
   "সুনামগঞ্জের প্রত্যন্ত উপজেলাগুলোতে জরুরি রক্তের প্রয়োজনে সঠিক সময়ে রক্তদাতা পাওয়া অনেক সময় চ্যালেঞ্জিং হয়ে পড়ে। শান্তিচক্র ব্লাড সোসাইটি এই সমস্যার সমাধানে গড়ে তুলেছে একটি ডিজিটাল ও স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক।":
@@ -122,8 +118,7 @@ export const BLOG: Record<string, string> = {
     "You can search by name, blood group or upazila and contact a donor directly by phone or WhatsApp. Our goal is simply to reach the patient as fast as possible.",
 
   // Article 9 — myths
-  "রক্তদান সম্পর্কিত ভুল ধারণা ও বাস্তব তথ্য":
-    "Myths about blood donation — and the facts",
+  "রক্তদান সম্পর্কিত ভুল ধারণা ও বাস্তব তথ্য": "Myths about blood donation — and the facts",
   "সমাজে রক্তদান নিয়ে প্রচলিত কিছু ভুল ধারণা এবং চিকিৎসাবিজ্ঞানের আলোকে সঠিক তথ্য।":
     "Common myths about blood donation, answered with medical facts.",
   "ভুল ধারণা ১: রক্ত দিলে শরীর স্থায়ীভাবে দুর্বল হয়ে পড়ে। বাস্তব তথ্য: রক্তদানের পর কয়েক ঘণ্টার মধ্যে রক্তের জলীয় অংশ পূরণ হয়ে যায় এবং কয়েক সপ্তাহে নতুন রক্তকণিকা তৈরি হয়।":
@@ -134,8 +129,7 @@ export const BLOG: Record<string, string> = {
     "Myth 3: you cannot donate with high blood pressure or diabetes. Fact: if both are fully controlled with medication and there are no other complications, you may donate on your doctor's advice.",
 
   // Article 10 — voluntary donation
-  "স্বেচ্ছায় রক্তদান কীভাবে একটি জীবন বাঁচাতে পারে":
-    "How voluntary blood donation saves a life",
+  "স্বেচ্ছায় রক্তদান কীভাবে একটি জীবন বাঁচাতে পারে": "How voluntary blood donation saves a life",
   "কোনো আর্থিক স্বার্থ ছাড়া স্বেচ্ছায় রক্তদানই হলো সবচেয়ে নিরাপদ রক্ত সেবার মূল ভিত্তি।":
     "Voluntary donation, with no financial motive, is the foundation of the safest blood service.",
   "বিশ্ব স্বাস্থ্য সংস্থার মতে, স্বেচ্ছায় ও বিনামূল্যে রক্তদানকারী রক্তদাতার রক্তই সবচেয়ে নিরাপদ। কারণ স্বেচ্ছায় রক্তদাতারা কোনো আর্থিক লাভের আশায় নয়, বরং মানবিক মূল্যবোধ থেকে রক্তদান করেন।":

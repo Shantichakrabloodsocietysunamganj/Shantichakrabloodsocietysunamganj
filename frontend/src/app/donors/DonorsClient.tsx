@@ -3,7 +3,15 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, ChevronLeft, ChevronRight, LockKeyhole, RotateCw, Search, SlidersHorizontal } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  LockKeyhole,
+  RotateCw,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
@@ -25,13 +33,19 @@ function safeSearchTerm(value: string) {
 }
 
 function bloodGroupHeadingId(group: string) {
-  return `donor-group-${group.replace(/[+-]/g, (sign) => sign === "+" ? "plus" : "minus")}`;
+  return `donor-group-${group.replace(/[+-]/g, (sign) => (sign === "+" ? "plus" : "minus"))}`;
 }
 
 export default function DonorsPage() {
   const { t: tx } = useTr();
   return (
-    <Suspense fallback={<div className="container-page py-20 text-center text-ink/60" role="status">{tx("লোড হচ্ছে…")}</div>}>
+    <Suspense
+      fallback={
+        <div className="container-page py-20 text-center text-ink-2" role="status">
+          {tx("লোড হচ্ছে…")}
+        </div>
+      }
+    >
       <DonorsContent />
     </Suspense>
   );
@@ -89,14 +103,18 @@ function DonorsContent() {
       }
     };
     void loadCounts();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [supabase]);
 
   useEffect(() => {
     let cancelled = false;
     const loadPermission = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
         if (!user) {
           if (!cancelled) setCanContact(false);
           return;
@@ -123,7 +141,9 @@ function DonorsContent() {
       }
     };
     void loadPermission();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [supabase]);
 
   useEffect(() => {
@@ -151,7 +171,9 @@ function DonorsContent() {
 
       const search = safeSearchTerm(q);
       if (search) {
-        query = query.or(`full_name.ilike.%${search}%,district.ilike.%${search}%,upazila.ilike.%${search}%`);
+        query = query.or(
+          `full_name.ilike.%${search}%,district.ilike.%${search}%,upazila.ilike.%${search}%`,
+        );
       }
 
       const start = (page - 1) * PAGE_SIZE;
@@ -212,18 +234,19 @@ function DonorsContent() {
     <div className="container-page py-8 sm:py-12">
       <header className="max-w-3xl">
         <span className="eyebrow">{t("donors.group", lang)}</span>
-        <h1 className="section-title mt-3">{t("donors.title", lang)}</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-ink/65">{t("donors.desc", lang)}</p>
+        <h1 className="page-title mt-3">{t("donors.title", lang)}</h1>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-ink-2">{t("donors.desc", lang)}</p>
       </header>
 
       {totalDonors > 0 && (
         <section className="mt-7" aria-labelledby="donor-groups-heading">
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h2 id="donor-groups-heading" className="text-sm font-bold text-ink/80">
+            <h2 id="donor-groups-heading" className="text-sm font-bold text-ink">
               {lang === "en" ? "Choose a blood group" : "রক্তের গ্রুপ বেছে নিন"}
             </h2>
-            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-900/30 dark:text-brand-200">
-              {lang === "en" ? "All groups" : "সব গ্রুপ"}: {totalDonors.toLocaleString(locale)} {lang === "en" ? "donors" : "জন"}
+            <span className="rounded-full bg-tint px-3 py-1 text-xs font-semibold text-brand-700">
+              {lang === "en" ? "All groups" : "সব গ্রুপ"}: {totalDonors.toLocaleString(locale)}{" "}
+              {lang === "en" ? "donors" : "জন"}
             </span>
           </div>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3">
@@ -233,15 +256,26 @@ function DonorsContent() {
                 <button
                   key={bloodGroup}
                   type="button"
-                  onClick={() => { setGroup(active ? "" : bloodGroup); setPage(1); }}
-                  className={`focus-ring ui-surface-card flex min-h-[5.5rem] flex-col items-center justify-center rounded-2xl p-2 text-center transition-colors hover:border-brand-300 hover:bg-brand-50 sm:min-h-24 sm:p-3 ${active ? "border-blood-300 bg-blood-50 ring-2 ring-blood-400 dark:bg-blood-900/30" : ""}`}
+                  onClick={() => {
+                    setGroup(active ? "" : bloodGroup);
+                    setPage(1);
+                  }}
+                  className={`focus-ring border border-line bg-surface shadow-xs flex min-h-[5.5rem] flex-col items-center justify-center rounded-2xl p-2 text-center transition-colors hover:border-brand-300 hover:bg-tint sm:min-h-24 sm:p-3 ${active ? "border-blood-300 bg-blood-50 ring-2 ring-blood-400 " : ""}`}
                   aria-pressed={active}
-                  aria-label={lang === "en" ? `Filter ${bloodGroup} donors` : `${bloodGroup} দাতা দিয়ে ফিল্টার করুন`}
+                  aria-label={
+                    lang === "en"
+                      ? `Filter ${bloodGroup} donors`
+                      : `${bloodGroup} দাতা দিয়ে ফিল্টার করুন`
+                  }
                 >
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold ${active ? "bg-blood-600 text-white" : "bg-blood-50 text-blood-700 dark:bg-blood-900/40 dark:text-blood-200"}`}>
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold ${active ? "bg-blood-600 text-white" : "bg-blood-50 text-blood-700 "}`}
+                  >
                     {bloodGroup}
                   </span>
-                  <span className="mt-1 text-xs font-bold text-ink/75">{(counts[bloodGroup] ?? 0).toLocaleString(locale)}</span>
+                  <span className="mt-1 text-xs font-bold text-ink-2">
+                    {(counts[bloodGroup] ?? 0).toLocaleString(locale)}
+                  </span>
                 </button>
               );
             })}
@@ -249,37 +283,88 @@ function DonorsContent() {
         </section>
       )}
 
-      <section className="ui-surface-card mt-7 rounded-3xl p-4 shadow-sm sm:p-6" aria-label={lang === "en" ? "Filter donors" : "রক্তদাতা ফিল্টার"}>
+      <section
+        className="border border-line bg-surface shadow-xs mt-7 rounded-3xl p-4 shadow-sm sm:p-6"
+        aria-label={lang === "en" ? "Filter donors" : "রক্তদাতা ফিল্টার"}
+      >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
           <SlidersHorizontal className="h-4 w-4 text-brand-600" aria-hidden="true" />
           {lang === "en" ? "Refine your search" : "খোঁজ আরও নির্দিষ্ট করুন"}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
-            <label htmlFor="donor-group-filter" className="label">{t("donors.group", lang)}</label>
-            <select id="donor-group-filter" className="input min-h-12" value={group} onChange={(event) => { setGroup(event.target.value); setPage(1); }}>
+            <label htmlFor="donor-group-filter" className="label">
+              {t("donors.group", lang)}
+            </label>
+            <select
+              id="donor-group-filter"
+              className="input min-h-12"
+              value={group}
+              onChange={(event) => {
+                setGroup(event.target.value);
+                setPage(1);
+              }}
+            >
               <option value="">{t("donors.allGroups", lang)}</option>
-              {BLOOD_GROUPS.map((bloodGroup) => <option key={bloodGroup} value={bloodGroup}>{bloodGroup}</option>)}
+              {BLOOD_GROUPS.map((bloodGroup) => (
+                <option key={bloodGroup} value={bloodGroup}>
+                  {bloodGroup}
+                </option>
+              ))}
             </select>
           </div>
           <div>
-            <label htmlFor="donor-district-filter" className="label">{t("donors.district", lang)}</label>
-            <select id="donor-district-filter" className="input min-h-12" value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); setPage(1); }}>
+            <label htmlFor="donor-district-filter" className="label">
+              {t("donors.district", lang)}
+            </label>
+            <select
+              id="donor-district-filter"
+              className="input min-h-12"
+              value={district}
+              onChange={(event) => {
+                setDistrict(event.target.value);
+                setUpazila("");
+                setPage(1);
+              }}
+            >
               <option value="">{t("donors.allDistricts", lang)}</option>
-              {DISTRICTS.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
+              {DISTRICTS.map((item) => (
+                <option key={item} value={item}>
+                  {tx(item)}
+                </option>
+              ))}
             </select>
           </div>
           <div>
-            <label htmlFor="donor-upazila-filter" className="label">{t("donors.upazila", lang)}</label>
-            <select id="donor-upazila-filter" className="input min-h-12" value={upazila} onChange={(event) => { setUpazila(event.target.value); setPage(1); }}>
+            <label htmlFor="donor-upazila-filter" className="label">
+              {t("donors.upazila", lang)}
+            </label>
+            <select
+              id="donor-upazila-filter"
+              className="input min-h-12"
+              value={upazila}
+              onChange={(event) => {
+                setUpazila(event.target.value);
+                setPage(1);
+              }}
+            >
               <option value="">{t("donors.allUpazilas", lang)}</option>
-              {(district ? upazilasOf(district) : []).map((item) => <option key={item} value={item}>{tx(item)}</option>)}
+              {(district ? upazilasOf(district) : []).map((item) => (
+                <option key={item} value={item}>
+                  {tx(item)}
+                </option>
+              ))}
             </select>
           </div>
           <div>
-            <label htmlFor="donor-search" className="label">{t("donors.search", lang)}</label>
+            <label htmlFor="donor-search" className="label">
+              {t("donors.search", lang)}
+            </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
+                aria-hidden="true"
+              />
               <input
                 id="donor-search"
                 type="search"
@@ -293,16 +378,22 @@ function DonorsContent() {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-slate-700">
-          <p className="text-sm text-ink/60" aria-live="polite" aria-atomic="true">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <p className="text-sm text-ink-2" aria-live="polite" aria-atomic="true">
             {loading
-              ? (lang === "en" ? "Searching donors…" : "রক্তদাতা খোঁজা হচ্ছে…")
-              : (lang === "en"
+              ? lang === "en"
+                ? "Searching donors…"
+                : "রক্তদাতা খোঁজা হচ্ছে…"
+              : lang === "en"
                 ? `${resultCount.toLocaleString(locale)} donor${resultCount === 1 ? "" : "s"} found`
-                : `${resultCount.toLocaleString(locale)} জন দাতা পাওয়া গেছে`)}
+                : `${resultCount.toLocaleString(locale)} জন দাতা পাওয়া গেছে`}
           </p>
           {hasFilter && (
-            <button type="button" onClick={clearFilters} className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-slate-800">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-tint"
+            >
               {t("donors.clearFilters", lang)}
             </button>
           )}
@@ -310,54 +401,101 @@ function DonorsContent() {
       </section>
 
       {permissionResolved && !canContact && (
-        <aside className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-4 dark:border-brand-900/50 dark:bg-brand-900/20" aria-label={lang === "en" ? "Donor privacy" : "দাতার গোপনীয়তা"}>
-          <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
-          <p className="text-sm leading-6 text-ink/75">
+        <aside
+          className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
+          aria-label={lang === "en" ? "Donor privacy" : "দাতার গোপনীয়তা"}
+        >
+          <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+          <p className="text-sm leading-6 text-ink-2">
             {lang === "en"
               ? "Donor phone numbers are protected. Only people with the required organization permission can access contact details."
               : "দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।"}{" "}
-            <Link href="/request-blood" className="font-bold text-brand-700 underline underline-offset-2 dark:text-brand-300">
+            <Link
+              href="/request-blood"
+              className="font-bold text-brand-700 underline underline-offset-2"
+            >
               {lang === "en" ? "Need blood? Post a request." : "রক্তের প্রয়োজন? অনুরোধ করুন।"}
             </Link>
           </p>
         </aside>
       )}
 
-      <section className="mt-7" aria-label={lang === "en" ? "Donor search results" : "রক্তদাতার ফলাফল"}>
+      <section
+        className="mt-7"
+        aria-label={lang === "en" ? "Donor search results" : "রক্তদাতার ফলাফল"}
+      >
         {error ? (
-          <div className="ui-surface-card rounded-3xl p-8 text-center sm:p-12" role="alert">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-50 text-blood-700 dark:bg-blood-900/30 dark:text-blood-200">
+          <div
+            className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12"
+            role="alert"
+          >
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-50 text-blood-700">
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 text-lg font-bold text-ink">{lang === "en" ? "Donors could not be loaded" : "রক্তদাতা তালিকা আনা যায়নি"}</h2>
-            <p className="mt-2 text-sm text-ink/60">{lang === "en" ? "Please check your connection and try again." : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"}</p>
-            <button type="button" onClick={() => void fetchDonors()} className="btn-primary mt-5 min-h-11">
+            <h2 className="mt-4 text-lg font-bold text-ink">
+              {lang === "en" ? "Donors could not be loaded" : "রক্তদাতা তালিকা আনা যায়নি"}
+            </h2>
+            <p className="mt-2 text-sm text-ink-2">
+              {lang === "en"
+                ? "Please check your connection and try again."
+                : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"}
+            </p>
+            <button
+              type="button"
+              onClick={() => void fetchDonors()}
+              className="btn-primary mt-5 min-h-11"
+            >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
               {lang === "en" ? "Try again" : "আবার চেষ্টা করুন"}
             </button>
           </div>
         ) : loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label={lang === "en" ? "Loading donor results" : "রক্তদাতার ফলাফল লোড হচ্ছে"}>
-            {Array.from({ length: 6 }).map((_, index) => <div key={index} className="ui-surface-card h-40 animate-pulse rounded-2xl" />)}
+          <div
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            role="status"
+            aria-label={lang === "en" ? "Loading donor results" : "রক্তদাতার ফলাফল লোড হচ্ছে"}
+          >
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="border border-line bg-surface shadow-xs h-40 animate-pulse rounded-2xl"
+              />
+            ))}
           </div>
         ) : donors.length === 0 ? (
-          <div className="ui-surface-card rounded-3xl p-8 text-center sm:p-12">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200">
+          <div className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-700">
               <Search className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
               {hasFilter
-                ? (lang === "en" ? "No donors match these filters" : "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি")
-                : (lang === "en" ? "No public donor listings yet" : "এখনো কোনো প্রকাশ্য দাতা তালিকাভুক্ত হননি")}
+                ? lang === "en"
+                  ? "No donors match these filters"
+                  : "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি"
+                : lang === "en"
+                  ? "No public donor listings yet"
+                  : "এখনো কোনো প্রকাশ্য দাতা তালিকাভুক্ত হননি"}
             </h2>
-            <p className="mt-2 text-sm text-ink/60">
+            <p className="mt-2 text-sm text-ink-2">
               {hasFilter
-                ? (lang === "en" ? "Try changing a blood group or location." : "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।")
-                : (lang === "en" ? "You can help by joining the donor network." : "রক্তদাতা হিসেবে যুক্ত হয়ে আপনিও সাহায্য করতে পারেন।")}
+                ? lang === "en"
+                  ? "Try changing a blood group or location."
+                  : "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।"
+                : lang === "en"
+                  ? "You can help by joining the donor network."
+                  : "রক্তদাতা হিসেবে যুক্ত হয়ে আপনিও সাহায্য করতে পারেন।"}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              {hasFilter && <button type="button" onClick={clearFilters} className="btn-outline min-h-11">{t("donors.clearFilters", lang)}</button>}
-              {!hasFilter && <Link href="/become-donor" className="btn-primary min-h-11">{t("nav.becomeDonor", lang)}</Link>}
+              {hasFilter && (
+                <button type="button" onClick={clearFilters} className="btn-outline min-h-11">
+                  {t("donors.clearFilters", lang)}
+                </button>
+              )}
+              {!hasFilter && (
+                <Link href="/become-donor" className="btn-primary min-h-11">
+                  {t("nav.becomeDonor", lang)}
+                </Link>
+              )}
             </div>
           </div>
         ) : (
@@ -368,7 +506,7 @@ function DonorsContent() {
                   <h2 id={bloodGroupHeadingId(bloodGroup)} className="text-lg font-bold text-ink">
                     {lang === "en" ? "Group" : "গ্রুপ"} {bloodGroup}
                   </h2>
-                  <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
                     {list.length.toLocaleString(locale)} {lang === "en" ? "on this page" : "জন"}
                   </span>
                 </div>
@@ -386,7 +524,10 @@ function DonorsContent() {
       </section>
 
       {!loading && !error && resultCount > PAGE_SIZE && (
-        <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label={lang === "en" ? "Donor result pages" : "রক্তদাতার ফলাফলের পৃষ্ঠা"}>
+        <nav
+          className="mt-8 flex flex-wrap items-center justify-between gap-3"
+          aria-label={lang === "en" ? "Donor result pages" : "রক্তদাতার ফলাফলের পৃষ্ঠা"}
+        >
           <button
             type="button"
             onClick={() => setPage((current) => Math.max(1, current - 1))}
@@ -396,8 +537,10 @@ function DonorsContent() {
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             {lang === "en" ? "Previous" : "আগের পৃষ্ঠা"}
           </button>
-          <p className="text-sm font-medium text-ink/60" aria-live="polite">
-            {lang === "en" ? `Page ${page} of ${pageCount}` : `পৃষ্ঠা ${page.toLocaleString(locale)} / ${pageCount.toLocaleString(locale)}`}
+          <p className="text-sm font-medium text-ink-2" aria-live="polite">
+            {lang === "en"
+              ? `Page ${page} of ${pageCount}`
+              : `পৃষ্ঠা ${page.toLocaleString(locale)} / ${pageCount.toLocaleString(locale)}`}
           </p>
           <button
             type="button"

@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/guide" },
   openGraph: {
     title: "রক্তদান গাইড | Shantichakra Blood Society Sunamganj",
-    description: "What to eat, what to avoid, a printable checklist and your next eligible donation date.",
+    description:
+      "What to eat, what to avoid, a printable checklist and your next eligible donation date.",
     url: "https://shantichakrabloodsociety.rahatahmed.site/guide",
     type: "website",
   },
@@ -26,7 +27,10 @@ export default async function GuidePage() {
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
           { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
-          { name: tx("রক্তদান গাইড"), url: "https://shantichakrabloodsociety.rahatahmed.site/guide" },
+          {
+            name: tx("রক্তদান গাইড"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/guide",
+          },
         ]}
       />
       <GuideClient />

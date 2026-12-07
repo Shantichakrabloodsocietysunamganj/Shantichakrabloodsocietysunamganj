@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { BLOOD_GROUPS, BLOOD_COMPATIBILITY } from "@/data/constants";
+import { ArrowDownLeft, ArrowUpRight, Sparkles } from "lucide-react";
+import { BLOOD_GROUPS, BLOOD_COMPATIBILITY, BLOOD_GROUP_FACTS } from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
 
 export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
@@ -10,21 +11,28 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
   const info = BLOOD_COMPATIBILITY[group];
 
   return (
-    <div className="card overflow-hidden">
-      <div className="border-b border-zinc-100 p-6">
-        <h3 className="font-display text-lg font-bold text-ink">{en ? "Check blood compatibility" : "রক্ত সামঞ্জস্যতা যাচাই করুন"}</h3>
-        <p className="mt-1 text-sm text-ink/60">{en ? "Pick your group to see who you can donate to or receive from." : "আপনার গ্রুপ বেছে নিন, দেখুন কাকে দিতে পারেন বা কার কাছ থেকে নিতে পারেন।"}</p>
+    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+      <div className="border-b border-line p-4 sm:p-5">
+        <h3 className="font-display text-ui-lg font-bold text-ink">
+          {en ? "Check compatibility" : "রক্ত সামঞ্জস্যতা যাচাই"}
+        </h3>
+        <p className="mt-0.5 text-ui-sm text-ink-2">
+          {en
+            ? "Pick a group to see who can give and receive."
+            : "গ্রুপ বেছে নিন — কে দিতে পারে, কে নিতে পারে।"}
+        </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 p-5">
+      <div className="grid grid-cols-4 gap-2 p-4 sm:p-5">
         {BLOOD_GROUPS.map((g) => (
           <button
             key={g}
             onClick={() => setGroup(g)}
-            className={`h-11 w-11 rounded-xl text-sm font-bold transition ${
+            aria-pressed={group === g}
+            className={`min-h-11 rounded-xl text-ui-sm font-bold transition-all ${
               group === g
                 ? "bg-brand-600 text-white shadow-glow"
-                : "bg-zinc-100 text-ink hover:bg-brand-100 hover:text-brand-700"
+                : "bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink"
             }`}
           >
             {g}
@@ -32,46 +40,64 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
         ))}
       </div>
 
-      {group === "O-" && (
-        <div className="mx-5 mb-4 rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
-          ⭐ {en ? "Universal Donor — Can donate red blood cells to all groups." : "সর্বজনীন দাতা (Universal Donor) — যেকোনো গ্রুপের রোগীকে রক্ত দিতে পারে।"}
-        </div>
-      )}
-      {group === "AB+" && (
-        <div className="mx-5 mb-4 rounded-xl bg-brand-50 p-3 text-xs font-semibold text-brand-800 ring-1 ring-brand-200">
-          ⭐ {en ? "Universal Recipient — Can receive red blood cells from all groups." : "সর্বজনীন গ্রহীতা (Universal Recipient) — যেকোনো গ্রুপের রক্ত গ্রহণ করতে পারে।"}
+      {(group === "O-" || group === "AB+") && (
+        <div className="mx-4 mb-4 flex items-start gap-2 rounded-xl bg-warning-50 p-3 text-ui-xs font-semibold text-warning-700 sm:mx-5">
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {group === "O-"
+              ? en
+                ? "Universal donor — can give red cells to every group."
+                : "সর্বজনীন দাতা (Universal Donor) — যেকোনো গ্রুপকে রক্ত দিতে পারে।"
+              : en
+                ? "Universal recipient — can receive red cells from every group."
+                : "সর্বজনীন গ্রহীতা (Universal Recipient) — যেকোনো গ্রুপের রক্ত নিতে পারে।"}
+          </span>
         </div>
       )}
 
-      <div className="grid gap-4 p-5 pt-0 sm:grid-cols-2">
-        <div className="rounded-2xl bg-success-50 p-5">
-          <div className="flex items-center gap-2 text-success-700">
-            <span>➡️</span>
-            <h4 className="font-semibold">{en ? "Can donate to" : "এই গ্রুপ যাদেরকে দিতে পারে"}</h4>
+      <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2 sm:px-5 sm:pb-5">
+        <div className="rounded-2xl bg-success-50 p-4">
+          <div className="flex items-center gap-1.5 text-success-700">
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <h4 className="text-ui-xs font-bold uppercase tracking-wide">
+              {en ? "Can donate to" : "দিতে পারে"}
+            </h4>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {info.canDonateTo.map((g) => (
-              <span key={g} className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-success-700 ring-1 ring-success-100">
+              <span
+                key={g}
+                className="rounded-lg bg-surface px-2.5 py-1 text-ui-sm font-bold text-success-700 ring-1 ring-success-200"
+              >
                 {g}
               </span>
             ))}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-brand-50 p-5">
-          <div className="flex items-center gap-2 text-brand-700">
-            <span>⬅️</span>
-            <h4 className="font-semibold">{en ? "Can receive from" : "এই গ্রুপ যাদের কাছ থেকে নিতে পারে"}</h4>
+        <div className="rounded-2xl bg-tint p-4">
+          <div className="flex items-center gap-1.5 text-brand-700">
+            <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
+            <h4 className="text-ui-xs font-bold uppercase tracking-wide">
+              {en ? "Can receive from" : "নিতে পারে"}
+            </h4>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {info.canReceiveFrom.map((g) => (
-              <span key={g} className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-brand-100">
+              <span
+                key={g}
+                className="rounded-lg bg-surface px-2.5 py-1 text-ui-sm font-bold text-brand-700 ring-1 ring-brand-200"
+              >
                 {g}
               </span>
             ))}
           </div>
         </div>
       </div>
+
+      <p className="border-t border-line px-4 py-3 text-ui-xs text-ink-3 sm:px-5">
+        {en ? BLOOD_GROUP_FACTS[group] : BLOOD_GROUP_FACTS[group]}
+      </p>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export default function BloodGroupBadge({
   group: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const color = BLOOD_GROUP_COLORS[group] ?? "bg-zinc-100 text-ink ring-zinc-200";
+  const color = BLOOD_GROUP_COLORS[group] ?? "bg-surface-2 text-ink ring-line";
   const sizing =
     size === "lg"
       ? "h-14 w-14 text-xl"

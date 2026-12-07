@@ -16,15 +16,37 @@ export default function AdminActivityPage() {
   const [logs, setLogs] = useState<any[]>([]);
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/login"); return; }
-    const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (!isStaffRole(prof?.role)) { setReady(true); return; }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (!isStaffRole(prof?.role)) {
+      setReady(true);
+      return;
+    }
     setAuthed(true);
-    const { data } = await supabase.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(100);
+    const { data } = await supabase
+      .from("activity_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
     const rows = data ?? [];
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const actorIds = Array.from(new Set(rows.map((row) => row.actor).filter((actor): actor is string => typeof actor === "string" && uuid.test(actor))));
+    const actorIds = Array.from(
+      new Set(
+        rows
+          .map((row) => row.actor)
+          .filter((actor): actor is string => typeof actor === "string" && uuid.test(actor)),
+      ),
+    );
     const { data: actors } = actorIds.length
       ? await supabase.from("profiles").select("id, full_name").in("id", actorIds)
       : { data: [] };
@@ -33,28 +55,50 @@ export default function AdminActivityPage() {
     setReady(true);
   }, [supabase, router]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  if (!ready) return <div className="container-page py-20 text-center text-ink/50">{tx("লোড হচ্ছে…")}</div>;
-  if (!authed) return <div className="container-page py-20 text-center"><p className="text-3xl">🛡️</p><p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p><Link href="/" className="btn-outline mt-4">{tx("হোমে ফিরুন")}</Link></div>;
+  if (!ready)
+    return <div className="container-page py-20 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!authed)
+    return (
+      <div className="container-page py-20 text-center">
+        <p className="text-3xl">🛡️</p>
+        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <Link href="/" className="btn-outline mt-4">
+          {tx("হোমে ফিরুন")}
+        </Link>
+      </div>
+    );
 
   return (
     <div className="container-page py-10">
       <header className="mb-8 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">{tx("📋 অ্যাক্টিভিটি লগ")}</h1>
-        <Link href="/admin" className="btn-outline">{tx("← ড্যাশবোর্ড")}</Link>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          {tx("📋 অ্যাক্টিভিটি লগ")}
+        </h1>
+        <Link href="/admin" className="btn-outline">
+          {tx("← ড্যাশবোর্ড")}
+        </Link>
       </header>
       <div className="space-y-2">
         {logs.map((l) => (
           <div key={l.id} className="card flex items-center justify-between gap-3 p-3 text-sm">
             <div>
-              <p className="font-medium text-ink">{l.action} {l.detail && <span className="text-ink/50">— {l.detail}</span>}</p>
-              <p className="text-xs text-ink/40">by {l.actorLabel ?? l.actor}</p>
+              <p className="font-medium text-ink">
+                {l.action} {l.detail && <span className="text-ink-3">— {l.detail}</span>}
+              </p>
+              <p className="text-xs text-ink-3">by {l.actorLabel ?? l.actor}</p>
             </div>
-            <span className="text-xs text-ink/40">{new Date(l.created_at).toLocaleString("bn-BD")}</span>
+            <span className="text-xs text-ink-3">
+              {new Date(l.created_at).toLocaleString("bn-BD")}
+            </span>
           </div>
         ))}
-        {logs.length === 0 && <p className="text-center text-sm text-ink/50">{tx("এখনো কোনো কার্যকলাপ লগ নেই।")}</p>}
+        {logs.length === 0 && (
+          <p className="text-center text-sm text-ink-3">{tx("এখনো কোনো কার্যকলাপ লগ নেই।")}</p>
+        )}
       </div>
     </div>
   );

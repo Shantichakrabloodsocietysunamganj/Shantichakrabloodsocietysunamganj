@@ -26,7 +26,10 @@ export default async function RequestsPage() {
       <BreadcrumbJsonLd
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("জরুরি অনুরোধ তালিকা"), url: "https://shantichakrabloodsociety.rahatahmed.site/requests" },
+          {
+            name: tx("জরুরি অনুরোধ তালিকা"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/requests",
+          },
         ]}
       />
       <RequestsClient />

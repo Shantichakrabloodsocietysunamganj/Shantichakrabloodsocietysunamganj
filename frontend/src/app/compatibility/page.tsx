@@ -27,7 +27,10 @@ export default async function CompatibilityPage() {
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
           { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
-          { name: tx("রক্ত সামঞ্জস্যতা"), url: "https://shantichakrabloodsociety.rahatahmed.site/compatibility" },
+          {
+            name: tx("রক্ত সামঞ্জস্যতা"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/compatibility",
+          },
         ]}
       />
       <CompatibilityClient />

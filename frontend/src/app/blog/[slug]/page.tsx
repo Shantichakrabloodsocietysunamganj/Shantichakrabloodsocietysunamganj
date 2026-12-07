@@ -7,10 +7,18 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const supabase = await createClient();
-  let { data: post } = await supabase.from("blogs").select("title, excerpt, cover_url").eq("slug", slug).maybeSingle();
+  let { data: post } = await supabase
+    .from("blogs")
+    .select("title, excerpt, cover_url")
+    .eq("slug", slug)
+    .maybeSingle();
   if (!post) {
     const staticArticle = STATIC_BLOG_ARTICLES.find((sa) => sa.slug === slug || sa.id === slug);
     if (staticArticle) post = staticArticle;
@@ -82,8 +90,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const contentParagraphs: string[] = Array.isArray(p.content)
     ? p.content
     : typeof p.content === "string"
-    ? p.content.split("\n").filter((para: string) => Boolean(para.trim()))
-    : [];
+      ? p.content.split("\n").filter((para: string) => Boolean(para.trim()))
+      : [];
 
   return (
     <div className="container-page py-10">
@@ -112,7 +120,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <img src={p.cover_url} alt={tx(p.title)} className="h-64 w-full object-cover sm:h-80" />
           )}
           <div className="p-6 sm:p-10">
-            <p className="text-xs text-ink/40">
+            <p className="text-xs text-ink-3">
               {new Date(p.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "bn-BD", {
                 day: "numeric",
                 month: "long",
@@ -124,10 +132,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {tx(p.title)}
             </h1>
             {p.excerpt && (
-              <p className="mt-3 text-lg leading-relaxed text-ink/60">{tx(p.excerpt)}</p>
+              <p className="mt-3 text-lg leading-relaxed text-ink-2">{tx(p.excerpt)}</p>
             )}
             {contentParagraphs.length > 0 && (
-              <div className="mt-6 space-y-4 text-base leading-relaxed text-ink/75">
+              <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2">
                 {contentParagraphs.map((para: string, i: number) => (
                   <p key={i}>{tx(para)}</p>
                 ))}

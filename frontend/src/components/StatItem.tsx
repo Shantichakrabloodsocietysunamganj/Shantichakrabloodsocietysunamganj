@@ -14,7 +14,7 @@ export default function StatItem({
         {value.toLocaleString("bn-BD")}
         {suffix && <span className="text-2xl">{suffix}</span>}
       </p>
-      <p className="mt-1 text-sm font-medium text-zinc-600">{label}</p>
+      <p className="mt-1 text-sm font-medium text-ink-2">{label}</p>
     </div>
   );
 }

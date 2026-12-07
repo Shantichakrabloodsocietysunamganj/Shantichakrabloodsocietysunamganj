@@ -17,17 +17,11 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
-import {
-  isAdminRole,
-  isFinanceRole,
-  isPartnerRole,
-  isStaffRole,
-  roleLabelBn,
-} from "@/lib/roles";
+import { isAdminRole, isFinanceRole, isPartnerRole, isStaffRole, roleLabelBn } from "@/lib/roles";
 
 // =============================================================
-//  DashboardShell — রোল-ভিত্তিক ড্যাশবোর্ড কাঠামো
-//  ডেস্কটপে সাইডবার, মোবাইলে হরাইজন্টাল ট্যাব — অ্যাপ-স্টাইল।
+// DashboardShell — রোল-ভিত্তিক ড্যাশবোর্ড কাঠামো
+// ডেস্কটপে সাইডবার, মোবাইলে হরাইজন্টাল ট্যাব — অ্যাপ-স্টাইল।
 // =============================================================
 
 type ShellProfile = {
@@ -63,7 +57,8 @@ export default function DashboardShell({
   ];
   if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
-  if (staff || partner) nav.push({ href: "/dashboard/donors", key: "ডোনার ব্যবস্থাপনা", Icon: Droplet });
+  if (staff || partner)
+    nav.push({ href: "/dashboard/donors", key: "ডোনার ব্যবস্থাপনা", Icon: Droplet });
   if (staff) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
   nav.push({ href: "/dashboard/settings", key: "নিরাপত্তা", Icon: ShieldCheck });
   if (staff) nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
@@ -89,7 +84,7 @@ export default function DashboardShell({
                 <img
                   src={profile.avatar_url}
                   alt={profile.full_name ?? ""}
-                  className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white dark:ring-slate-800"
+                  className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white"
                 />
               ) : (
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
@@ -102,12 +97,12 @@ export default function DashboardShell({
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-canvas p-2.5 text-center dark:bg-slate-800/60">
-                <p className="text-[11px] text-ink/50">{t("সদস্য নং")}</p>
+              <div className="rounded-xl bg-surface-2 p-2.5 text-center">
+                <p className="text-[11px] text-ink-3">{t("সদস্য নং")}</p>
                 <p className="text-sm font-bold text-ink">{profile.member_no ?? "—"}</p>
               </div>
-              <div className="rounded-xl bg-canvas p-2.5 text-center dark:bg-slate-800/60">
-                <p className="text-[11px] text-ink/50">{t("রক্তের গ্রুপ")}</p>
+              <div className="rounded-xl bg-surface-2 p-2.5 text-center">
+                <p className="text-[11px] text-ink-3">{t("রক্তের গ্রুপ")}</p>
                 <p className="text-sm font-bold text-blood-600">{profile.blood_group ?? "—"}</p>
               </div>
             </div>
@@ -122,21 +117,25 @@ export default function DashboardShell({
                     href={href}
                     className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors ${
                       isActive(href)
-                        ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-                        : "text-ink/70 hover:bg-zinc-50 hover:text-brand-700 dark:hover:bg-white/5"
+                        ? "bg-tint text-brand-700 "
+                        : "text-ink-2 hover:bg-surface-2 hover:text-brand-700 dark:hover:bg-surface"
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${isActive(href) ? "text-brand-600" : "text-ink/40"}`} />
+                    <Icon
+                      className={`h-4 w-4 ${isActive(href) ? "text-brand-600" : "text-ink-3"}`}
+                    />
                     {t(key)}
-                    {isActive(href) && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-600" />}
+                    {isActive(href) && (
+                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-600" />
+                    )}
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="border-t border-zinc-100 p-2 dark:border-white/10">
+            <div className="border-t border-line p-2">
               <button
                 onClick={logout}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink/60 transition-colors hover:bg-blood-50 hover:text-blood-600 dark:hover:bg-blood-500/10"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-blood-50 hover:text-blood-600 dark:hover:bg-blood-500/10"
               >
                 <LogOut className="h-4 w-4" />
                 {t("লগআউট")}

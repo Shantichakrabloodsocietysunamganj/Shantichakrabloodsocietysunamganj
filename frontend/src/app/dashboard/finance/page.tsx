@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, TrendingUp, TrendingDown, Wallet, FileText, Trash2, Download, Printer } from "lucide-react";
+import {
+  Plus,
+  TrendingUp,
+  TrendingDown,
+  Wallet,
+  FileText,
+  Trash2,
+  Download,
+  Printer,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyChart";
 import { isFinanceRole } from "@/lib/roles";
@@ -10,8 +19,8 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
 // =============================================================
-//  নিরাপদ আর্থিক লেজার — সবার জন্য শুধু public-safe projection;
-//  কাঁচা ভাউচার ও এন্ট্রি/বাতিল কেবল finance permission-এ।
+// নিরাপদ আর্থিক লেজার — সবার জন্য শুধু public-safe projection;
+// কাঁচা ভাউচার ও এন্ট্রি/বাতিল কেবল finance permission-এ।
 // =============================================================
 
 type Txn = {
@@ -91,7 +100,9 @@ export default function FinancePage() {
       ? await Promise.all([
           supabase
             .from("finance_transactions")
-            .select("id, txn_type, amount, category, txn_date, description, voucher_no, method, deleted_at, voided_at, reversal_of, public_visible")
+            .select(
+              "id, txn_type, amount, category, txn_date, description, voucher_no, method, deleted_at, voided_at, reversal_of, public_visible",
+            )
             .is("deleted_at", null)
             .gte("txn_date", `${year}-01-01`)
             .lte("txn_date", `${year}-12-31`)
@@ -107,11 +118,17 @@ export default function FinancePage() {
         ]);
 
     if (finance) {
-      const privateRows = (ledgerResult.data ?? []) as Array<Txn & { reversal_of: string | null; public_visible: boolean }>;
-      setTxns(privateRows.filter((row) => !row.deleted_at).map((row) => ({
-        ...row,
-        is_reversal: Boolean(row.reversal_of),
-      })));
+      const privateRows = (ledgerResult.data ?? []) as Array<
+        Txn & { reversal_of: string | null; public_visible: boolean }
+      >;
+      setTxns(
+        privateRows
+          .filter((row) => !row.deleted_at)
+          .map((row) => ({
+            ...row,
+            is_reversal: Boolean(row.reversal_of),
+          })),
+      );
     } else {
       const publicRows = (ledgerResult.data ?? []) as Array<{
         id: string;
@@ -122,21 +139,23 @@ export default function FinancePage() {
         note: string | null;
         is_reversal: boolean;
       }>;
-      setTxns(publicRows.map((row) => ({
-        id: row.id,
-        txn_type: row.txn_type,
-        amount: Number(row.amount),
-        txn_date: row.txn_date,
-        category: row.category ?? t("অন্যান্য"),
-        description: row.note,
-        voucher_no: null,
-        method: null,
-        deleted_at: null,
-        voided_at: null,
-        reversal_of: null,
-        is_reversal: row.is_reversal,
-        public_visible: true,
-      })));
+      setTxns(
+        publicRows.map((row) => ({
+          id: row.id,
+          txn_type: row.txn_type,
+          amount: Number(row.amount),
+          txn_date: row.txn_date,
+          category: row.category ?? t("অন্যান্য"),
+          description: row.note,
+          voucher_no: null,
+          method: null,
+          deleted_at: null,
+          voided_at: null,
+          reversal_of: null,
+          is_reversal: row.is_reversal,
+          public_visible: true,
+        })),
+      );
     }
 
     const summaryRow = Array.isArray(summaryResult.data) ? summaryResult.data[0] : null;
@@ -151,10 +170,16 @@ export default function FinancePage() {
       expense: number | string;
     }>;
     const monthlyMap = new Map(monthlyRows.map((row) => [Number(row.month), row]));
-    setMonthly(Array.from({ length: 12 }, (_, index) => {
-      const row = monthlyMap.get(index + 1);
-      return { month: index + 1, income: Number(row?.income ?? 0), expense: Number(row?.expense ?? 0) };
-    }));
+    setMonthly(
+      Array.from({ length: 12 }, (_, index) => {
+        const row = monthlyMap.get(index + 1);
+        return {
+          month: index + 1,
+          income: Number(row?.income ?? 0),
+          expense: Number(row?.expense ?? 0),
+        };
+      }),
+    );
     setLoading(false);
   }, [supabase, router, year, t]);
 
@@ -183,7 +208,9 @@ export default function FinancePage() {
           x.description ?? "",
         ]),
     ];
-    const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv =
+      "\uFEFF" +
+      rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -266,13 +293,15 @@ export default function FinancePage() {
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
             {t("আর্থিক হিসাব")}
           </h1>
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-ink-2">
             {canEdit
-              ? t("ভাউচার যোগ করুন — মোট আয়-ব্যয় স্বয়ংক্রিয়ভাবে হিসাব হয়। চাঁদার এন্ট্রি নিজে থেকেই আয়ে যুক্ত হয়।")
+              ? t(
+                  "ভাউচার যোগ করুন — মোট আয়-ব্যয় স্বয়ংক্রিয়ভাবে হিসাব হয়। চাঁদার এন্ট্রি নিজে থেকেই আয়ে যুক্ত হয়।",
+                )
               : t("প্রকাশযোগ্য আয়-ব্যয়ের নিরাপদ হিসাব; ব্যক্তিগত ভাউচার তথ্য দেখানো হয় না।")}
           </p>
         </div>
-        <label className="flex items-center gap-2 text-sm font-medium text-ink/70">
+        <label className="flex items-center gap-2 text-sm font-medium text-ink-2">
           {t("বছর")}
           <select
             className="input !w-28 !py-1.5"
@@ -318,11 +347,11 @@ export default function FinancePage() {
             {t("মাসিক আয়-ব্যয়ের চিত্র")} — {num(year, lang)}
           </h2>
           <div className="flex items-center gap-2">
-            <button onClick={exportCsv} className="btn-ghost !px-3 !py-1.5 text-xs">
+            <button onClick={exportCsv} className="btn-ghost btn-sm text-xs">
               <Download className="h-3.5 w-3.5" />
               {t("Excel/CSV")}
             </button>
-            <button onClick={printReport} className="btn-ghost !px-3 !py-1.5 text-xs">
+            <button onClick={printReport} className="btn-ghost btn-sm text-xs">
               <Printer className="h-3.5 w-3.5" />
               {t("প্রিন্ট/PDF")}
             </button>
@@ -356,7 +385,7 @@ export default function FinancePage() {
                       ? tp === "income"
                         ? "border-success-300 bg-success-50 text-success-700"
                         : "border-blood-300 bg-blood-50 text-blood-600"
-                      : "border-zinc-200 text-ink/60 hover:border-brand-300"
+                      : "border-line text-ink-2 hover:border-brand-300"
                   }`}
                 >
                   {tp === "income" ? t("আয় (+)") : t("ব্যয় (−)")}
@@ -422,14 +451,16 @@ export default function FinancePage() {
                 placeholder={t("কোন কাজে খরচ/আয় হলো…")}
               />
             </div>
-            <label className="flex items-start gap-2 text-xs text-ink/70">
+            <label className="flex items-start gap-2 text-xs text-ink-2">
               <input
                 type="checkbox"
                 className="mt-0.5 h-4 w-4"
                 checked={form.public_visible}
                 onChange={(e) => setForm({ ...form, public_visible: e.target.checked })}
               />
-              <span>{t("ব্যক্তিগত বিবরণ বাদ দিয়ে এই এন্ট্রিটি নিরাপদ পাবলিক লেজারে প্রকাশ করুন।")}</span>
+              <span>
+                {t("ব্যক্তিগত বিবরণ বাদ দিয়ে এই এন্ট্রিটি নিরাপদ পাবলিক লেজারে প্রকাশ করুন।")}
+              </span>
             </label>
             {form.public_visible && (
               <div>
@@ -441,7 +472,9 @@ export default function FinancePage() {
                   onChange={(e) => setForm({ ...form, public_note: e.target.value })}
                   placeholder={t("কোনো ব্যক্তিগত নাম, ফোন বা সংবেদনশীল তথ্য দেবেন না।")}
                 />
-                <p className="mt-1 text-right text-[11px] text-ink/45">{form.public_note.length}/240</p>
+                <p className="mt-1 text-right text-[11px] text-ink-3">
+                  {form.public_note.length}/240
+                </p>
               </div>
             )}
             <button disabled={saving} className="btn-primary w-full">
@@ -449,13 +482,13 @@ export default function FinancePage() {
               {saving ? t("সংরক্ষণ হচ্ছে…") : t("ভাউচার সংরক্ষণ")}
             </button>
             {status && (
-              <p className="rounded-xl bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+              <p className="rounded-xl bg-tint px-3 py-2 text-xs font-medium text-brand-700">
                 {status}
               </p>
             )}
           </form>
         ) : (
-          <div className="card h-fit p-5 text-sm text-ink/60">
+          <div className="card h-fit p-5 text-sm text-ink-2">
             <p>🔒 {t("ভাউচার এন্ট্রি শুধু ক্যাশিয়ার ও পদাধিকারীরাই করতে পারেন।")}</p>
           </div>
         )}
@@ -470,25 +503,25 @@ export default function FinancePage() {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   filter === f
                     ? "bg-brand-600 text-white"
-                    : "bg-zinc-100 text-ink/60 hover:bg-brand-50 hover:text-brand-700 dark:bg-white/10"
+                    : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand-700 dark:bg-surface"
                 }`}
               >
                 {f === "all" ? t("সব") : f === "income" ? t("আয়") : t("ব্যয়")}
               </button>
             ))}
-            <span className="ml-auto text-xs text-ink/50">
+            <span className="ml-auto text-xs text-ink-3">
               {num(visible.length, lang)} {t("টি এন্ট্রি")}
             </span>
           </div>
 
-          <div className="card divide-y divide-zinc-100 overflow-hidden dark:divide-white/10">
+          <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
             {visible.map((x) => (
               <div key={x.id} className="flex items-center gap-3 px-4 py-3">
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                     x.txn_type === "income"
                       ? "bg-success-50 text-success-700 dark:bg-success-500/10"
-                      : "bg-blood-50 text-blood-600 dark:bg-blood-500/10"
+                      : "bg-blood-50 text-blood-600 "
                   }`}
                 >
                   {x.txn_type === "income" ? "+" : "−"}
@@ -498,9 +531,13 @@ export default function FinancePage() {
                     {x.category}
                     {x.description ? ` · ${x.description}` : ""}
                   </p>
-                  <p className="text-[11px] text-ink/50">
+                  <p className="text-[11px] text-ink-3">
                     {x.voucher_no ?? "—"} · {x.txn_date}
-                    {x.is_reversal ? ` · ${t("বাতিলের বিপরীত এন্ট্রি")}` : x.voided_at ? ` · ${t("বাতিল করা হয়েছে")}` : ""}
+                    {x.is_reversal
+                      ? ` · ${t("বাতিলের বিপরীত এন্ট্রি")}`
+                      : x.voided_at
+                        ? ` · ${t("বাতিল করা হয়েছে")}`
+                        : ""}
                   </p>
                 </div>
                 <p
@@ -513,7 +550,7 @@ export default function FinancePage() {
                 {canEdit && !x.voided_at && !x.is_reversal && (
                   <button
                     onClick={() => voidTransaction(x.id)}
-                    className="rounded-lg p-1.5 text-ink/35 transition hover:bg-blood-50 hover:text-blood-600"
+                    className="rounded-lg p-1.5 text-ink-3 transition hover:bg-blood-50 hover:text-blood-600"
                     aria-label={t("বাতিল করুন")}
                     title={t("বাতিল করুন")}
                   >
@@ -523,7 +560,7 @@ export default function FinancePage() {
               </div>
             ))}
             {visible.length === 0 && (
-              <p className="p-10 text-center text-sm text-ink/50">{t("কোনো এন্ট্রি নেই")}</p>
+              <p className="p-10 text-center text-sm text-ink-3">{t("কোনো এন্ট্রি নেই")}</p>
             )}
           </div>
         </div>
@@ -545,14 +582,16 @@ function SummaryCard({
 }) {
   const tones = {
     success: "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-500",
-    danger: "bg-blood-50 text-blood-600 dark:bg-blood-500/10",
-    brand: "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300",
+    danger: "bg-blood-50 text-blood-600 ",
+    brand: "bg-tint text-brand-700 ",
   } as const;
   return (
     <div className="card flex items-center gap-3 p-4">
-      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span>
+      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>
+        {icon}
+      </span>
       <div>
-        <p className="text-xs text-ink/50">{label}</p>
+        <p className="text-xs text-ink-3">{label}</p>
         <p className="font-display text-xl font-extrabold text-ink">{value}</p>
       </div>
     </div>

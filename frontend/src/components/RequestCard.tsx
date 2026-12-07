@@ -7,7 +7,13 @@ import { maskName } from "@/lib/sanitize";
 import BloodGroupBadge from "./BloodGroupBadge";
 import WhatsAppShare from "./WhatsAppShare";
 
-export default function RequestCard({ req, lang = "bn" }: { req: PublicBloodRequest; lang?: Lang }) {
+export default function RequestCard({
+  req,
+  lang = "bn",
+}: {
+  req: PublicBloodRequest;
+  lang?: Lang;
+}) {
   const en = lang === "en";
   const status = getRequestStatus(req, en);
   const urgent = status.key === "critical" || status.key === "urgent";
@@ -20,13 +26,19 @@ export default function RequestCard({ req, lang = "bn" }: { req: PublicBloodRequ
   const currentStep = timelineOrder[req.status] ?? 0;
 
   return (
-    <article className={`ui-surface-card flex h-full flex-col overflow-hidden rounded-2xl ${urgent ? "border-l-4 border-l-blood-500" : ""}`}>
-      <div className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${urgent ? "border-blood-100 bg-blood-50/80 dark:border-blood-900/50 dark:bg-blood-900/20" : "border-zinc-100 bg-zinc-50/70 dark:border-slate-700 dark:bg-slate-900/60"}`}>
-        <span className={`inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-xs font-bold ${status.color} ${urgent ? "bg-white/70 dark:bg-slate-950/40" : "bg-white dark:bg-slate-800"}`}>
+    <article
+      className={`border border-line bg-surface shadow-xs flex h-full flex-col overflow-hidden rounded-2xl ${urgent ? "border-l-4 border-l-blood-500" : ""}`}
+    >
+      <div
+        className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${urgent ? "border-blood-100 bg-blood-50/80 dark:border-blood-900/50 " : "border-line bg-surface-2 "}`}
+      >
+        <span
+          className={`inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-xs font-bold ${status.color} ${urgent ? "bg-surface " : "bg-surface "}`}
+        >
           <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden="true" />
           {status.label}
         </span>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink/50">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-3">
           <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
           {relativeTime(req.created_at, en)}
         </span>
@@ -39,54 +51,89 @@ export default function RequestCard({ req, lang = "bn" }: { req: PublicBloodRequ
             <h2 className="line-clamp-2 break-words font-display text-base font-bold leading-snug text-ink">
               {en ? `Blood needed for ${patientName}` : `${patientName}-এর জন্য রক্ত দরকার`}
             </h2>
-            <p className="mt-1.5 break-words text-sm leading-5 text-ink/60">{req.units_needed} {en ? "units" : "ইউনিট"} · {req.hospital}</p>
+            <p className="mt-1.5 break-words text-sm leading-5 text-ink-2">
+              {req.units_needed} {en ? "units" : "ইউনিট"} · {req.hospital}
+            </p>
           </div>
         </div>
 
-        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-zinc-100 pt-4 dark:border-slate-700">
+        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
           <div>
-            <dt className="text-xs font-medium text-ink/45">{en ? "Location" : "স্থান"}</dt>
-            <dd className="mt-1 flex items-start gap-1.5 break-words text-sm font-semibold text-ink/80">
+            <dt className="text-xs font-medium text-ink-3">{en ? "Location" : "স্থান"}</dt>
+            <dd className="mt-1 flex items-start gap-1.5 break-words text-sm font-semibold text-ink">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-              {req.upazila}{req.district ? `, ${req.district}` : ""}
+              {req.upazila}
+              {req.district ? `, ${req.district}` : ""}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-ink/45">{en ? "Needed by" : "প্রয়োজনের তারিখ"}</dt>
-            <dd className="mt-1 text-sm font-semibold text-ink/80">{formatDate(req.needed_date, en)}</dd>
+            <dt className="text-xs font-medium text-ink-3">
+              {en ? "Needed by" : "প্রয়োজনের তারিখ"}
+            </dt>
+            <dd className="mt-1 text-sm font-semibold text-ink">
+              {formatDate(req.needed_date, en)}
+            </dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-xs font-medium text-ink/45">{en ? "Contact name" : "যোগাযোগের নাম"}</dt>
-            <dd className="mt-1 text-sm font-semibold text-ink/80">{maskName(req.contact_name)}</dd>
+            <dt className="text-xs font-medium text-ink-3">
+              {en ? "Contact name" : "যোগাযোগের নাম"}
+            </dt>
+            <dd className="mt-1 text-sm font-semibold text-ink">{maskName(req.contact_name)}</dd>
           </div>
         </dl>
 
-        {req.message && <p className="mt-4 line-clamp-3 rounded-xl bg-zinc-50 p-3 text-sm leading-6 text-ink/65 dark:bg-slate-900/70">{req.message}</p>}
+        {req.message && (
+          <p className="mt-4 line-clamp-3 rounded-xl bg-surface-2 p-3 text-sm leading-6 text-ink-2">
+            {req.message}
+          </p>
+        )}
 
-        <div className="mt-auto border-t border-zinc-100 pt-4 dark:border-slate-700">
+        <div className="mt-auto border-t border-line pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href={`/requests/${req.id}`} className="btn-outline min-h-11 !px-3 !py-2 text-xs">
+            <Link href={`/requests/${req.id}`} className="btn-outline btn-sm min-h-11 text-xs">
               {en ? "Request details" : "বিস্তারিত"}
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               <WhatsAppShare req={req} />
-              <a href={`/api/requests/${req.id}/contact?channel=call`} className="btn-primary min-h-11 !px-3 !py-2 text-xs" aria-label={en ? `Call about ${patientName}'s request` : `${patientName}-এর অনুরোধে কল করুন`}>
-                <Phone className="h-4 w-4" aria-hidden="true" />{en ? "Call" : "কল"}
+              <a
+                href={`/api/requests/${req.id}/contact?channel=call`}
+                className="btn-primary btn-sm min-h-11 text-xs"
+                aria-label={
+                  en ? `Call about ${patientName}'s request` : `${patientName}-এর অনুরোধে কল করুন`
+                }
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                {en ? "Call" : "কল"}
               </a>
             </div>
           </div>
 
-          <div role="group" className="mt-4 flex items-center border-t border-zinc-100 pt-3 dark:border-slate-700" aria-label={en ? "Request status timeline" : "অনুরোধের অবস্থা"}>
+          <div
+            role="group"
+            className="mt-4 flex items-center border-t border-line pt-3"
+            aria-label={en ? "Request status timeline" : "অনুরোধের অবস্থা"}
+          >
             {timeline.map((step, index) => {
               const done = req.status !== "cancelled" && currentStep >= index;
               return (
                 <div key={step.key} className="flex flex-1 flex-col items-center gap-1">
-                  <span className={`h-3 w-3 rounded-full ${done ? "bg-brand-600" : "bg-zinc-200 dark:bg-slate-700"}`} aria-hidden="true" />
-                  <span className={`text-[10px] font-medium ${done ? "text-brand-600 dark:text-brand-300" : "text-ink/40"}`}>{step.label}</span>
+                  <span
+                    className={`h-3 w-3 rounded-full ${done ? "bg-brand-600" : "bg-surface-3 "}`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`text-[10px] font-medium ${done ? "text-brand-600 " : "text-ink-3"}`}
+                  >
+                    {step.label}
+                  </span>
                 </div>
               );
             })}
-            {req.status === "cancelled" && <span className="ml-2 shrink-0 text-xs font-bold text-blood-600">✕ {en ? "Cancelled" : "বাতিল"}</span>}
+            {req.status === "cancelled" && (
+              <span className="ml-2 shrink-0 text-xs font-bold text-blood-600">
+                ✕ {en ? "Cancelled" : "বাতিল"}
+              </span>
+            )}
           </div>
         </div>
       </div>

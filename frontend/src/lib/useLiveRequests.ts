@@ -146,7 +146,9 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
     try {
       let query = supabase
         .from("public_blood_requests")
-        .select("id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, request_type, status, created_at")
+        .select(
+          "id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, request_type, status, created_at",
+        )
         .order("needed_date", { ascending: true })
         .order("created_at", { ascending: false });
       if (!o.includeClosed) query = query.in("status", LIVE_STATUSES as unknown as string[]);
@@ -156,9 +158,10 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
       if (result.error) throw result.error;
 
       const rows = (result.data as PublicBloodRequest[]) ?? [];
-      const merged = recentMatches && !rows.some((r) => r.id === recentMatches.id)
-        ? [recentMatches, ...rows]
-        : rows;
+      const merged =
+        recentMatches && !rows.some((r) => r.id === recentMatches.id)
+          ? [recentMatches, ...rows]
+          : rows;
       setRequests(sortList(merged).slice(0, o.limit));
       setError(null);
       setLastUpdated(Date.now());
@@ -171,7 +174,7 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
       // The request submitted in this tab is still safe to show while the
       // network/database list is temporarily unavailable.
       if (recentMatches) setRequests([recentMatches]);
-      setError(recentMatches ? null : (e instanceof Error ? e.message : "error"));
+      setError(recentMatches ? null : e instanceof Error ? e.message : "error");
     } finally {
       setLoading(false);
     }
@@ -212,5 +215,15 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
     };
   }, []);
 
-  return { requests, loading, error, freshIds, live, lastUpdated, newCount, resetNew: () => setNewCount(0), refresh: load };
+  return {
+    requests,
+    loading,
+    error,
+    freshIds,
+    live,
+    lastUpdated,
+    newCount,
+    resetNew: () => setNewCount(0),
+    refresh: load,
+  };
 }

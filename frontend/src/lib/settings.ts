@@ -23,17 +23,32 @@ export type SiteSettings = {
 
 export async function getSettings(): Promise<SiteSettings> {
   const fb: SiteSettings = {
-    logo_url: null, phone: site.phone, email: site.email, address: site.address,
-    facebook: site.facebook, whatsapp: site.whatsapp, hero_image: null,
-    hero_badge: "", hero_desc: "", mission: site.mission, vision: site.vision,
-    meta_title: "", meta_description: "", meta_keywords: "", og_image: null, ga_id: "",
+    logo_url: null,
+    phone: site.phone,
+    email: site.email,
+    address: site.address,
+    facebook: site.facebook,
+    whatsapp: site.whatsapp,
+    hero_image: null,
+    hero_badge: "",
+    hero_desc: "",
+    mission: site.mission,
+    vision: site.vision,
+    meta_title: "",
+    meta_description: "",
+    meta_keywords: "",
+    og_image: null,
+    ga_id: "",
   };
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("site_settings")
-      .select("logo_url,phone,email,address,facebook,whatsapp,hero_image,hero_badge,hero_desc,mission,vision,meta_title,meta_description,meta_keywords,og_image,ga_id")
-      .eq("id", 1).single();
+      .select(
+        "logo_url,phone,email,address,facebook,whatsapp,hero_image,hero_badge,hero_desc,mission,vision,meta_title,meta_description,meta_keywords,og_image,ga_id",
+      )
+      .eq("id", 1)
+      .single();
     if (error || !data) return fb;
     return {
       logo_url: data.logo_url || fb.logo_url,
@@ -53,5 +68,7 @@ export async function getSettings(): Promise<SiteSettings> {
       og_image: data.og_image || fb.og_image,
       ga_id: data.ga_id || fb.ga_id,
     };
-  } catch { return fb; }
+  } catch {
+    return fb;
+  }
 }

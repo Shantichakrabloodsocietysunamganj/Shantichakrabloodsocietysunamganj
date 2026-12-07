@@ -2,7 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Check, Eye, EyeOff, Pencil, Plus, Search, Trash2, X, Droplet } from "lucide-react";
+import {
+  Building2,
+  Check,
+  Eye,
+  EyeOff,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+  Droplet,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isPartnerRole, isStaffRole } from "@/lib/roles";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
@@ -11,9 +22,9 @@ import { useTr } from "@/lib/useLang";
 import { isValidBdPhone, normalizeBdPhone } from "@/lib/phone";
 
 // =============================================================
-//  ডোনার ব্যবস্থাপনা — মডারেটর/পদাধিকারী: সব ডোনার
-//  সহযোগী সংগঠন: শুধু নিজের সংগঠনের ডোনার (DB RLS দ্বারা বাধ্যতামূলক)
-//  + সহযোগী সংগঠন নিজের সংগঠনের নাম/লোগো সম্পাদনা করতে পারেন
+// ডোনার ব্যবস্থাপনা — মডারেটর/পদাধিকারী: সব ডোনার
+// সহযোগী সংগঠন: শুধু নিজের সংগঠনের ডোনার (DB RLS দ্বারা বাধ্যতামূলক)
+// + সহযোগী সংগঠন নিজের সংগঠনের নাম/লোগো সম্পাদনা করতে পারেন
 // =============================================================
 
 type DonorRow = {
@@ -65,7 +76,8 @@ const EMPTY_FORM: DonorForm = {
   notes: "",
 };
 
-const FIELDS = "id, full_name, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, notes, org_id, created_at";
+const FIELDS =
+  "id, full_name, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, notes, org_id, created_at";
 
 export default function DonorsManagePage() {
   const { lang, t } = useTr();
@@ -86,7 +98,9 @@ export default function DonorsManagePage() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
-  const [org, setOrg] = useState<{ id: string; name: string; logo_url: string | null } | null>(null);
+  const [org, setOrg] = useState<{ id: string; name: string; logo_url: string | null } | null>(
+    null,
+  );
   const [orgDraft, setOrgDraft] = useState({ name: "", logo_url: "" });
   const [orgSaving, setOrgSaving] = useState(false);
 
@@ -169,7 +183,11 @@ export default function DonorsManagePage() {
     const { data, error } = await supabase.rpc("get_donor_phone", { p_donor_id: donorId });
     setPhoneBusyId(null);
     if (error || typeof data !== "string") {
-      setStatus(error?.code === "42900" ? t("ফোন নম্বর দেখার সীমা অতিক্রম হয়েছে।") : t("এই নম্বর দেখার অনুমতি নেই।"));
+      setStatus(
+        error?.code === "42900"
+          ? t("ফোন নম্বর দেখার সীমা অতিক্রম হয়েছে।")
+          : t("এই নম্বর দেখার অনুমতি নেই।"),
+      );
       return;
     }
     setRevealedPhones((current) => ({ ...current, [donorId]: data }));
@@ -198,7 +216,12 @@ export default function DonorsManagePage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId || saving) return;
-    if (!form.full_name.trim() || !form.blood_group || !form.upazila || (!form.id && !form.phone.trim())) {
+    if (
+      !form.full_name.trim() ||
+      !form.blood_group ||
+      !form.upazila ||
+      (!form.id && !form.phone.trim())
+    ) {
       setStatus(t("নাম, রক্তের গ্রুপ ও উপজেলা দিন; নতুন ডোনারের জন্য ফোন নম্বরও প্রয়োজন।"));
       return;
     }
@@ -208,8 +231,9 @@ export default function DonorsManagePage() {
       return;
     }
     const phoneChanged = Boolean(
-      form.id && normalizedPhone &&
-      normalizedPhone !== normalizeBdPhone(revealedPhones[form.id] ?? ""),
+      form.id &&
+        normalizedPhone &&
+        normalizedPhone !== normalizeBdPhone(revealedPhones[form.id] ?? ""),
     );
     setSaving(true);
     setStatus(null);
@@ -243,7 +267,9 @@ export default function DonorsManagePage() {
         });
         if (phoneError) {
           setSaving(false);
-          setStatus(`❌ ${t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${phoneError.message}`);
+          setStatus(
+            `❌ ${t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${phoneError.message}`,
+          );
           await load();
           return;
         }
@@ -327,7 +353,7 @@ export default function DonorsManagePage() {
       <div className="card p-10 text-center">
         <p className="text-3xl">🔒</p>
         <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
-        <p className="mt-1 text-sm text-ink/50">
+        <p className="mt-1 text-sm text-ink-3">
           {t("ডোনার ব্যবস্থাপনা মডারেটর, পদাধিকারী ও সহযোগী সংগঠনেরা করতে পারেন।")}
         </p>
       </div>
@@ -342,7 +368,7 @@ export default function DonorsManagePage() {
             <Droplet className="h-6 w-6 text-blood-600" />
             {t("ডোনার ব্যবস্থাপনা")}
           </h1>
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-ink-2">
             {partner
               ? t("শুধু আপনার সংগঠনের ডোনাররা — নতুন যোগ করুন, তথ্য সম্পাদনা করুন।")
               : t("ডোনার যোগ/সম্পাদনা/অপসারণ — পাবলিক ডিরেক্টরিতে প্রতিফলিত হয়।")}
@@ -354,7 +380,7 @@ export default function DonorsManagePage() {
             setShowForm((s) => !s);
             setStatus(null);
           }}
-          className="btn-primary !px-5"
+          className="btn-primary btn-sm"
         >
           {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           {showForm ? t("বাতিল") : t("নতুন ডোনার")}
@@ -362,9 +388,7 @@ export default function DonorsManagePage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-          {status}
-        </p>
+        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700">{status}</p>
       )}
 
       {/* সহযোগী সংগঠন: নিজের সংগঠনের নাম/লোগো */}
@@ -392,7 +416,7 @@ export default function DonorsManagePage() {
                 onChange={(e) => setOrgDraft({ ...orgDraft, logo_url: e.target.value })}
               />
             </div>
-            <button disabled={orgSaving} className="btn-primary mt-auto !px-5">
+            <button disabled={orgSaving} className="btn-primary btn-sm mt-auto">
               <Check className="h-4 w-4" />
               {orgSaving ? t("সংরক্ষণ…") : t("সংরক্ষণ")}
             </button>
@@ -417,7 +441,10 @@ export default function DonorsManagePage() {
               />
             </div>
             <div>
-              <label className="label">{t("মোবাইল নম্বর")}{form.id ? "" : " *"}</label>
+              <label className="label">
+                {t("মোবাইল নম্বর")}
+                {form.id ? "" : " *"}
+              </label>
               <input
                 className="input !py-2"
                 type="tel"
@@ -427,7 +454,11 @@ export default function DonorsManagePage() {
                 placeholder={form.id ? t("বদলাবেন না হলে ফাঁকা রাখুন") : "01XXXXXXXXX"}
                 required={!form.id}
               />
-              {form.id && <p className="mt-1 text-[11px] text-ink/50">{t("ফাঁকা রাখলে বর্তমান নম্বর অপরিবর্তিত থাকবে।")}</p>}
+              {form.id && (
+                <p className="mt-1 text-[11px] text-ink-3">
+                  {t("ফাঁকা রাখলে বর্তমান নম্বর অপরিবর্তিত থাকবে।")}
+                </p>
+              )}
             </div>
             <div>
               <label className="label">{t("রক্তের গ্রুপ")} *</label>
@@ -526,7 +557,7 @@ export default function DonorsManagePage() {
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
               />
             </div>
-            <label className="flex items-center gap-2 pt-6 text-sm font-medium text-ink/70">
+            <label className="flex items-center gap-2 pt-6 text-sm font-medium text-ink-2">
               <input
                 type="checkbox"
                 checked={form.is_available}
@@ -536,7 +567,7 @@ export default function DonorsManagePage() {
               {t("রক্তদানের জন্য উপলব্ধ")}
             </label>
             {staff && (
-              <label className="flex items-center gap-2 pt-6 text-sm font-medium text-ink/70">
+              <label className="flex items-center gap-2 pt-6 text-sm font-medium text-ink-2">
                 <input
                   type="checkbox"
                   checked={form.is_verified}
@@ -557,7 +588,7 @@ export default function DonorsManagePage() {
       {/* ফিল্টার */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input
             className="input !w-64 !py-2 pl-9"
             placeholder={t("নাম, ফোন বা উপজেলা খুঁজুন…")}
@@ -577,23 +608,23 @@ export default function DonorsManagePage() {
             </option>
           ))}
         </select>
-        <span className="text-xs text-ink/50">
+        <span className="text-xs text-ink-3">
           {num(filtered.length, lang)} {t("জন ডোনার")}
         </span>
       </div>
 
       {/* ডোনার তালিকা */}
-      <div className="card divide-y divide-zinc-100 overflow-hidden dark:divide-white/10">
+      <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
         {filtered.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blood-50 font-display text-sm font-bold text-blood-600 dark:bg-blood-500/15">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blood-50 font-display text-sm font-bold text-blood-600">
               {d.blood_group}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-ink">
                 {d.full_name}
                 {!d.is_available && (
-                  <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-ink/50 dark:bg-white/10">
+                  <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-3 dark:bg-surface">
                     {t("অনুপলব্ধ")}
                   </span>
                 )}
@@ -603,8 +634,9 @@ export default function DonorsManagePage() {
                   </span>
                 )}
               </p>
-              <p className="text-[11px] text-ink/50">
-                {revealedPhones[d.id] ? `${revealedPhones[d.id]} · ` : `${t("ফোন গোপন")} · `}{d.upazila}
+              <p className="text-[11px] text-ink-3">
+                {revealedPhones[d.id] ? `${revealedPhones[d.id]} · ` : `${t("ফোন গোপন")} · `}
+                {d.upazila}
                 {d.area ? ` · ${d.area}` : ""}
                 {d.gender ? ` · ${d.gender}` : ""}
                 {d.age ? ` · ${num(d.age, lang)}` : ""}
@@ -614,31 +646,43 @@ export default function DonorsManagePage() {
               <button
                 onClick={() => revealPhone(d.id)}
                 disabled={phoneBusyId !== null && phoneBusyId !== d.id}
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-[11px] font-semibold text-ink/60 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-white/10"
+                className="inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:bg-tint hover:text-brand-700 dark:bg-surface"
                 title={revealedPhones[d.id] ? t("নম্বর লুকান") : t("নম্বর দেখুন (অডিট হবে)")}
               >
-                {phoneBusyId === d.id ? t("লোড হচ্ছে…") : revealedPhones[d.id] ? <><EyeOff className="h-3.5 w-3.5" />{t("লুকান")}</> : <><Eye className="h-3.5 w-3.5" />{t("ফোন")}</>}
+                {phoneBusyId === d.id ? (
+                  t("লোড হচ্ছে…")
+                ) : revealedPhones[d.id] ? (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5" />
+                    {t("লুকান")}
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-3.5 w-3.5" />
+                    {t("ফোন")}
+                  </>
+                )}
               </button>
               <button
                 onClick={() => toggleAvailable(d)}
                 className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
                   d.is_available
                     ? "bg-success-50 text-success-700 hover:bg-success-100"
-                    : "bg-zinc-100 text-ink/55 hover:bg-success-50 hover:text-success-700 dark:bg-white/10"
+                    : "bg-surface-2 text-ink-3 hover:bg-success-50 hover:text-success-700 dark:bg-surface"
                 }`}
               >
                 {d.is_available ? t("উপলব্ধ") : t("অনুপলব্ধ")}
               </button>
               <button
                 onClick={() => startEdit(d)}
-                className="rounded-lg bg-zinc-100 p-1.5 text-ink/60 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-white/10"
+                className="rounded-lg bg-surface-2 p-1.5 text-ink-2 transition hover:bg-tint hover:text-brand-700 dark:bg-surface"
                 title={t("সম্পাদনা")}
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
               <button
                 onClick={() => remove(d)}
-                className="rounded-lg bg-zinc-100 p-1.5 text-ink/60 transition hover:bg-blood-50 hover:text-blood-600 dark:bg-white/10"
+                className="rounded-lg bg-surface-2 p-1.5 text-ink-2 transition hover:bg-blood-50 hover:text-blood-600 dark:bg-surface"
                 title={t("মুছুন")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -647,11 +691,11 @@ export default function DonorsManagePage() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <p className="p-10 text-center text-sm text-ink/50">{t("কোনো ডোনার পাওয়া যায়নি")}</p>
+          <p className="p-10 text-center text-sm text-ink-3">{t("কোনো ডোনার পাওয়া যায়নি")}</p>
         )}
       </div>
 
-      <p className="text-xs text-ink/50">
+      <p className="text-xs text-ink-3">
         {t(
           "নিরাপত্তা: ডোনারদের ফোন নম্বর পাবলিকভাবে কখনো দেখানো হয় না — শুধু অনুমোদিত সদস্যরা দেখতে পারেন। সহযোগী সংগঠন শুধু নিজের সংগঠনের ডোনার দেখেন ও পরিবর্তন করতে পারেন।",
         )}

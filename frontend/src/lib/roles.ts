@@ -43,10 +43,21 @@ export const STAFF_ROLES = [
 ] as const;
 
 /** ব্যবস্থাপনা পর্যায়: সদস্য তালিকা, সহযোগী সংগঠন — is_officer() */
-export const OFFICER_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE, GENERAL_SECRETARY_ROLE] as const;
+export const OFFICER_ROLES = [
+  ADMIN_ROLE,
+  FOUNDER_ROLE,
+  PRESIDENT_ROLE,
+  GENERAL_SECRETARY_ROLE,
+] as const;
 
 /** আর্থিক: ভাউচার, চাঁদা — is_finance() */
-export const FINANCE_ROLES = [ADMIN_ROLE, FOUNDER_ROLE, PRESIDENT_ROLE, GENERAL_SECRETARY_ROLE, CASHIER_ROLE] as const;
+export const FINANCE_ROLES = [
+  ADMIN_ROLE,
+  FOUNDER_ROLE,
+  PRESIDENT_ROLE,
+  GENERAL_SECRETARY_ROLE,
+  CASHIER_ROLE,
+] as const;
 
 /** ডোনার ফোনের ডিফল্ট অ্যাক্সেস; মডারেটরের জন্য DB-তে আলাদা grant লাগে। */
 export const PHONE_ACCESS_ROLES = [

@@ -15,7 +15,9 @@ export default function NotificationBell() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user || !active) return;
       const { count: c } = await supabase
         .from("notifications")
@@ -27,15 +29,31 @@ export default function NotificationBell() {
         setReady(true);
       }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [supabase]);
 
   if (!ready) return null;
 
   return (
-    <Link href="/notifications" className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink/70 hover:bg-brand-50 hover:text-brand-700" aria-label={tx("বিজ্ঞপ্তি")}>
-      <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+    <Link
+      href="/notifications"
+      className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-tint hover:text-brand-700"
+      aria-label={tx("বিজ্ঞপ্তি")}
+    >
+      <svg
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0"
+        />
       </svg>
       {count > 0 && (
         <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-blood-500 px-1 text-[10px] font-bold text-white">

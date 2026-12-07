@@ -18,8 +18,12 @@ import { getLang } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
-  const title = settings.meta_title || "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা";
-  const desc = settings.meta_description || "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।";
+  const title =
+    settings.meta_title ||
+    "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা";
+  const desc =
+    settings.meta_description ||
+    "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।";
   const keywords = settings.meta_keywords
     ? settings.meta_keywords.split(",").map((s) => s.trim())
     : [
@@ -62,7 +66,9 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "bn_BD",
       siteName: "Shantichakra Blood Society Sunamganj",
       url: "https://shantichakrabloodsociety.rahatahmed.site/",
-      images: [{ url: settings.og_image || "/opengraph-image", width: 1200, height: 630, alt: title }],
+      images: [
+        { url: settings.og_image || "/opengraph-image", width: 1200, height: 630, alt: title },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -115,7 +121,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     alternateName: "শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ",
     url: SITE_URL,
     inLanguage: lang === "en" ? "en" : "bn",
-    description: "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) — রক্তদান ও জরুরি রক্তসেবা",
+    description:
+      "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) — রক্তদান ও জরুরি রক্তসেবা",
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -129,33 +136,60 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={lang} data-scroll-behavior="smooth">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}` }} />
+        {/* Bengali + Latin typefaces. Hind Siliguri carries the Bangla UI,
+ Plus Jakarta Sans handles Latin display/numerals. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}`,
+          }}
+        />
         {settings.ga_id && (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${settings.ga_id}`} />
-            <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${settings.ga_id}');` }} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${settings.ga_id}');`,
+              }}
+            />
           </>
         )}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
       </head>
       <body className="font-sans antialiased">
         <LanguageProvider lang={lang}>
-        <ToastProvider>
-          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">
-            {lang === "en" ? "Skip to content" : "মূল বিষয়বস্তুতে যান"}
-          </a>
-          <ScrollProgress />
-          <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
-          <EmergencyBanner />
-          <main id="main" className="min-h-[60vh] min-w-0 overflow-x-clip">{children}</main>
-          <Footer settings={settings} lang={lang} />
-          <BackToTop />
-          <FloatingActions />
-          <BottomNav profile={profile} />
-          <DeferredGlobalTools />
-          <CookieBanner />
-        </ToastProvider>
+          <ToastProvider>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white"
+            >
+              {lang === "en" ? "Skip to content" : "মূল বিষয়বস্তুতে যান"}
+            </a>
+            <ScrollProgress />
+            <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
+            <EmergencyBanner />
+            <main id="main" className="min-h-[60vh] min-w-0 overflow-x-clip">
+              {children}
+            </main>
+            <Footer settings={settings} lang={lang} />
+            <BackToTop />
+            <FloatingActions />
+            <BottomNav profile={profile} />
+            <DeferredGlobalTools />
+            <CookieBanner />
+          </ToastProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -48,4 +48,3 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [...pageEntries, ...blogEntries];
 }
-

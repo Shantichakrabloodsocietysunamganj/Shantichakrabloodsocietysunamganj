@@ -27,8 +27,14 @@ export default async function GalleryPage() {
   let images: any[] = [];
   let ok = false;
   try {
-    const { data, error } = await supabase.from("gallery").select("*").order("created_at", { ascending: false });
-    if (!error) { images = data ?? []; ok = true; }
+    const { data, error } = await supabase
+      .from("gallery")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!error) {
+      images = data ?? [];
+      ok = true;
+    }
   } catch {}
 
   return (
@@ -39,17 +45,20 @@ export default async function GalleryPage() {
           { name: tx("গ্যালারি"), url: "https://shantichakrabloodsociety.rahatahmed.site/gallery" },
         ]}
       />
-      <SectionHeading eyebrow={tx("গ্যালারি")} title={tx("আমাদের মুহূর্তগুলো")}
-        subtitle={tx("রক্তদান শিবির, কর্মসূচি ও সমিতির কার্যক্রমের ছবি।")} />
+      <SectionHeading
+        eyebrow={tx("গ্যালারি")}
+        title={tx("আমাদের মুহূর্তগুলো")}
+        subtitle={tx("রক্তদান শিবির, কর্মসূচি ও সমিতির কার্যক্রমের ছবি।")}
+      />
 
       <div className="mt-10">
         {!ok ? (
-          <p className="text-center text-sm text-ink/50">{tx("গ্যালারি লোড করা যায়নি।")}</p>
+          <p className="text-center text-sm text-ink-3">{tx("গ্যালারি লোড করা যায়নি।")}</p>
         ) : images.length === 0 ? (
           <div className="card p-12 text-center">
             <p className="text-3xl">🖼️</p>
             <p className="mt-2 font-medium text-ink">এখনো কোনো ছবি যোগ করা হয়নি</p>
-            <p className="mt-1 text-sm text-ink/60">অ্যাডমিন ড্যাশবোর্ড থেকে ছবি যোগ করা হবে।</p>
+            <p className="mt-1 text-sm text-ink-2">অ্যাডমিন ড্যাশবোর্ড থেকে ছবি যোগ করা হবে।</p>
           </div>
         ) : (
           <GalleryGrid images={images} />

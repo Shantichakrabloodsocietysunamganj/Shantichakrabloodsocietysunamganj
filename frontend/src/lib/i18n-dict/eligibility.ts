@@ -11,8 +11,7 @@ export const ELIGIBILITY: Record<string, string> = {
     "Have you had a tooth extraction or dental surgery in the last 72 hours?",
   "ছোটখাটো ডেন্টাল চিকিৎসার কয়েক দিন পর রক্ত দেওয়া যায়।":
     "You can donate a few days after minor dental treatment.",
-  "আপনি কি গর্ভবতী অথবা বুকের দুধ পান করছেন?":
-    "Are you pregnant or breastfeeding?",
+  "আপনি কি গর্ভবতী অথবা বুকের দুধ পান করছেন?": "Are you pregnant or breastfeeding?",
   "গর্ভাবস্থায় ও স্তন্যদানকালে রক্তদান নিরাপদ নয় — পরে আবার চেষ্টা করুন।":
     "Donating is not safe during pregnancy or breastfeeding — please try again later.",
   "গত ৬ মাসে কি বড় শল্যচিকিৎসা হয়েছে বা রক্ত/রক্তের উপাদান গ্রহণ করেছেন?":
@@ -21,8 +20,7 @@ export const ELIGIBILITY: Record<string, string> = {
     "Donate at least 6 months afterwards, on your doctor's advice.",
   "গত ৬ মাসে কি ট্যাটু, বডি পিয়ার্সিং করেছেন বা ব্যবহৃত সুই/সিরিঞ্জ শরীরে লেগেছে?":
     "In the last 6 months have you had a tattoo or body piercing, or been exposed to a used needle/syringe?",
-  "ঘটনার অন্তত ৬ মাস পর রক্তদান করা যাবে।":
-    "You may donate at least 6 months after that.",
+  "ঘটনার অন্তত ৬ মাস পর রক্তদান করা যাবে।": "You may donate at least 6 months after that.",
   "হৃদরোগ, চিকিৎসাধীন উচ্চ রক্তচাপ, ডায়াবেটিস, কিডনি-লিভারের দীর্ঘস্থায়ী রোগ, হেপাটাইটিস বি/সি, এইচআইভি বা ক্যান্সারের ইতিহাস আছে কি?":
     "Do you have a history of heart disease, treated high blood pressure, diabetes, chronic kidney or liver disease, hepatitis B/C, HIV or cancer?",
   "এই অবস্থাগুলো থাকলে চিকিৎসকের সুনির্দিষ্ট পরামর্শ ছাড়া রক্তদান করবেন না — অনেক ক্ষেত্রে এটি স্থায়ীভাবে নিষেধ।":
@@ -79,18 +77,17 @@ export const ELIGIBILITY: Record<string, string> = {
   "ওজন (কেজি) *": "Weight (kg) *",
   "যেমন: ৫২": "e.g. 52",
   "লিঙ্গ *": "Gender *",
-  "(রক্তদানের নিরাপদ ব্যবধান নির্ভর করে)":
-    "(the safe donation interval depends on this)",
-  "পুরুষ": "Male",
-  "নারী": "Female",
-  "অন্যান্য": "Other",
+  "(রক্তদানের নিরাপদ ব্যবধান নির্ভর করে)": "(the safe donation interval depends on this)",
+  পুরুষ: "Male",
+  নারী: "Female",
+  অন্যান্য: "Other",
   "আগে রক্ত দিয়েছেন?": "Have you donated before?",
   "না, এটাই প্রথম 😊": "No, this is my first time 😊",
   "হ্যাঁ, দিয়েছি": "Yes, I have",
   "সর্বশেষ রক্তদানের তারিখ *": "Date of your last donation *",
   "স্বাস্থ্য সংক্রান্ত কয়েকটি প্রশ্ন": "A few health questions",
-  "হ্যাঁ": "Yes",
-  "না": "No",
+  হ্যাঁ: "Yes",
+  না: "No",
   "🔍 ফলাফল দেখুন": "🔍 See the result",
   "👆 সবগুলো প্রশ্নের উত্তর দিন": "👆 Please answer every question",
   "🔒 আপনার কোনো তথ্য সার্ভারে পাঠানো হয় না — হিসাবটা আপনার ব্রাউজারেই হয়।":

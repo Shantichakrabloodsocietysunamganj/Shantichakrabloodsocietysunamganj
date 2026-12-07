@@ -26,7 +26,10 @@ export default async function VolunteerPage() {
       <BreadcrumbJsonLd
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("স্বেচ্ছাসেবী নিবন্ধন"), url: "https://shantichakrabloodsociety.rahatahmed.site/volunteer" },
+          {
+            name: tx("স্বেচ্ছাসেবী নিবন্ধন"),
+            url: "https://shantichakrabloodsociety.rahatahmed.site/volunteer",
+          },
         ]}
       />
       <VolunteerClient />

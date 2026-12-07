@@ -1,30 +1,34 @@
 import type { Lang } from "@/lib/i18n";
-import { BadgeCheck, CalendarDays, Clock, Droplets, Gift, Handshake } from "lucide-react";
+import { BadgeCheck, CalendarDays, Clock, Gift, Handshake } from "lucide-react";
 
-// বিশ্বাসযোগ্যতা ও সততা ব্যাজ — homepage trust section
-export default function TrustBand({ lang, donorCount, requestCount }: { lang: Lang; donorCount: number; requestCount: number }) {
+// বিশ্বাসযোগ্যতা ও সততা ব্যাজ — homepage trust strip (এক লাইন, app-style)
+export default function TrustBand({
+  lang,
+}: {
+  lang: Lang;
+  donorCount?: number;
+  requestCount?: number;
+}) {
   const en = lang === "en";
   const items = [
-    { icon: BadgeCheck, title: en ? "Voluntary Blood Society" : "স্বেচ্ছাসেবী রক্তদান সংগঠন", desc: en ? "Official voluntary blood network" : "পরিচিত স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক" },
-    { icon: Clock, title: en ? "24/7 Emergency Support" : "২৪/৭ জরুরি সেবা", desc: en ? "Blood support any time, any day" : "যেকোনো সময় রক্তসেবা" },
-    { icon: Handshake, title: en ? "Volunteer-Driven" : "স্বেচ্ছাসেবক নেতৃত্বে", desc: en ? "Run entirely by volunteers" : "সম্পূর্ণ স্বেচ্ছাসেবকদের দ্বারা পরিচালিত" },
-    { icon: Gift, title: en ? "100% Free Service" : "১০০% ফ্রি সেবা", desc: en ? "No money — purely humanitarian" : "কোনো অর্থ নয় — পুরোপুরি মানবিক" },
-    { icon: CalendarDays, title: en ? "Serving Since 2024" : "২০২৪ সাল থেকে", desc: en ? "Trusted across Sylhet Division" : "সিলেট বিভাগ জুড়ে আস্থা" },
-    { icon: Droplets, title: en ? "Real Impact" : "প্রকৃত অর্থে জীবন রক্ষা", desc: en ? `${donorCount} donors · ${requestCount} requests` : `${donorCount} দাতা · ${requestCount} অনুরোধ` },
+    { icon: BadgeCheck, label: en ? "Voluntary society" : "স্বেচ্ছাসেবী সংগঠন" },
+    { icon: Clock, label: en ? "24/7 support" : "২৪/৭ সেবা" },
+    { icon: Handshake, label: en ? "Volunteer-run" : "স্বেচ্ছাসেবক পরিচালিত" },
+    { icon: Gift, label: en ? "100% free" : "১০০% ফ্রি" },
+    { icon: CalendarDays, label: en ? "Since 2024" : "২০২৪ থেকে" },
   ];
+
   return (
-    <section className="container-page py-14">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="border-y border-line bg-surface">
+      <div className="container-page flex flex-wrap items-center justify-center gap-x-6 gap-y-3 py-4">
         {items.map((it) => (
-          <div key={it.title} className="card-hover flex items-start gap-4 p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-white/5">
-              <it.icon className="h-6 w-6" strokeWidth={1.8} />
-            </span>
-            <div>
-              <p className="font-display font-bold text-ink">{it.title}</p>
-              <p className="mt-0.5 text-sm text-ink/55">{it.desc}</p>
-            </div>
-          </div>
+          <span
+            key={it.label}
+            className="inline-flex items-center gap-2 text-ui-xs font-semibold text-ink-2"
+          >
+            <it.icon className="h-4 w-4 text-brand-600" strokeWidth={1.9} aria-hidden="true" />
+            {it.label}
+          </span>
         ))}
       </div>
     </section>

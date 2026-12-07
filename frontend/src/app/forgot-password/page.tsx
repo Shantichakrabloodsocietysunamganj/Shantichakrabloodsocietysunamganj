@@ -34,22 +34,30 @@ export default function ForgotPasswordPage() {
       {done ? (
         <div className="text-center">
           <AuthSuccess text={tx("রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে। ইনবক্স চেক করুন।")} />
-          <Link href="/login" className="btn-outline mt-5">{tx("লগইন পেজে ফিরুন")}</Link>
+          <Link href="/login" className="btn-outline mt-5">
+            {tx("লগইন পেজে ফিরুন")}
+          </Link>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <AuthError text={error} />}
           <div>
             <label className="label">{tx("ইমেইল")}</label>
-            <input type="email" required className="input" value={email}
-              onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <input
+              type="email"
+              required
+              className="input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
           </div>
           <button disabled={loading} className="btn-primary w-full">
             {loading ? tx("পাঠানো হচ্ছে…") : tx("রিসেট লিংক পাঠান")}
           </button>
         </form>
       )}
-      <p className="mt-5 text-center text-sm text-ink/60">
+      <p className="mt-5 text-center text-sm text-ink-2">
         <Link href="/login" className="font-semibold text-brand-600 hover:underline">
           {tx("← লগইনে ফিরুন")}
         </Link>

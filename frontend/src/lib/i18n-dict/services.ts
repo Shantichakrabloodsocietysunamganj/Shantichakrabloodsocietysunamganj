@@ -5,7 +5,7 @@
 
 export const SERVICES_UI: Record<string, string> = {
   // Hub
-  "সেবা": "Services",
+  সেবা: "Services",
   "সব সেবা": "All services",
   "আমাদের সেবা": "Our services",
   "এক ছাদে সব সেবা": "Every service under one roof",
@@ -21,9 +21,9 @@ export const SERVICES_UI: Record<string, string> = {
   "দাতা হোন, যোগ্যতা যাচাই করুন": "Become a donor and check eligibility",
   "স্মার্ট টুলস": "Smart tools",
   "সামঞ্জস্যতা, ট্র্যাক, SOS ও গাইড": "Compatibility, tracking, SOS and guides",
-  "সংগঠন": "The society",
+  সংগঠন: "The society",
   "আমাদের কাজ, খবর ও যোগাযোগ": "Our work, news and contact",
-  "নতুন": "New",
+  নতুন: "New",
   "২৪/৭": "24/7",
   "খুলুন →": "Open →",
   "কী লাগবে জানি না?": "Not sure what you need?",
@@ -48,8 +48,7 @@ export const SERVICES_UI: Record<string, string> = {
   "সর্বজনীন গ্রহীতা": "Universal recipient",
   "O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।":
     "O− can give red cells to any group — the most precious emergency stock.",
-  "AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।":
-    "AB+ can receive red cells from any group.",
+  "AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।": "AB+ can receive red cells from any group.",
   "প্লাজমা সামঞ্জস্যতা উল্টো": "Plasma compatibility is reversed",
   "প্লাজমার ক্ষেত্রে AB সর্বজনীন দাতা এবং O সর্বজনীন গ্রহীতা। প্লেটলেটের নিয়ম আলাদা — হাসপাতাল বলবে কী লাগবে।":
     "For plasma, AB is the universal donor and O the universal recipient. Platelet rules differ — the hospital will say what is needed.",
@@ -61,11 +60,11 @@ export const SERVICES_UI: Record<string, string> = {
   "আগে, দিনে ও পরে যা জানা দরকার": "What to know before, during and after",
   "প্রথমবার বা নিয়মিত — নিরাপদ রক্তদানের ছোট ছোট অভ্যাস।":
     "Whether it is your first time or a regular habit — small steps for a safe donation.",
-  "আগে": "Before",
-  "দিনে": "During",
-  "পরে": "After",
+  আগে: "Before",
+  দিনে: "During",
+  পরে: "After",
   "পরবর্তী তারিখ": "Next date",
-  "চেকলিস্ট": "Checklist",
+  চেকলিস্ট: "Checklist",
   "আমার চেকলিস্ট": "My checklist",
   "মুছে ফেলুন": "Clear",
   "চেকলিস্ট প্রিন্ট করুন": "Print checklist",
@@ -90,22 +89,21 @@ export const SERVICES_UI: Record<string, string> = {
   "রক্ত পেয়েছেন কি না, অনুরোধ এখনো লাইভ কি না — দেখে নিন।":
     "See whether blood has been received and whether the request is still live.",
   "রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি": "Patient name, hospital or request ID",
-  "খুঁজুন": "Search",
+  খুঁজুন: "Search",
   "খুঁছি…": "Searching…",
   "এই ডিভাইস থেকে করা অনুরোধ": "Requests made on this device",
   "কোনো অনুরোধ পাওয়া যায়নি": "No request found",
   "নাম বা হাসপাতাল একটু অন্যভাবে লিখে দেখুন। ফোন নম্বর দিয়ে খোঁজা যায় না — গোপনীয়তার জন্য।":
     "Try a slightly different name or hospital. We cannot search by phone number — for privacy.",
-  "দেখুন": "View",
-  "লাইভ": "Live",
-  "বাতিল": "Cancelled",
+  দেখুন: "View",
+  লাইভ: "Live",
+  বাতিল: "Cancelled",
   "টি মিলেছে": "matched",
   "নতুন অনুরোধ পোস্ট করুন": "Post a new request",
 
   // SOS
   "SOS শেয়ার মেসেজ": "SOS share message",
-  "এক ক্লিকে WhatsApp, SMS ও Facebook-এ পাঠান":
-    "Send on WhatsApp, SMS and Facebook in one tap",
+  "এক ক্লিকে WhatsApp, SMS ও Facebook-এ পাঠান": "Send on WhatsApp, SMS and Facebook in one tap",
   "তথ্য দিন — নিচে প্রস্তুত বার্তা তৈরি হবে। ফোন নম্বর শুধু আপনি দিলেই বার্তায় যাবে।":
     "Fill in the details — a ready message appears below. The phone number is included only if you type it.",
   "বার্তা প্রিভিউ": "Message preview",
@@ -125,15 +123,14 @@ export const SERVICES_UI: Record<string, string> = {
   "৩ ধাপে সঠিক জায়গায় পৌঁছে যান — কোনো অ্যাকাউন্ট লাগবে না।":
     "Reach the right place in 3 steps — no account needed.",
   "আমার রক্ত লাগবে": "I need blood",
-  "রোগীর জন্য দাতা খুঁজুন বা অনুরোধ পোস্ট করুন":
-    "Find a donor for a patient or post a request",
+  "রোগীর জন্য দাতা খুঁজুন বা অনুরোধ পোস্ট করুন": "Find a donor for a patient or post a request",
   "আমি রক্ত দিতে চাই": "I want to donate",
   "যোগ্যতা দেখে নিবন্ধন করুন": "Check eligibility and register",
   "স্বেচ্ছাসেবক হতে চাই": "I want to volunteer",
   "শিবির ও সমন্বয়ে হাত লাগান": "Help with camps and coordination",
   "জরুরি নম্বর লাগবে": "I need emergency numbers",
   "হাসপাতাল, ব্লাড ব্যাংক, ৯৯৯": "Hospitals, blood banks, 999",
-  "পরবর্তী": "Next",
+  পরবর্তী: "Next",
   "আগের ধাপ": "Back",
   "রক্তের গ্রুপ বেছে নিন": "Pick a blood group",
   "জেলা (ঐচ্ছিক)": "District (optional)",
@@ -154,10 +151,9 @@ export const SERVICES_UI: Record<string, string> = {
   "কমান্ড প্যালেট": "Command palette",
   "সেবা বা পেজ খুঁজুন": "Search services or pages",
   "গ্রুপ শর্টকাট": "Group shortcuts",
-  "দাতা": "donors",
+  দাতা: "donors",
   "কোনো ফলাফল নেই": "No results",
-  "নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc":
-    "↑↓ to move, Enter to open, Esc to close",
+  "নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc": "↑↓ to move, Enter to open, Esc to close",
 
   // Home preview
   "নতুন সেবা": "New services",

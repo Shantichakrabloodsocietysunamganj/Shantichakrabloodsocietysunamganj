@@ -2,65 +2,67 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Droplets, Plus, Siren, User } from "lucide-react";
-import { t as tKey } from "@/lib/i18n";
+import { Compass, Droplets, Home, Plus, User } from "lucide-react";
 import { useTr } from "@/lib/useLang";
 
 type Profile = { full_name: string | null; role: string } | null;
 
+/**
+ * BottomNav — মোবাইলে app-এর মতো ৫টি গন্তব্য।
+ * হোম · দাতা · (কেন্দ্রীয়) রক্ত লাগবে? · সেবা · অ্যাকাউন্ট
+ */
 const items = [
-  { href: "/", key: "nav.home", Icon: Home, exact: true },
-  { href: "/donors", key: "nav.donors", Icon: Droplets, exact: false },
-  { href: "/request-blood", key: "nav.needBlood", Icon: Plus, exact: false, accent: true },
-  { href: "/requests", key: "nav.urgent", Icon: Siren, exact: false },
-  { href: "/dashboard", key: "nav.account", Icon: User, exact: false },
+  { href: "/", key: "হোম", en: "Home", Icon: Home, exact: true },
+  { href: "/donors", key: "দাতা", en: "Donors", Icon: Droplets },
+  { href: "/request-blood", key: "রক্ত লাগবে?", en: "Need blood", Icon: Plus, primary: true },
+  { href: "/services", key: "সেবা", en: "Services", Icon: Compass },
+  { href: "/dashboard", key: "অ্যাকাউন্ট", en: "Account", Icon: User, account: true },
 ];
 
 export default function BottomNav({ profile }: { profile: Profile }) {
   const pathname = usePathname();
-  const { lang, t } = useTr();
-  const accountHref = profile ? "/dashboard" : "/login";
-  const navItems = items.map((item) => item.key === "nav.account" ? { ...item, href: accountHref } : item);
+  const { lang, en } = useTr();
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-[45] border-t border-zinc-200/80 bg-white/95 pb-safe dark:border-white/10 dark:bg-slate-950/95 lg:hidden"
-      aria-label={t("মূল নেভিগেশন")}
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-safe backdrop-blur-md lg:hidden"
+      aria-label={en ? "Main navigation" : "মূল নেভিগেশন"}
     >
-      <ul className="mx-auto flex h-16 max-w-md items-stretch justify-between px-1.5 sm:px-2">
-        {navItems.map(({ href, key, Icon, exact, accent }) => {
-          const accountRoute = key === "nav.account" && (
-            pathname.startsWith("/dashboard") || pathname.startsWith("/login") ||
-            pathname.startsWith("/register") || pathname.startsWith("/forgot-password")
-          );
-          const active = accountRoute || (exact ? pathname === href : pathname.startsWith(href) && href !== "/");
+      <ul className="mx-auto flex h-[4.25rem] max-w-md items-stretch px-1">
+        {items.map(({ href, key, en: enLabel, Icon, exact, primary, account }) => {
+          const target = account ? (profile ? "/dashboard" : "/login") : href;
+          const active =
+            pathname === target ||
+            (target !== "/" && pathname.startsWith(`${target}/`)) ||
+            (account && (pathname.startsWith("/login") || pathname.startsWith("/register")));
+
           return (
             <li key={key} className="min-w-0 flex-1">
               <Link
-                href={href}
-                className={`focus-ring group relative flex h-full min-h-16 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors ${
-                  active
-                    ? "text-brand-700 dark:text-brand-300"
-                    : "text-ink/55 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-300"
-                }`}
+                href={target}
                 aria-current={active ? "page" : undefined}
+                className={`relative flex h-full flex-col items-center justify-center gap-1 rounded-xl text-[10.5px] font-semibold transition-colors ${
+                  active ? "text-brand-600" : "text-ink-3"
+                }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-0 h-1 w-8 rounded-b-full bg-brand-600 transition-opacity duration-200 ${active ? "opacity-100" : "opacity-0"}`}
-                />
-                {accent ? (
-                  <span className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-blood-600 text-white shadow-md ring-4 ring-white transition-transform group-hover:scale-105 group-active:scale-95 dark:ring-slate-950">
-                    <Icon className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
+                {primary ? (
+                  <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-blood-600 text-white shadow-float ring-4 ring-surface transition-transform active:scale-95">
+                    <Icon className="h-5 w-5" strokeWidth={2.6} aria-hidden="true" />
                   </span>
                 ) : (
                   <Icon
-                    className={`h-5 w-5 transition-transform ${active ? "scale-110" : ""}`}
+                    className={`h-[22px] w-[22px] transition-transform ${active ? "scale-105" : ""}`}
                     strokeWidth={active ? 2.4 : 2}
                     aria-hidden="true"
                   />
                 )}
-                <span className={accent ? "-mt-0.5" : ""}>{tKey(key, lang)}</span>
+                <span className={`truncate ${primary ? "-mt-0.5" : ""}`}>{en ? enLabel : key}</span>
+                {active && !primary && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 h-1 w-6 rounded-full bg-brand-600"
+                  />
+                )}
               </Link>
             </li>
           );
