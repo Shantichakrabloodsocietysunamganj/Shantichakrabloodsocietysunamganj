@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Droplets, Handshake, MapPin } from "lucide-react";
 import Hero from "@/components/home/Hero";
-import HeartbeatLine from "@/components/home/HeartbeatLine";
-import BloodGroupFinder from "@/components/home/BloodGroupFinder";
 import BloodAvailability from "@/components/home/BloodAvailability";
 import CompatibilityChart from "@/components/home/CompatibilityChart";
 import Faq from "@/components/home/Faq";
@@ -94,22 +92,15 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }} />
-      <Hero donorCount={donorCount} openRequestCount={openRequestCount} lang={lang} heroBadge={settings.hero_badge} heroDesc={settings.hero_desc} />
+      <Hero lang={lang} heroBadge={settings.hero_badge} heroDesc={settings.hero_desc} />
 
-      {/* পরিসংখ্যান - count-up */}
-      <section className="container-page relative z-10 -mt-8">
-        <div className="card relative grid grid-cols-2 gap-4 overflow-hidden px-6 py-8 sm:grid-cols-4 sm:gap-6 lg:px-10">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/60 to-transparent" />
+      {/* Trustworthy, server-rendered summary counts */}
+      <section className="container-page py-7 sm:py-9">
+        <div className="ui-surface-card grid grid-cols-2 gap-y-6 rounded-3xl p-5 text-center shadow-sm sm:grid-cols-4 sm:gap-y-0 sm:px-7 sm:py-7">
           <Stat value={donorCount} label={t("home.stats.donors", lang)} />
           <Stat value={openRequestCount} label={t("home.stats.requests", lang)} accent="text-blood-600" />
           <Stat value={livesSaved} label={t("home.stats.lives", lang)} suffix="+" />
           <Stat value={site.stats.upazilas} label={t("home.stats.upazilas", lang)} />
-        </div>
-        <div className="mt-4">
-          <HeartbeatLine lang={lang} />
-        </div>
-        <div className="mt-4">
-          <Reveal><BloodGroupFinder lang={lang} /></Reveal>
         </div>
       </section>
 

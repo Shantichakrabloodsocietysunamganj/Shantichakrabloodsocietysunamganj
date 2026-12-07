@@ -139,7 +139,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       </head>
-      <body className="font-sans bg-canvas text-ink antialiased">
+      <body className="font-sans antialiased">
         <LanguageProvider lang={lang}>
         <ToastProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">
@@ -152,7 +152,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer settings={settings} lang={lang} />
           <BackToTop />
           <FloatingActions />
-          <BottomNav />
+          <BottomNav profile={profile} />
           <DeferredGlobalTools />
           <CookieBanner />
         </ToastProvider>

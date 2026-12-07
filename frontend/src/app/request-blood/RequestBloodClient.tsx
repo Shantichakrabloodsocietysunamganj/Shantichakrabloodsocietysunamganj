@@ -1,65 +1,143 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { cloneElement, isValidElement, useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, Droplet, LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import { scrollToPageTop } from "@/lib/motion";
 import { rememberRecentlyPostedRequest } from "@/lib/useLiveRequests";
-import {
-  createManagementToken,
-  firstFollowUpAt,
-  rememberOwnedBloodRequest,
-} from "@/lib/requestOwnership";
+import { createManagementToken, firstFollowUpAt, rememberOwnedBloodRequest } from "@/lib/requestOwnership";
 import type { BloodRequest } from "@/lib/types";
 import { useLang, useTr } from "@/lib/useLang";
 import { bloodRequestSchema, zodErrors } from "@/lib/validation";
 import { normalizeBdPhone } from "@/lib/phone";
+import { fmtDateOnly, todayDateOnly } from "@/lib/date";
+import BloodGroupBadge from "@/components/BloodGroupBadge";
+
+const STEP_FIELDS = [
+  ["patient_name", "blood_group", "units_needed", "hospital", "district", "upazila", "needed_date"],
+  ["contact_name", "contact_phone", "message"],
+  ["hemoglobin", "patient_age", "patient_gender", "disease", "blood_component"],
+];
 
 export default function RequestBloodPage() {
   const { t: tx } = useTr();
   const supabase = useMemo(() => createClient(), []);
   const lang = useLang();
   const en = lang === "en";
+  const locale = en ? "en-US" : "bn-BD";
   const [form, setForm] = useState<Record<string, any>>({
-    patient_name: "", blood_group: "", units_needed: 1, hospital: "",
-    district: tx("সুনামগঞ্জ"), upazila: "", needed_date: "", contact_name: "",
-    contact_phone: "", message: "",
-    hemoglobin: "", patient_age: "", patient_gender: "", disease: "", blood_component: "whole_blood",
+    patient_name: "", blood_group: "", units_needed: 1, hospital: "", district: tx("সুনামগঞ্জ"), upazila: "", needed_date: "", contact_name: "",
+    contact_phone: "", message: "", hemoglobin: "", patient_age: "", patient_gender: "", disease: "", blood_component: "whole_blood",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [step, setStep] = useState(0);
   const [followUpEnabled, setFollowUpEnabled] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null)); }, [supabase]);
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const sp = new URLSearchParams(window.location.search);
-    const group = sp.get("group");
-    const district = sp.get("district");
-    const hospital = sp.get("hospital");
+    const search = new URLSearchParams(window.location.search);
+    const group = search.get("group");
+    const district = search.get("district");
+    const hospital = search.get("hospital");
     if (!group && !district && !hospital) return;
-    setForm((f) => ({
-      ...f,
+    setForm((current) => ({
+      ...current,
       ...(group ? { blood_group: group } : {}),
       ...(district ? { district } : {}),
       ...(hospital ? { hospital } : {}),
     }));
   }, []);
-  const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setServerError(null); setErrors({});
+  const set = (key: string, value: unknown) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    setServerError(null);
+  };
+
+  const focusField = (field: string) => {
+    const control = document.getElementById(`request-${field}`);
+    if (!control) return;
+    control.focus({ preventScroll: true });
+    control.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const errorMessage = (field: string) => {
+    if (!errors[field]) return undefined;
+    if (["blood_group", "district", "upazila"].includes(field)) return en ? "Please choose an option." : "অনুগ্রহ করে একটি অপশন বেছে নিন।";
+    if (field === "units_needed") return en ? "Enter between 1 and 10 units." : "১ থেকে ১০ ইউনিটের মধ্যে লিখুন।";
+    if (field === "needed_date") return en ? "Choose today or a later date." : "আজ অথবা পরের কোনো তারিখ বেছে নিন।";
+    if (field === "contact_phone") return en ? "Enter a valid Bangladesh mobile number." : "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।";
+    if (field === "hemoglobin") return en ? "Enter the hemoglobin value." : "হিমোগ্লোবিনের মান লিখুন।";
+    if (field === "message") return en ? "Keep the optional note within 2,000 characters." : "ঐচ্ছিক বিবরণ ২,০০০ অক্ষরের মধ্যে রাখুন।";
+    return en ? "Enter at least 2 characters." : "কমপক্ষে ২টি অক্ষর লিখুন।";
+  };
+
+  const validateStep = (currentStep: number) => {
+    const allowed = STEP_FIELDS[currentStep] ?? [];
+    const result = bloodRequestSchema.safeParse(form);
+    const nextErrors: Record<string, string> = {};
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        const field = String(issue.path[0] ?? "form");
+        if (allowed.includes(field)) nextErrors[field] = issue.message;
+      }
+    }
+    setErrors(nextErrors);
+    const firstInvalid = allowed.find((field) => nextErrors[field]);
+    if (firstInvalid) {
+      window.requestAnimationFrame(() => focusField(firstInvalid));
+      return false;
+    }
+    return true;
+  };
+
+  const moveToStep = (nextStep: number) => {
+    setStep(Math.min(STEP_FIELDS.length - 1, Math.max(0, nextStep)));
+    setErrors({});
+    setServerError(null);
+    scrollToPageTop();
+    window.setTimeout(() => document.getElementById("request-step-title")?.focus({ preventScroll: true }), 0);
+  };
+
+  const goNext = () => {
+    if (validateStep(step)) moveToStep(step + 1);
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setServerError(null);
+    if (step < STEP_FIELDS.length - 1) {
+      goNext();
+      return;
+    }
+
+    setErrors({});
     const parsed = bloodRequestSchema.safeParse(form);
-    if (!parsed.success) { setErrors(zodErrors(parsed.error)); return; }
+    if (!parsed.success) {
+      const nextErrors = zodErrors(parsed.error);
+      setErrors(nextErrors);
+      const firstInvalid = Object.keys(nextErrors)[0];
+      const invalidStep = STEP_FIELDS.findIndex((fields) => fields.includes(firstInvalid));
+      if (invalidStep >= 0) setStep(invalidStep);
+      if (firstInvalid) window.setTimeout(() => focusField(firstInvalid), 0);
+      return;
+    }
+
     setSubmitting(true);
     try {
-      // Supplying the id and status ourselves lets us reliably carry this exact
-      // row to the list page instead of waiting for a database default/cache.
+      // Supplying the id and status ourselves lets us carry this exact row to
+      // the public list without changing existing request creation behavior.
       const managementToken = createManagementToken();
       const nextPromptAt = firstFollowUpAt(parsed.data.needed_date);
       const request: BloodRequest = {
@@ -86,9 +164,7 @@ export default function RequestBloodPage() {
         created_at: new Date().toISOString(),
       };
 
-      // The RPC atomically creates the public request and its private ownership
-      // token. If the migration has not been run yet, posting still works via
-      // the old insert path, but device follow-up starts after Supabase setup.
+      // Keep the existing atomic ownership RPC and its compatibility fallback.
       const rpcResult = await supabase.rpc("create_blood_request_with_access", {
         p_request: { ...request, next_prompt_at: nextPromptAt },
         p_token: managementToken,
@@ -117,70 +193,250 @@ export default function RequestBloodPage() {
       }
       setDone(true);
       scrollToPageTop();
-    } catch (e: unknown) {
-      setServerError(e instanceof Error ? e.message : (en ? "Could not post the request." : "অনুরোধ পোস্ট করা যায়নি।"));
+    } catch {
+      setServerError(en ? "We couldn't post the request. Please try again." : "অনুরোধটি পোস্ট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const steps = [
+    { title: en ? "Request" : "রক্তের তথ্য", description: en ? "Patient and hospital" : "রোগী ও হাসপাতাল" },
+    { title: en ? "Contact" : "যোগাযোগ", description: en ? "How the team can reach you" : "আপনার সাথে যোগাযোগ" },
+    { title: en ? "Details" : "পর্যালোচনা", description: en ? "Medical information and review" : "চিকিৎসা তথ্য ও যাচাই" },
+  ];
+  const visibleErrorCount = (STEP_FIELDS[step] ?? []).filter((field) => errors[field]).length;
+  const donorSearchHref = `/donors?group=${encodeURIComponent(form.blood_group)}&district=${encodeURIComponent(form.district)}&upazila=${encodeURIComponent(form.upazila)}`;
+
   if (done) {
     return (
-      <div className="container-page py-20"><div className="mx-auto max-w-md card p-10 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-3xl">🩸</div>
-        <h1 className="text-2xl font-bold text-zinc-900">{en ? "Request Posted" : "অনুরোধটি পোস্ট হয়েছে"}</h1>
-        <p className="mt-2 text-zinc-600">{en ? "Your blood request is visible to all donors across Sylhet." : "আপনার রক্তের অনুরোধ সারা সিলেট বিভাগের দাতাদের কাছে দৃশ্যমান।"}</p>
-        {followUpEnabled && (
-          <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-700">
-            {en ? "We will ask on this browser whether you received blood after the needed date." : "রক্ত লাগার তারিখের পর এই ব্রাউজারেই আমরা জানতে চাইব আপনি রক্ত পেয়েছেন কি না।"}
+      <div className="container-page py-10 sm:py-16">
+        <div className="ui-surface-card mx-auto max-w-2xl rounded-3xl p-6 text-center shadow-sm sm:p-10">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+            <Check className="h-8 w-8" aria-hidden="true" />
+          </span>
+          <span className="eyebrow mt-5">{en ? "Request submitted" : "অনুরোধ জমা হয়েছে"}</span>
+          <h1 className="mt-3 font-display text-2xl font-bold text-ink sm:text-3xl">{en ? "Your request is now posted" : "আপনার অনুরোধটি প্রকাশ করা হয়েছে"}</h1>
+          <p className="mx-auto mt-3 max-w-xl leading-7 text-ink/65">
+            {en ? "The public request list can help donors find the details they need. Please keep your phone available for follow-up." : "প্রকাশ্য অনুরোধ তালিকা থেকে দাতারা প্রয়োজনীয় তথ্য দেখতে পারবেন। যোগাযোগের জন্য আপনার ফোন চালু রাখুন।"}
           </p>
-        )}
-        <div className="mt-6 flex flex-col gap-3"><Link href="/donors" className="btn-primary">{en ? "Find Donors" : "এখনই রক্তদাতা খুঁজুন"}</Link><Link href="/requests" className="btn-ghost">{en ? "All Requests" : "সব অনুরোধ দেখুন"}</Link></div>
-      </div></div>
+          {followUpEnabled && (
+            <p className="mt-5 rounded-2xl bg-brand-50 p-4 text-sm leading-6 text-brand-800 dark:bg-brand-900/30 dark:text-brand-200">
+              {en ? "After the needed date, this browser will ask whether you received blood." : "রক্ত লাগার তারিখের পর এই ব্রাউজারে জানতে চাওয়া হবে আপনি রক্ত পেয়েছেন কি না।"}
+            </p>
+          )}
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            <Link href={donorSearchHref} className="btn-primary min-h-12">
+              <Droplet className="h-4 w-4" aria-hidden="true" />
+              {en ? "Find matching donors" : "মিল থাকা রক্তদাতা খুঁজুন"}
+            </Link>
+            <Link href="/requests" className="btn-outline min-h-12">
+              {en ? "View blood requests" : "অনুরোধের তালিকা দেখুন"}
+            </Link>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <div className="container-page py-10"><div className="mx-auto max-w-3xl">
-      <header className="text-center">
-        <span className="eyebrow">{en ? "Emergency Help" : "জরুরি সাহায্য"}</span>
-        <h1 className="section-title mt-3">{en ? "Request Blood" : "রক্তের অনুরোধ করুন"}</h1>
-        <span className="mx-auto mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-blood-500 to-brand-600" />
-        <p className="mx-auto mt-4 max-w-xl text-ink/60">{en ? "Enter patient details — your request will appear instantly." : "রোগীর তথ্য দিন — আপনার অনুরোধ তাৎক্ষণিকভাবে প্রকাশ্য তালিকায় চলে যাবে।"}</p>
-      </header>
-      <form onSubmit={submit} className="mt-8 card p-6 sm:p-8">
-        {serverError && <div className="mb-5 rounded-xl bg-brand-50 p-3 text-sm font-medium text-brand-700">⚠️ {serverError}</div>}
-        {Object.keys(errors).length > 0 && <div className="mb-5 rounded-xl bg-blood-50 p-3 text-sm font-medium text-blood-700">⚠️ {en ? "Please fill all required fields correctly." : "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।"}</div>}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={en ? "Patient Name *" : "রোগীর নাম *"}><input className="input" value={form.patient_name} onChange={(e) => set("patient_name", e.target.value)} /></Field>
-          <Field label={en ? "Blood Group *" : "গ্রুপ *"}><select className="input" value={form.blood_group} onChange={(e) => set("blood_group", e.target.value)}><option value="">{en ? "Select" : "নির্বাচন"}</option>{BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}</select></Field>
-          <Field label={en ? "Units *" : "ইউনিট *"}><input type="number" min={1} max={10} className="input" value={form.units_needed} onChange={(e) => set("units_needed", e.target.value)} /></Field>
-          <Field label={en ? "Hospital *" : "হাসপাতাল *"}><input className="input" value={form.hospital} onChange={(e) => set("hospital", e.target.value)} /></Field>
-          <Field label={en ? "District *" : "জেলা *"}><select className="input" value={form.district} onChange={(e) => { set("district", e.target.value); set("upazila", ""); }}>{DISTRICTS.map((d) => <option key={d} value={d}>{tx(d)}</option>)}</select></Field>
-          <Field label={en ? "Upazila *" : "উপজেলা *"}><select className="input" value={form.upazila} onChange={(e) => set("upazila", e.target.value)}><option value="">{en ? "Select" : "নির্বাচন"}</option>{upazilasOf(form.district).map((u) => <option key={u} value={u}>{tx(u)}</option>)}</select></Field>
-          <Field label={en ? "Needed Date *" : "তারিখ *"}><input type="date" className="input" value={form.needed_date} onChange={(e) => set("needed_date", e.target.value)} /></Field>
-          <Field label={en ? "Contact Name *" : "যোগাযোগের নাম *"}><input className="input" value={form.contact_name} onChange={(e) => set("contact_name", e.target.value)} /></Field>
-          <Field label={en ? "Contact Mobile *" : "যোগাযোগ মোবাইল *"}><input className="input" value={form.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} placeholder="01XXXXXXXXX" /></Field>
-        </div>
-        <div className="mt-5"><Field label={en ? "Details (optional)" : "বিস্তারিত (ঐচ্ছিক)"}><textarea className="input min-h-24" value={form.message} onChange={(e) => set("message", e.target.value)} /></Field></div>
+    <div className="container-page py-8 sm:py-12">
+      <div className="mx-auto max-w-4xl">
+        <header className="max-w-3xl">
+          <span className="eyebrow">{en ? "Urgent assistance" : "জরুরি রক্তসেবা"}</span>
+          <h1 className="section-title mt-3">{en ? "Request blood" : "রক্তের অনুরোধ করুন"}</h1>
+          <p className="mt-3 text-base leading-7 text-ink/65">
+            {en ? "Share the essential details in a few clear steps. The request is published as soon as you submit." : "কয়েকটি সহজ ধাপে প্রয়োজনীয় তথ্য দিন। জমা দেওয়ার সঙ্গে সঙ্গেই অনুরোধটি প্রকাশ করা হয়।"}
+          </p>
+        </header>
 
-        {/* Patient Medical Info */}
-        <div className="mt-5 rounded-xl bg-brand-50/50 p-4 dark:bg-white/5">
-          <p className="mb-3 text-sm font-bold text-ink">{en ? "🩺 Patient Medical Info" : "🩺 রোগীর চিকিৎসা তথ্য"}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={en ? "Hemoglobin * (g/dL)" : "হিমোগ্লোবিন * (g/dL)"}><input className="input" placeholder={en ? "e.g. 7.5" : "যেমন: ৭.৫"} value={form.hemoglobin} onChange={(e) => set("hemoglobin", e.target.value)} /></Field>
-            <Field label={en ? "Patient Age" : "রোগীর বয়স"}><input type="number" min={0} max={120} className="input" value={form.patient_age} onChange={(e) => set("patient_age", e.target.value)} /></Field>
-            <Field label={en ? "Patient Gender" : "রোগীর লিঙ্গ"}><select className="input" value={form.patient_gender} onChange={(e) => set("patient_gender", e.target.value)}><option value="">{en ? "Select" : "নির্বাচন"}</option><option value="পুরুষ">{en ? "Male" : "পুরুষ"}</option><option value="নারী">{en ? "Female" : "নারী"}</option><option value="অন্যান্য">{en ? "Other" : "অন্যান্য"}</option></select></Field>
-            <Field label={en ? "Condition / Disease" : "রোগীর অবস্থা / রোগ"}><input className="input" placeholder={en ? "Thalassemia, Surgery..." : "থ্যালাসেমিয়া, সার্জারি..."} value={form.disease} onChange={(e) => set("disease", e.target.value)} /></Field>
-            <Field label={en ? "Component Needed" : "কী দরকার"}><select className="input" value={form.blood_component} onChange={(e) => set("blood_component", e.target.value)}><option value="whole_blood">{en ? "Whole Blood" : "সম্পূর্ণ রক্ত"}</option><option value="platelets">{en ? "Platelets" : "প্লেটলেট"}</option><option value="plasma">{en ? "Plasma" : "প্লাজমা"}</option></select></Field>
+        <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-4 dark:border-brand-900/50 dark:bg-brand-900/20">
+          <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+          <p className="text-sm leading-6 text-ink/75">
+            {en
+              ? "The request list may show the patient's name, blood group, units, hospital, area, needed date, contact name, and optional note. Phone number and medical fields are not part of the public request feed. Do not put private details in the optional note."
+              : "অনুরোধের তালিকায় রোগীর নাম, রক্তের গ্রুপ, ইউনিট, হাসপাতাল, এলাকা, তারিখ, যোগাযোগের নাম ও ঐচ্ছিক বিবরণ দেখা যেতে পারে। ফোন নম্বর ও চিকিৎসা-তথ্য প্রকাশ্য অনুরোধ ফিডে থাকে না। ঐচ্ছিক বিবরণে ব্যক্তিগত তথ্য দেবেন না।"}
+          </p>
+        </aside>
+
+        <div className="ui-surface-card mt-6 rounded-3xl p-4 shadow-sm sm:p-6">
+          <ol className="grid grid-cols-3 gap-2" aria-label={en ? "Request steps" : "অনুরোধের ধাপ"}>
+            {steps.map((item, index) => {
+              const current = index === step;
+              const complete = index < step;
+              return (
+                <li key={item.title} aria-current={current ? "step" : undefined} className={`min-w-0 rounded-2xl border p-2.5 sm:p-3 ${current ? "border-brand-300 bg-brand-50 dark:border-brand-700 dark:bg-brand-900/25" : "border-zinc-100 bg-white/60 dark:border-slate-700 dark:bg-slate-900/50"}`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${complete ? "bg-success-600 text-white" : current ? "bg-brand-700 text-white" : "bg-zinc-100 text-ink/60 dark:bg-slate-800 dark:text-slate-300"}`}>
+                      {complete ? <Check className="h-4 w-4" aria-hidden="true" /> : index + 1}
+                    </span>
+                    <span className={`min-w-0 truncate text-xs font-bold sm:text-sm ${current ? "text-brand-800 dark:text-brand-200" : "text-ink/65"}`}>{item.title}</span>
+                  </div>
+                  <p className="mt-2 hidden text-xs text-ink/55 sm:block">{item.description}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-slate-800" role="progressbar" aria-label={en ? "Request form progress" : "অনুরোধ ফর্মের অগ্রগতি"} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}>
+            <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
           </div>
         </div>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end"><Link href="/" className="btn-ghost">{en ? "Cancel" : "বাতিল"}</Link><button type="submit" disabled={submitting} className="btn-primary">{submitting ? (en ? "Posting…" : "পোস্ট হচ্ছে…") : (en ? "Post Request" : "অনুরোধ পোস্ট করুন")}</button></div>
-      </form>
-    </div></div>
+
+        <form onSubmit={submit} className="ui-surface-card mt-4 rounded-3xl p-5 shadow-sm sm:p-8">
+          {serverError && <div className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 p-4 text-sm font-semibold text-blood-700" role="alert">{serverError}</div>}
+          {visibleErrorCount > 0 && <div className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 p-4 text-sm font-semibold text-blood-700 dark:border-blood-800 dark:bg-blood-900/30 dark:text-blood-200" role="alert">{en ? "Please review the highlighted fields." : "চিহ্নিত তথ্যগুলো যাচাই করে ঠিক করুন।"}</div>}
+
+          {step === 0 && (
+            <section aria-labelledby="request-step-title">
+              <div className="mb-6">
+                <h2 id="request-step-title" tabIndex={-1} className="font-display text-xl font-bold text-ink focus:outline-none sm:text-2xl">{en ? "Patient and hospital" : "রোগী ও হাসপাতালের তথ্য"}</h2>
+                <p className="mt-2 text-sm leading-6 text-ink/60">{en ? "Tell donors what is needed and where." : "কী রক্ত দরকার এবং কোথায় দরকার—তা জানান।"}</p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field name="patient_name" label={en ? "Patient name *" : "রোগীর নাম *"} error={errorMessage("patient_name")}>
+                  <input autoComplete="off" className="input min-h-12" value={form.patient_name} onChange={(event) => set("patient_name", event.target.value)} />
+                </Field>
+                <Field name="blood_group" label={en ? "Blood group *" : "রক্তের গ্রুপ *"} error={errorMessage("blood_group")}>
+                  <select className="input min-h-12" value={form.blood_group} onChange={(event) => set("blood_group", event.target.value)}><option value="">{en ? "Choose a group" : "গ্রুপ বেছে নিন"}</option>{BLOOD_GROUPS.map((bloodGroup) => <option key={bloodGroup} value={bloodGroup}>{bloodGroup}</option>)}</select>
+                </Field>
+                <Field name="units_needed" label={en ? "Units needed *" : "প্রয়োজনীয় ইউনিট *"} error={errorMessage("units_needed")}>
+                  <input type="number" min={1} max={10} inputMode="numeric" className="input min-h-12" value={form.units_needed} onChange={(event) => set("units_needed", event.target.value)} />
+                </Field>
+                <Field name="hospital" label={en ? "Hospital *" : "হাসপাতাল *"} error={errorMessage("hospital")}>
+                  <input autoComplete="organization" className="input min-h-12" value={form.hospital} onChange={(event) => set("hospital", event.target.value)} />
+                </Field>
+                <Field name="district" label={en ? "District *" : "জেলা *"} error={errorMessage("district")}>
+                  <select className="input min-h-12" value={form.district} onChange={(event) => { set("district", event.target.value); set("upazila", ""); }}><option value="">{en ? "Choose a district" : "জেলা বেছে নিন"}</option>{DISTRICTS.map((district) => <option key={district} value={district}>{tx(district)}</option>)}</select>
+                </Field>
+                <Field name="upazila" label={en ? "Upazila *" : "উপজেলা *"} error={errorMessage("upazila")}>
+                  <select className="input min-h-12" value={form.upazila} onChange={(event) => set("upazila", event.target.value)}><option value="">{en ? "Choose an upazila" : "উপজেলা বেছে নিন"}</option>{upazilasOf(form.district).map((upazila) => <option key={upazila} value={upazila}>{tx(upazila)}</option>)}</select>
+                </Field>
+                <Field name="needed_date" label={en ? "Date blood is needed *" : "যে তারিখে রক্ত লাগবে *"} error={errorMessage("needed_date")}>
+                  <input type="date" min={todayDateOnly()} className="input min-h-12" value={form.needed_date} onChange={(event) => set("needed_date", event.target.value)} />
+                </Field>
+              </div>
+            </section>
+          )}
+
+          {step === 1 && (
+            <section aria-labelledby="request-step-title">
+              <div className="mb-6">
+                <h2 id="request-step-title" tabIndex={-1} className="font-display text-xl font-bold text-ink focus:outline-none sm:text-2xl">{en ? "Contact details" : "যোগাযোগের তথ্য"}</h2>
+                <p className="mt-2 text-sm leading-6 text-ink/60">{en ? "Provide a contact so the organization can follow up." : "সংগঠন থেকে যোগাযোগের জন্য একটি নম্বর ও নাম দিন।"}</p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field name="contact_name" label={en ? "Contact person's name *" : "যোগাযোগকারীর নাম *"} error={errorMessage("contact_name")}>
+                  <input autoComplete="name" className="input min-h-12" value={form.contact_name} onChange={(event) => set("contact_name", event.target.value)} />
+                </Field>
+                <Field name="contact_phone" label={en ? "Contact mobile *" : "যোগাযোগের মোবাইল নম্বর *"} error={errorMessage("contact_phone")} help={en ? "This number is protected and is not included in the public request feed." : "নম্বরটি সুরক্ষিত থাকে এবং প্রকাশ্য অনুরোধ ফিডে দেখানো হয় না।"}>
+                  <input type="tel" inputMode="tel" autoComplete="tel" className="input min-h-12" value={form.contact_phone} onChange={(event) => set("contact_phone", event.target.value)} placeholder="01XXXXXXXXX" />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Field name="message" label={en ? "Additional note (optional)" : "অতিরিক্ত বিবরণ (ঐচ্ছিক)"} error={errorMessage("message")} help={en ? "This note may be visible publicly. Do not include phone numbers or private medical details." : "এই বিবরণ প্রকাশ্য তালিকায় দেখা যেতে পারে। ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।"}>
+                    <textarea maxLength={2000} className="input min-h-28 resize-y" value={form.message} onChange={(event) => set("message", event.target.value)} />
+                  </Field>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {step === 2 && (
+            <section aria-labelledby="request-step-title">
+              <div className="mb-6">
+                <h2 id="request-step-title" tabIndex={-1} className="font-display text-xl font-bold text-ink focus:outline-none sm:text-2xl">{en ? "Medical details and review" : "চিকিৎসা তথ্য ও পর্যালোচনা"}</h2>
+                <p className="mt-2 text-sm leading-6 text-ink/60">{en ? "These details can help the team understand the request." : "এই তথ্যগুলো অনুরোধের প্রয়োজন বুঝতে সহায়তা করে।"}</p>
+              </div>
+
+              <div className="mb-6 rounded-2xl border border-zinc-100 bg-zinc-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/70">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-bold text-ink">{en ? "Public request details" : "প্রকাশ্য অনুরোধের তথ্য"}</h3>
+                    <p className="mt-1 break-words text-sm text-ink/65">{form.patient_name} · {form.hospital}</p>
+                    <p className="mt-1 text-sm text-ink/55">{tx(form.district)} · {tx(form.upazila)} · {form.needed_date ? fmtDateOnly(form.needed_date, locale) : "—"}</p>
+                  </div>
+                  <BloodGroupBadge group={form.blood_group || "—"} size="sm" />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-3 dark:border-slate-700">
+                  <p className="text-sm text-ink/65">{en ? `${form.units_needed} unit${Number(form.units_needed) === 1 ? "" : "s"} requested` : `${Number(form.units_needed).toLocaleString("bn-BD")} ইউনিটের অনুরোধ`}</p>
+                  <button type="button" onClick={() => moveToStep(0)} className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-slate-800">
+                    {en ? "Edit request details" : "অনুরোধের তথ্য সম্পাদনা"}
+                  </button>
+                </div>
+              </div>
+
+              <aside className="mb-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-4 dark:border-brand-900/50 dark:bg-brand-900/20">
+                <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                <p className="text-sm leading-6 text-ink/75">{en ? "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public." : "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।"}</p>
+              </aside>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field name="hemoglobin" label={en ? "Hemoglobin (g/dL) *" : "হিমোগ্লোবিন (g/dL) *"} error={errorMessage("hemoglobin")}>
+                  <input inputMode="decimal" className="input min-h-12" placeholder={en ? "e.g. 7.5" : "যেমন: ৭.৫"} value={form.hemoglobin} onChange={(event) => set("hemoglobin", event.target.value)} />
+                </Field>
+                <Field name="patient_age" label={en ? "Patient age (optional)" : "রোগীর বয়স (ঐচ্ছিক)"} error={errorMessage("patient_age")}>
+                  <input type="number" min={0} max={120} inputMode="numeric" className="input min-h-12" value={form.patient_age} onChange={(event) => set("patient_age", event.target.value)} />
+                </Field>
+                <Field name="patient_gender" label={en ? "Patient gender (optional)" : "রোগীর লিঙ্গ (ঐচ্ছিক)"} error={errorMessage("patient_gender")}>
+                  <select className="input min-h-12" value={form.patient_gender} onChange={(event) => set("patient_gender", event.target.value)}><option value="">{en ? "Prefer not to say" : "উল্লেখ করতে চাই না"}</option><option value="পুরুষ">{en ? "Male" : "পুরুষ"}</option><option value="নারী">{en ? "Female" : "নারী"}</option><option value="অন্যান্য">{en ? "Other" : "অন্যান্য"}</option></select>
+                </Field>
+                <Field name="disease" label={en ? "Condition / disease (optional)" : "রোগীর অবস্থা / রোগ (ঐচ্ছিক)"} error={errorMessage("disease")}>
+                  <input maxLength={500} className="input min-h-12" placeholder={en ? "Only if relevant" : "প্রয়োজন হলে লিখুন"} value={form.disease} onChange={(event) => set("disease", event.target.value)} />
+                </Field>
+                <Field name="blood_component" label={en ? "Component needed" : "কোন উপাদান প্রয়োজন"} error={errorMessage("blood_component")}>
+                  <select className="input min-h-12" value={form.blood_component} onChange={(event) => set("blood_component", event.target.value)}><option value="whole_blood">{en ? "Whole blood" : "সম্পূর্ণ রক্ত"}</option><option value="platelets">{en ? "Platelets" : "প্লেটলেট"}</option><option value="plasma">{en ? "Plasma" : "প্লাজমা"}</option></select>
+                </Field>
+              </div>
+            </section>
+          )}
+
+          <div className="mt-8 flex flex-col gap-3 border-t border-zinc-100 pt-5 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+            <Link href="/" className="btn-ghost min-h-11 justify-center sm:justify-start">{en ? "Cancel" : "বাতিল"}</Link>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
+              {step > 0 && (
+                <button type="button" onClick={() => moveToStep(step - 1)} className="btn-outline min-h-12 w-full sm:w-auto">
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  {en ? "Back" : "পেছনে"}
+                </button>
+              )}
+              {step < STEP_FIELDS.length - 1 ? (
+                <button type="button" onClick={goNext} className="btn-primary min-h-12 w-full sm:w-auto">
+                  {en ? "Continue" : "পরের ধাপ"}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <button type="submit" disabled={submitting} className="btn-blood min-h-12 w-full sm:w-auto">
+                  <Droplet className="h-4 w-4" aria-hidden="true" />
+                  {submitting ? (en ? "Posting…" : "পোস্ট হচ্ছে…") : (en ? "Publish request" : "অনুরোধ প্রকাশ করুন")}
+                </button>
+              )}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return <div><label className="label">{label}</label>{children}{error && <p className="mt-1 text-xs font-medium text-blood-600">{error}</p>}</div>;
+function Field({ name, label, error, help, children }: { name: string; label: string; error?: string; help?: string; children: ReactNode }) {
+  const controlId = `request-${name}`;
+  const errorId = `${controlId}-error`;
+  const helpId = `${controlId}-help`;
+  const describedBy = [help ? helpId : "", error ? errorId : ""].filter(Boolean).join(" ") || undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id: controlId,
+        name,
+        "aria-invalid": Boolean(error),
+        "aria-describedby": describedBy,
+      })
+    : children;
+
+  return (
+    <div id={`field-${name}`}>
+      <label htmlFor={controlId} className="label">{label}</label>
+      {control}
+      {help && <p id={helpId} className="mt-1.5 text-xs leading-5 text-ink/55">{help}</p>}
+      {error && <p id={errorId} className="mt-1.5 text-xs font-semibold text-blood-700" role="alert">{error}</p>}
+    </div>
+  );
 }

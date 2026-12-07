@@ -32,6 +32,8 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "nav.dashboard": { bn: "ড্যাশবোর্ড", en: "Dashboard" },
   "nav.admin": { bn: "অ্যাডমিন", en: "Admin" },
   "nav.subtype": { bn: "ব্লাড সোসাইটি", en: "Blood Society" },
+  "nav.mobile.blood": { bn: "রক্ত সহায়তা", en: "Blood support" },
+  "nav.mobile.more": { bn: "আরও সেবা", en: "Explore" },
 
   // Hero
   "hero.badge": { bn: "সিলেট বিভাগ জুড়ে স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক", en: "Voluntary blood donation network across Sylhet" },
@@ -50,6 +52,12 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "hero.urgentSub": { bn: "আপনার একটি সিদ্ধান্ত একটি পরিবারকে বাঁচাতে পারে", en: "Your one decision can save a family" },
 
   // Home sections
+  "home.hero.kicker": { bn: "সুনামগঞ্জের স্বেচ্ছাসেবী রক্তসেবা", en: "Community blood support in Sunamganj" },
+  "home.hero.title": { bn: "রক্তের প্রয়োজনে, মানুষ মানুষের পাশে", en: "When blood is needed, people show up" },
+  "home.hero.searchTitle": { bn: "রক্তের গ্রুপ বেছে নিন", en: "Choose a blood group" },
+  "home.hero.searchSub": { bn: "সুনামগঞ্জ ও সিলেট বিভাগের নিবন্ধিত দাতা খুঁজুন।", en: "Find registered donors across Sunamganj and Sylhet." },
+  "home.hero.searchNote": { bn: "গ্রুপ বেছে নিলে ফিল্টার করা দাতা তালিকা খুলবে।", en: "Choose a group to open a filtered donor list." },
+  "home.hero.directoryLink": { bn: "সব রক্তদাতা দেখুন", en: "View all donors" },
   "home.stats.donors": { bn: "নিবন্ধিত রক্তদাতা", en: "Registered Donors" },
   "home.stats.requests": { bn: "চলমান অনুরোধ", en: "Active Requests" },
   "home.stats.lives": { bn: "বাঁচানো জীবন", en: "Lives Saved" },
@@ -106,7 +114,7 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "donors.allGroups": { bn: "সব গ্রুপ", en: "All Groups" },
   "donors.allDistricts": { bn: "সব জেলা", en: "All Districts" },
   "donors.allUpazilas": { bn: "সব উপজেলা", en: "All Upazilas" },
-  "donors.search": { bn: "নাম / এলাকা / ফোন", en: "Name / Area / Phone" },
+  "donors.search": { bn: "নাম / এলাকা", en: "Name / Area" },
   "donors.available": { bn: "শুধু প্রস্তুত দাতা", en: "Available Only" },
   "donors.verified": { bn: "শুধু ভেরিফায়েড ✓ দাতা", en: "Verified ✓ Only" },
   "donors.clearFilters": { bn: "ফিল্টার মুছুন", en: "Clear Filters" },
