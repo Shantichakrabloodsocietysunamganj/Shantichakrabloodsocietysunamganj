@@ -13,7 +13,9 @@ import { exportCSV } from "@/lib/csv";
 import { logActivity } from "@/lib/activity";
 import DonutChart from "@/components/DonutChart";
 import { useTr } from "@/lib/useLang";
-import { isAdminRole, isStaffRole } from "@/lib/roles";
+import { isAdminRole, isFinanceRole, isStaffRole } from "@/lib/roles";
+import { ADMIN_GROUPS } from "@/lib/adminNav";
+import { ChevronRight } from "lucide-react";
 
 type DonorListRow = Pick<
   Donor,
@@ -308,122 +310,7 @@ export default function AdminPage() {
             />
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              href="/admin/settings"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">⚙️</span> {tx("ওয়েবসাইট সেটিংস")}
-            </Link>
-            <Link
-              href="/admin/events"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">📅</span> {tx("ইভেন্ট")}
-            </Link>
-            <Link
-              href="/admin/blog"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">📝</span> {tx("ব্লগ")}
-            </Link>
-            <Link
-              href="/admin/testimonials"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">💬</span> Testimonials
-            </Link>
-            <Link
-              href="/admin/committee"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">👥</span> {tx("কমিটি")}
-            </Link>
-            <Link
-              href="/admin/volunteers"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🙋</span> {tx("স্বেচ্ছাসেবক")}
-            </Link>
-            <Link
-              href="/admin/broadcast"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🔔</span> {tx("নোটিফিকেশন প্রেরণ")}
-            </Link>
-            <Link
-              href="/admin/reports"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">📊</span> {tx("রিপোর্ট (PDF/CSV)")}
-            </Link>
-            <Link
-              href="/admin/activity"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">📋</span> {tx("অ্যাক্টিভিটি লগ")}
-            </Link>
-            <Link
-              href="/admin/donations"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🩸</span> {tx("রক্তদান রেকর্ড")}
-            </Link>
-            <Link
-              href="/admin/media-coverage"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">📰</span> {tx("মিডিয়া কভারেজ")}
-            </Link>
-            <Link
-              href="/admin/donation-methods"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">💳</span> {tx("ডোনেশন মেথড")}
-            </Link>
-            <Link
-              href="/admin/media"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🖼️</span> {tx("মিডিয়া লাইব্রেরি")}
-            </Link>
-            <Link
-              href="/admin/faq"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">❓</span> FAQ
-            </Link>
-            <Link
-              href="/admin/partners"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🤝</span> {tx("পার্টনার")}
-            </Link>
-            <Link
-              href="/admin/import"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">📥</span> CSV Import
-            </Link>
-            <Link
-              href="/admin/trash"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🗑️</span> {tx("ট্র্যাশ")}
-            </Link>
-            <Link
-              href="/admin/users"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">👥</span> User & Roles
-            </Link>
-            <Link
-              href="/admin/seo"
-              className="card-hover flex items-center gap-3 p-4 text-sm font-medium text-ink"
-            >
-              <span className="text-xl">🔍</span> SEO Settings
-            </Link>
-          </div>
+          <AdminModuleGrid role={role} />
 
           <div className="card mt-6 p-6">
             <h3 className="mb-4 font-semibold text-ink">
@@ -772,6 +659,57 @@ function DonorActions({
       <button onClick={remove} className="btn-ghost btn-sm text-xs text-blood-600">
         ✕
       </button>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------
+   AdminModuleGrid — overview-তে সব মডিউল, গ্রুপ করা ও রোল-সচেতন।
+   লিংকের একক উৎস: lib/adminNav.ts (সাইডবারও একই তালিকা ব্যবহার করে)
+------------------------------------------------------------------ */
+function AdminModuleGrid({ role }: { role: string }) {
+  const { t: tx } = useTr();
+  const admin = isAdminRole(role);
+  const finance = isFinanceRole(role);
+
+  return (
+    <div className="mt-6 space-y-5">
+      {ADMIN_GROUPS.map((group) => {
+        const items = group.items.filter((item) => {
+          if (item.href === "/admin") return false; // আমরা এখন overview-তে আছি
+          if (item.adminOnly && !admin) return false;
+          if (item.finance && !finance) return false;
+          return true;
+        });
+        if (items.length === 0) return null;
+        return (
+          <section key={group.id}>
+            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">
+              {tx(group.titleBn)}
+            </h3>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
+                    <item.Icon className="h-4.5 w-4.5" strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-ui-sm font-semibold text-ink">
+                    {tx(item.labelBn)}
+                  </span>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

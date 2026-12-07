@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError } from "@/components/auth/AuthShell";
 import { useTr } from "@/lib/useLang";
@@ -11,6 +11,12 @@ export default function LoginPage() {
   const { t: tx } = useTr();
   const supabase = createClient();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  /* সুরক্ষিত পেজ থেকে পাঠানো হলে লগইনের পরে সেখানেই ফিরবে */
+  const next = (() => {
+    const raw = searchParams.get("next") ?? "";
+    return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  })();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,7 +32,7 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    router.push("/");
+    router.push(next);
     router.refresh();
   };
 

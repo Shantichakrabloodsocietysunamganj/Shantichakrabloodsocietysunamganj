@@ -73,11 +73,10 @@ export default function AdminReportsPage() {
     load();
   }, [load]);
 
-  if (!ready)
-    return <div className="container-page py-20 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="container-page py-20 text-center">
+      <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
         <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
         <Link href="/" className="btn-outline mt-4">
@@ -89,15 +88,12 @@ export default function AdminReportsPage() {
   const completed = requests.filter((r) => (r as any).status === "completed").length;
 
   return (
-    <div className="container-page py-10">
+    <div className="space-y-5">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
           {tx("📊 রিপোর্ট")}
         </h1>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin" className="btn-outline">
-            {tx("← ড্যাশবোর্ড")}
-          </Link>
           <button
             onClick={() => exportCSV("donors.csv", donors)}
             className="btn-outline btn-sm text-xs"

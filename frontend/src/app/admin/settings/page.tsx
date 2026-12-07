@@ -128,11 +128,10 @@ export default function AdminSettingsPage() {
     load();
   }
 
-  if (!ready)
-    return <div className="container-page py-20 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="container-page py-20 text-center">
+      <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
         <p className="mt-2 font-medium text-ink">{tx("এই পেজ শুধু অ্যাডমিনদের জন্য।")}</p>
         <Link href="/" className="btn-outline mt-4">
@@ -142,7 +141,7 @@ export default function AdminSettingsPage() {
     );
 
   return (
-    <div className="container-page py-10">
+    <div className="space-y-5">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -152,11 +151,7 @@ export default function AdminSettingsPage() {
             {tx("এখান থেকে লোগো, যোগাযোগ ও গ্যালারি পরিবর্তন করুন।")}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/admin" className="btn-outline">
-            {tx("← ড্যাশবোর্ড")}
-          </Link>
-        </div>
+        <div className="flex gap-2"></div>
       </header>
 
       {savedMsg && (
