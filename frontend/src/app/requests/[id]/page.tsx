@@ -13,12 +13,13 @@ import type { PublicBloodRequest } from "@/lib/types";
 // Public detail is built only from the safe view — raw contact_phone and
 // medical fields (hemoglobin/disease/age/gender) are never selected.
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const supabase = createClient();
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
   const { data: req } = await supabase
     .from("public_blood_requests")
     .select("patient_name, blood_group, hospital, district")
-    .eq("id", params.id)
+    .eq("id", id)
     .maybeSingle();
   if (!req) return { title: "রক্তের অনুরোধ | শান্তিচক্র ব্লাড সোসাইটি" };
 
@@ -29,11 +30,11 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     title,
     description,
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
-    alternates: { canonical: `/requests/${params.id}` },
+    alternates: { canonical: `/requests/${id}` },
     openGraph: {
       title,
       description,
-      url: `https://shantichakrabloodsociety.rahatahmed.site/requests/${params.id}`,
+      url: `https://shantichakrabloodsociety.rahatahmed.site/requests/${id}`,
       type: "article",
     },
   };
@@ -43,14 +44,15 @@ function fmt(d: string, lang: Lang) {
   return fmtDate(d, lang);
 }
 
-export default async function RequestDetailPage({ params }: { params: { id: string } }) {
+export default async function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: req } = await supabase
     .from("public_blood_requests")
     .select("id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at")
-    .eq("id", params.id)
+    .eq("id", id)
     .maybeSingle();
   if (!req) notFound();
 
@@ -129,8 +131,8 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
 
             {/* CTAs — contact always goes through the rate-limited endpoint */}
             <div className="mt-6 flex flex-wrap gap-3 border-t border-zinc-100 pt-5">
-              <a href={`/api/requests/${params.id}/contact?channel=call`} className="btn-primary">{tx("📞 কল করুন")}</a>
-              <a href={`/api/requests/${params.id}/contact?channel=whatsapp`} target="_blank" rel="noreferrer" className="btn bg-[#25D366] text-white hover:opacity-90">{tx("💬 WhatsApp")}</a>
+              <a href={`/api/requests/${id}/contact?channel=call`} className="btn-primary">{tx("📞 কল করুন")}</a>
+              <a href={`/api/requests/${id}/contact?channel=whatsapp`} target="_blank" rel="noreferrer" className="btn bg-[#25D366] text-white hover:opacity-90">{tx("💬 WhatsApp")}</a>
               <a href={waUrl} target="_blank" rel="noreferrer" className="btn bg-[#0084FF] text-white hover:opacity-90">{tx("📘 Facebook শেয়ার")}</a>
             </div>
           </div>

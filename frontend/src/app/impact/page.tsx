@@ -28,7 +28,7 @@ export default async function ImpactPage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
   const en = lang === "en";
-  const supabase = createClient();
+  const supabase = await createClient();
 
   let s = { donors: 0, completed: 0, active_requests: 0, volunteers: 0, donations: 0, units: 0 };
   let groups: { label: string; value: number }[] = [];

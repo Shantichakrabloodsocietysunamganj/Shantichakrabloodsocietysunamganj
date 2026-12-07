@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default async function BlogPage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const supabase = createClient();
+  const supabase = await createClient();
   let dbPosts: any[] = [];
   try {
     const { data, error } = await supabase.from("blogs").select("*").order("created_at", { ascending: false });

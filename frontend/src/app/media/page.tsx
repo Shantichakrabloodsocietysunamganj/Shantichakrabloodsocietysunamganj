@@ -42,7 +42,7 @@ export default async function MediaPage() {
   const en = lang === "en";
   let items: any[] = [];
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data, error } = await supabase.from("media_coverage").select("*").order("published_date", { ascending: false, nullsFirst: false });
     if (!error && data && data.length) items = data;
     else items = FALLBACK;

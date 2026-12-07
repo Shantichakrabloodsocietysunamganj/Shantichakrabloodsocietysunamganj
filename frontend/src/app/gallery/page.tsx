@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default async function GalleryPage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const supabase = createClient();
+  const supabase = await createClient();
   let images: any[] = [];
   let ok = false;
   try {

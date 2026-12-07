@@ -29,7 +29,7 @@ type Member = { id: string; name: string; role: string; photo_url: string | null
 
 async function getCommittee() {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from("committee_members")
       .select("id, name, role, photo_url, category")

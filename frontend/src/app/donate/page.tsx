@@ -49,7 +49,7 @@ const supports = [
 export default async function DonatePage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const supabase = createClient();
+  const supabase = await createClient();
   let methods: DonationMethod[] = [];
   try {
     const { data } = await supabase

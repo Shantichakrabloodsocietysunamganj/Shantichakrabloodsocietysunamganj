@@ -9,7 +9,7 @@ export type SessionUser = {
 };
 
 export async function getSession(): Promise<SessionUser> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

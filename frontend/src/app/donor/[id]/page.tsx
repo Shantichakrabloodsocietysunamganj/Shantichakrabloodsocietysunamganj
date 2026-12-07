@@ -8,12 +8,13 @@ import { getLang } from "@/lib/i18n-server";
 
 // Public reads use only the consent-scoped `public_donors` allow-list view.
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const supabase = createClient();
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
   const { data: donor } = await supabase
     .from("public_donors")
     .select("full_name, blood_group, district, upazila")
-    .eq("id", params.id)
+    .eq("id", id)
     .maybeSingle();
 
   if (!donor) return { title: "রক্তদাতা যাচাই | শান্তিচক্র ব্লাড সোসাইটি" };
@@ -25,20 +26,21 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     title,
     description,
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
-    alternates: { canonical: `/donor/${params.id}` },
-    openGraph: { title, description, url: `https://shantichakrabloodsociety.rahatahmed.site/donor/${params.id}`, type: "profile" },
+    alternates: { canonical: `/donor/${id}` },
+    openGraph: { title, description, url: `https://shantichakrabloodsociety.rahatahmed.site/donor/${id}`, type: "profile" },
     twitter: { card: "summary", title, description },
   };
 }
 
-export default async function DonorVerifyPage({ params }: { params: { id: string } }) {
+export default async function DonorVerifyPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const lang = await getLang();
   const tx = (value: string) => tr(value, lang);
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: donor } = await supabase
     .from("public_donors")
     .select("id, full_name, blood_group, district, upazila")
-    .eq("id", params.id)
+    .eq("id", id)
     .maybeSingle();
 
   if (!donor) notFound();

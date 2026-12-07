@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 async function getData() {
-  const supabase = createClient();
+  const supabase = await createClient();
   try {
     const [donorCounts, openReqs, featured, events, testimonials, faqItems, partnersData] = await Promise.all([
       supabase.rpc("get_blood_group_counts"),

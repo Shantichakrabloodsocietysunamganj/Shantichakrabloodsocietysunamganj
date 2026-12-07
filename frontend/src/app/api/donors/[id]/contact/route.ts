@@ -5,20 +5,21 @@ import { toBdE164, toWhatsAppNumber } from "@/lib/phone";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const channel = request.nextUrl.searchParams.get("channel");
 
   // Input validation first — invalid id/channel never reach the database.
-  if (!UUID_RE.test(params.id) || !["call", "whatsapp"].includes(channel ?? "")) {
+  if (!UUID_RE.test(id) || !["call", "whatsapp"].includes(channel ?? "")) {
     return NextResponse.json({ error: "Invalid contact request" }, { status: 400 });
   }
 
   const ip = getClientIp(request);
   const ipHash = hashIp(ip, process.env.CONTACT_RATE_LIMIT_SALT ?? "donor-contact");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: phone, error } = await supabase.rpc("get_donor_contact", {
-    p_donor_id: params.id,
+    p_donor_id: id,
     p_channel: channel,
     p_ip_hash: ipHash,
   });
