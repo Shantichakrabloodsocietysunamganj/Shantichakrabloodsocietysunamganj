@@ -1,8 +1,8 @@
 # শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ — সিস্টেম পরিকল্পনা v3
 
-**তারিখ:** ৬ ডিসেম্বর ২০২৬
-**অবস্থা:** ব্যবহারকারীর সর্বশেষ চাহিদা অনুযায়ী প্রস্তাবিত পরিকল্পনা; নতুন ফিচার বাস্তবায়নের আগে অনুমোদনযোগ্য
-**প্রযুক্তি:** Next.js + TypeScript + Supabase (PostgreSQL/RLS)
+**সর্বশেষ হালনাগাদ:** ৭ ডিসেম্বর ২০২৬
+**অবস্থা:** পরিকল্পনাটি এখনো বাস্তবায়ন-রোডম্যাপ; Phase 4-এর database privacy/ledger migration live, আর UI ও পূর্ণ role-by-role QA বাকি।
+**প্রযুক্তি:** Next.js 15 + TypeScript + Supabase (PostgreSQL/RLS)
 
 ---
 
@@ -18,10 +18,11 @@
 
 ## ২. বর্তমান অবস্থা — যাচাই করা
 
-- Supabase প্রজেক্টে `phase3_roles_finance` মাইগ্রেশন ইতিমধ্যে চালানো হয়েছে। `organizations`, `dues_payments`, `finance_transactions` ও `approval_requests` টেবিলগুলোও আছে। তাই এগুলো আবার তৈরি করার দরকার নেই।
-- অ্যাপ রিপোজিটরিতে রোল, ড্যাশবোর্ড, চাঁদা ও ফাইন্যান্সের জন্য কিছু কাঠামো/রুট আগে থেকেই আছে; সেগুলোকে নিচের সর্বশেষ নিয়মের সঙ্গে মিলিয়ে QA করতে হবে।
-- বর্তমান `finance_transactions`-এর পড়ার নীতি যেকোনো লগইন করা অ্যাকাউন্টকে অপ্রকাশিত (non-deleted) রেকর্ড পড়তে দেয়—শুধু ক্যাশিয়ার/নেতৃত্ব নয়। তাই সহযোগী প্রতিনিধি/সাধারণ সদস্যের জন্য raw table আরও সীমাবদ্ধ করতে হবে; সবাইকে কেবল আলাদা public-safe view/RPC দিতে হবে। সাধারণ ভিজিটরের জন্য সেই নিরাপদ লেজার এখনো তৈরি করা দরকার। চাঁদা এন্ট্রিকে ফাইন্যান্স লেজারের সঙ্গে একবারে/পরমাণবিকভাবে যুক্ত করার ব্যবস্থাও যাচাই ও সম্পন্ন করতে হবে।
-- এই নথি পরিকল্পনা। এই পরিবর্তনে কোনো লাইভ ডেটাবেস মাইগ্রেশন চালানো হয়নি। পরের DB পরিবর্তন হবে বিদ্যমান স্কিমার ওপর **additive migration**—পুরোনো টেবিল মুছে বা নতুন করে বানিয়ে নয়।
+- Supabase-এ Phase 3 (`phase3_roles_finance`) এবং Phase 4 (`phase4_public_ledger_permissions`, version `20261207100316`) live। `organizations`, `dues_payments`, `finance_transactions` ও `approval_requests` বিদ্যমান; production-এ `schema.sql` বা এই টেবিলগুলো আবার তৈরি করবেন না।
+- Phase 4-এর পর read-only checks consent-scoped public donor fields, hidden-by-default visibility, raw phone read denial, authenticated contact RPC, RLS এবং permission/audit objects যাচাই করেছে। Public-safe finance access ও atomic dues/void RPC-র ভিত্তিও migration-এ যোগ হয়েছে।
+- Frontend-এর privacy/ledger পরিবর্তন production-এ deploy হয়েছে। তবে এই নথির app workflow—invite/bootstrap, সম্পূর্ণ role-specific dashboard QA, partner onboarding, backup/restore drill ও keyboard/accessibility checks—সব সম্পন্ন হয়েছে ধরে নেওয়া যাবে না। এগুলো roadmap-এর বাকি কাজ।
+- Supabase staging branch তৈরি করতে বর্তমান plan-এ `entitlement_required` (HTTP 402) এসেছে। PGlite regression suite পাস করেছে, কিন্তু সেটি পূর্ণ PostgreSQL staging-এর বিকল্প নয়। পরবর্তী live DB পরিবর্তনের আগে staging/backup/rollback সীমাবদ্ধতা বিবেচনা করুন।
+- ভবিষ্যৎ DB পরিবর্তন হবে বিদ্যমান স্কিমার ওপর **additive migration**—পুরোনো টেবিল মুছে বা নতুন করে বানিয়ে নয়; production-এ শুধু review করা অনুপস্থিত migration প্রয়োগ করুন।
 
 ## ৩. ভূমিকা ও ক্ষমতা
 
@@ -105,7 +106,9 @@
 | `public_finance_entries` (নিরাপদ view/RPC) | পাবলিক লেজারের allow-list: তারিখ, ধরন, খাত, অঙ্ক ও নিরাপদ বিবরণ; কোনো ব্যক্তিগত/অভ্যন্তরীণ কলাম নয়। |
 | `approval_requests` + বিদ্যমান `activity_logs` | গুরুত্বপূর্ণ পরিবর্তনের অনুমোদন ও কে কী করেছেন তার অডিট। |
 
-**পরবর্তী additive migration-এ যাচাই/যোগ করার বিষয়:** চাঁদা–লেজার অনন্য লিংক; public-safe finance projection; public donor count RPC; role-slot সীমা ও role update-এর secure RPC; named permission catalog/scoped grant; নরম বাতিল/সংশোধনের audit; এবং প্রতিটি সংশ্লিষ্ট টেবিলের RLS/grant পরীক্ষা।
+**Phase 4 database status:** চাঁদা–লেজার atomic link/void flow, public-safe finance RPC, aggregate donor counts, consent-scoped donor projection, named capability/scoped grants, contact/audit controls ও সংশ্লিষ্ট RLS boundary Phase 4 migration-এ যোগ করে live প্রয়োগ করা হয়েছে।
+
+**এখনো roadmap-এ:** founder/president/cashier seat-limit enforcement, invitation/bootstrap flow, প্রতিটি UI action-এর role-by-role end-to-end test, partner onboarding workflow এবং backup/restore drill আলাদাভাবে যাচাই করতে হবে; UI-তে কোনো permission লুকানো থাকাই যথেষ্ট নয়।
 
 ## ৮. UI/UX — ওয়েবপেজ নয়, অ্যাপের মতো ব্যবহার
 
@@ -126,6 +129,8 @@
 | ৪. সহযোগী সংগঠন | সংগঠন ও প্রতিনিধি ব্যবস্থাপনা, নিজস্ব branding/donor dashboard | A সংগঠন B বা শান্তিচক্রের private row পড়তে/পরিবর্তন করতে পারে না |
 | ৫. অ্যাপ-স্টাইল UI | পাবলিক পেজ ও ড্যাশবোর্ডের ভিজ্যুয়াল/নেভিগেশন উন্নয়ন, responsive state ও bug fixes | ছোট/বড় স্ক্রিন QA, keyboard/accessibility smoke test |
 | ৬. রিলিজ | role-by-role end-to-end, RLS, privacy leakage, backup/restore, production migration sequencing | security checklist pass, migration success/rollback notes, release notes |
+
+**বর্তমান অগ্রাধিকার (২০২৬-১২-০৭):** Phase 4 database privacy/ledger migration live এবং post-migration checks পাস করেছে। এখন app-style UI/accessibility QA, privileged-role bootstrap/seat-limit verification, role-by-role end-to-end tests, backup/restore drill এবং production smoke tests বাকি।
 
 ## ১০. নিরাপত্তা ও গ্রহণযোগ্যতা-পরীক্ষা
 
