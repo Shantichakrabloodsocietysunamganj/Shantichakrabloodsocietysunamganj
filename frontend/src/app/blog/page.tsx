@@ -6,6 +6,7 @@ import { STATIC_BLOG_ARTICLES } from "@/data/blog-articles";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog)",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
     title: "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog) | Shantichakra Blood Society Sunamganj",
     description:
       "Articles on blood donation benefits, eligibility, and health awareness by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/blog",
+    url: absoluteUrl("/blog"),
     type: "website",
   },
 };
@@ -48,8 +49,8 @@ export default async function BlogPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("ব্লগ ও খবর"), url: "https://shantichakrabloodsociety.rahatahmed.site/blog" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("ব্লগ ও খবর"), url: absoluteUrl("/blog") },
         ]}
       />
       <SectionHeading

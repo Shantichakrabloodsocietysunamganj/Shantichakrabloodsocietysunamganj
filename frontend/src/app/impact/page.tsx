@@ -9,6 +9,7 @@ import { site } from "@/data/site";
 import { getLang } from "@/lib/i18n-server";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "আমাদের অর্জন (Impact & Statistics)",
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     title: "আমাদের অর্জন (Impact & Statistics) | Shantichakra Blood Society Sunamganj",
     description:
       "Impact, transparency and blood donation statistics of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). আমাদের প্রভাব ও অর্জন।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/impact",
+    url: absoluteUrl("/impact"),
     type: "website",
   },
 };
@@ -97,10 +98,10 @@ export default async function ImpactPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("আমাদের অর্জন"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/impact",
+            url: absoluteUrl("/impact"),
           },
         ]}
       />

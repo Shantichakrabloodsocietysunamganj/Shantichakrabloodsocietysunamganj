@@ -136,3 +136,26 @@ Tailwind-এ এগুলো এভাবে পাওয়া যায়:
 **যাচাই:** `tsc` ✅ · ৭৮/৭৮ টেস্ট ✅ · build ✅ · `/admin` (লগআউট) → `307 /login?next=/admin` ✅
 
 **এখনো বাকি:** `users` ও `settings`-এর মতো admin-only পেজে ক্লায়েন্ট-লেভেল `isAdminRole` চেক আছে (UX-এর জন্য ভালো), কিন্তু **সার্ভার-লেভেল কোর্স-গ্রেইন guard** যোগ করা যায় `redirect()` দিয়ে — চাইলে পরের ধাপে।
+
+---
+
+## ৮. ধাপ ৩ — ডোমেইন, সমস্বয় ও স্বচ্ছতা (২০২৬-১২-০৭)
+
+**সমস্যা ছিল:** (ক) প্রোডাকশন ডোমেইন ৩০+ ফাইলে হার্ডকোড করা ছিল — ডোমেইন বদলালে canonical, sitemap, JSON-LD, শেয়ার-লিংক সব ভাঙত; (খ) `/requests` ও `/blood-seekers` একই কাজের দুটি আলাদা পেজ, ডেটাও একই; (গ) আয়-ব্যয়ের হিসাব সদস্যদের বাইরে কোথাও publik করা যেত না।
+
+**এখন:**
+
+| জিনিস | বিস্তারিত |
+|---|---|
+| `lib/site-url.ts` | `SITE_URL`, `absoluteUrl(path)`, `SITE_NAME` — একটাই উৎস। `NEXT_PUBLIC_SITE_URL` এনভায়রনমেন্ট ভেরিয়েবল (না থাকলে ফ্যালব্যাক) |
+| ৩২টি ফাইল | canonical / OG / JSON-LD / robots / sitemap এখন `SITE_URL` ব্যবহার করে — প্রোডাকশন ডোমেইন আর কোনো কম্পোনেন্টে হার্ডকোড নেই |
+| `RequestsTabs` | `/requests` ↔ `/blood-seekers` — একই ডেটার উপর দুটি ভিউ, উপরে স্পষ্ট ট্যাব, যেকোনো একটায় গেলেও বাকিটা দেখা যায় |
+| `/transparency` | **নতুন পাবলিক পেজ** — বছরভিত্তিক উপার্জন/ব্যয়/ব্যালেন্স টাইল, ১২ মাসের তুলনামূলক বার, সর্বশেষ ১০০টি প্রকাশযোগ্য এন্ট্রি, এবং “যা কখনো প্রকাশ করা হয় না” নোট |
+
+**প্রাইভেসি:** পেজটি কাঁচা `finance_transactions` টেবিল পড়ে **না** — কেবল `get_public_finance_summary/entries/monthly` RPC (`supabase/phase4-public-ledger-permissions.sql`)। ওগুলো anon-এ grant করা, allow-list কলাম আর `public_visible` ফিল্টার সার্ভারেই প্রয়োগ হয়; member name, personal note, voucher, `created_by` ক্লায়েন্টে পৌঁছায় না।
+
+**নেভিগেশন:** `/transparency` যোগ হয়েছে Footer (সংগঠন), mobile nav মেনু, `data/services.ts` সার্ভিস-ক্যাটালগ ও `sitemap.xml`-এ।
+
+**যাচাই:** `tsc` ✅ · ৭৮/৭৮ টেস্ট ✅ · build ✅ (`ƒ /transparency`) · `/transparency`, `/transparency?year=2025`, `/sitemap.xml` → 200 ✅। স্যান্ডবক্স থেকে Supabase হোস্টে নেটওয়ার্ক নেই, তাই লাইভ ডেটার বদলে পেজের fallback (EmptyState) state যাচাই হয়েছে — প্রোডাকশনে ডেটা আসবে।
+
+**এখনো বাকি:** ~৩২০টি ইনলাইন `en ? … : …` কপি → `t()` অভিধানে; ফন্ট self-host করা; Vercel-এ `NEXT_PUBLIC_SITE_URL` সেট করা।

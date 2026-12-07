@@ -31,6 +31,7 @@ import { getLang } from "@/lib/i18n-server";
 import { getSettings } from "@/lib/settings";
 import type { PublicDonor } from "@/lib/types";
 import { shortDate } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: {
@@ -40,13 +41,13 @@ export const metadata: Metadata = {
   description:
     "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance and blood donor support across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।",
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://shantichakrabloodsociety.rahatahmed.site/" },
+  alternates: { canonical: absoluteUrl("/") },
   openGraph: {
     title:
       "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
     description:
       "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet.",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/",
+    url: absoluteUrl("/"),
     type: "website",
     siteName: "Shantichakra Blood Society Sunamganj",
   },
@@ -139,11 +140,11 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/",
+    url: absoluteUrl("/"),
     inLanguage: en ? "en" : "bn",
     isPartOf: {
       "@type": "WebSite",
-      url: "https://shantichakrabloodsociety.rahatahmed.site",
+      url: absoluteUrl("/"),
       name: "Shantichakra Blood Society Sunamganj",
     },
     about: {

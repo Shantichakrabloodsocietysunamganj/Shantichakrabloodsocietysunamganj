@@ -21,6 +21,7 @@ import { getLang } from "@/lib/i18n-server";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd";
 import { t, tr, type Lang } from "@/lib/i18n";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে (About Us)",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     title: "আমাদের সম্পর্কে (About Us) | Shantichakra Blood Society Sunamganj",
     description:
       "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a voluntary blood donation organization in Bangladesh. শান্তিচক্র ব্লাড সোসাইটির প্রতিষ্ঠা, উদ্দেশ্য ও স্বেচ্ছাসেবী রক্তসেবা কার্যক্রম সম্পর্কে জানুন।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/about",
+    url: absoluteUrl("/about"),
     type: "website",
   },
 };
@@ -68,10 +69,10 @@ export default async function AboutPage() {
     <div>
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("আমাদের সম্পর্কে"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/about",
+            url: absoluteUrl("/about"),
           },
         ]}
       />

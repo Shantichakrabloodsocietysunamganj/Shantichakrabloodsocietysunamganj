@@ -4,6 +4,7 @@ import Faq from "@/components/home/Faq";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "সাধারণ জিজ্ঞাসা (FAQ)",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
     title: "সাধারণ জিজ্ঞাসা (FAQ) | Shantichakra Blood Society Sunamganj",
     description:
       "Frequently asked questions about blood donation, donor registration, and emergency blood support at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/faq",
+    url: absoluteUrl("/faq"),
     type: "website",
   },
 };
@@ -26,10 +27,10 @@ export default async function FaqPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("সাধারণ জিজ্ঞাসা (FAQ)"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/faq",
+            url: absoluteUrl("/faq"),
           },
         ]}
       />

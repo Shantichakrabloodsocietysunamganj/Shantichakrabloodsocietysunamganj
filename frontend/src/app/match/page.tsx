@@ -3,6 +3,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import MatchClient from "./MatchClient";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "দ্রুত সহায়তা উইজার্ড (Quick Help)",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "দ্রুত সহায়তা উইজার্ড | Shantichakra Blood Society Sunamganj",
     description: "Need blood, want to donate, volunteer or find emergency numbers — start here.",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/match",
+    url: absoluteUrl("/match"),
     type: "website",
   },
 };
@@ -24,11 +25,11 @@ export default async function MatchPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("সেবা"), url: absoluteUrl("/services") },
           {
             name: tx("দ্রুত সহায়তা"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/match",
+            url: absoluteUrl("/match"),
           },
         ]}
       />

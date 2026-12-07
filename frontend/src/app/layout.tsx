@@ -15,6 +15,7 @@ import DeferredGlobalTools from "@/components/DeferredGlobalTools";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -57,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: "%s | Shantichakra Blood Society Sunamganj" },
     description: desc,
     keywords,
-    metadataBase: new URL("https://shantichakrabloodsociety.rahatahmed.site"),
+    metadataBase: new URL(absoluteUrl("/")),
     robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     openGraph: {
       title,
@@ -65,7 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: "bn_BD",
       siteName: "Shantichakra Blood Society Sunamganj",
-      url: "https://shantichakrabloodsociety.rahatahmed.site/",
+      url: absoluteUrl("/"),
       images: [
         { url: settings.og_image || "/opengraph-image", width: 1200, height: 630, alt: title },
       ],
@@ -91,7 +92,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const settings = await getSettings();
   const lang = await getLang();
 
-  const SITE_URL = "https://shantichakrabloodsociety.rahatahmed.site";
+  const SITE_URL = absoluteUrl("/");
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": ["Organization", "NGO"],

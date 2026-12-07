@@ -5,6 +5,7 @@ import Reveal from "@/components/Reveal";
 import { getLang } from "@/lib/i18n-server";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "মিডিয়া কভারেজ (Media Coverage & News)",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     title: "মিডিয়া কভারেজ (Media Coverage & News) | Shantichakra Blood Society Sunamganj",
     description:
       "Press coverage and news reports about Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). সংবাদমাধ্যমে আমাদের স্বেচ্ছাসেবী রক্তদান কার্যক্রম।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/media",
+    url: absoluteUrl("/media"),
     type: "website",
   },
 };
@@ -85,10 +86,10 @@ export default async function MediaPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("মিডিয়া কভারেজ"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/media",
+            url: absoluteUrl("/media"),
           },
         ]}
       />
@@ -105,7 +106,7 @@ export default async function MediaPage() {
         {items.map((m: any, i: number) => (
           <Reveal key={m.id ?? i} delay={i * 80}>
             <a
-              href={m.url || "https://shantichakrabloodsociety.rahatahmed.site/media"}
+              href={m.url || absoluteUrl("/media")}
               target="_blank"
               rel="noreferrer"
               className="card-hover flex h-full flex-col overflow-hidden"

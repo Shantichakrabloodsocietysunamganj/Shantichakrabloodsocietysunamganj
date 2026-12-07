@@ -67,10 +67,19 @@ export const SERVICES: ServiceItem[] = [
     icon: "🚨",
     titleBn: "জরুরি রক্তের অনুরোধ",
     titleEn: "Emergency blood request",
-    descBn: "রোগীর তথ্য দিয়ে অনুরোধ পোস্ট করুন — সাথে সাথে দাতাদের কাছে পৌঁছাবে।",
-    descEn: "Post a request with patient details — it reaches donors instantly.",
+    descBn:
+      "রোগীর তথ্য দিয়ে অনুরোধ পোস্ট করুন — সাথে সাথে দাতাদের কাছে পৌঁছাবে।",
+    descEn:
+      "Post a request with patient details — it reaches donors instantly.",
     category: "emergency",
-    keywords: ["রক্ত লাগবে", "অনুরোধ", "emergency", "request", "urgent", "জরুরি"],
+    keywords: [
+      "রক্ত লাগবে",
+      "অনুরোধ",
+      "emergency",
+      "request",
+      "urgent",
+      "জরুরি",
+    ],
     featured: true,
     badgeBn: "২৪/৭",
     badgeEn: "24/7",
@@ -82,7 +91,8 @@ export const SERVICES: ServiceItem[] = [
     titleBn: "রক্তদাতা খুঁজুন",
     titleEn: "Find a blood donor",
     descBn: "গ্রুপ, জেলা ও উপজেলা দিয়ে প্রস্তুত দাতা খুঁজে সরাসরি কল করুন।",
-    descEn: "Search ready donors by group, district and upazila, then call directly.",
+    descEn:
+      "Search ready donors by group, district and upazila, then call directly.",
     category: "emergency",
     keywords: ["দাতা", "সার্চ", "find", "donor", "search", "A+", "O+", "B+"],
     featured: true,
@@ -119,7 +129,14 @@ export const SERVICES: ServiceItem[] = [
     descBn: "৯৯৯, হাসপাতাল, ব্লাড ব্যাংক ও অ্যাম্বুলেন্স — এক ক্লিকে কল।",
     descEn: "999, hospitals, blood banks and ambulances — tap to call.",
     category: "emergency",
-    keywords: ["হাসপাতাল", "ব্লাড ব্যাংক", "৯৯৯", "ambulance", "hotline", "hospital"],
+    keywords: [
+      "হাসপাতাল",
+      "ব্লাড ব্যাংক",
+      "৯৯৯",
+      "ambulance",
+      "hotline",
+      "hospital",
+    ],
     featured: true,
   },
   {
@@ -156,7 +173,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "📣",
     titleBn: "SOS শেয়ার মেসেজ",
     titleEn: "SOS share message",
-    descBn: "WhatsApp, SMS ও Facebook-এ পাঠানোর জন্য প্রস্তুত জরুরি বার্তা তৈরি করুন।",
+    descBn:
+      "WhatsApp, SMS ও Facebook-এ পাঠানোর জন্য প্রস্তুত জরুরি বার্তা তৈরি করুন।",
     descEn: "Build a ready emergency message for WhatsApp, SMS and Facebook.",
     category: "tools",
     keywords: ["শেয়ার", "whatsapp", "sms", "facebook", "মেসেজ", "sos"],
@@ -170,7 +188,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "🧬",
     titleBn: "রক্ত সামঞ্জস্যতা",
     titleEn: "Blood compatibility",
-    descBn: "আপনার গ্রুপ কাকে দিতে পারে, কার কাছ থেকে নিতে পারে — মুহূর্তে দেখুন।",
+    descBn:
+      "আপনার গ্রুপ কাকে দিতে পারে, কার কাছ থেকে নিতে পারে — মুহূর্তে দেখুন।",
     descEn: "See instantly who you can donate to and receive from.",
     category: "tools",
     keywords: ["সামঞ্জস্য", "compatibility", "universal", "O-", "AB+", "মিল"],
@@ -185,7 +204,8 @@ export const SERVICES: ServiceItem[] = [
     titleBn: "রক্তদান গাইড",
     titleEn: "Donation guide",
     descBn: "দানের আগে-পরে কী খাবেন, কী এড়াবেন — চেকলিস্ট ও পরবর্তী তারিখ।",
-    descEn: "What to eat, what to avoid, a checklist and your next eligible date.",
+    descEn:
+      "What to eat, what to avoid, a checklist and your next eligible date.",
     category: "donor",
     keywords: ["গাইড", "guide", "চেকলিস্ট", "খাদ্য", "prepare", "aftercare"],
     featured: true,
@@ -198,8 +218,10 @@ export const SERVICES: ServiceItem[] = [
     icon: "✅",
     titleBn: "যোগ্যতা যাচাই",
     titleEn: "Eligibility check",
-    descBn: "বয়স, ওজন ও স্বাস্থ্য প্রশ্নে জেনে নিন আপনি এখন রক্ত দিতে পারবেন কি না।",
-    descEn: "Find out if you can donate now from age, weight and health questions.",
+    descBn:
+      "বয়স, ওজন ও স্বাস্থ্য প্রশ্নে জেনে নিন আপনি এখন রক্ত দিতে পারবেন কি না।",
+    descEn:
+      "Find out if you can donate now from age, weight and health questions.",
     category: "donor",
     keywords: ["যোগ্যতা", "eligibility", "ক্যান আই", "can i donate"],
     featured: true,
@@ -293,6 +315,28 @@ export const SERVICES: ServiceItem[] = [
     keywords: ["সম্পর্কে", "about", "মিশন"],
   },
   {
+    id: "transparency",
+    href: "/transparency",
+    icon: "⚖️",
+    titleBn: "স্বচ্ছতা ও আর্থিক হিসাব",
+    titleEn: "Transparency & finance",
+    descBn: "প্রকাশযোগ্য আয়-ব্যয়, মাসিক তুলনা ও ব্যালেন্স — নাম ছাড়া।",
+    descEn: "Published income, expense and balance — with no personal names.",
+    category: "org",
+    keywords: [
+      "স্বচ্ছতা",
+      "হিসাব",
+      "আয়",
+      "ব্যয়",
+      "finance",
+      "transparency",
+      "ledger",
+      "ব্যালেন্স",
+    ],
+    badgeBn: "নতুন",
+    badgeEn: "New",
+  },
+  {
     id: "impact",
     href: "/impact",
     icon: "📊",
@@ -370,12 +414,24 @@ export function searchServices(query: string): ServiceItem[] {
 
   const scored = SERVICES.map((s) => {
     const hay = norm(
-      [s.titleBn, s.titleEn, s.descBn, s.descEn, s.href, s.id, ...s.keywords].join(" "),
+      [
+        s.titleBn,
+        s.titleEn,
+        s.descBn,
+        s.descEn,
+        s.href,
+        s.id,
+        ...s.keywords,
+      ].join(" "),
     );
     let score = 0;
     for (const token of tokens) {
       if (norm(s.titleBn) === token || norm(s.titleEn) === token) score += 8;
-      else if (norm(s.titleBn).includes(token) || norm(s.titleEn).includes(token)) score += 5;
+      else if (
+        norm(s.titleBn).includes(token) ||
+        norm(s.titleEn).includes(token)
+      )
+        score += 5;
       else if (s.keywords.some((k) => norm(k).includes(token))) score += 3;
       else if (hay.includes(token)) score += 1;
       else return { s, score: 0 };

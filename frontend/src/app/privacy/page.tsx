@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "গোপনীয়তা নীতি (Privacy Policy)",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     title: "গোপনীয়তা নীতি (Privacy Policy) | Shantichakra Blood Society Sunamganj",
     description:
       "Privacy policy of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). তথ্য সংগ্রহ, সুরক্ষা ও ব্যবহার সম্পর্কিত গোপনীয়তা নীতি।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/privacy",
+    url: absoluteUrl("/privacy"),
     type: "website",
   },
 };
@@ -25,10 +26,10 @@ export default async function PrivacyPage() {
     <div className="container-page max-w-3xl py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("গোপনীয়তা নীতি"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/privacy",
+            url: absoluteUrl("/privacy"),
           },
         ]}
       />

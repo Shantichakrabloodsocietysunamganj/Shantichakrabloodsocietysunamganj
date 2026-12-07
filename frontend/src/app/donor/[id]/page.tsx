@@ -5,6 +5,7 @@ import { site } from "@/data/site";
 import { notFound } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { SITE_URL } from "@/lib/site-url";
 
 // Public reads use only the consent-scoped `public_donors` allow-list view.
 
@@ -35,7 +36,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url: `https://shantichakrabloodsociety.rahatahmed.site/donor/${id}`,
+      url: `${SITE_URL}/donor/${id}`,
       type: "profile",
     },
     twitter: { card: "summary", title, description },
@@ -55,7 +56,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
 
   if (!donor) notFound();
 
-  const pageUrl = `https://shantichakrabloodsociety.rahatahmed.site/donor/${donor.id}`;
+  const pageUrl = `${SITE_URL}/donor/${donor.id}`;
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(pageUrl)}`;
 
   return (

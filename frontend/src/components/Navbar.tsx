@@ -36,12 +36,26 @@ const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
   {
     titleBn: "রক্ত সহায়তা",
     titleEn: "Blood support",
-    hrefs: ["/request-blood", "/donors", "/requests", "/blood-seekers", "/emergency", "/track"],
+    hrefs: [
+      "/request-blood",
+      "/donors",
+      "/requests",
+      "/blood-seekers",
+      "/emergency",
+      "/track",
+    ],
   },
   {
     titleBn: "দাতার জন্য",
     titleEn: "For donors",
-    hrefs: ["/become-donor", "/eligibility", "/guide", "/compatibility", "/certificate", "/sos"],
+    hrefs: [
+      "/become-donor",
+      "/eligibility",
+      "/guide",
+      "/compatibility",
+      "/certificate",
+      "/sos",
+    ],
   },
   {
     titleBn: "সংগঠন",
@@ -49,6 +63,7 @@ const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
     hrefs: [
       "/about",
       "/impact",
+      "/transparency",
       "/events",
       "/gallery",
       "/media",
@@ -84,7 +99,8 @@ export default function Navbar({
   useEffect(() => {
     if (!servicesOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest("[data-services-menu]")) setServicesOpen(false);
+      if (!(e.target as HTMLElement).closest("[data-services-menu]"))
+        setServicesOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setServicesOpen(false);
@@ -138,7 +154,8 @@ export default function Navbar({
     };
   }, []);
 
-  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isCurrent = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -151,7 +168,9 @@ export default function Navbar({
   return (
     <header
       className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
-        scrolled ? "border-line bg-surface/92 backdrop-blur-md" : "border-transparent bg-surface"
+        scrolled
+          ? "border-line bg-surface/92 backdrop-blur-md"
+          : "border-transparent bg-surface"
       }`}
     >
       <div className="container-page flex h-14 items-center gap-2 sm:h-16">
@@ -182,7 +201,10 @@ export default function Navbar({
         </Link>
 
         {/* Desktop nav */}
-        <nav className="ml-3 hidden items-center gap-0.5 lg:flex" aria-label={tx("মূল নেভিগেশন")}>
+        <nav
+          className="ml-3 hidden items-center gap-0.5 lg:flex"
+          aria-label={tx("মূল নেভিগেশন")}
+        >
           {primaryLinks.map((l) => (
             <Link
               key={l.href}
@@ -234,10 +256,15 @@ export default function Navbar({
                                 onClick={() => setServicesOpen(false)}
                                 className="flex min-h-9 items-center gap-2 rounded-lg px-2 text-ui-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
                               >
-                                <span className="text-base leading-none" aria-hidden="true">
+                                <span
+                                  className="text-base leading-none"
+                                  aria-hidden="true"
+                                >
                                   {s.icon}
                                 </span>
-                                <span className="truncate">{serviceTitle(s, currentLang)}</span>
+                                <span className="truncate">
+                                  {serviceTitle(s, currentLang)}
+                                </span>
                               </Link>
                             </li>
                           ))}
@@ -289,9 +316,14 @@ export default function Navbar({
                 profile.role === "moderator" ||
                 profile.role === "founder" ||
                 profile.role === "president") && (
-                <Link href="/admin" className="btn-ghost btn-sm inline-flex items-center gap-1.5">
+                <Link
+                  href="/admin"
+                  className="btn-ghost btn-sm inline-flex items-center gap-1.5"
+                >
                   <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-                  {profile.role === "admin" ? t("nav.admin", lang) : tx("স্টাফ")}
+                  {profile.role === "admin"
+                    ? t("nav.admin", lang)
+                    : tx("স্টাফ")}
                 </Link>
               )}
               <NotificationBell />
@@ -404,10 +436,15 @@ export default function Navbar({
                           key={item.href}
                           href={item.href}
                           onClick={() => setOpen(false)}
-                          aria-current={isCurrent(item.href) ? "page" : undefined}
+                          aria-current={
+                            isCurrent(item.href) ? "page" : undefined
+                          }
                           className={`row row-tap min-h-12 ${isCurrent(item.href) ? "bg-surface-2" : ""}`}
                         >
-                          <span className="text-lg leading-none" aria-hidden="true">
+                          <span
+                            className="text-lg leading-none"
+                            aria-hidden="true"
+                          >
                             {item.icon}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-ui-base font-semibold text-ink">
@@ -431,7 +468,11 @@ export default function Navbar({
                     <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                     {t("nav.dashboard", lang)}
                   </Link>
-                  <button type="button" onClick={logout} className="btn-ghost w-full min-h-12">
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="btn-ghost w-full min-h-12"
+                  >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     {t("nav.logout", lang)}
                   </button>

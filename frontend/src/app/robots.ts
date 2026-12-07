@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { absoluteUrl, SITE_URL } from "@/lib/site-url";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
@@ -15,6 +16,6 @@ export default function robots(): MetadataRoute.Robots {
         "/notifications",
       ],
     },
-    sitemap: "https://shantichakrabloodsociety.rahatahmed.site/sitemap.xml",
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

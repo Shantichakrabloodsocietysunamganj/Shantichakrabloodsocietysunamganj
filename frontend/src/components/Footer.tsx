@@ -4,7 +4,13 @@ import { site } from "@/data/site";
 import type { SiteSettings } from "@/lib/settings";
 import { t, tr, type Lang } from "@/lib/i18n";
 
-export default function Footer({ settings, lang }: { settings: SiteSettings; lang: Lang }) {
+export default function Footer({
+  settings,
+  lang,
+}: {
+  settings: SiteSettings;
+  lang: Lang;
+}) {
   const tx = (s: string) => tr(s, lang);
   const en = lang === "en";
   const phone = settings.phone || site.phone;
@@ -13,41 +19,61 @@ export default function Footer({ settings, lang }: { settings: SiteSettings; lan
   const facebook = settings.facebook || site.facebook;
   const whatsapp = settings.whatsapp || site.whatsapp;
 
-  const columns: { title: string; links: { href: string; label: string }[] }[] = [
-    {
-      title: en ? "Blood support" : "রক্ত সহায়তা",
-      links: [
-        { href: "/request-blood", label: en ? "Request blood" : "রক্তের অনুরোধ" },
-        { href: "/donors", label: en ? "Find a donor" : "রক্তদাতা খুঁজুন" },
-        { href: "/requests", label: en ? "Active requests" : "চলমান অনুরোধ" },
-        { href: "/emergency", label: en ? "Emergency numbers" : "জরুরি নম্বর" },
-        { href: "/track", label: en ? "Track a request" : "অনুরোধ ট্র্যাক" },
-        { href: "/sos", label: en ? "SOS message" : "SOS মেসেজ" },
-      ],
-    },
-    {
-      title: en ? "For donors" : "দাতার জন্য",
-      links: [
-        { href: "/become-donor", label: en ? "Become a donor" : "রক্তদাতা হোন" },
-        { href: "/eligibility", label: en ? "Check eligibility" : "যোগ্যতা যাচাই" },
-        { href: "/guide", label: en ? "Donation guide" : "রক্তদান গাইড" },
-        { href: "/compatibility", label: en ? "Compatibility" : "সামঞ্জস্যতা" },
-        { href: "/certificate", label: en ? "Certificate" : "সনদ" },
-        { href: "/volunteer", label: en ? "Volunteer" : "স্বেচ্ছাসেবক" },
-      ],
-    },
-    {
-      title: en ? "The society" : "সংগঠন",
-      links: [
-        { href: "/about", label: en ? "About us" : "আমাদের সম্পর্কে" },
-        { href: "/impact", label: en ? "Impact" : "আমাদের অর্জন" },
-        { href: "/events", label: en ? "Events" : "কর্মসূচি" },
-        { href: "/blog", label: en ? "Blog" : "ব্লগ" },
-        { href: "/faq", label: en ? "FAQ" : "সাধারণ প্রশ্ন" },
-        { href: "/contact", label: en ? "Contact" : "যোগাযোগ" },
-      ],
-    },
-  ];
+  const columns: { title: string; links: { href: string; label: string }[] }[] =
+    [
+      {
+        title: en ? "Blood support" : "রক্ত সহায়তা",
+        links: [
+          {
+            href: "/request-blood",
+            label: en ? "Request blood" : "রক্তের অনুরোধ",
+          },
+          { href: "/donors", label: en ? "Find a donor" : "রক্তদাতা খুঁজুন" },
+          { href: "/requests", label: en ? "Active requests" : "চলমান অনুরোধ" },
+          {
+            href: "/emergency",
+            label: en ? "Emergency numbers" : "জরুরি নম্বর",
+          },
+          { href: "/track", label: en ? "Track a request" : "অনুরোধ ট্র্যাক" },
+          { href: "/sos", label: en ? "SOS message" : "SOS মেসেজ" },
+        ],
+      },
+      {
+        title: en ? "For donors" : "দাতার জন্য",
+        links: [
+          {
+            href: "/become-donor",
+            label: en ? "Become a donor" : "রক্তদাতা হোন",
+          },
+          {
+            href: "/eligibility",
+            label: en ? "Check eligibility" : "যোগ্যতা যাচাই",
+          },
+          { href: "/guide", label: en ? "Donation guide" : "রক্তদান গাইড" },
+          {
+            href: "/compatibility",
+            label: en ? "Compatibility" : "সামঞ্জস্যতা",
+          },
+          { href: "/certificate", label: en ? "Certificate" : "সনদ" },
+          { href: "/volunteer", label: en ? "Volunteer" : "স্বেচ্ছাসেবক" },
+        ],
+      },
+      {
+        title: en ? "The society" : "সংগঠন",
+        links: [
+          { href: "/about", label: en ? "About us" : "আমাদের সম্পর্কে" },
+          { href: "/impact", label: en ? "Impact" : "আমাদের অর্জন" },
+          {
+            href: "/transparency",
+            label: en ? "Transparency" : "স্বচ্ছতা ও হিসাব",
+          },
+          { href: "/events", label: en ? "Events" : "কর্মসূচি" },
+          { href: "/blog", label: en ? "Blog" : "ব্লগ" },
+          { href: "/faq", label: en ? "FAQ" : "সাধারণ প্রশ্ন" },
+          { href: "/contact", label: en ? "Contact" : "যোগাযোগ" },
+        ],
+      },
+    ];
 
   return (
     <footer className="mt-16 border-t border-line bg-surface">
@@ -78,19 +104,31 @@ export default function Footer({ settings, lang }: { settings: SiteSettings; lan
             </p>
 
             <div className="mt-4 space-y-2 text-ui-sm text-ink-2">
-              <a href={`tel:${phone}`} className="flex items-center gap-2 hover:text-brand-600">
-                <Phone className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+              <a
+                href={`tel:${phone}`}
+                className="flex items-center gap-2 hover:text-brand-600"
+              >
+                <Phone
+                  className="h-4 w-4 shrink-0 text-brand-600"
+                  aria-hidden="true"
+                />
                 <span dir="ltr">{phone}</span>
               </a>
               <a
                 href={`mailto:${email}`}
                 className="flex items-center gap-2 break-all hover:text-brand-600"
               >
-                <Mail className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <Mail
+                  className="h-4 w-4 shrink-0 text-brand-600"
+                  aria-hidden="true"
+                />
                 <span>{email}</span>
               </a>
               <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                  aria-hidden="true"
+                />
                 <span>{tx(address)}</span>
               </p>
             </div>
@@ -103,7 +141,12 @@ export default function Footer({ settings, lang }: { settings: SiteSettings; lan
                 aria-label="Facebook"
                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:text-brand-600"
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
                 </svg>
               </a>
@@ -114,7 +157,12 @@ export default function Footer({ settings, lang }: { settings: SiteSettings; lan
                 aria-label="WhatsApp"
                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:text-success-600"
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 0 1 8.413 3.488 11.82 11.82 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24z" />
                 </svg>
               </a>
@@ -151,8 +199,8 @@ export default function Footer({ settings, lang }: { settings: SiteSettings; lan
 
         <div className="mt-8 flex flex-col gap-3 border-t border-line pt-5 text-ui-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-center sm:text-left">
-            © {new Date().getFullYear()} Shantichakra Blood Society Sunamganj ({site.name})।{" "}
-            {t("footer.rights", lang)}
+            © {new Date().getFullYear()} Shantichakra Blood Society Sunamganj (
+            {site.name})। {t("footer.rights", lang)}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <Link href="/privacy" className="hover:text-ink">

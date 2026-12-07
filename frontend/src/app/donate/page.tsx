@@ -19,6 +19,7 @@ import { telHref } from "@/lib/format";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "আর্থিক সহযোগিতা (Financial Support & Donate)",
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     title: "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
     description:
       "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/donate",
+    url: absoluteUrl("/donate"),
     type: "website",
   },
 };
@@ -92,10 +93,10 @@ export default async function DonatePage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("আর্থিক সহযোগিতা"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/donate",
+            url: absoluteUrl("/donate"),
           },
         ]}
       />

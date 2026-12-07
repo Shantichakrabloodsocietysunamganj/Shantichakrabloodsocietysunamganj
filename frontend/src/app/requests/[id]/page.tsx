@@ -9,6 +9,7 @@ import { getLang } from "@/lib/i18n-server";
 import { fmtDate } from "@/lib/format";
 import { maskName } from "@/lib/sanitize";
 import type { PublicBloodRequest } from "@/lib/types";
+import { SITE_URL } from "@/lib/site-url";
 
 // Public detail is built only from the safe view — raw contact_phone and
 // medical fields (hemoglobin/disease/age/gender) are never selected.
@@ -38,7 +39,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url: `https://shantichakrabloodsociety.rahatahmed.site/requests/${id}`,
+      url: `${SITE_URL}/requests/${id}`,
       type: "article",
     },
   };

@@ -6,6 +6,7 @@ import { STATIC_BLOG_ARTICLES } from "@/data/blog-articles";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { SITE_URL, absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata({
   params,
@@ -28,7 +29,7 @@ export async function generateMetadata({
   const p = post as any;
   const title = p.title;
   const description = p.excerpt ?? "";
-  const url = `https://shantichakrabloodsociety.rahatahmed.site/blog/${slug}`;
+  const url = `${SITE_URL}/blog/${slug}`;
 
   return {
     title,
@@ -66,7 +67,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     "@type": "BlogPosting",
     headline: p.title,
     description: p.excerpt || "",
-    image: p.cover_url || "https://shantichakrabloodsociety.rahatahmed.site/images/logo.png",
+    image: p.cover_url || absoluteUrl("/images/logo.png"),
     datePublished: new Date(p.created_at).toISOString(),
     dateModified: new Date(p.created_at).toISOString(),
     author: {
@@ -78,12 +79,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       name: "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ",
       logo: {
         "@type": "ImageObject",
-        url: "https://shantichakrabloodsociety.rahatahmed.site/images/logo.png",
+        url: absoluteUrl("/images/logo.png"),
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://shantichakrabloodsociety.rahatahmed.site/blog/${slug}`,
+      "@id": `${SITE_URL}/blog/${slug}`,
     },
   };
 
@@ -97,9 +98,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     <div className="container-page py-10">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("ব্লগ ও খবর"), url: "https://shantichakrabloodsociety.rahatahmed.site/blog" },
-          { name: p.title, url: `https://shantichakrabloodsociety.rahatahmed.site/blog/${slug}` },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("ব্লগ ও খবর"), url: absoluteUrl("/blog") },
+          { name: p.title, url: `${SITE_URL}/blog/${slug}` },
         ]}
       />
       <script

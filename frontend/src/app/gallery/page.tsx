@@ -5,6 +5,7 @@ import GalleryGrid from "@/components/GalleryGrid";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "ছবির গ্যালারি (Photo Gallery)",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     title: "ছবির গ্যালারি (Photo Gallery) | Shantichakra Blood Society Sunamganj",
     description:
       "Photo gallery of blood donation camps, awareness programs and community events of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/gallery",
+    url: absoluteUrl("/gallery"),
     type: "website",
   },
 };
@@ -41,8 +42,8 @@ export default async function GalleryPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("গ্যালারি"), url: "https://shantichakrabloodsociety.rahatahmed.site/gallery" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("গ্যালারি"), url: absoluteUrl("/gallery") },
         ]}
       />
       <SectionHeading

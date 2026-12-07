@@ -16,6 +16,7 @@ import {
 import { telHref } from "@/lib/format";
 import { tr, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "জরুরি ডিরেক্টরি ও রক্তসেবা (Emergency Directory)",
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
       "জরুরি ডিরেক্টরি ও রক্তসেবা (Emergency Directory) | Shantichakra Blood Society Sunamganj",
     description:
       "Emergency blood support, hospitals, blood banks, and ambulance hotline directory across Sunamganj and Sylhet Division by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/emergency",
+    url: absoluteUrl("/emergency"),
     type: "website",
   },
 };
@@ -71,10 +72,10 @@ export default async function EmergencyPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("জরুরি ডিরেক্টরি"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/emergency",
+            url: absoluteUrl("/emergency"),
           },
         ]}
       />

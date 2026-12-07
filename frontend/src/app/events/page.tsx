@@ -7,6 +7,7 @@ import { getLang } from "@/lib/i18n-server";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr, type Lang } from "@/lib/i18n";
 import { fmtDate } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "রক্তদান কর্মসূচি (Events & Camps)",
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     title: "রক্তদান কর্মসূচি (Events & Camps) | Shantichakra Blood Society Sunamganj",
     description:
       "Blood donation camps, free blood group tests, and awareness programs by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/events",
+    url: absoluteUrl("/events"),
     type: "website",
   },
 };
@@ -49,10 +50,10 @@ export default async function EventsPage() {
     <div className="container-page py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
           {
             name: tx("রক্তদান কর্মসূচি ও ক্যাম্প"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/events",
+            url: absoluteUrl("/events"),
           },
         ]}
       />

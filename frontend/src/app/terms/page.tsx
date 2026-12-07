@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "ব্যবহারের শর্তাবলী (Terms of Use)",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     title: "ব্যবহারের শর্তাবলী (Terms of Use) | Shantichakra Blood Society Sunamganj",
     description:
       "Terms of use of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). ওয়েবসাইট ও সেবা ব্যবহারের শর্তাবলী এবং নীতিমালা।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/terms",
+    url: absoluteUrl("/terms"),
     type: "website",
   },
 };
@@ -25,8 +26,8 @@ export default async function TermsPage() {
     <div className="container-page max-w-3xl py-12">
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("শর্তাবলী"), url: "https://shantichakrabloodsociety.rahatahmed.site/terms" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("শর্তাবলী"), url: absoluteUrl("/terms") },
         ]}
       />
       <span className="eyebrow">Terms</span>

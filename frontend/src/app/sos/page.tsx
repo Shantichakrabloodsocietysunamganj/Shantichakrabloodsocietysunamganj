@@ -3,6 +3,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import SosClient from "./SosClient";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "SOS শেয়ার মেসেজ — WhatsApp / SMS (Emergency Share)",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "SOS শেয়ার মেসেজ | Shantichakra Blood Society Sunamganj",
     description: "Build a ready emergency blood message and share it on WhatsApp, SMS or Facebook.",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/sos",
+    url: absoluteUrl("/sos"),
     type: "website",
   },
 };
@@ -24,11 +25,11 @@ export default async function SosPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("সেবা"), url: absoluteUrl("/services") },
           {
             name: tx("SOS শেয়ার মেসেজ"),
-            url: "https://shantichakrabloodsociety.rahatahmed.site/sos",
+            url: absoluteUrl("/sos"),
           },
         ]}
       />
