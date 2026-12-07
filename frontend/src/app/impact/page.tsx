@@ -28,20 +28,17 @@ export default async function ImpactPage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
   const en = lang === "en";
-  const supabase = createClient();
+  const supabase = await createClient();
 
   let s = { donors: 0, completed: 0, active_requests: 0, volunteers: 0, donations: 0, units: 0 };
   let groups: { label: string; value: number }[] = [];
   try {
     const { data: rpc } = await supabase.rpc("impact_stats");
     if (rpc && rpc[0]) s = rpc[0] as any;
-    const { data: dons } = await supabase.from("public_donors").select("blood_group");
-    if (dons && dons.length > s.donors) {
-      s.donors = dons.length;
-    }
-    const map = new Map<string, number>();
-    (dons ?? []).forEach((d: any) => map.set(d.blood_group, (map.get(d.blood_group) ?? 0) + 1));
-    groups = Array.from(map, ([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    const { data: donorCounts } = await supabase.rpc("get_blood_group_counts");
+    groups = ((donorCounts ?? []) as Array<{ blood_group: string; donor_count: number | string }>)
+      .map((row) => ({ label: row.blood_group, value: Number(row.donor_count) || 0 }))
+      .sort((a, b) => b.value - a.value);
   } catch {}
 
   const counters = [

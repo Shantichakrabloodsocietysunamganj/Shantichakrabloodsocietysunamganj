@@ -3,8 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --background: #f5f7fa;
-  --foreground: #1f2937;
+  --surface-page: #f6f8fb;
+  --surface-panel: #ffffff;
+  --surface-soft: #eff4fa;
+  --text-strong: #1f2937;
+  --text-muted: #536273;
+  --border-subtle: #dce5ef;
+  --focus-ring: #256fc0;
+  --background: var(--surface-page);
+  --foreground: var(--text-strong);
   --grad-brand: linear-gradient(135deg, #093f7d 0%, #0b4f9c 38%, #256fc0 70%, #d62828 145%);
   --grad-blood: linear-gradient(135deg, #d62828 0%, #bf2020 55%, #841515 120%);
   --ring: 11 79 156;
@@ -79,9 +86,20 @@ body::before {
     radial-gradient(at 70% 96%, rgba(11, 79, 156, 0.06) 0px, transparent 45%);
 }
 
-/* ===== Dark Mode (professional slate palette via .dark on <html>) ===== */
-.dark { color-scheme: dark; }
-.dark body { background-color: #0f172a; color: #e2e8f0; }
+/* ===== Dark Mode (semantic surfaces and text tokens) ===== */
+.dark {
+  color-scheme: dark;
+  --surface-page: #0f172a;
+  --surface-panel: #1e293b;
+  --surface-soft: #172235;
+  --text-strong: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --border-subtle: #334155;
+  --focus-ring: #93c5fd;
+  --background: var(--surface-page);
+  --foreground: var(--text-strong);
+}
+.dark body { background-color: var(--surface-page); color: var(--text-strong); }
 .dark .card { background-color: #1e293b; border-color: #334155; box-shadow: 0 8px 30px -12px rgb(0 0 0 / 0.6); }
 .dark .glass { background-color: rgba(30,41,59,0.6) !important; border-color: rgba(148,163,184,0.18) !important; }
 .dark .input { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
@@ -180,6 +198,12 @@ body::before {
 }
 
 @layer components {
+  .ui-surface-card {
+    background-color: var(--surface-panel);
+    color: var(--text-strong);
+    border: 1px solid var(--border-subtle);
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
@@ -294,6 +318,11 @@ body::before {
 }
 
 @layer utilities {
+  .focus-ring:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

@@ -16,7 +16,7 @@ export const GENDER_ENUM = GENDERS as unknown as [string, ...string[]];
 
 /** A Bangladesh mobile number, validated and normalized. */
 export const bdPhoneSchema = z
-  .string({ required_error: "required" })
+  .string({ error: "required" })
   .min(6, "min")
   .refine((v) => isValidBdPhone(v), "invalid_phone")
   .transform((v) => normalizeBdPhone(v)!);

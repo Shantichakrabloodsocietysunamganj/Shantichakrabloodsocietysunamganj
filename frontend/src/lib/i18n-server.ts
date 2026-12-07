@@ -4,7 +4,7 @@ import type { Lang } from "./i18n";
 
 export async function getLang(): Promise<Lang> {
   try {
-    const c = cookies().get("lang")?.value;
+    const c = (await cookies()).get("lang")?.value;
     return c === "en" ? "en" : "bn";
   } catch {
     return "bn";

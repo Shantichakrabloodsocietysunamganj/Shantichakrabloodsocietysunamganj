@@ -1,80 +1,135 @@
-# Database Migrations — apply order & notes
+# Database Migrations — apply order, live status, and safety notes
 
-All files in this directory are **idempotent** (safe to re-run). Apply them in
-this order in the Supabase SQL Editor (or via `supabase db push` if using the CLI).
+Migration files are managed manually. Do not run the entire list blindly against
+an existing database; first inspect its schema and migration history, then apply
+only reviewed, missing changes. Never execute migrations from application code.
 
-## Current order
+## Live state (checked 2026-12-07)
 
-| # | File | Purpose |
-|---|------|---------|
-| 1 | `schema.sql` | Base schema, tables, RLS, realtime, requester follow-up |
-| 2 | `donor-privacy.sql` | `public_donors` view, donor/request contact RPCs + logging (Phase 1) |
-| 3 | `requester-followup.sql` | Device-ownership token + secure status RPC (Phase 1) |
-| 4 | `phase2-privacy.sql` | **Phase 2** — base-table read lockdown, donor opt-out, leaderboard RPC |
-| 5 | `phase2-consent-retention.sql` | **Phase 2** — scheduled retention cleanup + cron |
-| 6 | `phase3-roles-finance.sql` | **Phase 3** — 7-tier RBAC, organizations, dues/finance, approval workflow, donor-phone lockdown |
+- Supabase project `shwtkhmaxemldmsvgvdp` has the Phase 3 role/finance schema and
+  the Phase 4 migration `phase4_public_ledger_permissions` (version
+  `20261207100316`) applied.
+- After Phase 4, read-only checks verified the consent-scoped public donor
+  fields, hidden-by-default public visibility, denied raw phone reads,
+  authenticated-only contact RPC, RLS policies, and permission/audit objects.
+- The Phase 4 frontend is deployed on Vercel. The latest production deployment
+  for this branch is `dpl_FjgAFAifcwJsjFtX4xVTuDLjKHAp`, state
+  `READY`/`PROMOTED`.
+- A Supabase staging branch could not be created on the current plan
+  (`entitlement_required`, HTTP 402). The local PGlite regression harness passed
+  with compatibility shims, but PGlite is not a substitute for PostgreSQL
+  staging. Record this limitation when planning any further production SQL.
 
-`enable-realtime.sql` is optional and only needed if the base-table realtime
-publication is re-enabled (it is currently disabled for privacy reasons — the
-frontend uses safe-view polling instead).
+This status note records the production rollout; it does not authorize applying
+future migrations without review, backup, a rollback plan, and appropriate tests.
 
-## Phase 2 SQL summary (what changed)
+## Canonical migration order
+
+| # | File | Purpose / status |
+|---|------|------------------|
+| 1 | `schema.sql` | Base schema, tables, initial RLS and indexes; use only when bootstrapping a new database after review. |
+| 2 | `donor-privacy.sql` | `public_donors` projection, contact RPCs and logging (Phase 1). |
+| 3 | `requester-followup.sql` | Device-ownership token and secure request-status RPC (Phase 1). |
+| 4 | `phase2-privacy.sql` | Base-table read lockdown, donor opt-out and public-safe data access (Phase 2). |
+| 5 | `phase2-consent-retention.sql` | Retention cleanup helper and optional pg_cron schedule (Phase 2). |
+| 6 | `phase3-roles-finance.sql` | Role schema, organizations, dues/finance and approval workflow (Phase 3). |
+| 7 | `phase4-public-ledger-permissions.sql` | Additive scoped capabilities, consent-only donor projection, private finance ledger, atomic dues and audit. **Applied live as version `20261207100316`.** |
+
+`enable-realtime.sql` is deprecated and intentionally has no executable SQL.
+Do not add raw `blood_requests` or `donors` tables to Realtime publication. The
+public blood-seekers UI uses the safe `public_blood_requests` projection with
+polling; any future push design must use a separately reviewed sanitized event
+surface.
+
+## Phase 2 SQL summary
 
 ### `phase2-privacy.sql`
-- `blood_requests`: `revoke select from anon` + scoped read policy
-  (`requested_by = auth.uid() or is_staff()`).
-- `public_blood_requests`: view tightened (drops `patient_age`, `patient_gender`;
-  already excludes `contact_phone`, `hemoglobin`, `disease`, `requested_by`).
-- `donors`: scoped read policy (`user_id = auth.uid() or is_staff()`).
-- `public_donors`: view now respects `public_visible` opt-out flag.
-- `donors.public_visible` column (opt-out from the public directory).
-- `profiles`: read scoped to owner/staff (no more public phone/email).
-- `public_volunteers`: safe view (no phone/email) + `revoke select from anon`.
-- `get_donor_leaderboard(int)`: security-definer aggregation (donations are owner/staff-only).
-- `get_donor_donation_count(uuid)`: public count for the donor-verify page.
-- `get_donor_contact(...)`: now also rejects unavailable donors.
-- `prune_contact_events(int)`: contact-event retention helper.
+
+- Locks down direct reads from `blood_requests`, `donors`, `profiles` and
+  volunteers; public pages use safe views/RPCs.
+- Adds donor `public_visible` opt-out and limits the public donor projection.
+- Adds aggregate donor leaderboard/count RPCs. Phase 4 revokes per-donor ranking
+  and donation-count access because public-directory consent does not authorize
+  publishing photos, rankings or donation totals.
+- Hardens contact access and adds retention helpers.
 
 ### `phase2-consent-retention.sql`
-- `run_retention_cleanup()`: applies the retention policy (90d contact events,
-  180d activity logs, 180d soft-deleted hard-delete, 365d request archival).
-- Schedule it with pg_cron (see the file's header comment).
+
+Adds `run_retention_cleanup()` for the documented retention periods. Schedule it
+with pg_cron only after confirming the project's existing cron configuration;
+avoid creating duplicate schedules.
+
+## Phase 3 SQL summary
 
 ### `phase3-roles-finance.sql`
-- **৭ টিয়ার রোল:** `founder, president, general_secretary, cashier, moderator,
-  partner_org, member` (legacy `admin` = founder-level; `user`/`donor` → `member`)।
-- **নতুন টেবিল:** `organizations` (সহযোগী সংগঠন), `dues_payments` (মাসিক চাঁদা),
-  `finance_transactions` (ভাউচার/আয়-ব্যয়, স্বয়ংক্রিয় `VCH-YYYY-NNNN`), `approval_requests`।
-- **profiles:** `org_id`, `member_no` (স্বয়ংক্রিয় `SC-YYYY-NNNN`), `blood_group`,
-  `address`, `upazila`, `joined_at`, `is_active`।
-- **হেল্পার:** `is_admin` (founder/president) • `is_staff` (+GS/cashier/moderator) •
-  `is_officer` • `is_finance` (cashier+) • `is_partner` • `my_org_id` • `has_role` •
-  `set_member_role` / `set_member_status` (রোল পরিবর্তন শুধু ফাংশন দিয়ে — audit লগসহ)।
-- **ডোনার নম্বর লকডাউন:** `get_donor_contact` এখন শুধু authenticated স্টাফ/নিজ-সংগঠনের
-  সহযোগী প্রতিনিধি — **ভিজিটররা আর নম্বর পাবে না**; প্রতিবার `accessed_by` সহ লগ।
-  ড্যাশবোর্ডের জন্য `get_donor_phone(uuid)`।
-- **privilege-escalation ফিক্স:** profiles INSERT/UPDATE কলাম-লক (role/org_id সরাসরি
-  বদলানো যায় না)।
-- **RLS:** চাঁদা = নিজের/finance • ফিনান্স = লগইন করা সদস্য (ভিজিটর নয়) •
-  সহযোগী সংগঠন = শুধু নিজ সংগঠনের ডোনার (restrictive policy)।
 
-## ⚠️ IMPORTANT — verify against production
+- Adds the seven application roles: `founder`, `president`,
+  `general_secretary`, `cashier`, `moderator`, `partner_org`, `member` (legacy
+  `admin` maps to founder-level; legacy user/donor roles map to member).
+- Adds organizations, monthly dues, finance transactions and approval requests;
+  extends profiles with organization/member metadata.
+- Restricts donor-contact RPCs to authenticated staff or the scoped partner
+  organization, with access logging.
+- Adds profile column restrictions, helper functions and RLS for dues,
+  finance and organization boundaries.
 
-Phase 1 + Phase 2 SQL must be applied to the **production** Supabase project
-before deploying this frontend, otherwise:
+## Phase 4 SQL summary and verification
 
-1. The old wide-open `"Public blood request read"` policy stays active and
-   anonymous users can still read raw `blood_requests` rows.
-2. The frontend now queries `public_donors` / `public_blood_requests` /
-   `public_volunteers` — if the views are missing, those pages return no data.
+### `phase4-public-ledger-permissions.sql`
 
-**Do not execute migrations from application code.** Run them manually in the
-Supabase Dashboard > SQL Editor, in the order above.
+The migration is additive to Phase 3; it was applied to the live project on
+2026-12-07 as migration version `20261207100316`.
 
-## Future migration split (planned, not yet applied)
+- Public donor names appear only after explicit opt-in. The allow-listed view
+  excludes phone, age, gender, photo, availability, donation history and
+  consent metadata. Public availability/counts are aggregate-only.
+- Removes client access to raw donor/profile phone columns. Contact details are
+  returned through authenticated, role- and organization-scoped RPCs with
+  audit logging; moderator access is separately grantable. Profile-phone
+  changes use an owner-scoped verified flow.
+- Adds named capabilities and scoped grants; protects profile/role updates;
+  blocks partner cross-organization access; binds activity-log writes to the
+  authenticated actor.
+- Restricts the raw finance ledger to finance roles. Public finance RPCs expose
+  only explicitly public-safe fields and aggregates; voids are audited
+  reversals, not history deletion.
+- Adds the dues soft-delete marker, links existing active dues to finance once,
+  and records/voids dues through atomic RPCs with audit history. The existing
+  `(member_id, year, month)` uniqueness remains in place.
 
-The large `schema.sql` can be split into numbered migrations for cleaner
-deployments and rollbacks:
+The disposable-database boundary suite is
+`supabase/tests/phase4-role-boundaries.sql`. The PGlite harness passed the
+role-boundary suite, a non-empty dues-link backfill check, and a second Phase 4
+application without duplicate backfill. Because a hosted Supabase staging
+branch was unavailable on the current plan, keep PostgreSQL staging/backup and
+rollback validation as an open operational follow-up for future migrations.
+
+## Production verification checklist
+
+The earlier 2026-12-06 read-only audit found legacy broad client grants before
+Phase 4. The subsequent checks after Phase 4 are recorded above. For any future
+database or frontend security change, re-check at least:
+
+1. Anonymous users cannot select raw donor/request/profile phones, member dues,
+   medical details, private finance fields, creator IDs or private attachments.
+2. Public donor access respects explicit consent and returns only allow-listed
+   fields; public counts reveal aggregates only.
+3. Authenticated contact RPCs enforce role and organization scope and write
+   audit events.
+4. Members can read only their own dues/profile; partner organizations cannot
+   read or modify another organization's records.
+5. Finance entries and dues remain atomic, non-duplicated, and auditable on
+   retries, corrections and voids.
+6. SQL changes are additive, reviewed against current production schema, backed
+   up, and have a documented rollback approach.
+
+Do not restore broad base-table grants as a workaround for UI errors. Inspect
+safe views/RPCs and RLS instead.
+
+## Future migration split (planned, not applied)
+
+The large `schema.sql` can later be split into numbered migrations for clearer
+rollouts and rollback tracking:
 
 ```
 001_initial_schema.sql
@@ -87,5 +142,6 @@ deployments and rollbacks:
 008_consent_and_retention.sql
 ```
 
-This is a documentation-only plan — `schema.sql` remains the single source of
-truth until the split is performed and verified against production.
+This split remains a documentation plan. `schema.sql` and the existing
+incremental SQL files remain the current sources until a split is implemented
+and verified.

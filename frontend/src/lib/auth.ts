@@ -5,11 +5,11 @@ import { isAdminRole, isStaffRole } from "@/lib/roles";
 
 export type SessionUser = {
   user: User | null;
-  profile: { id: string; role: string; full_name: string | null; phone: string | null; avatar_url: string | null } | null;
+  profile: { id: string; role: string; full_name: string | null; avatar_url: string | null } | null;
 };
 
 export async function getSession(): Promise<SessionUser> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -18,7 +18,7 @@ export async function getSession(): Promise<SessionUser> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, role, full_name, phone, avatar_url")
+    .select("id, role, full_name, avatar_url")
     .eq("id", user.id)
     .single();
 

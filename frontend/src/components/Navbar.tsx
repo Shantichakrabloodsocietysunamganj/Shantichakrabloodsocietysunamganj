@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ChevronDown, LayoutDashboard, Search, Shield } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, Droplet, LayoutDashboard, Search, Shield } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import NotificationBell from "@/components/NotificationBell";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -16,20 +16,13 @@ import { t, type Lang } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 
 const primaryLinks = [
-  { href: "/", key: "nav.home" },
   { href: "/donors", key: "nav.donors" },
-  { href: "/request-blood", key: "nav.needBlood" },
-  { href: "/requests", key: "nav.urgent" },
   { href: "/blood-seekers", key: "nav.seekers" },
+  { href: "/requests", key: "nav.urgent" },
 ];
 
-const mobileExtraLinks = [
-  { href: "/services", key: "nav.services" },
-  { href: "/gallery", key: "nav.gallery" },
-  { href: "/blog", key: "nav.blog" },
+const organizationLinks = [
   { href: "/about", key: "nav.about" },
-  { href: "/impact", key: "nav.impact" },
-  { href: "/media", key: "nav.media" },
   { href: "/events", key: "nav.events" },
   { href: "/donate", key: "nav.donate" },
   { href: "/contact", key: "nav.contact" },
@@ -45,6 +38,8 @@ export default function Navbar({
   lang: Lang;
 }) {
   const { t: tx, lang: currentLang } = useTr();
+  const pathname = usePathname();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -68,6 +63,18 @@ export default function Navbar({
   }, [servicesOpen]);
 
   useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -86,6 +93,8 @@ export default function Navbar({
     };
   }, []);
 
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   const logout = async () => {
     await supabase.auth.signOut();
     router.refresh();
@@ -95,12 +104,12 @@ export default function Navbar({
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "border-b border-zinc-200/70 bg-white/80 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/70"
-          : "border-b border-transparent bg-white/60 backdrop-blur-md dark:bg-slate-950/40"
+          ? "border-b border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-950"
+          : "border-b border-zinc-200/70 bg-white dark:border-white/10 dark:bg-slate-950"
       }`}
     >
       <nav className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={() => setOpen(false)}>
+        <Link href="/" className="focus-ring flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg" onClick={() => setOpen(false)}>
           <Logo logoUrl={logoUrl} />
           <div className="leading-tight">
             <div className="font-display text-[15px] font-extrabold tracking-tight text-ink">{tx(site.shortName)}</div>
@@ -115,7 +124,8 @@ export default function Navbar({
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-ink/70 transition-colors hover:bg-brand-50 hover:text-brand-700"
+              aria-current={isCurrent(l.href) ? "page" : undefined}
+              className={`focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${isCurrent(l.href) ? "bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200" : "text-ink/70 hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-slate-800"}`}
             >
               {t(l.key, lang)}
             </Link>
@@ -126,7 +136,7 @@ export default function Navbar({
               aria-expanded={servicesOpen}
               aria-haspopup="true"
               onClick={() => setServicesOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-ink/70 transition-colors hover:bg-brand-50 hover:text-brand-700"
+              className="focus-ring inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-ink/70 transition-colors hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-slate-800"
             >
               {t("nav.services", lang)}
               <ChevronDown className={`h-3.5 w-3.5 transition ${servicesOpen ? "rotate-180" : ""}`} />
@@ -145,7 +155,7 @@ export default function Navbar({
                             <Link
                               href={s.href}
                               onClick={() => setServicesOpen(false)}
-                              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink/75 hover:bg-brand-50 hover:text-brand-700"
+                              className="focus-ring flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink/75 hover:bg-brand-50 hover:text-brand-700"
                             >
                               <span>{s.icon}</span>
                               <span className="truncate">{serviceTitle(s, currentLang)}</span>
@@ -157,10 +167,10 @@ export default function Navbar({
                   ))}
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-white/10">
-                  <Link href="/services" onClick={() => setServicesOpen(false)} className="text-sm font-semibold text-brand-600 hover:underline">
+                  <Link href="/services" onClick={() => setServicesOpen(false)} className="focus-ring inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
                     {tx("সব সেবা দেখুন →")}
                   </Link>
-                  <Link href="/match" onClick={() => setServicesOpen(false)} className="text-sm font-semibold text-blood-600 hover:underline">
+                  <Link href="/match" onClick={() => setServicesOpen(false)} className="focus-ring inline-flex min-h-11 items-center text-sm font-semibold text-blood-600 hover:underline">
                     {tx("দ্রুত সহায়তা শুরু করুন →")}
                   </Link>
                 </div>
@@ -168,23 +178,28 @@ export default function Navbar({
             )}
           </div>
           <Link
-            href="/contact"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-ink/70 transition-colors hover:bg-brand-50 hover:text-brand-700"
+            href="/about"
+            aria-current={isCurrent("/about") ? "page" : undefined}
+            className={`focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${isCurrent("/about") ? "bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200" : "text-ink/70 hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-slate-800"}`}
           >
-            {t("nav.contact", lang)}
+            {t("nav.about", lang)}
+          </Link>
+          <Link href="/request-blood" className="btn-blood min-h-11 !rounded-xl !px-3 !py-2 text-sm">
+            <Droplet className="h-4 w-4" aria-hidden="true" />
+            {t("nav.needBlood", lang)}
           </Link>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-1.5 xl:flex">
           <button
             type="button"
             onClick={openCommandPalette}
             aria-label={tx("সেবা খুঁজুন…")}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-50 px-2.5 text-xs font-semibold text-ink/55 ring-1 ring-zinc-100 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-white/5 dark:ring-white/10"
+            className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-50 px-2.5 text-xs font-semibold text-ink/55 ring-1 ring-zinc-100 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-white/5 dark:ring-white/10"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">{tx("সেবা খুঁজুন…")}</span>
-            <kbd className="hidden rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-ink/45 ring-1 ring-zinc-200 lg:inline dark:bg-slate-800 dark:ring-white/10">Ctrl K</kbd>
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden 2xl:inline">{tx("সেবা খুঁজুন…")}</span>
+            <kbd className="hidden rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-ink/45 ring-1 ring-zinc-200 2xl:inline dark:bg-slate-800 dark:ring-white/10">Ctrl K</kbd>
           </button>
           <ThemeToggle />
           <LanguageToggle lang={lang} />
@@ -214,57 +229,108 @@ export default function Navbar({
         </div>
 
         <button
+          ref={menuButtonRef}
+          type="button"
           aria-label={tx("মেনু")}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-lg text-ink hover:bg-zinc-100 xl:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-site-menu"
+          className="focus-ring inline-flex h-12 w-12 items-center justify-center rounded-xl text-ink hover:bg-zinc-100 xl:hidden dark:hover:bg-slate-800"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <CloseIcon /> : <MenuIcon />}
         </button>
       </nav>
 
-      {open && (
-        <div className="animate-panel-in origin-top max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-t border-zinc-100 bg-white/95 backdrop-blur-xl supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] xl:hidden dark:border-white/10 dark:bg-slate-950/90">
-          <div className="container-page flex flex-col gap-1 py-3">
-            <div className="mb-1 flex items-center justify-between px-1">
+      <nav
+        id="mobile-site-menu"
+        hidden={!open}
+        aria-label={tx("মূল নেভিগেশন")}
+        className="animate-panel-in origin-top max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-t border-zinc-100 bg-white supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] xl:hidden dark:border-white/10 dark:bg-slate-950"
+      >
+          <div className="container-page flex flex-col gap-4 py-4">
+            <div className="flex items-center justify-between px-1">
               <LanguageToggle lang={lang} />
               <ThemeToggle />
             </div>
-            {[...primaryLinks, ...mobileExtraLinks].map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink/80 hover:bg-brand-50 hover:text-brand-700"
-              >
-                {t(l.key, lang)}
-              </Link>
-            ))}
+
+            <div>
+              <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-ink/45">{t("nav.mobile.blood", lang)}</p>
+              <div className="space-y-1">
+                {primaryLinks.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={isCurrent(l.href) ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`focus-ring flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold ${isCurrent(l.href) ? "bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200" : "text-ink/80 hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-slate-800"}`}
+                  >
+                    {t(l.key, lang)}
+                  </Link>
+                ))}
+                <Link
+                  href="/services"
+                  aria-current={isCurrent("/services") ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className="focus-ring flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-slate-800"
+                >
+                  {t("nav.services", lang)}
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-ink/45">{t("nav.mobile.more", lang)}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {organizationLinks.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={isCurrent(l.href) ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`focus-ring flex min-h-11 items-center rounded-xl border border-zinc-100 px-3 text-sm font-medium dark:border-slate-800 ${isCurrent(l.href) ? "bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200" : "text-ink/75 hover:bg-zinc-50 dark:hover:bg-slate-800"}`}
+                  >
+                    {t(l.key, lang)}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => { setOpen(false); openCommandPalette(); }}
-              className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ink/80 hover:bg-brand-50 hover:text-brand-700"
+              className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-200 px-3 text-left text-sm font-semibold text-ink/75 hover:bg-zinc-50 dark:border-slate-700 dark:hover:bg-slate-800"
             >
-              ⌘ {tx("সেবা খুঁজুন…")}
+              <Search className="h-4 w-4" aria-hidden="true" />
+              {tx("সেবা খুঁজুন…")}
             </button>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+
+            {profile && (profile.role === "admin" || profile.role === "moderator") && (
+              <Link href="/admin" onClick={() => setOpen(false)} className="focus-ring flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink/80 hover:bg-brand-50 dark:hover:bg-slate-800">
+                <Shield className="mr-2 h-4 w-4" aria-hidden="true" />
+                {profile.role === "admin" ? t("nav.admin", lang) : tx("মডারেটর")}
+              </Link>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
               {profile ? (
                 <>
-                  <Link href="/dashboard" onClick={() => setOpen(false)} className="btn-outline text-center">{t("nav.dashboard", lang)}</Link>
-                  <button onClick={() => { setOpen(false); logout(); }} className="btn-outline">{t("nav.logout", lang)}</button>
+                  <Link href="/dashboard" onClick={() => setOpen(false)} className="btn-outline min-h-11 text-center">{t("nav.dashboard", lang)}</Link>
+                  <button type="button" onClick={() => { setOpen(false); logout(); }} className="btn-outline min-h-11">{t("nav.logout", lang)}</button>
                 </>
               ) : (
                 <>
-                  <Link href="/login" onClick={() => setOpen(false)} className="btn-outline text-center">{t("nav.login", lang)}</Link>
-                  <Link href="/become-donor" onClick={() => setOpen(false)} className="btn-primary text-center">{t("nav.becomeDonor", lang)}</Link>
+                  <Link href="/login" onClick={() => setOpen(false)} className="btn-outline min-h-11 text-center">{t("nav.login", lang)}</Link>
+                  <Link href="/become-donor" onClick={() => setOpen(false)} className="btn-primary min-h-11 text-center">{t("nav.becomeDonor", lang)}</Link>
                 </>
               )}
             </div>
-            <Link href="/request-blood" onClick={() => setOpen(false)} className="btn-blood mt-2 w-full">
-              🚨 {t("hero.emergency", lang)}
+
+            <Link href="/request-blood" onClick={() => setOpen(false)} className="btn-blood min-h-12 w-full">
+              <Droplet className="h-4 w-4" aria-hidden="true" />
+              {t("hero.needBlood", lang)}
             </Link>
           </div>
-        </div>
-      )}
+      </nav>
     </header>
   );
 }

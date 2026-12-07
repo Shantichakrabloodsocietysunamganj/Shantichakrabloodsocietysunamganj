@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isStaffRole } from "@/lib/roles";
 import StatusBadge from "@/components/StatusBadge";
 import { useTr } from "@/lib/useLang";
 
@@ -19,7 +20,7 @@ export default function AdminVolunteersPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin" && prof?.role !== "moderator") { setReady(true); return; }
+    if (!isStaffRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
     const { data } = await supabase.from("volunteers").select("*").order("created_at", { ascending: false });
     setItems(data ?? []);

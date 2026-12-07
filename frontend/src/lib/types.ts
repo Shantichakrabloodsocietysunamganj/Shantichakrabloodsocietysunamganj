@@ -36,21 +36,13 @@ export type Donor = {
   created_at: string;
 };
 
-/** Safe projection returned by the `public_donors` view. */
+/** Consent-scoped allow-list returned by the `public_donors` view. */
 export type PublicDonor = {
   id: string;
   full_name: string;
   blood_group: string;
-  gender: string | null;
-  age: number | null;
   district: string;
   upazila: string;
-  photo_url: string | null;
-  last_donation_date: string | null;
-  is_available: boolean;
-  is_verified: boolean;
-  approved: boolean;
-  created_at: string;
 };
 
 export type NewDonor = Omit<Donor, "id" | "created_at" | "district"> & { district?: string };

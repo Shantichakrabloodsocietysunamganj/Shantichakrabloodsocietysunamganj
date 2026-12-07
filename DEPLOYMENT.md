@@ -1,208 +1,56 @@
-# 🚀 Vercel-এ ডেপ্লয় গাইড (একদম শুরু থেকে শেষ পর্যন্ত)
+# নিরাপদ ডেপ্লয় গাইড — শান্তিচক্র ব্লাড সোসাইটি
 
-> **শান্তিচক্র রক্তদান সমিতি** ওয়েবসাইট অনলাইনে লাইভ করার সম্পূর্ণ নির্দেশিকা।
-> পুরোটা ধাপে ধাপে অনুসরণ করুন — প্রতিটা ধাপে কী ক্লিক করবেন, কী লিখবেন সব লেখা আছে।
+**সর্বশেষ যাচাই:** ২০২৬-১২-০৭
 
----
+**প্রোডাকশন:** https://shantichakrabloodsociety.rahatahmed.site
 
-## 📋 শুরু করার আগে যা দরকার (Prerequisites)
+**Vercel root directory:** `frontend`
 
-| # | যা লাগবে | হয়ে গেছে? |
-|---|---------|----------|
-| ১ | GitHub-এ কোড পুশ করা | ✅ হয়ে গেছে |
-| ২ | Supabase-এ `schema.sql` চালানো | ✅ হয়ে গেছে |
-| ৩ | একটি Vercel অ্যাকাউন্ট (ফ্রি) | ⏳ এখন করব |
-| ৪ | ৫টি Environment Variable এর মান | ✸ নিচে দেওয়া আছে |
+> বর্তমান সাইট ও Vercel প্রজেক্ট আগে থেকেই সেটআপ করা আছে। বিদ্যমান প্রোডাকশন প্রজেক্টে নতুন করে Import/Deploy করার আগে সেটিংস যাচাই করুন; দ্বিতীয় প্রজেক্ট তৈরি করবেন না।
 
-> 💡 Vercel সম্পূর্ণ **ফ্রি** — কোনো কার্ড বা টাকা লাগে না।
+## ১. Environment Variables
 
----
+প্রয়োজনীয় মানগুলো Vercel → Project → Settings → Environment Variables-এ রাখুন। Markdown, GitHub issue, source code বা chat-এ **কোনো বাস্তব secret value লিখবেন না**। এই গাইডে শুধু variable-এর নাম দেওয়া হলো:
 
-## ধাপ ১: Vercel-এ যান ও অ্যাকাউন্ট তৈরি
+| Variable | ব্যবহার |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase endpoint |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ব্রাউজার-ব্যবহারযোগ্য public/anon key; RLS অবশ্যই চালু থাকতে হবে |
+| `CONTACT_RATE_LIMIT_SALT` | সার্ভার-সাইড contact rate-limit salt |
+| `CLOUDINARY_CLOUD_NAME` | ছবি হোস্টিং (ঐচ্ছিক) |
+| `CLOUDINARY_API_KEY` | ছবি হোস্টিং (ঐচ্ছিক) |
+| `CLOUDINARY_API_SECRET` | সার্ভার-সাইড secret; কখনো `NEXT_PUBLIC_` prefix দেবেন না |
+| `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GEMINI_MODEL` | AI সহকারী—ব্যবহার করলে |
+| `GOOGLE_SITE_VERIFICATION` | Search Console—ব্যবহার করলে |
 
-১. এই লিংকে যান: 👉 **https://vercel.com/new**
+`frontend/.env.local.example` কেবল placeholder দেখায়; local development-এ `.env.local` ব্যবহার করুন এবং সেটি Git-এ commit করবেন না। `service_role` key কোনো public/client environment variable-এ কখনো রাখবেন না।
 
-২. **"Sign Up"** বা সরাসরি **"Continue with GitHub"** চাপুন
+### জরুরি credential সতর্কতা
 
-৩. GitHub দিয়ে লগইন করুন (যেই অ্যাকাউন্টে রিপো আছে)
+এই রিপোজিটরির আগের একটি সংস্করণে `CLOUDINARY_API_SECRET` নামে একটি বাস্তব মান ছিল। রিপোজিটরি public হওয়ায় সেটিকে **compromised** ধরে Cloudinary Dashboard থেকে secret-টি rotate করুন, তারপর Vercel-এর Production/Preview/Development environment-এ নতুন মান দিন এবং redeploy করুন। বর্তমান ফাইল থেকে মুছে ফেললে Git history থেকে পুরোনো মান মুছে যায় না; এখানে history rewrite করা হয়নি। কোনো secret value chat-এ পাঠাবেন না।
 
-৪. Vercel যদি GitHub অ্যাক্সেস চায়:
-   - **"Authorize Vercel"** বাটন চাপুন
-   - চাইলে "All repositories" নির্বাচন করুন (সহজ)
+## ২. Supabase migration
 
-✅ এখন আপনি Vercel-এর ড্যাশবোর্ডে আছেন।
+প্রোডাকশন Supabase প্রজেক্টে Phase 4 migration `phase4_public_ledger_permissions` (version `20261207100316`) ২০২৬-১২-০৭ তারিখে প্রয়োগ করা হয়েছে। পরবর্তী read-only privacy/role checks পাস করেছে। তাই বিদ্যমান production database-এ `schema.sql` বা সব migration আবার একসঙ্গে চালাবেন না।
 
----
+নতুন বা আলাদা Supabase database তৈরি করলে `supabase/MIGRATIONS.md`-এর ক্রম অনুসরণ করুন। Migration প্রয়োগের আগে target database যাচাই, backup/rollback পরিকল্পনা এবং staging test করুন; SQL শুধু অনুমোদিতভাবে Supabase SQL Editor/CLI থেকে চালান—application startup থেকে নয়।
 
-## ধাপ ২: রিপো Import করুন
+`supabase/enable-realtime.sql` deprecated; production-এ চালাবেন না। Blood-seekers feed privacy-safe view polling ব্যবহার করে, raw `blood_requests`/`donors` Realtime publication নয়।
 
-১. "New Project" বাটন চাপুন
+## ৩. Vercel deploy
 
-২. **"Import Git Repository"** সেকশনে নিচে স্ক্রল করুন
+1. Project Settings-এ Framework `Next.js`, Root Directory `frontend` এবং সঠিক environment targets নিশ্চিত করুন।
+2. নির্ধারিত branch/commit-এ কোড push করুন; secret বা `.env.local` commit করবেন না।
+3. Vercel build log-এ dependency install, lint/type-check ও `next build` সফল হয়েছে কিনা দেখুন।
+4. Production-এর জন্য deployment state `READY` এবং `PROMOTED` নিশ্চিত করুন। Preview deployment production alias বদলায় না।
 
-৩. আপনার রিপো খুঁজুন:
-   ```
-   Shantichakrabloodsocietysunamganj/Shantichakrabloodsocietysunamganj
-   ```
-   - যদি না দেখায় → **"Adjust GitHub App Permissions"** চাপুন → রিপোতে অ্যাক্সেস দিন
+## 4. Deploy-পরবর্তী QA
 
-৪. রিপোর পাশে **"Import"** বাটনে ক্লিক করুন
+- Homepage, donor directory, blood-seekers, `/request-blood`, `/track` এবং login/dashboard খুলে দেখুন।
+- Anonymous response-এ ফোন, medical details, private finance বা member dues নেই নিশ্চিত করুন।
+- Staff/partner/member role test কেবল test account ও নিরাপদ staging/test data দিয়ে করুন।
+- Build/lint warnings থাকলে সেগুলো নথিভুক্ত করুন; `READY` হওয়া মানেই role-by-role end-to-end security test হয়েছে—এমন নয়।
 
----
+## 5. নিরাপদ role bootstrap
 
-## ধাপ ৩: ⚠️ কনফিগারেশন (সবচেয়ে জরুরি ধাপ!)
-
-Import করার পর একটা **Configure Project** পেজ আসবে। এখানে খুব মন দিয়ে করবেন:
-
-### ৩.ক) Framework Preset
-- অটো সিলেক্টেড থাকবে **"Next.js"**
-- ✅ এটা ঠিক আছে — **কিছু বদলাবেন না**
-
-### ৩.খ) 🔴 Root Directory (একদম জরুরি!)
-> এই ধাপ ভুল করলে বিল্ড fail করবে।
-
-১. **"Root Directory"** অপশনে ক্লিক করুন (বা "Edit")
-
-২. যে উইন্ডোটা খুলবে, সেখানে ফোল্ডার লিস্ট দেখাবে। এর থেকে **`frontend`** ফোল্ডারটি সিলেক্ট করুন:
-   ```
-   📁 frontend        ← ✅ এটা সিলেক্ট করুন
-   📁 supabase        ← ❌ এটা নয়
-   📄 README.md
-   ```
-   *(কারণ Next.js অ্যাপটা `frontend/` ফোল্ডারের ভেতরে আছে)*
-
-৩. **"Continue"** বা **"OK"** চাপুন
-
----
-
-## ধাপ ৪: Environment Variables যোগ করুন (খুব জরুরি)
-
-> ⚠️ এই ৫টি ভ্যারিয়েবল ছাড়া সাইট কাজ করবে না। একটা একটা করে যোগ করুন।
-
-**"Environment Variables"** সেকশনে গিয়ে প্রতিটার জন্য:
-
-> **"Key"** বক্সে বাঁ দিকের নাম, **"Value"** বক্সে ডান দিকের মান দিন।
-> প্রতিটার নিচে **Environment**: ☑ Production ☑ Preview ☑ Development — **তিনটাই টিক দিন**।
-
-### ভ্যারিয়েবল ১:
-```
-Key:   NEXT_PUBLIC_SUPABASE_URL
-Value: https://shwtkhmaxemldmsvgvdp.supabase.co
-```
-
-### ভ্যারিয়েবল ২:
-```
-Key:   NEXT_PUBLIC_SUPABASE_ANON_KEY
-Value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNod3RraG1heGVtbGRtc3ZndmRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4MDg2NzAsImV4cCI6MjEwMDM4NDY3MH0.FgP5sSA3BdW3aLjq6Ij1WNzFS-BDcli71hHADjkvQKo
-```
-
-### ভ্যারিয়েবল ৩:
-```
-Key:   CLOUDINARY_CLOUD_NAME
-Value: easd4c4k
-```
-
-### ভ্যারিয়েবল ৪:
-```
-Key:   CLOUDINARY_API_KEY
-Value: 893667473347287
-```
-
-### ভ্যারিয়েবল ৫:
-```
-Key:   CLOUDINARY_API_SECRET
-Value: RRrtWs-5e2SFnpVyrrPAoq_a-NA
-```
-
-✅ প্রতিটা যোগ করার পর **"Add"** চাপুন। ৫টাই যোগ করা হলে নিচে চলে যান।
-
----
-
-## ধাপ ৫: Deploy চাপুন!
-
-সব ঠিক থাকলে নিচে নীল রঙের বড় **"Deploy"** বাটন দেখতে পাবেন।
-
-👉 **Deploy** বাটনে ক্লিক করুন।
-
----
-
-## ধাপ ৬: অপেক্ষা করুন (১–৩ মিনিট)
-
-বিল্ড চলবে — স্ক্রিনে লগ স্ক্রল করবে। এটা স্বাভাবিক:
-
-- ⏳ "Cloning..." → "Installing dependencies..." → "Running build..."
-- একটু সময় নিন, **বিরক্ত হবেন না**
-
-### ফলাফল:
-- 🟢 **সবুজ ✅ ও "Congratulations"** → সফল! সাইট লাইভ! 🎉
-- 🔴 **লাল ❌ ও "Error"** → নিচের "সমস্যা সমাধান" অংশ দেখুন
-
----
-
-## ধাপ ৭: আপনার ওয়েবসাইট লিংক নিন
-
-সফল হলে স্ক্রিনে একটা লিংক দেখতে পাবেন, যেমন:
-```
-https://shantichakra-blood-society-xxxx.vercel.app
-```
-👉 সেটাই আপনার লাইভ ওয়েবসাইট! ব্রাউজারে খুলে দেখুন।
-
----
-
-## 🔧 সমস্যা সমাধান (Troubleshooting)
-
-### সমস্যা ১: `Failed to compile` / `next: not found`
-**কারণ:** Root Directory ভুল সেট করা হয়েছে।
-**সমাধান:**
-1. Vercel Dashboard → আপনার Project → **Settings**
-2. **General** → **Root Directory** → সেট করুন `frontend`
-3. **Save** → উপরে **"Redeploy"** চাপুন
-
-### সমস্যা ২: `Invalid Environment Variable`
-**কারণ:** কোনো ভ্যারিয়েবল ভুল বা বাদ পড়েছে।
-**সমাধান:**
-1. Project → **Settings** → **Environment Variables**
-2. ৫টি ভ্যারিয়েবল ঠিক আছে কিনা যাচাই করুন
-3. ঠিক করে **Redeploy** করুন
-
-### সমস্যা ৩: সাইট খোলে কিন্তু "ডেটাবেস সংযোগ পাওয়া যায়নি"
-**কারণ:** Supabase-এ `schema.sql` চালানো হয়নি।
-**সমাধান:** Supabase → SQL Editor → পুরো `schema.sql` পেস্ট করে Run করুন (আগে থেকেই করা আছে)।
-
-### সমস্যা ৪: রক্তদাতা ছবি আপলোড হয় না
-**কারণ:** Cloudinary ভ্যারিয়েবল ঠিক নেই।
-**সমাধান:** `CLOUDINARY_*` তিনটি ভ্যারিয়েবল ঠিক যোগ করুন।
-
----
-
-## 🎯 ডেপ্লয়ের পরে যা করতে পারেন
-
-### ক) কাস্টম ডোমেইন (ঐচ্ছিক)
-নিজের ডোমেইন (যেমন `shantichakrablood.org`) যোগ করতে চাইলে:
-- Project → **Settings** → **Domains** → ডোমেইন যোগ করুন
-
-### খ) ছবি/তথ্য পরিবর্তন
-- `frontend/src/data/site.ts` ফাইল এডিট করুন (নাম, ফোন, ঠিকানা)
-- GitHub-এ পুশ করলেই Vercel অটো-রি-ডেপ্লয় করবে!
-
-### গ) সাইট টেস্ট করুন
-- "রক্তদাতা হোন" ফর্ম পূরণ করে একজন দাতা যোগ করুন
-- "রক্ত লাগবে?" দিয়ে একটা অনুরোধ পোস্ট করুন
-- হোমপেজে সব দেখাচ্ছে কিনা যাচাই করুন
-
----
-
-## ✨ সারসংক্ষেপ (Quick Summary)
-
-```
-১. vercel.com/new → "Continue with GitHub"
-২. Import আপনার রিপো
-৩. Root Directory = frontend  ← (খুব জরুরি)
-৪. ৫টি Environment Variable যোগ করুন
-৫. Deploy চাপুন
-৬. সবুজ ✅ হলে সাইট লাইভ!
-```
-
----
-
-**কোনো ধাপে আটকে গেলে** স্ক্রিনে কী লেখা আছে টেক্সটে বলুন, আমি সাহায্য করব। ❤️
+প্রথম founder বা অন্য কোনো privileged role সেট করতে সরাসরি `UPDATE public.profiles SET role = ...` চালাবেন না। Phase 4 role assignment-কে protected RPC/capability rules-এ সীমাবদ্ধ করেছে। প্রয়োজন হলে অনুমোদিত bootstrap পদ্ধতি, database owner এবং audit entry যাচাই করে তবেই কাজ করুন; কোনো privileged user-এর access self-assign করবেন না।

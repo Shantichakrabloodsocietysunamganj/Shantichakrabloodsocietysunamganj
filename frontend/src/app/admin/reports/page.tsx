@@ -9,6 +9,24 @@ import type { BloodRequest, Donor } from "@/lib/types";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
+import { isAdminRole } from "@/lib/roles";
+
+type ReportDonor = Pick<
+  Donor,
+  | "id"
+  | "full_name"
+  | "blood_group"
+  | "gender"
+  | "age"
+  | "district"
+  | "upazila"
+  | "area"
+  | "last_donation_date"
+  | "is_available"
+  | "is_verified"
+  | "approved"
+  | "created_at"
+> & { org_id: string | null };
 
 export default function AdminReportsPage() {
   const { t: tx, lang } = useTr();
@@ -16,20 +34,20 @@ export default function AdminReportsPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
-  const [donors, setDonors] = useState<Donor[]>([]);
+  const [donors, setDonors] = useState<ReportDonor[]>([]);
   const [requests, setRequests] = useState<BloodRequest[]>([]);
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin") { setReady(true); return; }
+    if (!isAdminRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
     const [d, r] = await Promise.all([
-      supabase.from("donors").select("*"),
+      supabase.from("donors").select("id, full_name, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, approved, created_at, org_id").is("deleted_at", null),
       supabase.from("blood_requests").select("*").order("created_at", { ascending: false }),
     ]);
-    setDonors((d.data as Donor[]) ?? []);
+    setDonors((d.data as ReportDonor[] | null) ?? []);
     setRequests((r.data as BloodRequest[]) ?? []);
     setReady(true);
   }, [supabase, router]);

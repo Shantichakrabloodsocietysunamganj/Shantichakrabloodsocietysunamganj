@@ -30,7 +30,7 @@ export default async function EventsPage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
   const en = lang === "en";
-  const supabase = createClient();
+  const supabase = await createClient();
   let events: any[] = [];
   try {
     const { data } = await supabase.from("events").select("*").order("event_date", { ascending: false });

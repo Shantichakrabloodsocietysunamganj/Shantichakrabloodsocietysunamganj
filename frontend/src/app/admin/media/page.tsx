@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
 type Item = { id: string; url: string; source: string; label: string };
@@ -26,7 +27,7 @@ export default function AdminMediaPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin" && prof?.role !== "moderator") { setReady(true); return; }
+    if (!isStaffRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
 
     const [g, d, b, e, c] = await Promise.all([

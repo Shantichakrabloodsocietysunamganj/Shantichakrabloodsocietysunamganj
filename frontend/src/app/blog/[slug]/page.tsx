@@ -7,11 +7,12 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const supabase = createClient();
-  let { data: post } = await supabase.from("blogs").select("title, excerpt, cover_url").eq("slug", params.slug).maybeSingle();
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  let { data: post } = await supabase.from("blogs").select("title, excerpt, cover_url").eq("slug", slug).maybeSingle();
   if (!post) {
-    const staticArticle = STATIC_BLOG_ARTICLES.find((sa) => sa.slug === params.slug || sa.id === params.slug);
+    const staticArticle = STATIC_BLOG_ARTICLES.find((sa) => sa.slug === slug || sa.id === slug);
     if (staticArticle) post = staticArticle;
   }
   if (!post) return { title: "ব্লগ | শান্তিচক্র ব্লাড সোসাইটি" };
@@ -19,12 +20,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const p = post as any;
   const title = p.title;
   const description = p.excerpt ?? "";
-  const url = `https://shantichakrabloodsociety.rahatahmed.site/blog/${params.slug}`;
+  const url = `https://shantichakrabloodsociety.rahatahmed.site/blog/${slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: `/blog/${params.slug}` },
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       title,
       description,
@@ -35,17 +36,18 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const supabase = createClient();
-  let { data: post } = await supabase.from("blogs").select("*").eq("slug", params.slug).maybeSingle();
+  const supabase = await createClient();
+  let { data: post } = await supabase.from("blogs").select("*").eq("slug", slug).maybeSingle();
   if (!post) {
-    const { data: byId } = await supabase.from("blogs").select("*").eq("id", params.slug).maybeSingle();
+    const { data: byId } = await supabase.from("blogs").select("*").eq("id", slug).maybeSingle();
     post = byId;
   }
   if (!post) {
-    const staticArticle = STATIC_BLOG_ARTICLES.find((sa) => sa.slug === params.slug || sa.id === params.slug);
+    const staticArticle = STATIC_BLOG_ARTICLES.find((sa) => sa.slug === slug || sa.id === slug);
     if (staticArticle) post = staticArticle;
   }
   if (!post) notFound();
@@ -73,7 +75,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://shantichakrabloodsociety.rahatahmed.site/blog/${params.slug}`,
+      "@id": `https://shantichakrabloodsociety.rahatahmed.site/blog/${slug}`,
     },
   };
 
@@ -89,7 +91,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         items={[
           { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
           { name: tx("ব্লগ ও খবর"), url: "https://shantichakrabloodsociety.rahatahmed.site/blog" },
-          { name: p.title, url: `https://shantichakrabloodsociety.rahatahmed.site/blog/${params.slug}` },
+          { name: p.title, url: `https://shantichakrabloodsociety.rahatahmed.site/blog/${slug}` },
         ]}
       />
       <script

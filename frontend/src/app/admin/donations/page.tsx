@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isStaffRole } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
@@ -23,7 +24,7 @@ export default function AdminDonationsPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin" && prof?.role !== "moderator") { setReady(true); return; }
+    if (!isStaffRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
     const [d, dons] = await Promise.all([
       supabase.from("donors").select("id, full_name, blood_group").order("full_name"),

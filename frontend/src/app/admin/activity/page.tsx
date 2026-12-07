@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
 export default function AdminActivityPage() {
@@ -18,10 +19,17 @@ export default function AdminActivityPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
     const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (prof?.role !== "admin" && prof?.role !== "moderator") { setReady(true); return; }
+    if (!isStaffRole(prof?.role)) { setReady(true); return; }
     setAuthed(true);
     const { data } = await supabase.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(100);
-    setLogs(data ?? []);
+    const rows = data ?? [];
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const actorIds = Array.from(new Set(rows.map((row) => row.actor).filter((actor): actor is string => typeof actor === "string" && uuid.test(actor))));
+    const { data: actors } = actorIds.length
+      ? await supabase.from("profiles").select("id, full_name").in("id", actorIds)
+      : { data: [] };
+    const actorNames = new Map((actors ?? []).map((actor) => [actor.id, actor.full_name]));
+    setLogs(rows.map((row) => ({ ...row, actorLabel: actorNames.get(row.actor) ?? row.actor })));
     setReady(true);
   }, [supabase, router]);
 
@@ -41,7 +49,7 @@ export default function AdminActivityPage() {
           <div key={l.id} className="card flex items-center justify-between gap-3 p-3 text-sm">
             <div>
               <p className="font-medium text-ink">{l.action} {l.detail && <span className="text-ink/50">— {l.detail}</span>}</p>
-              <p className="text-xs text-ink/40">by {l.actor}</p>
+              <p className="text-xs text-ink/40">by {l.actorLabel ?? l.actor}</p>
             </div>
             <span className="text-xs text-ink/40">{new Date(l.created_at).toLocaleString("bn-BD")}</span>
           </div>

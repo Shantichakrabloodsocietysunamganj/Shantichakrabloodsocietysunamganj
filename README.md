@@ -12,8 +12,8 @@
 - **রক্তের অনুরোধ** — জরুরি রক্তের প্রয়োজন পোস্ট করার ফর্ম; কোনো admin approval ছাড়াই সাথে সাথে লাইভ
 - **অনুরোধকারী ফলো-আপ** — যে ব্রাউজার থেকে অনুরোধ করা হয় শুধু সেখানেই নির্ধারিত সময়ে “রক্ত পেয়েছেন?” নোটিশ আসে। “পেয়েছি” দিলে অনুরোধ সম্পন্ন হয়, “এখনো পাইনি” দিলে লাইভ থাকে এবং ২৪ ঘণ্টা পরে আবার জানায়। বিদ্যমান Supabase project-এ একবার `supabase/requester-followup.sql` চালাতে হবে।
 - **জরুরি অনুরোধ তালিকা** — গ্রুপ অনুযায়ী ফিল্টারযোগ্য
-- **🔴 রক্তপ্রার্থী লাইভ সিস্টেম** (`/blood-seekers`) — যাঁরা রক্তের অনুরোধ দেন তাঁরাও **রক্তদাতার মতোই কার্ডে** দেখা যান (avatar, গ্রুপ ব্যাজ, লাইভ স্ট্যাটাস ডট, কল/WhatsApp)। Supabase **Realtime** দিয়ে নতুন অনুরোধ পোস্ট হওয়ামাত্র **সাথে সাথে** সব ইউজারের স্ক্রিনে যুক্ত হয় — সাথে "এইমাত্র এলো" হাইলাইট, লাইভ পপ-আপ অ্যালার্ট ও নোটিফিকেশন সাউন্ড। Realtime বন্ধ থাকলে ৪৫ সেকেন্ডের polling fallback কাজ করে।
-  > ⚠️ **চালু করতে:** Supabase Dashboard → SQL Editor-এ `supabase/enable-realtime.sql` ফাইলটি পেস্ট করে Run করুন (একবারই)। বিকল্পভাবে Dashboard → Database → Replication → `supabase_realtime` → `blood_requests` টেবিল enable করলেও হবে। নতুন কোনো টেবিল/কলাম লাগবে না।
+- **🔴 রক্তপ্রার্থী নিরাপদ live feed** (`/blood-seekers`) — রক্তের অনুরোধগুলো কার্ডে দেখা যায়; privacy-safe `public_blood_requests` projection থেকে তালিকা প্রতি ৪৫ সেকেন্ডে refresh হয় এবং tab-এ ফিরলে আবার লোড হয়। নতুন অনুরোধে UI highlight ও alert দেখায়।
+  > 🔐 Privacy: raw `blood_requests`/`donors` table Realtime ইচ্ছাকৃতভাবে বন্ধ। `supabase/enable-realtime.sql` deprecated—production-এ চালাবেন না; এটি raw private columns প্রকাশ করতে পারে।
 - **রক্তদানের যোগ্যতা যাচাই** (`/eligibility`) — বয়স, ওজন, শেষ রক্তদান ও স্বাস্থ্য প্রশ্নের মাধ্যমে ইন্টার‍্যাক্টিভ যোগ্যতা কুইজ (পরবর্তী যোগ্য তারিখসহ)
 - **সেবা হাব** (`/services`) — সব পাবলিক সেবা এক জায়গায়, সার্চ ও ক্যাটাগরি ফিল্টারসহ
 - **রক্ত সামঞ্জস্যতা** (`/compatibility`) — গ্রুপ বেছে নিলে কাকে দিতে/কার কাছ থেকে নিতে পারেন, পূর্ণ সারণি ও মিলিয়ে দাতা খোঁজা
@@ -33,7 +33,7 @@
 
 | কাজ | টুল |
 |---|---|
-| ফ্রন্টএন্ড | Next.js 14 (App Router) + TypeScript |
+| ফ্রন্টএন্ড | Next.js 15.5.29 (App Router) + TypeScript |
 | স্টাইলিং | Tailwind CSS |
 | ব্যাকএন্ড/ডেটাবেস | Supabase (PostgreSQL + Row Level Security) |
 | ভ্যালিডেশন | Zod |
@@ -61,8 +61,8 @@ cp frontend/.env.local.example frontend/.env.local
 
 > ⚠️ `.env.local` ফাইলটি `.gitignore`-এ যুক্ত — কখনো কমিট করবেন না।
 
-### ৩. ডেটাবেস সেটআপ (একবার)
-Supabase Dashboard → **SQL Editor** এ গিয়ে `supabase/schema.sql` ফাইলের পুরো কন্টেন্ট পেস্ট করে **Run** করুন। এতে টেবিল (`donors`, `blood_requests`, `contact_messages`), RLS পলিসি ও ইনডেক্স তৈরি হবে।
+### ৩. ডেটাবেস সেটআপ
+বিদ্যমান production database-এ `schema.sql` আবার চালাবেন না। বর্তমান Supabase প্রজেক্টে Phase 4 migration প্রয়োগ করা আছে। নতুন বা আলাদা database তৈরি করলে migration-এর সঠিক ক্রম ও নিরাপত্তা নির্দেশনার জন্য [`supabase/MIGRATIONS.md`](supabase/MIGRATIONS.md) অনুসরণ করুন; কোনো migration চালানোর আগে target schema যাচাই, backup এবং rollback পরিকল্পনা করুন।
 
 ### ৪. লোকালে চালান
 ```bash
@@ -101,9 +101,9 @@ frontend/
 
 ## 🔐 নিরাপত্তা নোট
 
-- Supabase **anon key** ব্রাউজারে দেখা যায় — এটা ঠিক আছে, কারণ **Row Level Security (RLS)** দিয়ে ডেটা সুরক্ষিত।
-- সবাই `donors`/`blood_requests` **দেখতে** ও **যোগ করতে** পারে, কিন্তু **মুছতে/পরিবর্তন** পারে না (শুধু service_role via Dashboard)।
-- **Cloudinary API secret** সার্ভারেই থাকে, ব্রাউজারে যায় না।
+- Supabase **anon key** ব্রাউজারে দেখা যায় — এটি public key; authorization অবশ্যই **Row Level Security (RLS)** দিয়ে হবে। `service_role` key কখনো client bundle বা `NEXT_PUBLIC_*` variable-এ দেবেন না।
+- Public page-গুলো privacy-safe view/RPC ব্যবহার করে। Raw `donors`, `blood_requests`, `profiles`, dues ও finance tables-এর access policy/RLS অনুযায়ী সীমাবদ্ধ; public UI-তে base-table `select("*")` ব্যবহার করবেন না।
+- **Cloudinary API secret** শুধু server-side environment variable-এ থাকবে; source code, docs বা browser-এ নয়। Credential rotation ও migration অবস্থা দেখতে [`DEPLOYMENT.md`](DEPLOYMENT.md) এবং [`supabase/MIGRATIONS.md`](supabase/MIGRATIONS.md) পড়ুন।
 
 ## ☁️ ডেপ্লয় (Vercel)
 

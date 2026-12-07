@@ -21,7 +21,7 @@ export default function CertificatePage() {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push("/login"); return; }
-      const { data: d } = await supabase.from("donors").select("*").eq("user_id", user.id).maybeSingle();
+      const { data: d } = await supabase.from("donors").select("id, user_id, full_name, blood_group, district, upazila, deleted_at").eq("user_id", user.id).is("deleted_at", null).maybeSingle();
       setDonor(d);
       if (d) {
         const { data: dons } = await supabase.from("donations").select("units").eq("donor_id", d.id);

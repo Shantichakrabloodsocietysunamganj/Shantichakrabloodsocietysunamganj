@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
+import { isAdminRole } from "@/lib/roles";
 
 export default function AdminUsersPage() {
   const { t: tx, lang } = useTr();
@@ -14,15 +15,18 @@ export default function AdminUsersPage() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login"); return; }
+    setCurrentUserId(user.id);
     const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (me?.role !== "admin") { setReady(true); return; }
+    if (!isAdminRole(me?.role)) { setReady(true); return; }
     setAuthed(true);
-    const { data } = await supabase.from("profiles").select("id, full_name, phone, role, is_verified, created_at").order("created_at", { ascending: false });
+    const { data } = await supabase.from("profiles").select("id, full_name, role, is_verified, is_active, created_at").order("created_at", { ascending: false });
     setUsers(data ?? []);
     setReady(true);
   }, [supabase, router]);
@@ -30,24 +34,42 @@ export default function AdminUsersPage() {
   useEffect(() => { load(); }, [load]);
 
   async function setRole(id: string, role: string, name: string) {
+    if (busy || id === currentUserId) return;
     setBusy(true);
-    await supabase.from("profiles").update({ role }).eq("id", id);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_member_role", { p_target: id, p_new_role: role });
     setBusy(false);
-    load();
+    if (error) setStatus(`❌ ${error.message}`);
+    else {
+      setStatus(`✅ ${tx("রোল পরিবর্তন হয়েছে")} — ${name || ""}`);
+      await load();
+    }
   }
 
-  async function toggleVerify(id: string, val: boolean) {
+  async function toggleVerify(id: string, isActive: boolean, val: boolean) {
+    if (busy || id === currentUserId) return;
     setBusy(true);
-    await supabase.from("profiles").update({ is_verified: val }).eq("id", id);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_member_status", {
+      p_target: id,
+      p_is_active: isActive,
+      p_is_verified: val,
+    });
     setBusy(false);
-    load();
+    if (error) setStatus(`❌ ${error.message}`);
+    else {
+      setStatus(`✅ ${tx("যাচাইকরণের অবস্থা আপডেট হয়েছে।")}`);
+      await load();
+    }
   }
 
   const ROLES = [
-    { value: "user", label: "User", icon: "👤" },
-    { value: "donor", label: "Donor", icon: "🩸" },
+    { value: "member", label: "Member", icon: "👤" },
     { value: "moderator", label: "Moderator", icon: "🔹" },
-    { value: "admin", label: "Admin", icon: "🛡️" },
+    { value: "cashier", label: "Cashier", icon: "💳" },
+    { value: "general_secretary", label: "General Secretary", icon: "🗂️" },
+    { value: "president", label: "President", icon: "🏅" },
+    { value: "founder", label: "Founder", icon: "🛡️" },
   ];
 
   if (!ready) return <div className="container-page py-20 text-center text-ink/50">{tx("লোড হচ্ছে…")}</div>;
@@ -63,9 +85,11 @@ export default function AdminUsersPage() {
         <Link href="/admin" className="btn-outline">{tx("← ড্যাশবোর্ড")}</Link>
       </header>
 
+      {status && <p className="mb-4 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:bg-brand-500/10 dark:text-brand-300" role="status">{status}</p>}
+
       <div className="grid gap-3 sm:grid-cols-3 mb-6">
         <div className="card p-4 text-center"><p className="text-2xl font-extrabold text-ink">{users.length}</p><p className="text-xs text-ink/50">Total Users</p></div>
-        <div className="card p-4 text-center"><p className="text-2xl font-extrabold text-brand-600">{users.filter((u) => u.role === "admin").length}</p><p className="text-xs text-ink/50">Admins</p></div>
+        <div className="card p-4 text-center"><p className="text-2xl font-extrabold text-brand-600">{users.filter((u) => ["admin", "founder"].includes(u.role)).length}</p><p className="text-xs text-ink/50">Founders</p></div>
         <div className="card p-4 text-center"><p className="text-2xl font-extrabold text-success-600">{users.filter((u) => u.is_verified).length}</p><p className="text-xs text-ink/50">Verified</p></div>
       </div>
 
@@ -78,27 +102,31 @@ export default function AdminUsersPage() {
               </span>
               <div>
                 <p className="font-medium text-ink">{u.full_name ?? "Unknown"} {u.is_verified && <span className="text-success-600">✓</span>}</p>
-                <p className="text-xs text-ink/40">{u.phone ?? "no phone"} • joined {fmtDate(u.created_at, lang)}</p>
+                <p className="text-xs text-ink/40">joined {fmtDate(u.created_at, lang)}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               {/* Verify toggle */}
               <button
-                onClick={() => toggleVerify(u.id, !u.is_verified)}
-                disabled={busy}
+                onClick={() => toggleVerify(u.id, u.is_active, !u.is_verified)}
+                disabled={busy || u.id === currentUserId}
                 className={`btn-ghost !px-2 !py-1.5 text-xs ${u.is_verified ? "text-success-700" : "text-ink/40"}`}
               >
                 {u.is_verified ? "✓ Verified" : "Unverified"}
               </button>
-              {/* Role selector */}
-              <select
-                value={u.role}
-                onChange={(e) => setRole(u.id, e.target.value, u.full_name)}
-                disabled={busy}
-                className="input !w-auto !py-1.5 text-xs"
-              >
-                {ROLES.map((r) => <option key={r.value} value={r.value}>{r.icon} {r.label}</option>)}
-              </select>
+              {/* Role selector — role changes are audited server-side. */}
+              {u.role === "partner_org" ? (
+                <span className="rounded-lg bg-zinc-100 px-3 py-2 text-xs text-ink/60">Partner organization</span>
+              ) : (
+                <select
+                  value={u.role === "admin" || u.role === "founder" ? "founder" : u.role === "user" || u.role === "donor" ? "member" : u.role}
+                  onChange={(e) => setRole(u.id, e.target.value, u.full_name)}
+                  disabled={busy || u.id === currentUserId}
+                  className="input !w-auto !py-1.5 text-xs"
+                >
+                  {ROLES.map((r) => <option key={r.value} value={r.value}>{r.icon} {r.label}</option>)}
+                </select>
+              )}
             </div>
           </div>
         ))}

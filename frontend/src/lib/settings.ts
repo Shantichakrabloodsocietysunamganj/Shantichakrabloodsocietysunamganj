@@ -29,7 +29,7 @@ export async function getSettings(): Promise<SiteSettings> {
     meta_title: "", meta_description: "", meta_keywords: "", og_image: null, ga_id: "",
   };
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from("site_settings")
       .select("logo_url,phone,email,address,facebook,whatsapp,hero_image,hero_badge,hero_desc,mission,vision,meta_title,meta_description,meta_keywords,og_image,ga_id")
