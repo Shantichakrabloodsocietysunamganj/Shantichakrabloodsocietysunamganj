@@ -159,3 +159,23 @@ Tailwind-এ এগুলো এভাবে পাওয়া যায়:
 **যাচাই:** `tsc` ✅ · ৭৮/৭৮ টেস্ট ✅ · build ✅ (`ƒ /transparency`) · `/transparency`, `/transparency?year=2025`, `/sitemap.xml` → 200 ✅। স্যান্ডবক্স থেকে Supabase হোস্টে নেটওয়ার্ক নেই, তাই লাইভ ডেটার বদলে পেজের fallback (EmptyState) state যাচাই হয়েছে — প্রোডাকশনে ডেটা আসবে।
 
 **এখনো বাকি:** ~৩২০টি ইনলাইন `en ? … : …` কপি → `t()` অভিধানে; ফন্ট self-host করা; Vercel-এ `NEXT_PUBLIC_SITE_URL` সেট করা।
+
+---
+
+## ৯. ধাপ ৪ — ফন্ট self-host (২০২৬-১২-০৭)
+
+**সমস্যা ছিল:** টাইপফেস `fonts.googleapis.com` থেকে আসত — ব্লকড নেটওয়ার্ক, ধীর কানেকশন বা প্রাইভেসি-সচেতন ব্রাউজারে বাংলা লেখা সিস্টেম ফন্টে নেমে যেত (লেআউট শিফট + এলোমেলো দেখতে)।
+
+**এখন:** দুটো ফন্টই রিপোর ভেতরে (`frontend/public/fonts/`, মোট ~৩৩০ কেবি, শুধু woff2):
+
+| ফন্ট | সাবসেট | ওয়েট | কাজ |
+|---|---|---|---|
+| Hind Siliguri | Bengali | 400–700 | সব বাংলা লেখা |
+| Plus Jakarta Sans | Latin | 500–800 | ইংরেজি/সংখ্যা/display |
+
+- `src/app/fonts.css`-এ `@font-face` + `unicode-range` — ইংরেজি পেজে বাংলা ফাইল ডাউনলোডই হয় না, উল্টোটাও।
+- `layout.tsx` থেকে Google Fonts `<link>` ও দুই `<link rel=preconnect>` বাদ; বদলে সবচেয়ে বেশি লাগা ফন্ট (Hind Siliguri 400) `preload`।
+- `display: swap` — ফন্ট না এলেও লেখা সাথে সাথে দেখা যায়।
+- লাইসেন্স ফাইল (OFL 1.1) `public/fonts/`-এ রাখা আছে।
+
+**যাচাই:** `tsc` ✅ · ৭৮/৭৮ ✅ · build ✅ · `GET /fonts/*.woff2` → 200 `font/woff2` ✅ · হোমপেজের HTML-এ `fonts.googleapis` → **০** · বিল্ড করা CSS-এ ৮টি `@font-face` ✅

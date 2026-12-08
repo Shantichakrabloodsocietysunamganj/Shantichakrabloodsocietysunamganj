@@ -137,13 +137,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={lang} data-scroll-behavior="smooth">
       <head>
-        {/* Bengali + Latin typefaces. Hind Siliguri carries the Bangla UI,
- Plus Jakarta Sans handles Latin display/numerals. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Bengali + Latin typefaces are self-hosted (see src/app/fonts.css),
+            so no request goes out to fonts.googleapis.com. */}
         <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          rel="preload"
+          href="/fonts/hind-siliguri-bengali-400-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
         <script
           dangerouslySetInnerHTML={{
