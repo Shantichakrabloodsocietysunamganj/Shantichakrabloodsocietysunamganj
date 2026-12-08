@@ -26,6 +26,18 @@ export const EN_COPY: Record<string, string> = {
   "Age (18–60, optional)": "বয়স (১৮–৬০, ঐচ্ছিক)",
   "Age must be between 18 and 60.": "বয়স ১৮ থেকে ৬০-এর মধ্যে হতে হবে।",
   "All donors": "সব দাতা",
+  "All groups": "সব গ্রুপ",
+  "All registered donors": "সব নিবন্ধিত দাতা",
+  "Choose a blood group": "রক্তের গ্রুপ বেছে নিন",
+  // সংখ্যাটা গতিশীল, তাই অভিধানে শুধু শেষাংশ — কল-সাইটে
+  // `${সংখ্যা} ${tr("donors found")}`
+  "donor found": "জন দাতা পাওয়া গেছে",
+  "donors found": "জন দাতা পাওয়া গেছে",
+  "No donors match these filters": "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি",
+  "Try changing a blood group or location.": "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।",
+  "No public donor listings yet": "এখনও কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হননি",
+  "Registered donors appear here only after they agree to be listed publicly. Until then they still count in the blood-group totals above, and our team can reach them for a request.":
+    "নিবন্ধিত দাতারা প্রকাশ্যে তালিকাভুক্ত হন কেবল নিজের সম্মতি দিলে। ততদিন তাঁরা উপরের গ্রুপ-ভিত্তিক মোট সংখ্যায় ধরা পড়েন, আর অনুরোধ এলে আমাদের টিম তাঁদের সঙ্গে যোগাযোগ করতে পারে।",
   "All events": "সব কর্মসূচি",
   "An optional last donation date helps estimate when you may be eligible again.":
     "সর্বশেষ রক্তদানের তারিখ দিলে পরবর্তীবার কবে দিতে পারবেন তা বোঝা সহজ হবে।",
@@ -624,6 +636,16 @@ export const CODEX: Record<string, string> = {
     "Your donor record is private by default. Your phone number is never displayed in the public list; authorized people may reveal it only through the protected contact flow.",
   "ডিফল্টভাবে ব্যক্তিগত": "Private by default",
   "তালিকা খুলুন": "Open directory",
+  "এখনও কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হননি": "No public donor listings yet",
+  "নিবন্ধিত দাতারা প্রকাশ্যে তালিকাভুক্ত হন কেবল নিজের সম্মতি দিলে। ততদিন তাঁরা উপরের গ্রুপ-ভিত্তিক মোট সংখ্যায় ধরা পড়েন, আর অনুরোধ এলে আমাদের টিম তাঁদের সঙ্গে যোগাযোগ করতে পারে।":
+    "Registered donors appear here only after they agree to be listed publicly. Until then they still count in the blood-group totals above, and our team can reach them for a request.",
+  "রক্তের গ্রুপ বেছে নিন": "Choose a blood group",
+  "জন দাতা পাওয়া গেছে": "donors found",
+  "সব গ্রুপ": "All groups",
+  "সব নিবন্ধিত দাতা": "All registered donors",
+  "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি": "No donors match these filters",
+  "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।":
+    "Try changing a blood group or location.",
   থামুন: "Stop",
   দাতা: "Donor",
   "দাতার জন্য": "For donors",

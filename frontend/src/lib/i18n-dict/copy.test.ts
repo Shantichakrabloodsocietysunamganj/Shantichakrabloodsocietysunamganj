@@ -30,6 +30,16 @@ describe("copy registry", () => {
     }
   });
 
+  it("keeps both directions in sync (EN_COPY ⟷ CODEX)", () => {
+    // ফাঁদ: EN_COPY-তে নতুন ইংরেজি→বাংলা জোড়া যোগ করে CODEX-এর
+    // বাংলা→ইংরেজি দিকটা ভুলে যাওয়া। তখন বাংলা পেজ ঠিক থাকে, কিন্তু
+    // ইংরেজি মোডে ওই লেখাটা বাংলাতেই থেকে যায় — চোখে পড়ে না।
+    const missing = Object.entries(EN_COPY)
+      .filter(([, bn]) => !toEnglish(bn))
+      .map(([en]) => en);
+    expect(missing).toEqual([]);
+  });
+
   it("leaves unknown copy untouched", () => {
     expect(toEnglish("এটি অভিধানে নেই")).toBeUndefined();
     expect(toBangla("This string is not registered")).toBeUndefined();
