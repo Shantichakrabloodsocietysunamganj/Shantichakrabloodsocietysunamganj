@@ -28,25 +28,25 @@ export const nationalHotlines: Hotline[] = [
     name: "জাতীয় জরুরি সেবা",
     number: "999",
     desc: "পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স — ২৪ ঘণ্টা",
-    icon: "🚨",
+    icon: "Siren",
   },
   {
     name: "শাস্থ্য বাতায়ন",
     number: "16263",
     desc: "সরকারি স্বাস্থ্য সেবা ও ডাক্তারের তথ্য",
-    icon: "🩺",
+    icon: "Stethoscope",
   },
   {
     name: "আইইডিসিআর",
     number: "10655",
     desc: "রোগতত্ত্ব, রোগ নিয়ন্ত্রণ ও গবেষণা প্রতিষ্ঠান",
-    icon: "🧫",
+    icon: "Activity",
   },
   {
     name: "জরুরি সহায়তা",
     number: "109",
     desc: "নারী ও শিশু নির্যাতন প্রতিরোধ হেল্পলাইন",
-    icon: "🛡️",
+    icon: "ShieldCheck",
   },
 ];
 
@@ -152,7 +152,14 @@ export const ambulanceSteps: { title: string; desc: string }[] = [
 ];
 
 export const facilityTypeLabel: Record<FacilityType, string> = {
-  govt: "🏥 সরকারি",
-  private: "🏨 বেসরকারি",
-  org: "🤝 সংগঠন",
+  govt: "সরকারি",
+  private: "বেসরকারি",
+  org: "সংগঠন",
+};
+
+/** Icon name per facility type, rendered by <ServiceIcon />. */
+export const facilityTypeIcon: Record<FacilityType, string> = {
+  govt: "Landmark",
+  private: "Vault",
+  org: "HeartHandshake",
 };

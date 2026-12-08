@@ -268,7 +268,7 @@ export default async function AboutPage() {
                 href="https://www.rahatahmed.site/en"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-block bg-gradient-to-r from-brand-300 via-white to-blood-200 bg-clip-text font-display text-4xl font-extrabold text-transparent transition hover:opacity-80"
+                className="mt-1 inline-block font-display text-3xl font-bold tracking-tight text-white transition hover:text-brand-200 sm:text-4xl"
               >
                 Rahat Ahmed
               </a>
@@ -286,7 +286,7 @@ export default async function AboutPage() {
                 {/* Left: Profile */}
                 <div className="flex flex-col items-center gap-4 text-center">
                   <div className="relative">
-                    <div className="absolute -inset-3 rounded-full bg-gradient-to-br from-brand-400/40 to-blood-500/40 blur-2xl" />
+                    <div className="absolute -inset-2 rounded-full bg-white/10" />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="https://res.cloudinary.com/kbc3dfnj/image/upload/v1786125213/rahatverse/profile/1786125213546.jpg"

@@ -252,7 +252,7 @@ export default function GuideClient() {
               </button>
             </div>
             <p className="mt-3 text-xs text-ink-3">
-              {tx("🔒 চেকলিস্ট শুধু এই ডিভাইসে থাকে — সার্ভারে যায় না।")}
+              {tx("চেকলিস্ট শুধু এই ডিভাইসে থাকে — সার্ভারে যায় না।")}
             </p>
           </section>
 
@@ -260,7 +260,7 @@ export default function GuideClient() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="card p-5">
                 <h3 className="font-semibold text-success-700">
-                  🥗 {tx("কী খাবেন")}
+                  {tx("কী খাবেন")}
                 </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
                   {(en ? eat.en : eat.bn).map((x) => (
@@ -270,7 +270,7 @@ export default function GuideClient() {
               </div>
               <div className="card p-5">
                 <h3 className="font-semibold text-blood-600">
-                  🚫 {tx("কী এড়াবেন")}
+                  {tx("কী এড়াবেন")}
                 </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
                   {(en ? avoid!.en : avoid!.bn).map((x) => (

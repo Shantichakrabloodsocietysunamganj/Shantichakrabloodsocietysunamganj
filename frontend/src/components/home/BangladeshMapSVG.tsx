@@ -590,10 +590,10 @@ export default function BangladeshMapSVG() {
         ) : (
           <div className="transition-all">
             <p className="font-bold text-white">
-              {tx("✅ সিলেট বিভাগ সম্পূর্ণ সক্রিয় (৮টি বিভাগ চিহ্নিত)")}
+              {tx("সিলেট বিভাগ সম্পূর্ণ সক্রিয় (৮টি বিভাগ চিহ্নিত)")}
             </p>
             <p className="mt-0.5 text-brand-200/70">
-              {tx("🔜 পরবর্তী লক্ষ্য: সারা বাংলাদেশে রক্তসেবা সম্প্রসারণ")}
+              {tx("পরবর্তী লক্ষ্য: সারা বাংলাদেশে রক্তসেবা সম্প্রসারণ")}
             </p>
           </div>
         )}

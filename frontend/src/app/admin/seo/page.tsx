@@ -189,7 +189,7 @@ export default function AdminSeoPage() {
 
       <div className="mt-6 card p-5">
         <h3 className="mb-2 font-semibold text-ink">
-          {tx("📌 স্বয়ংক্রিয় SEO (আগে থেকেই সক্রিয়)")}
+          {tx("স্বয়ংক্রিয় SEO (আগে থেকেই সক্রিয়)")}
         </h3>
         <ul className="space-y-1 text-sm text-ink-2">
           <li>

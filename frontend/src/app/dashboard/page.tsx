@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
 import { GridSkeleton } from "@/components/ui/Skeleton";
@@ -15,28 +16,35 @@ import type { Lang } from "@/lib/i18n";
 import { isValidBdPhone, toBdE164 } from "@/lib/phone";
 
 // রক্তদানের সংখ্যা অনুযায়ী ব্যাজ
+/**
+ * Donation milestone badge. Icons are lucide names rendered by
+ * <ServiceIcon />; the tier is also carried by the ring colour so it reads
+ * without relying on a picture (medal emoji differed per OS and looked
+ * childish next to the rest of the dashboard).
+ */
 function badgeOf(
   count: number,
   lang: Lang = "bn",
 ): { icon: string; name: string; next: string | null } | null {
-  if (count >= 10) return { icon: "💎", name: "জীবনরক্ষা যোদ্ধা", next: null };
+  if (count >= 10)
+    return { icon: "Gem", name: "জীবনরক্ষা যোদ্ধা", next: null };
   if (count >= 6)
     return {
-      icon: "🥇",
+      icon: "Medal",
       name: "প্রবীণ রক্তযোদ্ধা",
-      next: `💎 পরবর্তী ব্যাজে আর ${num(10 - count, lang)} বার`,
+      next: `পরবর্তী ব্যাজে আর ${num(10 - count, lang)} বার`,
     };
   if (count >= 3)
     return {
-      icon: "🥈",
+      icon: "Award",
       name: "নিয়মিত রক্তযোদ্ধা",
-      next: `🥇 পরবর্তী ব্যাজে আর ${num(6 - count, lang)} বার`,
+      next: `পরবর্তী ব্যাজে আর ${num(6 - count, lang)} বার`,
     };
   if (count >= 1)
     return {
-      icon: "🥉",
+      icon: "Star",
       name: "নব্য রক্তযোদ্ধা",
-      next: `🥈 পরবর্তী ব্যাজে আর ${num(3 - count, lang)} বার`,
+      next: `পরবর্তী ব্যাজে আর ${num(3 - count, lang)} বার`,
     };
   return null;
 }
@@ -122,7 +130,7 @@ export default function DashboardPage() {
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("স্বাগতম,")} {profile?.full_name ?? tx("রক্তদাতা")} 👋
+            {tx("স্বাগতম,")} {profile?.full_name ?? tx("রক্তদাতা")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("আপনার ড্যাশবোর্ড থেকে প্রোফাইল, অনুরোধ ও রক্তদানের ইতিহাস দেখুন।")}
@@ -131,7 +139,7 @@ export default function DashboardPage() {
         <div className="flex gap-2">
           {donor && (
             <Link href="/certificate" className="btn-primary btn-sm text-sm">
-              {tx("🏅 সার্টিফিকেট")}
+              {tx("সার্টিফিকেট")}
             </Link>
           )}
           <Link href="/" className="btn-outline btn-sm text-sm">
@@ -150,13 +158,14 @@ export default function DashboardPage() {
               <div>
                 <p className="font-semibold text-ink">{profile?.full_name}</p>
                 <p className="text-xs text-ink-3">
-                  {profile?.role === "admin" ? tx("🛡️ অ্যাডমিন") : tx("রক্তদাতা")}
+                  {profile?.role === "admin" ? tx("অ্যাডমিন") : tx("রক্তদাতা")}
                 </p>
                 {(() => {
                   const b = badgeOf(donations.length, lang);
                   return b ? (
                     <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200">
-                      {b.icon} {tx(b.name)}
+                      <ServiceIcon name={b.icon} className="h-3.5 w-3.5" />
+                      {tx(b.name)}
                     </span>
                   ) : null;
                 })()}
@@ -182,10 +191,10 @@ export default function DashboardPage() {
           </div>
           <nav className="card overflow-hidden">
             <TabBtn active={tab === "profile"} onClick={() => setTab("profile")}>
-              {tx("👤 আমার প্রোফাইল")}
+              {tx("আমার প্রোফাইল")}
             </TabBtn>
             <TabBtn active={tab === "donations"} onClick={() => setTab("donations")}>
-              {tx("🩸 আমার রক্তদান")}{" "}
+              {tx("আমার রক্তদান")}{" "}
               {donations.length > 0 && (
                 <span className="ml-1 rounded-full bg-brand-100 px-1.5 text-xs text-brand-700">
                   {donations.length}
@@ -193,7 +202,7 @@ export default function DashboardPage() {
               )}
             </TabBtn>
             <TabBtn active={tab === "requests"} onClick={() => setTab("requests")}>
-              {tx("📋 আমার অনুরোধ")}{" "}
+              {tx("আমার অনুরোধ")}{" "}
               {requests.length > 0 && (
                 <span className="ml-1 rounded-full bg-brand-100 px-1.5 text-xs text-brand-700">
                   {requests.length}
@@ -274,7 +283,7 @@ function NextDonationCard({ donor, donations }: { donor: Donor; donations: any[]
   if (dates.length === 0) {
     return (
       <div className="card border-l-4 border-l-success-500 p-5">
-        <p className="font-semibold text-ink">{tx("✅ আপনি রক্তদানের জন্য প্রস্তুত")}</p>
+        <p className="font-semibold text-ink">{tx("আপনি রক্তদানের জন্য প্রস্তুত")}</p>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">
           {tx(
             "এখনো কোনো পূর্বের রক্তদানের তারিখ নেই। রক্তদানের পর তারিখটি নিচের ফর্মে যুক্ত করুন — তাহলে এখানে পরবর্তী দিনের কাউন্টডাউন দেখাবে।",
@@ -284,7 +293,7 @@ function NextDonationCard({ donor, donations }: { donor: Donor; donations: any[]
           href="/eligibility"
           className="mt-3 inline-block text-sm font-semibold text-brand-600 hover:underline"
         >
-          {tx("🩸 যোগ্যতা যাচাই করুন →")}
+          {tx("যোগ্যতা যাচাই করুন →")}
         </Link>
       </div>
     );
@@ -300,7 +309,7 @@ function NextDonationCard({ donor, donations }: { donor: Donor; donations: any[]
   if (daysLeft <= 0) {
     return (
       <div className="card border-l-4 border-l-success-500 p-5">
-        <p className="font-semibold text-ink">{tx("✅ আপনি আবার রক্ত দিতে প্রস্তুত!")}</p>
+        <p className="font-semibold text-ink">{tx("আপনি আবার রক্ত দিতে প্রস্তুত!")}</p>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">
           {tx("সর্বশেষ রক্তদান (")}
           {bnDate(new Date(last), lang)}
@@ -308,7 +317,7 @@ function NextDonationCard({ donor, donations }: { donor: Donor; donations: any[]
           {tx(genderName(donor.gender))} {num(interval, lang)} {tx("দিন) পূর্ণ হয়েছে।")}
         </p>
         <Link href="/requests" className="btn-primary btn-sm mt-4 text-sm">
-          {tx("🚨 জরুরি অনুরোধ দেখুন →")}
+          {tx("জরুরি অনুরোধ দেখুন →")}
         </Link>
       </div>
     );
@@ -505,7 +514,7 @@ function DonorProfile({
         </div>
         <p className="mt-2 text-sm text-ink-2">
           {available
-            ? tx("🟢 আপনি বর্তমানে রক্তদানে প্রস্তুত। দাতা তালিকায় প্রাধান্য পাবেন।")
+            ? tx("আপনি বর্তমানে রক্তদানে প্রস্তুত। দাতা তালিকায় প্রাধান্য পাবেন।")
             : tx("⚪ আপনি এই মুহূর্তে অনুপস্থিত।")}
         </p>
       </div>

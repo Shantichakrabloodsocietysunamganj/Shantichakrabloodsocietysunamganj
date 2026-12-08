@@ -255,7 +255,7 @@ export default function AdminPage() {
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("🛡️ ব্যবস্থাপনা ড্যাশবোর্ড")}
+            {tx("ব্যবস্থাপনা ড্যাশবোর্ড")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
@@ -281,12 +281,12 @@ export default function AdminPage() {
             className={`rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint"}`}
           >
             {t === "overview"
-              ? tx("📊 ওভারভিউ")
+              ? tx("ওভারভিউ")
               : t === "requests"
-                ? `${tx("📋 অনুরোধ")} (${requests.length})`
+                ? `${tx("অনুরোধ")} (${requests.length})`
                 : t === "donors"
-                  ? `${tx("🩸 দাতা")} (${donors.length})`
-                  : `${tx("✉️ বার্তা")} (${contacts.length})`}
+                  ? `${tx("দাতা")} (${donors.length})`
+                  : `${tx("বার্তা")} (${contacts.length})`}
           </button>
         ))}
       </nav>
@@ -421,7 +421,7 @@ export default function AdminPage() {
                           </p>
                           <p className="text-sm text-ink-2">
                             {r.hospital}, {r.upazila} • {r.units_needed}{" "}
-                            {tx("ইউনিট • 📞")} {r.contact_phone}
+                            {tx("ইউনিট")} • {r.contact_phone}
                           </p>
                         </div>
                       </div>

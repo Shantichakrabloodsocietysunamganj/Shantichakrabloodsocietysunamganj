@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { tr, trFor } from "../i18n";
 import { COPY_OVERRIDES } from "./copy";
+import { stripEmoji } from "@/lib/copy-clean";
 
 /**
  * ধাপ ৫-এর মাইগ্রেশন রক্ষাকবচ।
@@ -10,7 +11,11 @@ import { COPY_OVERRIDES } from "./copy";
  * যেসব লেখা আগে `en ? "English" : "বাংলা"` ছিল, সেগুলো এখন `tr("English")`
  * বা `trFor("ফাইল", "English")`। এই টেস্ট Git থেকে পুরনো (pre-migration)
  * ফাইল পড়ে নিশ্চিত করে যে প্রতিটি মাইগ্রেট হওয়া সাইটে বাংলা মোডে **আগের
- * ঠিক সেই বাংলা লেখাটাই** ফিরে আসে — অর্থাৎ রিফ্যাক্টরে দৃশ্যমান কিছু বদলায়নি।
+ * ঠিক সেই বাংলা লেখাটাই** ফিরে আসে — অর্থাৎ রিফ্যাক্টরে শব্দ বদলায়নি।
+ *
+ * সাজসজ্জার ইমোজি ইচ্ছাকৃতভাবে বাদ (দেখুন `lib/copy-clean.ts`), তাই তুলনার
+ * আগে দুই পাশ থেকেই ইমোজি ছেঁকে নেওয়া হয় — এতে গার্ডটা লেখা বদল ধরবে,
+ * অলংকরণ নয়।
  */
 const PAIR = /\ben\s*\?\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
 const CALL = /\b(?:tr|tx|ti)\(\s*"((?:[^"\\]|\\.)*)"/g;
@@ -57,7 +62,8 @@ describe("ternary → tr() migration", () => {
           key && COPY_OVERRIDES[key]?.[en]
             ? trFor(key, en, "bn")
             : tr(en, "bn");
-        if (got !== bn) drift.push(`${file}: "${en}" → "${got}" (was "${bn}")`);
+        if (stripEmoji(got) !== stripEmoji(bn))
+          drift.push(`${file}: "${en}" → "${got}" (was "${bn}")`);
       }
     }
 

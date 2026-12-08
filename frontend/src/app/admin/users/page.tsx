@@ -59,9 +59,9 @@ export default function AdminUsersPage() {
       p_new_role: role,
     });
     setBusy(false);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(error.message);
     else {
-      setStatus(`✅ ${tx("রোল পরিবর্তন হয়েছে")} — ${name || ""}`);
+      setStatus(`${tx("রোল পরিবর্তন হয়েছে")} — ${name || ""}`);
       await load();
     }
   }
@@ -76,9 +76,9 @@ export default function AdminUsersPage() {
       p_is_verified: val,
     });
     setBusy(false);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(error.message);
     else {
-      setStatus(`✅ ${tx("যাচাইকরণের অবস্থা আপডেট হয়েছে।")}`);
+      setStatus(tx("যাচাইকরণের অবস্থা আপডেট হয়েছে।"));
       await load();
     }
   }

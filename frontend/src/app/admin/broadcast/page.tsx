@@ -94,7 +94,7 @@ export default function AdminBroadcastPage() {
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("🔔 নোটিফিকেশন প্রেরণ")}
+          {tx("নোটিফিকেশন প্রেরণ")}
         </h1>
       </header>
 

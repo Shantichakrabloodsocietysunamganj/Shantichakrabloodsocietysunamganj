@@ -160,7 +160,7 @@ export default function AdminMediaPage() {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("🖼️ মিডিয়া লাইব্রেরি")}
+            {tx("মিডিয়া লাইব্রেরি")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("সাইটে ব্যবহৃত সব ছবি —")} {items.length} {tx("টি।")}

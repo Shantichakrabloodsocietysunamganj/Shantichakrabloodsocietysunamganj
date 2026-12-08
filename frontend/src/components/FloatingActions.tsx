@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Siren } from "lucide-react";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 
@@ -15,7 +16,7 @@ export default function FloatingActions() {
         aria-label={tx("জরুরি রক্তের অনুরোধ")}
         className="group flex h-12 w-12 items-center justify-center rounded-full bg-blood-600 text-white shadow-glow-red transition-transform hover:scale-110"
       >
-        <span className="text-xl">🚨</span>
+        <Siren className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-lg bg-surface px-2 py-1 text-[11px] font-bold text-blood-700 opacity-0 shadow transition-opacity group-hover:opacity-100">
           {tx("জরুরি রক্ত")}
         </span>

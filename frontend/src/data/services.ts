@@ -11,6 +11,7 @@ export type ServiceCategory = "emergency" | "donor" | "tools" | "org";
 export type ServiceItem = {
   id: string;
   href: string;
+  /** lucide-react icon name, rendered by <ServiceIcon />. */
   icon: string;
   titleBn: string;
   titleEn: string;
@@ -64,7 +65,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "request-blood",
     href: "/request-blood",
-    icon: "🚨",
+    icon: "Siren",
     titleBn: "জরুরি রক্তের অনুরোধ",
     titleEn: "Emergency blood request",
     descBn:
@@ -87,7 +88,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "donors",
     href: "/donors",
-    icon: "🔎",
+    icon: "Search",
     titleBn: "রক্তদাতা খুঁজুন",
     titleEn: "Find a blood donor",
     descBn: "গ্রুপ, জেলা ও উপজেলা দিয়ে প্রস্তুত দাতা খুঁজে সরাসরি কল করুন।",
@@ -100,7 +101,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "requests",
     href: "/requests",
-    icon: "📋",
+    icon: "ClipboardList",
     titleBn: "জরুরি অনুরোধ তালিকা",
     titleEn: "Urgent request list",
     descBn: "এই মুহূর্তে সাহায্যের অপেক্ষায় থাকা রোগীদের তালিকা।",
@@ -111,7 +112,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "seekers",
     href: "/blood-seekers",
-    icon: "🔴",
+    icon: "Radio",
     titleBn: "লাইভ রক্তপ্রার্থী",
     titleEn: "Live blood seekers",
     descBn: "নতুন অনুরোধ এলে সাথে সাথে দেখুন — কল ও WhatsApp করুন।",
@@ -123,7 +124,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "emergency",
     href: "/emergency",
-    icon: "☎️",
+    icon: "Phone",
     titleBn: "জরুরি ডিরেক্টরি",
     titleEn: "Emergency directory",
     descBn: "৯৯৯, হাসপাতাল, ব্লাড ব্যাংক ও অ্যাম্বুলেন্স — এক ক্লিকে কল।",
@@ -142,7 +143,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "match",
     href: "/match",
-    icon: "🧭",
+    icon: "Compass",
     titleBn: "দ্রুত সহায়তা উইজার্ড",
     titleEn: "Quick help wizard",
     descBn: "৩টি প্রশ্নে বলুন কী লাগবে — আমরা সঠিক সেবায় নিয়ে যাব।",
@@ -156,7 +157,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "track",
     href: "/track",
-    icon: "📡",
+    icon: "Radar",
     titleBn: "অনুরোধ ট্র্যাক করুন",
     titleEn: "Track a request",
     descBn: "রোগীর নাম, হাসপাতাল বা আইডি দিয়ে অনুরোধের স্ট্যাটাস দেখুন।",
@@ -170,7 +171,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "sos",
     href: "/sos",
-    icon: "📣",
+    icon: "Megaphone",
     titleBn: "SOS শেয়ার মেসেজ",
     titleEn: "SOS share message",
     descBn:
@@ -185,7 +186,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "compatibility",
     href: "/compatibility",
-    icon: "🧬",
+    icon: "Dna",
     titleBn: "রক্ত সামঞ্জস্যতা",
     titleEn: "Blood compatibility",
     descBn:
@@ -200,7 +201,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "guide",
     href: "/guide",
-    icon: "📘",
+    icon: "BookOpen",
     titleBn: "রক্তদান গাইড",
     titleEn: "Donation guide",
     descBn: "দানের আগে-পরে কী খাবেন, কী এড়াবেন — চেকলিস্ট ও পরবর্তী তারিখ।",
@@ -215,7 +216,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "eligibility",
     href: "/eligibility",
-    icon: "✅",
+    icon: "ClipboardCheck",
     titleBn: "যোগ্যতা যাচাই",
     titleEn: "Eligibility check",
     descBn:
@@ -229,7 +230,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "become-donor",
     href: "/become-donor",
-    icon: "🩸",
+    icon: "Droplet",
     titleBn: "রক্তদাতা নিবন্ধন",
     titleEn: "Become a donor",
     descBn: "নাম, গ্রুপ ও এলাকা দিয়ে ফ্রিতে নিবন্ধন — নেটওয়ার্কে যুক্ত হোন।",
@@ -240,7 +241,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "certificate",
     href: "/certificate",
-    icon: "🏅",
+    icon: "Award",
     titleBn: "সম্মাননা সনদ",
     titleEn: "Appreciation certificate",
     descBn: "নিবন্ধিত দাতারা তাঁদের রক্তদানের সনদ প্রিন্ট করতে পারেন।",
@@ -251,7 +252,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "volunteer",
     href: "/volunteer",
-    icon: "🙋",
+    icon: "HeartHandshake",
     titleBn: "স্বেচ্ছাসেবক হোন",
     titleEn: "Become a volunteer",
     descBn: "শিবির, সমন্বয় ও প্রচারে যুক্ত হয়ে জীবন বাঁচানোর অংশীদার হোন।",
@@ -262,7 +263,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "donate",
     href: "/donate",
-    icon: "🤝",
+    icon: "HandCoins",
     titleBn: "আর্থিক সহযোগিতা",
     titleEn: "Financial support",
     descBn: "শিবির, গ্রুপ টেস্ট কিট ও প্রচারণায় bKash/Nagad-এ সহযোগিতা করুন।",
@@ -273,7 +274,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "events",
     href: "/events",
-    icon: "📅",
+    icon: "CalendarDays",
     titleBn: "রক্তদান কর্মসূচি",
     titleEn: "Donation events",
     descBn: "আসন্ন শিবির ও কর্মসূচিতে যোগ দিন।",
@@ -284,7 +285,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "gallery",
     href: "/gallery",
-    icon: "🖼️",
+    icon: "Images",
     titleBn: "গ্যালারি",
     titleEn: "Gallery",
     descBn: "শিবির ও কার্যক্রমের মুহূর্তগুলো।",
@@ -295,7 +296,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "blog",
     href: "/blog",
-    icon: "📰",
+    icon: "Newspaper",
     titleBn: "ব্লগ ও সচেতনতা",
     titleEn: "Blog & awareness",
     descBn: "রক্তদান, স্বাস্থ্য ও সমিতির খবর পড়ুন।",
@@ -306,7 +307,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "about",
     href: "/about",
-    icon: "💙",
+    icon: "Info",
     titleBn: "আমাদের সম্পর্কে",
     titleEn: "About us",
     descBn: "মিশন, মূল্যবোধ ও যে পরিবার এই নেটওয়ার্ক চালায়।",
@@ -317,7 +318,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "transparency",
     href: "/transparency",
-    icon: "⚖️",
+    icon: "Scale",
     titleBn: "স্বচ্ছতা ও আর্থিক হিসাব",
     titleEn: "Transparency & finance",
     descBn: "প্রকাশযোগ্য আয়-ব্যয়, মাসিক তুলনা ও ব্যালেন্স — নাম ছাড়া।",
@@ -339,7 +340,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "impact",
     href: "/impact",
-    icon: "📊",
+    icon: "BarChart3",
     titleBn: "আমাদের অর্জন",
     titleEn: "Our impact",
     descBn: "দাতা, বাঁচানো জীবন ও কার্যক্রমের স্বচ্ছ হিসাব।",
@@ -350,7 +351,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "media",
     href: "/media",
-    icon: "📺",
+    icon: "Clapperboard",
     titleBn: "মিডিয়া কভারেজ",
     titleEn: "Media coverage",
     descBn: "গণমাধ্যমে শান্তিচক্রের খবর।",
@@ -361,7 +362,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "faq",
     href: "/faq",
-    icon: "❓",
+    icon: "CircleHelp",
     titleBn: "সাধারণ প্রশ্ন",
     titleEn: "FAQ",
     descBn: "রক্তদান নিয়ে আপনার সব প্রশ্নের উত্তর।",
@@ -372,7 +373,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "contact",
     href: "/contact",
-    icon: "📞",
+    icon: "PhoneCall",
     titleBn: "যোগাযোগ",
     titleEn: "Contact us",
     descBn: "ফোন, ইমেইল বা ফর্ম দিয়ে আমাদের কাছে পৌঁছান।",

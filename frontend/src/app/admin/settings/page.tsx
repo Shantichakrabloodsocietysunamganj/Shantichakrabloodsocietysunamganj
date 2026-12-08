@@ -163,7 +163,7 @@ export default function AdminSettingsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Logo */}
         <section className="card p-6">
-          <h2 className="font-semibold text-ink">{tx("🏷️ লোগো")}</h2>
+          <h2 className="font-semibold text-ink">{tx("লোগো")}</h2>
           <p className="mt-1 text-sm text-ink-2">{tx("সাইটের সব জায়গায় দেখাবে।")}</p>
           <div className="mt-4 flex items-center gap-4">
             <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
@@ -188,7 +188,7 @@ export default function AdminSettingsPage() {
 
         {/* Contact info */}
         <section className="card p-6">
-          <h2 className="font-semibold text-ink">{tx("📞 যোগাযোগের তথ্য")}</h2>
+          <h2 className="font-semibold text-ink">{tx("যোগাযোগের তথ্য")}</h2>
           <p className="mt-1 text-sm text-ink-2">{tx("Footer-এ দেখাবে।")}</p>
           <form onSubmit={saveInfo} className="mt-4 space-y-3">
             <input
@@ -230,7 +230,7 @@ export default function AdminSettingsPage() {
 
       {/* Website Content */}
       <section className="card mt-6 p-6">
-        <h2 className="font-semibold text-ink">{tx("📝 ওয়েবসাইট কন্টেন্ট")}</h2>
+        <h2 className="font-semibold text-ink">{tx("ওয়েবসাইট কন্টেন্ট")}</h2>
         <p className="mt-1 text-sm text-ink-2">
           {tx("হিরো ব্যাজ, মিশন ও ভিশন টেক্সট পরিবর্তন করুন।")}
         </p>
@@ -279,7 +279,7 @@ export default function AdminSettingsPage() {
       <section className="card mt-6 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-ink">{tx("📸 গ্যালারি")}</h2>
+            <h2 className="font-semibold text-ink">{tx("গ্যালারি")}</h2>
             <p className="mt-1 text-sm text-ink-2">
               {tx("রক্তদান শিবির, কর্মসূচি ও কার্যক্রমের ছবি।")}
             </p>

@@ -9,6 +9,7 @@ import {
 import type { Lang } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
 import SectionHeading from "@/components/ui/SectionHeading";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 
 export default function ServicesPreview({ lang }: { lang: Lang }) {
   const tx = (s: string) => tr(s, lang);
@@ -47,11 +48,8 @@ export default function ServicesPreview({ lang }: { lang: Lang }) {
               className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
             >
               <div className="flex items-start justify-between gap-2">
-                <span
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-lg"
-                  aria-hidden="true"
-                >
-                  {s.icon}
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-brand-600">
+                  <ServiceIcon name={s.icon} className="h-5 w-5" />
                 </span>
                 {badge && (
                   <span className="rounded-full bg-blood-50 px-2 py-0.5 text-[10px] font-bold uppercase text-blood-600">

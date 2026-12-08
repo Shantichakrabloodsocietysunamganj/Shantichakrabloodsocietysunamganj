@@ -76,7 +76,7 @@ export default function CertificatePage() {
           onClick={() => window.print()}
           className="btn-primary btn-sm ml-2 text-xs"
         >
-          {tx("🖨️ সার্টিফিকেট ডাউনলোড/প্রিন্ট")}
+          {tx("সার্টিফিকেট ডাউনলোড/প্রিন্ট")}
         </button>
       </div>
 

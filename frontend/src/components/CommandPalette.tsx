@@ -6,6 +6,7 @@ import { BLOOD_GROUPS } from "@/data/constants";
 import { searchServices, serviceDesc, serviceTitle, type ServiceItem } from "@/data/services";
 import { OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 import { useTr } from "@/lib/useLang";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 
 export { openCommandPalette, OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 
@@ -153,8 +154,11 @@ export default function CommandPalette() {
                       i === active ? "bg-tint text-brand-800" : "text-ink"
                     }`}
                   >
-                    <span className="mt-0.5 text-lg">
-                      {row.kind === "service" ? row.item.icon : "🩸"}
+                    <span className="mt-0.5 flex shrink-0">
+                      <ServiceIcon
+                        name={row.kind === "service" ? row.item.icon : "Droplet"}
+                        className="h-4 w-4 text-ink-3"
+                      />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold">
