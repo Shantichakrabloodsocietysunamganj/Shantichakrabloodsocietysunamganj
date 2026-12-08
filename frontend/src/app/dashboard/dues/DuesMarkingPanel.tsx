@@ -1,0 +1,162 @@
+"use client";
+
+// ক্যাশিয়ারের চাঁদা-মার্কিং প্যানেল — সদস্য তালিকা, সার্চ, নির্বাচিত সদস্যের
+// ক্যালেন্ডার। dashboard/dues/page.tsx থেকে আলাদা করা।
+import { Search, Users, Pointer } from "lucide-react";
+import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
+import { roleLabelBn } from "@/lib/roles";
+import { num } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
+
+export type MemberRow = {
+  id: string;
+  full_name: string | null;
+  member_no: string | null;
+  blood_group: string | null;
+  role: string | null;
+  is_active: boolean;
+};
+
+type Props = {
+  lang: Lang;
+  t: (key: string) => string;
+  members: MemberRow[];
+  filtered: MemberRow[];
+  search: string;
+  onSearch: (value: string) => void;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  selectedMember: MemberRow | null;
+  memberDues: Record<number, DuesMonth>;
+  paidCountOf: (memberId: string) => number;
+  year: number;
+  onYearChange: (year: number) => void;
+  busyMonth: number | null;
+  onToggleMonth: (month: number) => void;
+};
+
+export default function DuesMarkingPanel({
+  lang,
+  t,
+  filtered,
+  search,
+  onSearch,
+  selectedId,
+  onSelect,
+  selectedMember,
+  memberDues,
+  paidCountOf,
+  year,
+  onYearChange,
+  busyMonth,
+  onToggleMonth,
+}: Props) {
+  return (
+    <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Users className="h-5 w-5 text-brand-600" />
+          <h2 className="font-display text-lg font-bold text-ink">
+            {t("সদস্যদের চাঁদা মার্কিং")}
+          </h2>
+          <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+            {num(filtered.length, lang)} {t("জন")}
+          </span>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[20rem_1fr]">
+          {/* সদস্য তালিকা */}
+          <div className="card max-h-[28rem] overflow-hidden">
+            <div className="border-b border-line p-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
+                <input
+                  className="input py-2 pl-9"
+                  placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
+                  value={search}
+                  onChange={(e) => onSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <ul className="max-h-[22rem] overflow-y-auto">
+              {filtered.map((m) => {
+                const paidCount = paidCountOf(m.id);
+                return (
+                  <li key={m.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(m.id)}
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
+                        selectedId === m.id
+                          ? "bg-tint "
+                          : "hover:bg-surface-2 dark:hover:bg-surface"
+                      }`}
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blood-50 text-xs font-bold text-blood-600">
+                        {m.blood_group ?? "?"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-ink">
+                          {m.full_name ?? t("সদস্য")}
+                        </span>
+                        <span className="block text-xs text-ink-3">
+                          {m.member_no ?? "—"} · {roleLabelBn(m.role)}
+                        </span>
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                          paidCount >= 12
+                            ? "bg-success-50 text-success-700"
+                            : "bg-surface-2 text-ink-3 dark:bg-surface"
+                        }`}
+                      >
+                        {num(paidCount, lang)}/12
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+              {filtered.length === 0 && (
+                <li className="p-6 text-center text-sm text-ink-3">{t("কেউ পাওয়া যায়নি")}</li>
+              )}
+            </ul>
+          </div>
+
+          {/* নির্বাচিত সদস্যের ক্যালেন্ডার */}
+          {selectedMember ? (
+            <div className="space-y-3">
+              <div className="card flex items-center gap-3 p-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
+                  {(selectedMember.full_name ?? "?").trim().charAt(0).toUpperCase()}
+                </span>
+                <div>
+                  <p className="font-semibold text-ink">{selectedMember.full_name}</p>
+                  <p className="text-xs text-ink-3">
+                    {selectedMember.member_no ?? "—"} · {roleLabelBn(selectedMember.role)}
+                  </p>
+                </div>
+                <span className="ml-auto text-sm text-ink-2">
+                  {t("মাসে ক্লিক = মার্ক/আনমার্ক")}
+                </span>
+              </div>
+              <DuesCalendar
+                lang={lang}
+                year={year}
+                dues={memberDues}
+                onYearChange={onYearChange}
+                onToggleMonth={onToggleMonth}
+                busyMonth={busyMonth}
+              />
+            </div>
+          ) : (
+            <div className="card flex h-full min-h-[16rem] flex-col items-center justify-center p-10 text-center">
+              <Pointer className="mx-auto h-10 w-10 text-ink-3" aria-hidden />
+              <p className="mt-3 font-medium text-ink">{t("বাম পাশ থেকে একজন সদস্য বেছে নিন")}</p>
+              <p className="mt-1 text-sm text-ink-3">
+                {t("তারপর মাসে ক্লিক করে চাঁদা মার্ক করুন।")}
+              </p>
+            </div>
+          )}
+        </div>
+    </section>
+  );
+}
