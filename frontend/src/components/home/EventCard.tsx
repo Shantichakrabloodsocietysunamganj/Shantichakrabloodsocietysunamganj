@@ -1,0 +1,44 @@
+// হোম পেজের কর্মসূচি কার্ড। app/page.tsx থেকে আলাদা করা।
+import { CalendarDays, MapPin } from "lucide-react";
+import { numLocaleOf, shortDate } from "@/lib/format";
+import { tr, type Lang } from "@/lib/i18n";
+
+export default function EventCard({ event, lang }: { event: any; lang: string }) {
+  const tx = (v: string) => tr(v, lang as Lang);
+  return (
+    <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card">
+      {event.cover_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={event.cover_url}
+          alt={`${tx(event.title)} — ${tx("রক্তদান কর্মসূচি, সুনামগঞ্জ")}`}
+          loading="lazy"
+          className="h-36 w-full object-cover"
+        />
+      )}
+      <div className="p-4">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-brand-700">
+          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+          {shortDate(event.event_date, lang as Lang)}
+        </span>
+        <h3 className="mt-2 font-display text-ui-base font-bold text-ink">
+          {tx(event.title)}
+        </h3>
+        {event.location && (
+          <p className="mt-1 flex items-center gap-1 text-ui-xs text-ink-2">
+            <MapPin
+              className="h-3.5 w-3.5 shrink-0 text-ink-3"
+              aria-hidden="true"
+            />
+            {event.location}
+          </p>
+        )}
+        {event.description && (
+          <p className="mt-1.5 line-clamp-2 text-ui-sm text-ink-2">
+            {event.description}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}

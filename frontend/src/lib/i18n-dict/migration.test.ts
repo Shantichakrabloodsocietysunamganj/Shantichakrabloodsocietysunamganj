@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { tr, trFor } from "../i18n";
 import { COPY_OVERRIDES } from "./copy";
@@ -19,6 +20,27 @@ import { stripEmoji } from "@/lib/copy-clean";
  */
 const PAIR = /\ben\s*\?\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
 const CALL = /\b(?:tr|tx|ti)\(\s*"((?:[^"\\]|\\.)*)"/g;
+
+/**
+ * একই লেখা ফাইলের ভেতরেই থাকে — এমন ধরে নেওয়া ভুল হয়ে দাঁড়ায়।
+ * ফাইল ভাঙার পর (যেমন পেজ → কম্পোনেন্ট) লেখা নতুন ফাইলে চলে যায়, আর
+ * same-file চেক নীরবে কম স্ট্রিং যাচাই করে। তাই এখন পুরো বর্তমান
+ * ট্রি-জুড়ে `tr`/`tx` কলের সেট ধরা হয়।
+ */
+function currentCallSites(): Set<string> {
+  const calls = new Set<string>();
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (/\.(ts|tsx)$/.test(entry.name)) {
+        for (const m of readFileSync(path, "utf8").matchAll(CALL)) calls.add(m[1]);
+      }
+    }
+  };
+  walk("src");
+  return calls;
+}
 
 /** ফাইল-স্কোপড অনুবাদক যেসব ফাইলে ব্যবহার হচ্ছে (key → path)। */
 const FILE_FOR: Record<string, string> = {
@@ -59,6 +81,7 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
       .filter((f) => f.endsWith(".tsx"));
     const drift: string[] = [];
     let checked = 0;
+    const treeCalls = currentCallSites();
 
     for (const file of files) {
       let before: string;
@@ -67,9 +90,10 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
       } catch {
         continue;
       }
-      const now = readFileSync(file, "utf8");
       const key = Object.keys(FILE_FOR).find((k) => FILE_FOR[k] === file);
-      const calls = new Set([...now.matchAll(CALL)].map((m) => m[1]));
+      // The string may have been moved into a component during a file split,
+      // so look it up across the whole tree rather than in this one file.
+      const calls = treeCalls;
 
       for (const m of before.matchAll(PAIR)) {
         const [, en, bn] = m;
@@ -87,7 +111,9 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
 
     // shallow clone-এ পুরনো ফাইল পড়া যায় না; milestone সংখ্যার দিকে তাকিয়ে
     // নীরবে পাশ করানো এই গার্ডের সবচেয়ে বড় ঝুঁকি ছিল।
-    expect(checked, "মাইগ্রেশন-উৎস পাওয়া যায়নি — ইতিহাসহীন checkout?").toBeGreaterThan(350);
+    // ৩৯৩টি স্ট্রিং এখন ট্রি-জুড়ে মিলছে; থ্রেশহোল্ড তার সামান্য নিচে রাখা
+    // হলো যাতে ভবিষ্যতে কভারেজ আবার নীরবে কমে গেলে গার্ড লাল হয়।
+    expect(checked, "মাইগ্রেশন-উৎস পাওয়া যায়নি — ইতিহাসহীন checkout?").toBeGreaterThan(380);
     expect(drift).toEqual([]);
   });
 });

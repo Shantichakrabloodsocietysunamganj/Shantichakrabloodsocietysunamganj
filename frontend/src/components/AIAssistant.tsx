@@ -5,231 +5,18 @@ import { useRouter } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 import { Sparkles } from "lucide-react";
-import { site } from "@/data/site";
-import { numLocaleOf } from "@/lib/format";
-
-type Msg = {
-  from: "bot" | "user";
-  text: string;
-  cta?: { label: string; href: string };
-  time: number;
-};
-type Entry = {
-  keys: string[];
-  bn: string;
-  en: string;
-  cta?: { bn: string; en: string; href: string };
-  followUp?: string[];
-};
-
-const SHORTCUTS: Record<string, string> = {
-  "/donors": "/donors",
-  "/donor": "/donors",
-  "/request": "/request-blood",
-  "/blood": "/request-blood",
-  "/donate": "/donate",
-  "/support": "/donate",
-  "/contact": "/contact",
-  "/call": "/contact",
-  "/impact": "/impact",
-  "/stats": "/impact",
-  "/about": "/about",
-  "/media": "/media",
-  "/events": "/events",
-  "/blog": "/blog",
-  "/volunteer": "/volunteer",
-  "/services": "/services",
-  "/seba": "/services",
-  "/compat": "/compatibility",
-  "/compatibility": "/compatibility",
-  "/guide": "/guide",
-  "/track": "/track",
-  "/sos": "/sos",
-  "/match": "/match",
-  "/help": "/match",
-};
-
-const FOLLOWUPS: Record<string, string[]> = {
-  request: ["দাতা খুঁজুন", "যোগাযোগ", "রক্তদাতা হব"],
-  donor: ["রক্তদাতা হব", "যোগাযোগ", "আমাদের অর্জন"],
-  become: ["যোগাযোগ", "দাতা খুঁজুন", "আমাদের অর্জন"],
-  contact: ["রক্তদাতা হব", "দাতা খুঁজুন", "রক্ত লাগবে"],
-  about: ["আমাদের অর্জন", "শান্তির ভয়েস", "মিডিয়া", "কর্মসূচি"],
-  donate: ["যোগাযোগ", "স্বেচ্ছাসেবক", "আমাদের অর্জন"],
-  default: [
-    "রক্ত লাগবে",
-    "দাতা খুঁজুন",
-    "রক্তদাতা হব",
-    "শান্তির ভয়েস",
-    "যোগাযোগ",
-    "আমাদের অর্জন",
-  ],
-};
-
-const KB: Entry[] = [
-  {
-    keys: [
-      "ভয়েস",
-      "voice",
-      "কথা বলো",
-      "শব্দ",
-      "মহিলা ভয়েস",
-      "নবনীতা",
-      "তনিশা",
-      "উচ্চারণ",
-      "audio",
-      "শুনব",
-      "মেয়েদের ভয়েস",
-      "শান্তির ভয়েস",
-      "shanti's voice",
-    ],
-    bn: "আমার ভয়েস শুনতে যেকোনো মেসেজের নিচে 'শুনুন' বাটনে চাপ দিন। আমি বাংলাদেশি উচ্চারণে (bn-BD) Microsoft নবনীতা / তনিশা টাইপ সেরা মহিলা ভয়েসে কথা বলি!",
-    en: "To listen to my voice, click the 'Listen' button under any message. I speak in a natural female Bangladeshi Bengali voice!",
-    followUp: ["about"],
-  },
-  {
-    keys: [
-      "রক্ত লাগ",
-      "রকত লাগ",
-      "জরুরি",
-      "রক্ত দরকার",
-      "blood",
-      "need",
-      "emergency",
-      "urgent",
-      "প্রয়োজন",
-      "মুমূর্ষু",
-    ],
-    bn: `জরুরি রক্ত? দ্রুত করুন:\n১) কল: ${site.phone}\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।`,
-    en: `Urgent blood?\n1) Call: ${site.phone}\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.`,
-    cta: {
-      bn: "রক্তের অনুরোধ →",
-      en: "Request blood →",
-      href: "/request-blood",
-    },
-    followUp: ["request"],
-  },
-  {
-    keys: ["দাতা খুঁজ", "দাতা লাগ", "সার্চ", "find donor", "search", "where"],
-    bn: "গ্রুপ + জেলা + উপজেলা দিয়ে প্রস্তুত দাতা খুঁজুন। সরাসরি কল/WhatsApp করা যায়। দাতা কার্ডে ৯০-দিন eligibility স্বয়ংক্রিয়ভাবে দেখায়।",
-    en: "Search donors by group + district + upazila. Call or WhatsApp directly. 90-day eligibility auto-calculated.",
-    cta: { bn: "দাতা খুঁজুন →", en: "Find donors →", href: "/donors" },
-    followUp: ["donor"],
-  },
-  {
-    keys: [
-      "দাতা হব",
-      "রেজিস্ট্রি",
-      "যুক্ত হব",
-      "নিবন্ধন",
-      "register",
-      "become",
-      "join",
-    ],
-    bn: "/become-donor ফর্মে নাম, মোবাইল, গ্রুপ ও এলাকা দিন। সম্পূর্ণ ফ্রি। সরাসরি live হবেন (admin approval লাগে না)। ৯০ দিন পর স্বয়ংক্রিয় 'প্রস্তুত'।",
-    en: "Fill /become-donor form — name, phone, group, area. Free. Live immediately. Auto-eligible after 90 days.",
-    cta: {
-      bn: "রক্তদাতা হোন →",
-      en: "Become a donor →",
-      href: "/become-donor",
-    },
-    followUp: ["become"],
-  },
-  {
-    keys: [
-      "যোগাযোগ",
-      "ফোন",
-      "নম্বর",
-      "মেইল",
-      "contact",
-      "phone",
-      "email",
-      "call",
-    ],
-    bn: `${site.phone}\n${site.email}\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ`,
-    en: `Phone: ${site.phone}\nEmail: ${site.email}`,
-    cta: { bn: "যোগাযোগ →", en: "Contact →", href: "/contact" },
-    followUp: ["contact"],
-  },
-  {
-    keys: [
-      "টাকা",
-      "দান",
-      "ডোনেশন",
-      "সাহায্য করব",
-      "donate",
-      "support",
-      "contribute",
-    ],
-    bn: "আমাদের মিশনে সহযোগিতা করুন! হোমপেজের 'সহযোগিতা করুন' সেকশনে বিস্তারিত আছে — সেখানে সরাসরি কল/WhatsApp করে স্বেচ্ছাসেবকদের কাছ থেকে সহায়তার মাধ্যম জেনে নিতে পারবেন।",
-    en: "Support our mission! Check the 'Support Us' section on the homepage — call or WhatsApp us and our volunteers will guide you.",
-    followUp: ["donate"],
-  },
-  {
-    keys: [
-      "কী",
-      "কি এটা",
-      "কে",
-      "সংগঠন",
-      "about",
-      "shantichakra",
-      "পরিচয়",
-      "what",
-    ],
-    bn: "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ — ২০২৪ সালে প্রতিষ্ঠিত স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক। সিলেটের ৪ জেলায় সক্রিয়। সম্পূর্ণ ফ্রি, ২৪/৭।",
-    en: "Shantichakra Blood Society, Sunamganj — voluntary blood network since 2024. Active in 4 Sylhet districts. 100% free, 24/7.",
-    cta: { bn: "সম্পর্কে →", en: "About →", href: "/about" },
-    followUp: ["about"],
-  },
-  {
-    keys: ["উন্নতি", "অর্জন", "পরিসংখ্যান", "impact", "stats", "কত জন"],
-    bn: "/impact পেজে দেখুন — মোট দাতা, সাহায্যপ্রাপ্ত রোগী, রক্ত ইউনিট, স্বেচ্ছাসেবক। সম্পূর্ণ স্বচ্ছ।",
-    en: "Check /impact — donors, patients helped, blood units, volunteers.",
-    cta: { bn: "অর্জন →", en: "Impact →", href: "/impact" },
-  },
-  {
-    keys: ["ফ্রি", "খরচ", "মূল্য", "price", "cost", "free"],
-    bn: "সম্পূর্ণ ফ্রি ও স্বেচ্ছাসেবী। কোনো টাকা লাগে না।",
-    en: "100% free and voluntary.",
-  },
-  {
-    keys: ["সামঞ্জস্য", "compatibility", "কাকে দিতে", "কার কাছ", "মিল"],
-    bn: "আপনার গ্রুপ কাকে দিতে পারে আর কার কাছ থেকে নিতে পারে — /compatibility-এ মুহূর্তে দেখুন, তারপর মিলিয়ে দাতা খুঁজুন।",
-    en: "See who you can donate to or receive from on /compatibility, then jump to matching donors.",
-    cta: { bn: "সামঞ্জস্যতা →", en: "Compatibility →", href: "/compatibility" },
-  },
-  {
-    keys: ["ট্র্যাক", "track", "স্ট্যাটাস", "অনুরোধ কোথায়"],
-    bn: "রোগীর নাম, হাসপাতাল বা আইডি দিয়ে /track-এ অনুরোধের স্ট্যাটাস দেখুন। ফোন নম্বর দিয়ে খোঁজা যায় না।",
-    en: "Check a request’s status on /track by patient name, hospital or ID. Phone numbers are not searchable.",
-    cta: { bn: "ট্র্যাক করুন →", en: "Track →", href: "/track" },
-  },
-  {
-    keys: ["sos", "শেয়ার", "whatsapp মেসেজ", "বার্তা তৈরি"],
-    bn: "/sos-এ জরুরি বার্তা তৈরি করে WhatsApp, SMS বা Facebook-এ এক ক্লিকে পাঠান।",
-    en: "Build an emergency message on /sos and send it on WhatsApp, SMS or Facebook in one tap.",
-    cta: { bn: "SOS শেয়ার →", en: "SOS share →", href: "/sos" },
-  },
-  {
-    keys: ["গাইড", "কী খাব", "চেকলিস্ট", "আগে পরে", "guide"],
-    bn: "দানের আগে-পরে কী খাবেন, কী এড়াবেন — /guide-এ চেকলিস্ট ও পরবর্তী তারিখ ক্যালকুলেটর আছে।",
-    en: "What to eat and avoid, a checklist and next-date calculator — all on /guide.",
-    cta: { bn: "গাইড →", en: "Guide →", href: "/guide" },
-  },
-  {
-    keys: ["সেবা", "কী কী আছে", "services", "টুল"],
-    bn: "সব সেবা এক জায়গায়: /services। কী লাগবে জানি না? /match উইজার্ডে ৩টি প্রশ্ন দিয়ে শুরু করুন। Ctrl+K দিয়েও খুঁজতে পারবেন।",
-    en: "Every service is on /services. Not sure? Start the /match wizard. You can also press Ctrl+K to search.",
-    cta: { bn: "সব সেবা →", en: "All services →", href: "/services" },
-  },
-];
-
-function fmtTime(ts: number) {
-  return new Date(ts).toLocaleTimeString("bn-BD", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { localeOf } from "@/lib/format";
+import {
+  FOLLOWUPS,
+  KB,
+  SHORTCUTS,
+  type Msg,
+} from "@/components/ai/knowledge";
+import { chunkForTTS, cleanForSpeech } from "@/components/ai/speech";
+import { localReply } from "@/lib/reply";
+import { useVoiceEngine } from "@/components/ai/useVoiceEngine";
+import QuickReplies from "@/components/ai/QuickReplies";
+import VoicePanel from "@/components/ai/VoicePanel";
 
 export default function AIAssistant() {
   const router = useRouter();
@@ -241,13 +28,19 @@ export default function AIAssistant() {
   const [listening, setListening] = useState(false);
   const [followUp, setFollowUp] = useState<string[]>(FOLLOWUPS.default);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
-  const [activeVoiceName, setActiveVoiceName] = useState<string>("");
+  const {
+    voicesRef,
+    activeVoiceName,
+    setActiveVoiceName,
+    pinnedVoice,
+    pinVoice,
+    englishVoices,
+    pickVoice,
+  } = useVoiceEngine({ en });
   const [voicePanelOpen, setVoicePanelOpen] = useState(false);
-  const [pinnedVoice, setPinnedVoice] = useState<string>("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const recogRef = useRef<any>(null);
   const speakRef = useRef<number | null>(null);
-  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const audioRefs = useRef<HTMLAudioElement[]>([]);
 
   const greet: Msg = {
@@ -299,317 +92,6 @@ export default function AIAssistant() {
       audioRefs.current = [];
     }
   }, [open]);
-
-  // Strip emoji + symbols so TTS doesn't read them aloud; tidy spacing
-  const cleanForSpeech = (text: string): string =>
-    text
-      // Astral-plane chars (all emoji/pictographs) via UTF-16 surrogate pairs
-      .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "")
-      // BMP symbol ranges: arrows, dingbats, variation selectors
-      .replace(/[\u2600-\u27BF\u2190-\u21FF\u2B00-\u2BFF\uFE00-\uFE0F]/g, "")
-      .replace(/[→←↑↓]/g, "")
-      .replace(/^[\s,.;:!?।]+/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-  // Split Bangla text into sentence-sized chunks for natural TTS pacing.
-  // Splits at danda (।), period, question/exclamation marks, then commas
-  // if still too long. Whitespace is collapsed within a sentence.
-  const chunkForTTS = (text: string, maxLen = 180): string[] => {
-    if (!text) return [];
-    // Normalize line breaks to single space
-    const normalized = text.replace(/\s+/g, " ").trim();
-    if (normalized.length <= maxLen) return [normalized];
-
-    const out: string[] = [];
-    let buf = "";
-
-    const flush = () => {
-      const t = buf.trim();
-      if (t) out.push(t);
-      buf = "";
-    };
-
-    // Walk character-by-character so we can split at Bangla danda (।) properly
-    for (let i = 0; i < normalized.length; i++) {
-      const ch = normalized[i];
-      buf += ch;
-      const isSentenceEnd =
-        ch === "।" || ch === "." || ch === "?" || ch === "!" || ch === "\n";
-      const isClauseEnd = ch === "," || ch === ";" || ch === ":" || ch === "—";
-      if (buf.length >= maxLen && (isSentenceEnd || isClauseEnd)) {
-        flush();
-      } else if (buf.length >= maxLen && i === normalized.length - 1) {
-        flush();
-      } else if (isSentenceEnd) {
-        flush();
-      }
-    }
-    if (buf.trim()) out.push(buf.trim());
-    return out;
-  };
-
-  // Detect whether a voice is female by name heuristic
-  const isFemaleName = (name: string): boolean =>
-    /female|woman|zira|sara|hazel|susan|linda|samantha|victoria|karen|moira|fiona|tessa|allison|ava|sophie|helena|paulina|polly|vicki|veena|lekha|shelby|princess|nabanita|tanishaa|tanisha|tanushri|bansuri|ritu|shreya|kajal|piya|tara|mayuri|google\s*বাংলা|মহিলা|নারী|মেয়ে/i.test(
-      name,
-    );
-
-  // Auto-select the best Female Bengali voice (prioritizing Bangladeshi bn-BD pronunciation, Microsoft Nabanita / Tanisha type neural voices)
-  // Returns { voice, isFemale }
-  const pickVoice = useCallback((): {
-    voice: SpeechSynthesisVoice | undefined;
-    isFemale: boolean;
-  } => {
-    const voices = voicesRef.current;
-    if (!voices?.length) return { voice: undefined, isFemale: false };
-
-    // If user has manually pinned a voice, respect it (English mode only —
-    // Bangla mode uses Google Translate TTS regardless, since Web Speech bn voices
-    // are mostly male on most platforms)
-    if (en) {
-      try {
-        const pinned =
-          typeof window !== "undefined"
-            ? localStorage.getItem("shanti-voice-en")
-            : null;
-        if (pinned) {
-          const found = voices.find(
-            (v) => v.voiceURI === pinned || v.name === pinned,
-          );
-          if (found)
-            return { voice: found, isFemale: isFemaleName(found.name) };
-        }
-      } catch {
-        /* ignore */
-      }
-    }
-
-    const scoreVoice = (v: SpeechSynthesisVoice): number => {
-      const name = (v.name || "").toLowerCase();
-      const vLang = (v.lang || "").toLowerCase();
-      const uri = (v.voiceURI || "").toLowerCase();
-      const combined = `${name} ${vLang} ${uri}`;
-
-      if (en) {
-        if (!vLang.startsWith("en") && !combined.includes("english"))
-          return -10000;
-        if (
-          /guy|christopher|ryan|george|david|mark|wavenet-b|wavenet-d|standard-b|standard-d|neural2-b|neural2-d|\bmale\b/i.test(
-            combined,
-          )
-        ) {
-          return -5000;
-        }
-        let score = 0;
-        if (
-          /samantha|aria|jenny|sonia|natasha|victoria|zira|hazel|susan|google.*us.*english|female/i.test(
-            combined,
-          )
-        )
-          score += 1000;
-        if (/natural|neural|online|wavenet|google/i.test(combined))
-          score += 300;
-        if (v.default) score += 50;
-        return score;
-      } else {
-        const isBangla =
-          vLang.startsWith("bn") ||
-          combined.includes("bangla") ||
-          combined.includes("bengali") ||
-          combined.includes("বাংলা");
-        if (!isBangla) return -10000;
-
-        // Heavily penalize male Bengali voices (Microsoft Pradeep, Microsoft Bashkar, Wavenet-B/D, male keywords)
-        if (
-          /pradeep|bashkar|bhaskar|wavenet-b|wavenet-d|standard-b|standard-d|neural2-b|neural2-d|\bmale\b|পুরুষ|ছেলে/i.test(
-            combined,
-          )
-        ) {
-          return -5000;
-        }
-
-        let score = 0;
-        // Priority 1: Bangladeshi pronunciation / accent (bn-BD)
-        const isBangladeshi =
-          vLang.includes("bn-bd") ||
-          vLang.includes("bn_bd") ||
-          combined.includes("bangladesh") ||
-          combined.includes("বাংলাদেশ") ||
-          combined.includes("-bd");
-        const isIndianBangla =
-          vLang.includes("bn-in") ||
-          vLang.includes("bn_in") ||
-          combined.includes("india") ||
-          combined.includes("ভারত") ||
-          combined.includes("-in");
-
-        if (isBangladeshi) {
-          score += 2000; // Highest priority: Bangladeshi accent
-        } else if (isIndianBangla) {
-          score += 1000; // Second priority: Indian Bengali
-        } else {
-          score += 500; // General Bengali
-        }
-
-        // Priority 2: Microsoft Nabanita / Tanisha type and top Female Bengali voices
-        if (combined.includes("nabanita")) {
-          score += 1500; // Microsoft Nabanita Online / Neural (Bangladesh bn-BD Female #1)
-        } else if (combined.includes("tanisha")) {
-          score += 1200; // Microsoft Tanisha Online / Neural (India bn-IN Female #2)
-        } else if (
-          /amrita|lekha|sampa|wavenet-a|wavenet-c|neural2-a|neural2-c|standard-a|standard-c|google\s*বাংলা|google.*bengali|female|নারী|মহিলা|মেয়ে/i.test(
-            combined,
-          )
-        ) {
-          score += 800; // Other high-quality female Bengali voices
-        }
-
-        // Priority 3: Natural / Neural / Online engine quality
-        if (/natural|neural|online|wavenet|google|azure|edge/i.test(combined)) {
-          score += 300;
-        }
-        if (v.default) score += 50;
-        if (v.localService) score += 20;
-
-        return score;
-      }
-    };
-
-    const sorted = [...voices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
-    const best = sorted[0];
-    if (best && scoreVoice(best) > -5000) {
-      return {
-        voice: best,
-        isFemale:
-          isFemaleName(best.name) ||
-          !/male|guy|pradeep|bashkar|bhaskar|wavenet-b|wavenet-d/i.test(
-            best.name,
-          ),
-      };
-    }
-    const fallback =
-      voices.find((v) =>
-        en
-          ? v.lang?.toLowerCase().startsWith("en")
-          : v.lang?.toLowerCase().startsWith("bn"),
-      ) ?? voices[0];
-    return {
-      voice: fallback,
-      isFemale: fallback ? isFemaleName(fallback.name) : false,
-    };
-  }, [en]);
-
-  // Load available TTS voices — async on most browsers, retry up to 2s
-  useEffect(() => {
-    const load = () => {
-      const v = window.speechSynthesis?.getVoices?.() ?? [];
-      if (v.length) {
-        voicesRef.current = v;
-        const { voice } = pickVoice();
-        if (voice?.name) setActiveVoiceName(voice.name);
-      }
-    };
-    // Load pinned voice from localStorage (English mode only)
-    try {
-      const p = localStorage.getItem("shanti-voice-en");
-      if (p) setPinnedVoice(p);
-    } catch {
-      /* ignore */
-    }
-    load();
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.addEventListener("voiceschanged", load);
-      const t1 = setTimeout(load, 100);
-      const t2 = setTimeout(load, 500);
-      const t3 = setTimeout(load, 1500);
-      return () => {
-        window.speechSynthesis.removeEventListener("voiceschanged", load);
-        clearTimeout(t1);
-        clearTimeout(t2);
-        clearTimeout(t3);
-      };
-    }
-  }, [en, pickVoice]);
-
-  // List of English voices (for the picker dropdown)
-  const englishVoices = voicesRef.current.filter((v) =>
-    (v.lang || "").toLowerCase().startsWith("en"),
-  );
-  const pinVoice = (uri: string) => {
-    try {
-      if (pinnedVoice === uri) {
-        localStorage.removeItem("shanti-voice-en");
-        setPinnedVoice("");
-      } else {
-        localStorage.setItem("shanti-voice-en", uri);
-        setPinnedVoice(uri);
-      }
-      // Re-resolve active voice name
-      const { voice } = pickVoice();
-      if (voice?.name) setActiveVoiceName(voice.name);
-    } catch {
-      /* ignore */
-    }
-  };
-
-  /**
-   * Offline answer from the shipped knowledge base. Used when the server has
-   * no AI provider configured (or the network fails) — the assistant keeps
-   * working, it simply stops being generative.
-   */
-  const localReply = (q: string): Msg => {
-    const t = q.toLowerCase();
-    if (
-      /^(hi|hello|hey|hii|hy|salam|salaam|assalam|namaskar|নমস্কার|হাই|সালাম|হ্যালো|হেলো|কেমন আছ)/.test(
-        t,
-      )
-    )
-      return {
-        from: "bot",
-        text: tr(
-          "Walaikum Assalam! How can I help? Need blood, find a donor, or become one?",
-          lang,
-        ),
-        time: Date.now(),
-      };
-    if (/(ধন্যবাদ|থ্যাংকস|thank|thnx|tnx|thanks)/.test(t))
-      return {
-        from: "bot",
-        text: tr("You're welcome! Donate blood, save lives.", lang),
-        time: Date.now(),
-      };
-    let best: { score: number; entry: Entry } | null = null;
-    for (const entry of KB) {
-      const score = entry.keys.reduce(
-        (s, k) => (t.includes(k.toLowerCase()) ? s + 1 : s),
-        0,
-      );
-      if (score > 0 && (!best || score > best.score)) best = { score, entry };
-    }
-    const e = best?.entry;
-    const msg: Msg = e
-      ? {
-          from: "bot",
-          text: en ? e.en : e.bn,
-          cta: e.cta
-            ? { label: en ? e.cta.en : e.cta.bn, href: e.cta.href }
-            : undefined,
-          time: Date.now(),
-        }
-      : {
-          from: "bot",
-          text: tr(
-            "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!",
-            lang,
-          ),
-          time: Date.now(),
-        };
-    if (e?.followUp?.[0])
-      setFollowUp(FOLLOWUPS[e.followUp[0]] ?? FOLLOWUPS.default);
-    else setFollowUp(FOLLOWUPS.default);
-    return msg;
-  };
 
   const send = async (text: string) => {
     const q = text.trim();
@@ -748,14 +230,14 @@ export default function AIAssistant() {
         const data = await res.json();
         if (res.ok && data.reply) answer = data.reply;
         else {
-          const fb = localReply(q);
-          answer = fb.text;
-          cta = fb.cta;
+          const fb = localReply(q, lang);
+          answer = fb.msg.text;
+          cta = fb.msg.cta;
         }
       } catch {
-        const fb = localReply(q);
-        answer = fb.text;
-        cta = fb.cta;
+        const fb = localReply(q, lang);
+        answer = fb.msg.text;
+        cta = fb.msg.cta;
       }
       setTyping(false);
       setMsgs((cur) => {
@@ -790,7 +272,7 @@ export default function AIAssistant() {
       return;
     }
     const recog = new SR();
-    recog.lang = numLocaleOf(lang);
+    recog.lang = lang === "en" ? "en-US" : "bn-BD";
     recog.interimResults = false;
     recog.onstart = () => setListening(true);
     recog.onend = () => setListening(false);
@@ -1026,62 +508,13 @@ export default function AIAssistant() {
 
           {/* Voice picker panel (English mode only — Bangla uses Google TTS) */}
           {voicePanelOpen && (
-            <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-brand-50/60 px-3 py-2 text-xs">
-              <div className="mb-1.5 flex items-center justify-between">
-                <p className="font-bold text-brand-800">
-                  {tr("Voice", lang)}
-                </p>
-                <p className="text-xs text-ink-3">
-                  {tr("Bangla: Google female voice", lang)}
-                </p>
-              </div>
-              {en ? (
-                englishVoices.length === 0 ? (
-                  <p className="py-2 text-center text-ink-3">
-                    {tr("No voices loaded yet…", lang)}
-                  </p>
-                ) : (
-                  <div className="space-y-0.5">
-                    {englishVoices.slice(0, 12).map((v) => {
-                      const isPinned =
-                        pinnedVoice === v.voiceURI || pinnedVoice === v.name;
-                      return (
-                        <button
-                          key={v.voiceURI}
-                          onClick={() => pinVoice(v.voiceURI)}
-                          className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition ${isPinned ? "bg-brand-200 text-brand-900" : "hover:bg-surface text-ink-2"}`}
-                        >
-                          <span className="truncate">
-                            {isPinned ? "✓ " : ""}
-                            {v.name}
-                          </span>
-                          <span className="ml-2 shrink-0 text-xs text-ink-3">
-                            {v.lang}
-                          </span>
-                        </button>
-                      );
-                    })}
-                    {englishVoices.length > 12 && (
-                      <p className="pt-1 text-center text-xs text-ink-3">
-                        +{englishVoices.length - 12} more…
-                      </p>
-                    )}
-                    {pinnedVoice && (
-                      <button
-                        onClick={() => pinVoice(pinnedVoice)}
-                        className="mt-1 w-full rounded-md bg-surface-3 py-1 text-center text-xs text-ink-2 hover:bg-zinc-300"
-                      >
-                        {tr("↺ Reset to auto", lang)}
-                      </button>
-                    )}
-                  </div>
-                )
-              ) : (
-                <p className="py-1.5 text-center text-ink-3">
-                  {tr("Voice selection works in English mode.", lang)}
-                </p>
-              )}
-            </div>
+            <VoicePanel
+              en={en}
+              lang={lang}
+              voices={englishVoices}
+              pinned={pinnedVoice}
+              onPin={pinVoice}
+            />
           )}
 
           {/* Messages */}
@@ -1144,7 +577,7 @@ export default function AIAssistant() {
                   )}
                 </div>
                 <span className="mt-0.5 px-1 text-xs text-ink-3">
-                  {fmtTime(m.time)}
+                  {new Date(m.time).toLocaleTimeString(localeOf(lang), { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
             ))}
@@ -1164,17 +597,11 @@ export default function AIAssistant() {
           </div>
 
           {/* Follow-up suggestions */}
-          <div className="flex flex-wrap gap-1.5 border-t border-line bg-surface px-2.5 pt-2">
-            {(msgs.length <= 1 ? SUGGESTIONS : followUp).map((s) => (
-              <button
-                key={s}
-                onClick={() => send(s.replace(/^[^\s]+\s/, ""))}
-                className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
-              >
-                {tr(s, lang)}
-              </button>
-            ))}
-          </div>
+          <QuickReplies
+            items={msgs.length <= 1 ? SUGGESTIONS : followUp}
+            lang={lang}
+            onPick={(reply) => send(reply.replace(/^[^\s]+\s/, ""))}
+          />
 
           {/* Input */}
           <div className="border-t border-line bg-surface p-2.5">
