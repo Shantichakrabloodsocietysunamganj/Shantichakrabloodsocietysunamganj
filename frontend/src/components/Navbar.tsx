@@ -19,6 +19,7 @@ import NotificationBell from "@/components/NotificationBell";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
 import { openCommandPalette } from "@/lib/commandPalette";
+import MobileMenu from "@/components/nav/MobileMenu";
 import { SERVICE_CATEGORIES, SERVICES, serviceTitle } from "@/data/services";
 import { site } from "@/data/site";
 import { t, type Lang } from "@/lib/i18n";
@@ -33,49 +34,6 @@ const primaryLinks = [
   { href: "/about", key: "nav.about" },
 ];
 
-const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
-  {
-    titleBn: "রক্ত সহায়তা",
-    titleEn: "Blood support",
-    hrefs: [
-      "/request-blood",
-      "/donors",
-      "/requests",
-      "/blood-seekers",
-      "/emergency",
-      "/track",
-    ],
-  },
-  {
-    titleBn: "দাতার জন্য",
-    titleEn: "For donors",
-    hrefs: [
-      "/become-donor",
-      "/eligibility",
-      "/guide",
-      "/compatibility",
-      "/certificate",
-      "/sos",
-    ],
-  },
-  {
-    titleBn: "সংগঠন",
-    titleEn: "The society",
-    hrefs: [
-      "/about",
-      "/impact",
-      "/transparency",
-      "/events",
-      "/gallery",
-      "/media",
-      "/blog",
-      "/faq",
-      "/contact",
-      "/donate",
-      "/volunteer",
-    ],
-  },
-];
 
 export default function Navbar({
   profile,
@@ -387,114 +345,18 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile panel — bottom sheet style, scrollable, with grouped links */}
       {open && (
-        <div
-          id="mobile-site-menu"
-          ref={panelRef}
-          className="fixed inset-x-0 top-14 bottom-0 z-nav overflow-y-auto overscroll-contain border-t border-line bg-surface animate-fade-in lg:hidden"
-        >
-          <div className="container-page space-y-5 py-4 pb-24">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  openCommandPalette();
-                }}
-                className="flex min-h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-left text-ui-sm font-semibold text-ink-3"
-              >
-                <Search className="h-4 w-4" aria-hidden="true" />
-                {tx("সেবা খুঁজুন…")}
-              </button>
-              <LanguageToggle lang={lang} />
-            </div>
-
-            <Link
-              href="/request-blood"
-              className="btn-blood w-full min-h-12"
-              onClick={() => setOpen(false)}
-            >
-              <Droplet className="h-4 w-4" aria-hidden="true" />
-              {t("nav.needBlood", lang)}
-            </Link>
-
-            {mobileGroups.map((group) => (
-              <div key={group.titleBn}>
-                <p className="px-1 pb-1.5 text-xs font-bold uppercase tracking-wide text-ink-3">
-                  {currentLang === "en" ? group.titleEn : group.titleBn}
-                </p>
-                <div className="list-card row-divide">
-                  {group.hrefs
-                    .map((href) => SERVICES.find((s) => s.href === href))
-                    .filter(Boolean)
-                    .map((s) => {
-                      const item = s!;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setOpen(false)}
-                          aria-current={
-                            isCurrent(item.href) ? "page" : undefined
-                          }
-                          className={`row row-tap min-h-12 ${isCurrent(item.href) ? "bg-surface-2" : ""}`}
-                        >
-                          <ServiceIcon
-                            name={item.icon}
-                            className="h-5 w-5 shrink-0 text-ink-3"
-                          />
-                          <span className="min-w-0 flex-1 truncate text-ui-base font-semibold text-ink">
-                            {serviceTitle(item, currentLang)}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                </div>
-              </div>
-            ))}
-
-            <div className="space-y-2">
-              {profile ? (
-                <>
-                  <Link
-                    href="/dashboard"
-                    className="btn-outline w-full min-h-12"
-                    onClick={() => setOpen(false)}
-                  >
-                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                    {t("nav.dashboard", lang)}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={logout}
-                    className="btn-ghost w-full min-h-12"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    {t("nav.logout", lang)}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="btn-outline w-full min-h-12"
-                    onClick={() => setOpen(false)}
-                  >
-                    {t("nav.login", lang)}
-                  </Link>
-                  <Link
-                    href="/become-donor"
-                    className="btn-primary w-full min-h-12"
-                    onClick={() => setOpen(false)}
-                  >
-                    {t("nav.becomeDonor", lang)}
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+        <MobileMenu
+          open={open}
+          onClose={() => setOpen(false)}
+          lang={currentLang}
+          tx={tx}
+          profile={profile}
+          logoUrl={logoUrl}
+          pathname={pathname}
+          onLogout={logout}
+          onOpenSearch={openCommandPalette}
+        />
       )}
     </header>
   );
