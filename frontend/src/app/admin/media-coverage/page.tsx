@@ -153,6 +153,7 @@ export default function AdminMediaCoveragePage() {
         />
         <div className="flex flex-wrap items-center gap-3">
           {form.thumbnail && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={form.thumbnail}
               alt=""
@@ -195,6 +196,7 @@ export default function AdminMediaCoveragePage() {
         {items.map((m) => (
           <div key={m.id} className="card flex items-center gap-4 p-4">
             {m.thumbnail ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={m.thumbnail}
                 alt=""

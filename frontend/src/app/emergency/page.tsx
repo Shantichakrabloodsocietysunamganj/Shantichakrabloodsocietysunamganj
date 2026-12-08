@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { site } from "@/data/site";
 import {
   nationalHotlines,
@@ -78,16 +78,14 @@ export default async function EmergencyPage() {
   const tx = (v: string) => tr(v, lang);
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("জরুরি ডিরেক্টরি"),
-            url: absoluteUrl("/emergency"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("জরুরি ডিরেক্টরি"), href: "/emergency" },
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("জরুরি ডিরেক্টরি")}
         title={tx("জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক")}
         subtitle={tx(

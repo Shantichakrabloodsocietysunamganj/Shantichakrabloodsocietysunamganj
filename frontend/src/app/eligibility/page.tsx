@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import SectionHeading from "@/components/ui/SectionHeading";
 import EligibilityChecker from "@/components/EligibilityChecker";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -25,16 +25,14 @@ export default async function EligibilityPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("যোগ্যতা যাচাই"),
-            url: absoluteUrl("/eligibility"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("যোগ্যতা যাচাই"), href: "/eligibility" },
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("যোগ্যতা যাচাই")}
         title={tx("আমি কি এখন রক্ত দিতে পারব?")}
         subtitle={tx("কয়েকটি সহজ প্রশ্নের উত্তর দিয়ে মুহূর্তেই জেনে নিন — কোনো তথ্য সেভ হয় না।")}

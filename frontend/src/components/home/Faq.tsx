@@ -34,7 +34,18 @@ const DEFAULT_FAQS = [
   },
 ];
 
-export default function Faq({ items }: { items?: { question: string; answer: string }[] }) {
+/**
+ * `headingLevel` — কুইজের প্রশ্নের শিরোনাম কোন স্তরে থাকবে। হোমপেজে সেকশনের
+ * ভেতরে বসে (h2-এর পরে), তাই ডিফল্ট h3; `/faq`-এ পেজের h1-এর নিচে সরাসরি
+ * বসে, তাই h2 পাঠানো হয় — নাহলে h1 → h3 স্তর লাফ দেয়।
+ */
+export default function Faq({
+  items,
+  headingLevel: Heading = "h3",
+}: {
+  items?: { question: string; answer: string }[];
+  headingLevel?: "h2" | "h3";
+}) {
   const { t: tx } = useTr();
   const [open, setOpen] = useState<number | null>(0);
   const faqs = items && items.length > 0 ? items : DEFAULT_FAQS;
@@ -49,7 +60,7 @@ export default function Faq({ items }: { items?: { question: string; answer: str
 
           return (
             <div key={i}>
-              <h3>
+              <Heading>
                 <button
                   id={buttonId}
                   type="button"
@@ -69,7 +80,7 @@ export default function Faq({ items }: { items?: { question: string; answer: str
                     />
                   </span>
                 </button>
-              </h3>
+              </Heading>
               <div
                 id={panelId}
                 role="region"

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
  * ডুপ্লিকেট `components/SectionHeading.tsx` মোছা হয়েছে।
  */
 export default function SectionHeading({
+  as: Heading = "h2",
   eyebrow,
   title,
   subtitle,
@@ -17,6 +18,8 @@ export default function SectionHeading({
   className = "",
   children,
 }: {
+  /** হেডিং স্তর — পেজের প্রধান শিরোনাম হলে `as="h1"` দিন (ডিফল্ট h2)। */
+  as?: "h1" | "h2" | "h3";
   eyebrow?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -36,7 +39,7 @@ export default function SectionHeading({
       <div className={isCenter ? "" : "max-w-2xl"}>
         {eyebrow &&
           (typeof eyebrow === "string" ? <span className="eyebrow">{eyebrow}</span> : eyebrow)}
-        <h2 className={`section-title ${eyebrow ? "mt-2.5" : ""}`}>{title}</h2>
+        <Heading className={`section-title ${eyebrow ? "mt-2.5" : ""}`}>{title}</Heading>
         {subtitle && (
           <p className={`mt-1.5 text-ui-base text-ink-2 ${isCenter ? "mx-auto" : ""}`}>
             {subtitle}

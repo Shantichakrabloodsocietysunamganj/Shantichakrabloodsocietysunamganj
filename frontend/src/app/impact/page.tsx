@@ -15,7 +15,7 @@ import CountUp from "@/components/CountUp";
 import DonutChart from "@/components/DonutChart";
 import { site } from "@/data/site";
 import { getLang } from "@/lib/i18n-server";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 
@@ -120,16 +120,14 @@ export default async function ImpactPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("আমাদের অর্জন"),
-            url: absoluteUrl("/impact"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("আমাদের অর্জন"), href: "/impact" },
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("Transparency")}
         title={tx("Our Impact")}
         subtitle={tx("Real numbers, real lives saved — fully transparent.")}
@@ -160,9 +158,9 @@ export default async function ImpactPage() {
       <div className="mt-12 grid gap-8 lg:grid-cols-2">
         <Reveal>
           <div className="card h-full p-6">
-            <h3 className="font-display text-lg font-bold text-ink">
+            <h2 className="font-display text-lg font-bold text-ink">
               {tx("Donors by blood group")}
-            </h3>
+            </h2>
             <div className="mt-5">
               {groups.length ? (
                 <DonutChart data={groups} />
@@ -174,9 +172,9 @@ export default async function ImpactPage() {
         </Reveal>
         <Reveal delay={120}>
           <div className="card h-full p-6">
-            <h3 className="font-display text-lg font-bold text-ink">
+            <h2 className="font-display text-lg font-bold text-ink">
               {tx("Our Mission & Vision")}
-            </h3>
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-2">
               {tx(site.mission)}
             </p>
@@ -189,9 +187,9 @@ export default async function ImpactPage() {
 
       <Reveal>
         <div className="card mt-12 p-8">
-          <h3 className="text-center font-display text-xl font-bold text-ink">
+          <h2 className="text-center font-display text-xl font-bold text-ink">
             {tx("Future Goals")}
-          </h3>
+          </h2>
           <div className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
             {goals.map((g, i) => (
               <div

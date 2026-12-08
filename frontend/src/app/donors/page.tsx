@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DonorsClient from "./DonorsClient";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -24,13 +24,10 @@ export default async function DonorsPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("রক্তদাতা খুঁজুন"),
-            url: absoluteUrl("/donors"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("রক্তদাতা খুঁজুন"), href: "/donors" },
         ]}
       />
       <DonorsClient />

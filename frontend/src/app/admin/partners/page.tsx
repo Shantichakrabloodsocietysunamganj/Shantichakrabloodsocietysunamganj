@@ -103,6 +103,7 @@ export default function AdminPartnersPage() {
           </div>
           <div className="flex items-center gap-3">
             {logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="logo" className="h-10 w-10 rounded-lg object-contain" />
             )}
             <label className="btn-outline cursor-pointer">
@@ -129,6 +130,7 @@ export default function AdminPartnersPage() {
               className="card group relative flex flex-col items-center gap-2 p-5 text-center"
             >
               {p.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.logo_url} alt={p.name} className="h-12 w-12 object-contain" />
               ) : (
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-xl font-bold text-brand-600">

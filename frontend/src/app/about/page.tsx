@@ -18,7 +18,7 @@ import Reveal from "@/components/Reveal";
 import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
 import { getLang } from "@/lib/i18n-server";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd";
 import { t, tr, type Lang } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
@@ -78,13 +78,10 @@ export default async function AboutPage() {
 
   return (
     <div>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("আমাদের সম্পর্কে"),
-            url: absoluteUrl("/about"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("আমাদের সম্পর্কে"), href: "/about" },
         ]}
       />
       <LocalBusinessJsonLd />

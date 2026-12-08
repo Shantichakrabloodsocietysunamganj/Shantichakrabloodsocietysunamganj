@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Faq from "@/components/home/Faq";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -25,13 +25,10 @@ export default async function FaqPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("সাধারণ জিজ্ঞাসা (FAQ)"),
-            url: absoluteUrl("/faq"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("সাধারণ জিজ্ঞাসা (FAQ)"), href: "/faq" },
         ]}
       />
       <div className="mx-auto max-w-2xl text-center">
@@ -42,7 +39,7 @@ export default async function FaqPage() {
         </p>
       </div>
       <div className="mt-10">
-        <Faq />
+        <Faq headingLevel="h2" />
       </div>
       <div className="mx-auto mt-10 max-w-2xl rounded-2xl bg-tint p-6 text-center">
         <p className="font-semibold text-ink">{tx("আরও প্রশ্ন আছে?")}</p>

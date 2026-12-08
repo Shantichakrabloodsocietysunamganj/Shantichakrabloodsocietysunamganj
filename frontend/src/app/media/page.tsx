@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
 import { getLang } from "@/lib/i18n-server";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 import { Newspaper } from "lucide-react";
@@ -90,16 +90,14 @@ export default async function MediaPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("মিডিয়া কভারেজ"),
-            url: absoluteUrl("/media"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("মিডিয়া কভারেজ"), href: "/media" },
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("Media")}
         title={tx("Media Coverage")}
         subtitle={tx("Where the press has covered our work.")}
@@ -135,9 +133,9 @@ export default async function MediaPage() {
                 <p className="text-xs text-ink-3">
                   {fmt(m.published_date, en)}
                 </p>
-                <h3 className="mt-1 font-display font-bold leading-snug text-ink">
+                <h2 className="mt-1 font-display font-bold leading-snug text-ink">
                   {tx(m.title)}
-                </h3>
+                </h2>
                 {m.summary && (
                   <p className="mt-2 line-clamp-2 text-sm text-ink-3">
                     {tx(m.summary)}

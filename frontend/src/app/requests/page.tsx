@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import RequestsClient from "./RequestsClient";
 import RequestsTabs from "@/components/RequestsTabs";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -26,13 +26,10 @@ export default async function RequestsPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("জরুরি অনুরোধ তালিকা"),
-            url: absoluteUrl("/requests"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("জরুরি অনুরোধ তালিকা"), href: "/requests" },
         ]}
       />
       <div className="container-page pt-6">

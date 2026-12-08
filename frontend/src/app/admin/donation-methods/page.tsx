@@ -144,6 +144,7 @@ export default function AdminDonationMethodsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {form.logo_url && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={form.logo_url} alt="" className="h-10 w-10 rounded-lg object-cover" />
           )}
           <label className="btn-outline cursor-pointer text-sm">
@@ -156,6 +157,7 @@ export default function AdminDonationMethodsPage() {
             />
           </label>
           {form.qr_url && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={form.qr_url} alt="" className="h-12 w-12 rounded object-contain" />
           )}
           <label className="btn-outline cursor-pointer text-sm">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { STATIC_BLOG_ARTICLES } from "@/data/blog-articles";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -49,13 +49,14 @@ export default async function BlogPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("ব্লগ ও খবর"), url: absoluteUrl("/blog") },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("ব্লগ ও খবর"), href: "/blog" },
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("ব্লগ ও খবর")}
         title={tx("রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ")}
         subtitle={tx(
@@ -91,7 +92,7 @@ export default async function BlogPage() {
                     },
                   )}
                 </p>
-                <h3 className="mt-1 font-bold text-ink">{tx(p.title)}</h3>
+                <h2 className="mt-1 font-bold text-ink">{tx(p.title)}</h2>
                 {p.excerpt && (
                   <p className="mt-2 text-sm text-ink-2">{tx(p.excerpt)}</p>
                 )}

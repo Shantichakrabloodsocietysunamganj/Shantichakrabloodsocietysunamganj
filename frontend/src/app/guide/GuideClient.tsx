@@ -290,8 +290,9 @@ export default function GuideClient() {
             <p className="mt-1 text-sm text-ink-3">
               {tx("তারিখ দিন — ৯০ দিন পর আপনি আবার যোগ্য।")}
             </p>
-            <label className="label mt-4">{tx("শেষ রক্তদানের তারিখ")}</label>
+            <label htmlFor="guide-last-date" className="label mt-4">{tx("শেষ রক্তদানের তারিখ")}</label>
             <input
+              id="guide-last-date"
               type="date"
               className="input"
               value={lastDate}

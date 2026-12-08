@@ -1,4 +1,5 @@
 // সার্ভার থেকে site_settings আনা (fallback: src/data/site.ts)
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
 
@@ -21,7 +22,12 @@ export type SiteSettings = {
   ga_id: string;
 };
 
-export async function getSettings(): Promise<SiteSettings> {
+/**
+ * react-এর `cache()` দিয়ে মোড়া — একই রিকোয়েস্টে `generateMetadata` আর
+ * `RootLayout` দুটোই ডাকে, কিন্তু Supabase-এ query যায় মাত্র একবার।
+ * (আগে প্রতি রিকোয়েস্টে site_settings দুবার পড়া হতো।)
+ */
+export const getSettings = cache(async function getSettings(): Promise<SiteSettings> {
   const fb: SiteSettings = {
     logo_url: null,
     phone: site.phone,
@@ -71,4 +77,4 @@ export async function getSettings(): Promise<SiteSettings> {
   } catch {
     return fb;
   }
-}
+});

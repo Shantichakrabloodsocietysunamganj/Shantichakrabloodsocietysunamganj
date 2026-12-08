@@ -16,7 +16,7 @@ import CopyButton from "@/components/CopyButton";
 import Reveal from "@/components/Reveal";
 import { site } from "@/data/site";
 import { telHref } from "@/lib/format";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -92,16 +92,14 @@ export default async function DonatePage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("আর্থিক সহযোগিতা"),
-            url: absoluteUrl("/donate"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("আর্থিক সহযোগিতা"), href: "/donate" },
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("সহযোগিতা")}
         title={tx("আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ")}
         subtitle={tx(

@@ -14,7 +14,7 @@ import { absoluteUrl } from "@/lib/site-url";
 import PageHeader from "@/components/ui/PageHeader";
 import StatTile from "@/components/ui/StatTile";
 import EmptyState from "@/components/ui/EmptyState";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { localeOf, numLocaleOf } from "@/lib/format";
 
 /**
@@ -138,10 +138,10 @@ export default async function TransparencyPage({
 
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("স্বচ্ছতা"), url: absoluteUrl("/transparency") },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("স্বচ্ছতা"), href: "/transparency" },
         ]}
       />
 

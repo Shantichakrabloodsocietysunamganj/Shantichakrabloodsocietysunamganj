@@ -150,6 +150,7 @@ export default function AdminSeoPage() {
           <label className="label">Open Graph Image (Social Share)</label>
           <div className="flex items-center gap-4">
             {ogImage && (
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={ogImage} alt="OG" className="h-16 w-16 rounded-lg object-cover" />
             )}
             <label className="btn-outline cursor-pointer">

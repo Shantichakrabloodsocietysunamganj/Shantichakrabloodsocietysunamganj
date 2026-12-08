@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ContactClient from "./ContactClient";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -25,10 +25,10 @@ export default async function ContactPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("যোগাযোগ"), url: absoluteUrl("/contact") },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("যোগাযোগ"), href: "/contact" },
         ]}
       />
       <LocalBusinessJsonLd />
