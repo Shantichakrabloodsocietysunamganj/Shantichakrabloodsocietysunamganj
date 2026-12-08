@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isAdminRole, roleLabelBn, type Role } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { LockKeyhole } from "lucide-react";
 
 // =============================================================
 // সদস্য ব্যবস্থাপনা — রোল প্রদান/পরিবর্তন (শুধু প্রতিষ্ঠাতা/সভাপতি)
@@ -115,9 +116,9 @@ export default function MembersPage() {
       p_new_role: newRole,
     });
     setBusyId(null);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(`{error.message}`);
     else {
-      setStatus(`✅ ${t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
+      setStatus(`{t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
       await load();
     }
   };
@@ -132,10 +133,10 @@ export default function MembersPage() {
       p_org_id: selectedOrgId,
     });
     setBusyId(null);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(`{error.message}`);
     else {
       setStatus(
-        `✅ ${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
+        `{t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
       );
       setPartnerAssignment(null);
       await load();
@@ -151,9 +152,9 @@ export default function MembersPage() {
       p_is_active: !m.is_active,
     });
     setBusyId(null);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(`{error.message}`);
     else {
-      setStatus(`✅ ${m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`);
+      setStatus(`{m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`);
       await load();
     }
   };
@@ -165,7 +166,9 @@ export default function MembersPage() {
   if (!allowed) {
     return (
       <div className="card p-10 text-center">
-        <p className="text-3xl">🔒</p>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
+          <LockKeyhole className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+        </span>
         <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
         <p className="mt-1 text-sm text-ink-3">
           {t("সদস্য ব্যবস্থাপনা শুধু প্রতিষ্ঠাতা ও সভাপতিরা করতে পারেন।")}
@@ -189,7 +192,7 @@ export default function MembersPage() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input
-            className="input !w-64 !py-2 pl-9"
+            className="input w-64 py-2 pl-9"
             placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -204,30 +207,30 @@ export default function MembersPage() {
       <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
         {filtered.map((m) => (
           <div key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-bold text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-bold text-white">
               {(m.full_name ?? "?").trim().charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-ink">
                 {m.full_name ?? t("সদস্য")}
                 {!m.is_active && (
-                  <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-3 dark:bg-surface">
+                  <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-bold text-ink-3 dark:bg-surface">
                     {t("নিষ্ক্রিয়")}
                   </span>
                 )}
               </p>
-              <p className="text-[11px] text-ink-3">
+              <p className="text-xs text-ink-3">
                 {m.member_no ?? "—"} · {m.blood_group ?? "—"}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-[11px] font-bold text-brand-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-brand-700">
                 <ShieldCheck className="h-3 w-3" />
                 {roleLabelBn(m.role)}
               </span>
               <select
-                className="input !w-44 !py-1.5 text-xs"
+                className="input w-44 py-1.5 text-xs"
                 value={m.role ?? "member"}
                 disabled={busyId === m.id}
                 onChange={(e) => changeRole(m, e.target.value)}
@@ -259,7 +262,7 @@ export default function MembersPage() {
 
       {partnerAssignment && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-sheet flex items-center justify-center bg-black/50 p-4"
           role="presentation"
         >
           <section

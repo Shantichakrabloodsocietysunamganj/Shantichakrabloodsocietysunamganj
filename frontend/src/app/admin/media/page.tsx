@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import AdminGate from "@/components/admin/AdminGate";
 
 type Item = { id: string; url: string; source: string; label: string };
 const CATS = ["all", "gallery", "donor", "blog", "event", "committee"] as const;
@@ -144,15 +145,7 @@ export default function AdminMediaPage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -199,7 +192,7 @@ export default function AdminMediaPage() {
                 className="aspect-square w-full cursor-pointer object-cover"
                 onClick={() => setPreview(it)}
               />
-              <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+              <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium text-white">
                 {CAT_LABEL[it.source]}
               </span>
               <button
@@ -218,7 +211,7 @@ export default function AdminMediaPage() {
       {preview && (
         <div
           onClick={() => setPreview(null)}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 animate-fade-in"
+          className="fixed inset-0 z-panel flex items-center justify-center bg-black/80 p-4 animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}

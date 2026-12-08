@@ -10,6 +10,7 @@ import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
 import { isAdminRole } from "@/lib/roles";
+import AdminGate from "@/components/admin/AdminGate";
 
 type ReportDonor = Pick<
   Donor,
@@ -82,15 +83,7 @@ export default function AdminReportsPage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   const completed = requests.filter(
@@ -127,7 +120,7 @@ export default function AdminReportsPage() {
 
       <div className="card p-8">
         <div className="border-b border-line pb-4 text-center">
-          <h2 className="text-2xl font-extrabold text-brand-700">
+          <h2 className="text-2xl font-bold text-brand-700">
             {tx(site.name)}
           </h2>
           <p className="text-sm text-ink-2">
@@ -217,7 +210,7 @@ function Box({
 }) {
   return (
     <div className="rounded-xl border border-line bg-surface-2 p-4 text-center">
-      <p className="text-2xl font-extrabold text-brand-700">
+      <p className="text-2xl font-bold text-brand-700">
         {value.toLocaleString("bn-BD")}
         {suffix}
       </p>

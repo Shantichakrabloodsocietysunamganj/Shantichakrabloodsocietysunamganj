@@ -254,15 +254,15 @@ export default function BangladeshMapSVG() {
       {/* 3D Map Header Controls */}
       <div className="mb-2 flex items-center justify-between w-full px-2 text-xs">
         <span className="font-semibold text-brand-200/90 flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-success-400 animate-pulse" />
           {tx("বাংলাদেশের ৮টি বিভাগ (Division Map)")}
         </span>
         <button
           type="button"
           onClick={() => setIs3D(!is3D)}
-          className="rounded-lg border border-white/20 bg-surface px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-surface backdrop-blur-sm"
+          className="rounded-lg border border-white/20 bg-surface px-2.5 py-1 text-xs font-bold text-white transition hover:bg-surface"
         >
-          {is3D ? "📐 3D Perspective" : "🗺️ 2D View"}
+          {is3D ? "3D Perspective" : "2D View"}
         </button>
       </div>
 
@@ -574,16 +574,16 @@ export default function BangladeshMapSVG() {
       {/* Hover Info Banner / Tooltip Card */}
       <div className="mt-3 flex flex-col items-center text-center text-xs">
         {hoveredDiv ? (
-          <div className="rounded-xl border border-brand-300/30 bg-brand-950/80 px-3.5 py-1.5 backdrop-blur-md transition-all shadow-lg">
+          <div className="rounded-xl border border-brand-300/30 bg-brand-950/80 px-3.5 py-1.5 transition-all shadow-lg">
             <p className="font-bold text-white flex items-center gap-1.5 justify-center">
-              <span>{hoveredDiv.isActive ? "🟢" : "🔜"}</span>
+              <span className={`h-2 w-2 rounded-full ${hoveredDiv.isActive ? "bg-success-500" : "bg-ink-3"}`} aria-hidden />
               <span>
                 {en
                   ? `${hoveredDiv.nameEn} Division`
                   : `${hoveredDiv.nameBn} ${tx("বিভাগ (")}${hoveredDiv.nameEn})`}
               </span>
             </p>
-            <p className="mt-0.5 text-[11px] text-brand-200/90">
+            <p className="mt-0.5 text-xs text-brand-200/90">
               {en ? hoveredDiv.statusEn : hoveredDiv.statusBn}
             </p>
           </div>

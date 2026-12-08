@@ -89,7 +89,7 @@ export default function Hero({
 
         {/* গ্রুপ বাছাই — নিবন্ধিত দাতার সংখ্যা সহ */}
         <div className="mx-auto mt-8 max-w-3xl">
-          <div className="rounded-3xl border border-line bg-surface p-3 shadow-card sm:p-4">
+          <div className="rounded-2xl border border-line bg-surface p-3 shadow-card sm:p-4">
             <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
               <p className="text-ui-sm font-semibold text-ink">
                 {t("home.hero.searchTitle", lang)}

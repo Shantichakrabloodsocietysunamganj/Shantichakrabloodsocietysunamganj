@@ -1,6 +1,7 @@
 // রক্তের অনুরোধ (requester) সম্পর্কিত হেল্পার — donor helper-এর মতোই স্ট্যাটাস/আরজেন্সি হিসাব
 import type { BloodRequest } from "@/lib/types";
 import { fmtDateOnly, parseDateOnly, DHAKA_TIME_ZONE } from "@/lib/date";
+import { localeOf } from "@/lib/format";
 
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000; // UTC+6, no DST
 
@@ -109,14 +110,14 @@ export function relativeTime(iso: string, en = false): string {
 export function formatDate(d: string, en = false): string {
   // date-only হলে TZ-safe format; timestamp হলে Dhaka-তে দেখাও
   if (/^\d{4}-\d{2}-\d{2}$/.test(d ?? "")) {
-    return fmtDateOnly(d, en ? "en-GB" : "bn-BD", {
+    return fmtDateOnly(d, localeOf(en ? "en" : "bn"), {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
   }
   try {
-    return new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", {
+    return new Intl.DateTimeFormat(localeOf(en ? "en" : "bn"), {
       day: "numeric",
       month: "short",
       year: "numeric",

@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import StatusBadge from "@/components/StatusBadge";
 import { useTr } from "@/lib/useLang";
+import AdminGate from "@/components/admin/AdminGate";
+import { Phone, Mail, MapPin } from "lucide-react";
 
 export default function AdminVolunteersPage() {
   const { t: tx } = useTr();
@@ -58,13 +60,7 @@ export default function AdminVolunteersPage() {
   if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -84,10 +80,12 @@ export default function AdminVolunteersPage() {
                   {v.full_name} <StatusBadge status={v.status} />
                 </p>
                 <p className="text-sm text-ink-2">
-                  📞 {v.phone} {v.email && `• ✉️ ${v.email}`}
+                  <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3 shrink-0" aria-hidden />{v.phone}</span>{" "}
+                  {v.email && <span className="inline-flex items-center gap-1">• <Mail className="h-3 w-3 shrink-0" aria-hidden />{v.email}</span>}
                 </p>
                 <p className="text-sm text-ink-2">
-                  📍 {v.upazila ?? "—"} {v.role && `• ${v.role}`}
+                  <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 shrink-0" aria-hidden />{v.upazila ?? "—"}</span>{" "}
+                  {v.role && `• ${v.role}`}
                 </p>
               </div>
               <div className="flex gap-2">

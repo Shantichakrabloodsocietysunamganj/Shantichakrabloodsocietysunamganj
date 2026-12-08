@@ -45,7 +45,7 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
     <div className="w-full overflow-x-auto">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-56 w-full min-w-[560px]"
+        className="h-56 w-full min-w-[35rem]"
         role="img"
         aria-label="মাসিক আয়-ব্যয় চার্ট"
       >
@@ -66,7 +66,7 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
                 x={padL - 6}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-ink/40 text-[9px]"
+                className="fill-ink/40 text-xs"
               >
                 {f === 0 ? "০" : `${Math.round((max * f) / 1000)}k`}
               </text>
@@ -101,7 +101,7 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
                 x={x}
                 y={H - 10}
                 textAnchor="middle"
-                className="fill-ink/50 text-[10px]"
+                className="fill-ink/50 text-xs"
               >
                 {bnMonths[i]}
               </text>

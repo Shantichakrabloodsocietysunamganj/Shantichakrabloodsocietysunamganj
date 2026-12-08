@@ -1,56 +1,57 @@
-# নিরাপদ ডেপ্লয় গাইড — শান্তিচক্র ব্লাড সোসাইটি
+# ডিপ্লয়মেন্ট — শান্তিচক্র ব্লাড সোসাইটি
 
-**সর্বশেষ যাচাই:** ২০২৬-১২-০৭
+**সর্বশেষ যাচাই:** ২০২৬-১২-০৮
 
 **প্রোডাকশন:** https://shantichakrabloodsociety.rahatahmed.site
 
 **Vercel root directory:** `frontend`
 
-> বর্তমান সাইট ও Vercel প্রজেক্ট আগে থেকেই সেটআপ করা আছে। বিদ্যমান প্রোডাকশন প্রজেক্টে নতুন করে Import/Deploy করার আগে সেটিংস যাচাই করুন; দ্বিতীয় প্রজেক্ট তৈরি করবেন না।
+---
 
-## ১. Environment Variables
+## ১. কোড যাচাই (ডিপ্লয়ের আগে বাধ্যতামূলক)
 
-প্রয়োজনীয় মানগুলো Vercel → Project → Settings → Environment Variables-এ রাখুন। Markdown, GitHub issue, source code বা chat-এ **কোনো বাস্তব secret value লিখবেন না**। এই গাইডে শুধু variable-এর নাম দেওয়া হলো:
+```bash
+cd frontend
+npm ci
+node --version                      # Node 20+
+./node_modules/.bin/tsc --noEmit    # টাইপ চেক
+./node_modules/.bin/vitest run      # ৮৭টি টেস্ট
+rm -rf .next && ./node_modules/.bin/next build   # ৭১টি স্ট্যাটিক পেজ
+```
 
-| Variable | ব্যবহার |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase endpoint |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ব্রাউজার-ব্যবহারযোগ্য public/anon key; RLS অবশ্যই চালু থাকতে হবে |
-| `CONTACT_RATE_LIMIT_SALT` | সার্ভার-সাইড contact rate-limit salt |
-| `CLOUDINARY_CLOUD_NAME` | ছবি হোস্টিং (ঐচ্ছিক) |
-| `CLOUDINARY_API_KEY` | ছবি হোস্টিং (ঐচ্ছিক) |
-| `CLOUDINARY_API_SECRET` | সার্ভার-সাইড secret; কখনো `NEXT_PUBLIC_` prefix দেবেন না |
-| `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GEMINI_MODEL` | AI সহকারী—ব্যবহার করলে |
-| `GOOGLE_SITE_VERIFICATION` | Search Console—ব্যবহার করলে |
+> অথবা একসাথে: `npm run vercel-build` — এটাই Vercel চালায়, তাই টেস্ট ফেল করলে deploy-ই হবে না।
+> `next build` চালানোর আগে dev server বন্ধ রাখুন (`rm -rf .next` করলে চলমান dev server-এর cache নষ্ট হয়)।
+> workflow ফাইল এখনো সক্রিয় নয় — কারণ ও চালু করার ধাপ: [`docs/ci/README.md`](docs/ci/README.md)।
 
-`frontend/.env.local.example` কেবল placeholder দেখায়; local development-এ `.env.local` ব্যবহার করুন এবং সেটি Git-এ commit করবেন না। `service_role` key কোনো public/client environment variable-এ কখনো রাখবেন না।
+## ২. প্রয়োজনীয় environment variable (Vercel → Project → Settings → Environment Variables)
 
-### জরুরি credential সতর্কতা
+| নাম | কোথায় লাগে | নোট |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | canonical, sitemap, JSON-LD, OG | `https://shantichakrabloodsociety.rahatahmed.site` |
+| `NEXT_PUBLIC_SUPABASE_URL` | সব Supabase কল | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | সব Supabase কল | একই পেজ (anon/public key) |
+| `CLOUDINARY_CLOUD_NAME` | `/api/upload` | Cloudinary dashboard |
+| `CLOUDINARY_API_KEY` | `/api/upload` | Cloudinary dashboard |
+| `CLOUDINARY_API_SECRET` | `/api/upload` | **শুধু server-side**, কখনো `NEXT_PUBLIC_` করবেন না |
+| `GEMINI_API_KEY` *বা* `OPENAI_API_KEY` | `/api/chat` (শান্তি AI) | **ঐচ্ছিক** — না থাকলে চ্যাট স্থানীয় রিপ্লাই দেয়, বন্ধ হয় না |
+| `GEMINI_MODEL` | `/api/chat` | ঐচ্ছিক, ডিফল্ট মডেল override করতে |
 
-এই রিপোজিটরির আগের একটি সংস্করণে `CLOUDINARY_API_SECRET` নামে একটি বাস্তব মান ছিল। রিপোজিটরি public হওয়ায় সেটিকে **compromised** ধরে Cloudinary Dashboard থেকে secret-টি rotate করুন, তারপর Vercel-এর Production/Preview/Development environment-এ নতুন মান দিন এবং redeploy করুন। বর্তমান ফাইল থেকে মুছে ফেললে Git history থেকে পুরোনো মান মুছে যায় না; এখানে history rewrite করা হয়নি। কোনো secret value chat-এ পাঠাবেন না।
+গোপন key কখনো রিপোজিটরিতে কমিট করবেন না; `.env.local` শুধু নিজের মেশিনে।
 
-## ২. Supabase migration
+## ৩. ডেটাবেস
 
-প্রোডাকশন Supabase প্রজেক্টে Phase 4 migration `phase4_public_ledger_permissions` (version `20261207100316`) ২০২৬-১২-০৭ তারিখে প্রয়োগ করা হয়েছে। পরবর্তী read-only privacy/role checks পাস করেছে। তাই বিদ্যমান production database-এ `schema.sql` বা সব migration আবার একসঙ্গে চালাবেন না।
+`supabase/migrations/` ফোল্ডারের migration গুলো ক্রম অনুযায়ী প্রয়োগ করুন (Supabase CLI বা Dashboard → SQL editor)। বর্তমান live schema version: `phase4_public_ledger_permissions` = `20261207100316`।
 
-নতুন বা আলাদা Supabase database তৈরি করলে `supabase/MIGRATIONS.md`-এর ক্রম অনুসরণ করুন। Migration প্রয়োগের আগে target database যাচাই, backup/rollback পরিকল্পনা এবং staging test করুন; SQL শুধু অনুমোদিতভাবে Supabase SQL Editor/CLI থেকে চালান—application startup থেকে নয়।
+## ৪. ডিপ্লয়
 
-`supabase/enable-realtime.sql` deprecated; production-এ চালাবেন না। Blood-seekers feed privacy-safe view polling ব্যবহার করে, raw `blood_requests`/`donors` Realtime publication নয়।
+`main`-এ merge হলে Vercel স্বয়ংক্রিয়ভাবে build ও deploy করে। deploy শেষে:
 
-## ৩. Vercel deploy
+1. Vercel-এ deployment status `READY` এবং Production-এ promoted কিনা দেখুন।
+2. live ডোমেইনে (preview নয়) হোম, `/donors`, `/transparency`, `/dashboard` খুলে দেখুন।
+3. সমস্যা হলে Vercel → Deployments → আগের `READY` deployment → **Promote to Production** (rollback)।
 
-1. Project Settings-এ Framework `Next.js`, Root Directory `frontend` এবং সঠিক environment targets নিশ্চিত করুন।
-2. নির্ধারিত branch/commit-এ কোড push করুন; secret বা `.env.local` commit করবেন না।
-3. Vercel build log-এ dependency install, lint/type-check ও `next build` সফল হয়েছে কিনা দেখুন।
-4. Production-এর জন্য deployment state `READY` এবং `PROMOTED` নিশ্চিত করুন। Preview deployment production alias বদলায় না।
+## ৫. অপারেশনাল চেকলিস্ট ও বিস্তারিত রানবুক
 
-## 4. Deploy-পরবর্তী QA
-
-- Homepage, donor directory, blood-seekers, `/request-blood`, `/track` এবং login/dashboard খুলে দেখুন।
-- Anonymous response-এ ফোন, medical details, private finance বা member dues নেই নিশ্চিত করুন।
-- Staff/partner/member role test কেবল test account ও নিরাপদ staging/test data দিয়ে করুন।
-- Build/lint warnings থাকলে সেগুলো নথিভুক্ত করুন; `READY` হওয়া মানেই role-by-role end-to-end security test হয়েছে—এমন নয়।
-
-## 5. নিরাপদ role bootstrap
-
-প্রথম founder বা অন্য কোনো privileged role সেট করতে সরাসরি `UPDATE public.profiles SET role = ...` চালাবেন না। Phase 4 role assignment-কে protected RPC/capability rules-এ সীমাবদ্ধ করেছে। প্রয়োজন হলে অনুমোদিত bootstrap পদ্ধতি, database owner এবং audit entry যাচাই করে তবেই কাজ করুন; কোনো privileged user-এর access self-assign করবেন না।
+- ছোট রানবুক: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
+- চলতি অডিট ও পরিকল্পনা: [`docs/AUDIT-2026-12-07.md`](docs/AUDIT-2026-12-07.md), [`docs/MASTER-PLAN.md`](docs/MASTER-PLAN.md)
+- পুরনো phase/test রিপোর্ট: [`docs/reports/`](docs/reports/)

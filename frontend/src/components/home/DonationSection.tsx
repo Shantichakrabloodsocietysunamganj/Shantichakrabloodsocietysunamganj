@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { site } from "@/data/site";
 import { tr } from "@/lib/i18n";
+import { numLocaleOf } from "@/lib/format";
 
 type Method = {
   id?: string;
@@ -114,9 +115,10 @@ const TIMELINE = [
 
 export default function DonationSection({
   lang,
-  donorCount = 0,
+  donorCount,
 }: {
   lang: Lang;
+  /** `undefined` when the count could not be loaded — shown as "—", never as 0. */
   donorCount?: number;
 }) {
   const en = lang === "en";
@@ -125,7 +127,7 @@ export default function DonationSection({
   const [hasMethods, setHasMethods] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [stats, setStats] = useState({
-    donors: donorCount,
+    donors: donorCount ?? null,
     completed: 0,
     units: 0,
     volunteers: 0,
@@ -147,7 +149,7 @@ export default function DonationSection({
         if (rpc && rpc[0]) {
           setStats({
             ...rpc[0],
-            donors: Math.max((rpc[0] as any).donors || 0, donorCount),
+            donors: Math.max((rpc[0] as any).donors || 0, donorCount ?? 0),
           });
         }
       } catch {}
@@ -162,7 +164,10 @@ export default function DonationSection({
 
   const trustItems = [
     {
-      value: Math.max(stats.donors, donorCount),
+      value:
+        stats.donors === null
+          ? "—"
+          : Math.max(stats.donors, donorCount ?? 0).toLocaleString(numLocaleOf(lang)),
       label: tr("Registered blood donors", lang),
     },
     { value: stats.completed, label: tr("Patients Helped", lang) },
@@ -191,7 +196,7 @@ export default function DonationSection({
 
         {/* আমরা কী করি — Convince / Explain */}
         <Reveal delay={100}>
-          <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-white p-6 text-center dark:from-white/5">
+          <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-white p-6 text-center dark:from-white/5">
             <p className="text-base leading-relaxed text-ink-2">
               {tr(
                 "Every day across Sylhet, patients fight for survival — waiting for the right blood. We connect them with registered donors in minutes. But running a 24/7 blood network costs money — technology, awareness camps, volunteer coordination. Your support keeps this life-saving service alive.",
@@ -206,7 +211,7 @@ export default function DonationSection({
           {WHAT_WE_DO.map((w, i) => (
             <Reveal key={i} delay={i * 80}>
               <div className="card-hover h-full p-5 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-500/10 text-blood-600">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood-600">
                   <w.icon className="h-6 w-6" strokeWidth={1.8} />
                 </span>
                 <h3 className="mt-2 font-display text-sm font-bold text-ink">
@@ -226,9 +231,13 @@ export default function DonationSection({
             {trustItems.map((t, i) => (
               <div key={i} className="card p-4 text-center">
                 <p className="font-display text-2xl font-extrabold text-brand-600 sm:text-3xl">
-                  <CountUp end={t.value} />
+                  {typeof t.value === "number" ? (
+                    <CountUp end={t.value} />
+                  ) : (
+                    t.value
+                  )}
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink-3">
+                <p className="mt-0.5 text-xs font-medium text-ink-3">
                   {t.label}
                 </p>
               </div>
@@ -260,7 +269,7 @@ export default function DonationSection({
                   />
                   <div className="flex items-center gap-2">
                     <span
-                      className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-extrabold text-white shadow-md"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold text-white shadow-md"
                       style={{ background: m.color || "#0b4f9c" }}
                     >
                       {m.method_name.charAt(0)}
@@ -273,7 +282,7 @@ export default function DonationSection({
                     {m.account_number}
                   </p>
                   {m.account_type && (
-                    <p className="text-[11px] text-ink-3">{m.account_type}</p>
+                    <p className="text-xs text-ink-3">{m.account_type}</p>
                   )}
                   <button
                     onClick={() => copy(m.account_number)}
@@ -290,7 +299,7 @@ export default function DonationSection({
                     )}
                   </button>
                   {m.instructions && (
-                    <p className="mt-2 text-[11px] leading-relaxed text-ink-3">
+                    <p className="mt-2 text-xs leading-relaxed text-ink-3">
                       {m.instructions}
                     </p>
                   )}
@@ -311,7 +320,7 @@ export default function DonationSection({
         ) : (
           <Reveal>
             <div className="mx-auto mt-10 max-w-md rounded-2xl border border-dashed border-brand-200 bg-tint/30 p-8 text-center dark:bg-surface">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-blood-600 shadow-sm">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-blood-600 shadow-sm">
                 <HeartHandshake className="h-6 w-6" strokeWidth={1.8} />
               </span>
               <p className="mt-3 font-medium text-ink">
@@ -336,7 +345,7 @@ export default function DonationSection({
                   rel="noreferrer"
                   className="btn-outline inline-flex items-center gap-2"
                 >
-                  {en ? "WhatsApp" : "WhatsApp"}
+                  WhatsApp
                 </a>
               </div>
             </div>
@@ -380,7 +389,7 @@ export default function DonationSection({
 
         {/* Impact Timeline */}
         <Reveal>
-          <div className="mt-16 rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-blood-600 p-8 text-center text-white sm:p-10">
+          <div className="mt-16 rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-blood-600 p-8 text-center text-white sm:p-10">
             <h3 className="font-display text-xl font-bold">
               {tr("How Your Donation Saves a Life", lang)}
             </h3>

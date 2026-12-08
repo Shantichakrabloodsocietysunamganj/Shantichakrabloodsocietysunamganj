@@ -6,6 +6,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
+import { Image as ImageIcon } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "ছবির গ্যালারি (Photo Gallery)",
@@ -60,7 +61,7 @@ export default async function GalleryPage() {
           </p>
         ) : images.length === 0 ? (
           <div className="card p-12 text-center">
-            <p className="text-3xl">🖼️</p>
+            <ImageIcon className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
             <p className="mt-2 font-medium text-ink">
               {tx("এখনো কোনো ছবি যোগ করা হয়নি")}
             </p>

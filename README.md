@@ -103,7 +103,7 @@ frontend/
 
 - Supabase **anon key** ব্রাউজারে দেখা যায় — এটি public key; authorization অবশ্যই **Row Level Security (RLS)** দিয়ে হবে। `service_role` key কখনো client bundle বা `NEXT_PUBLIC_*` variable-এ দেবেন না।
 - Public page-গুলো privacy-safe view/RPC ব্যবহার করে। Raw `donors`, `blood_requests`, `profiles`, dues ও finance tables-এর access policy/RLS অনুযায়ী সীমাবদ্ধ; public UI-তে base-table `select("*")` ব্যবহার করবেন না।
-- **Cloudinary API secret** শুধু server-side environment variable-এ থাকবে; source code, docs বা browser-এ নয়। Credential rotation ও migration অবস্থা দেখতে [`DEPLOYMENT.md`](DEPLOYMENT.md) এবং [`supabase/MIGRATIONS.md`](supabase/MIGRATIONS.md) পড়ুন।
+- **Cloudinary API secret** শুধু server-side environment variable-এ থাকবে; source code, docs বা browser-এ নয়। Credential rotation ও migration অবস্থা দেখতে [`DEPLOYMENT.md`](DEPLOYMENT.md) এবং [`supabase/MIGRATIONS.md`](supabase/MIGRATIONS.md) পড়ুন। চলতি অডিট, পরিকল্পনা ও পুরনো রিপোর্ট [`docs/`](docs/) ফোল্ডারে আছে।
 
 ## ☁️ ডেপ্লয় (Vercel)
 

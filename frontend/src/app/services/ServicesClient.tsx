@@ -14,6 +14,9 @@ import {
 } from "@/data/services";
 import { useTr } from "@/lib/useLang";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Search } from "lucide-react";
+import ServiceBadge from "@/components/ui/ServiceBadge";
+import { tr } from "@/lib/i18n";
 
 type Filter = "all" | ServiceCategory;
 
@@ -77,7 +80,7 @@ export default function ServicesClient() {
       <div className="mt-6 flex justify-center">
         <Link
           href="/match"
-          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-700 to-blood-600 px-5 py-3 text-sm font-semibold text-white shadow-glow"
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-700 to-blood-600 px-5 py-3 text-sm font-semibold text-white shadow-card"
         >
           {tx("কী লাগবে জানি না?")}{" "}
           <span className="opacity-80">{tx("৩টি প্রশ্নে সঠিক সেবায় পৌঁছে যান।")}</span>
@@ -86,7 +89,7 @@ export default function ServicesClient() {
 
       {results.length === 0 ? (
         <div className="mx-auto mt-12 max-w-md card p-10 text-center">
-          <p className="text-3xl">🔍</p>
+          <Search className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
           <p className="mt-3 font-semibold text-ink">{tx("কোনো সেবা মেলেনি")}</p>
           <p className="mt-1 text-sm text-ink-2">
             {tx("অন্য শব্দ দিয়ে খুঁজুন, অথবা সব সেবা দেখুন।")}
@@ -154,21 +157,17 @@ function ServiceCard({ item, lang }: { item: ServiceItem; lang: "bn" | "en" }) {
   return (
     <Link href={item.href} className="card-hover group flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tint text-brand-600">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
           <ServiceIcon name={item.icon} className="h-5 w-5" />
         </span>
-        {badge && (
-          <span className="rounded-full bg-blood-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blood-600 ring-1 ring-blood-200">
-            {badge}
-          </span>
-        )}
+        {badge && <ServiceBadge label={badge} />}
       </div>
       <h3 className="mt-3 font-display text-lg font-bold text-ink group-hover:text-brand-700">
         {serviceTitle(item, lang)}
       </h3>
       <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-2">{serviceDesc(item, lang)}</p>
       <span className="mt-4 text-sm font-semibold text-brand-600 transition group-hover:translate-x-0.5">
-        {lang === "en" ? "Open →" : "খুলুন →"}
+        {tr("খুলুন →", lang)}
       </span>
     </Link>
   );

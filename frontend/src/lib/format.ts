@@ -25,6 +25,11 @@ export function localeOf(lang: Lang = "bn"): string {
   return lang === "en" ? "en-GB" : "bn-BD";
 }
 
+/** Locale for numbering (grouping + digit shapes) in the selected language. */
+export function numLocaleOf(lang: Lang = "bn"): string {
+  return lang === "en" ? "en-US" : "bn-BD";
+}
+
 /** তারিখ → বাংলা লং ফরম্যাট (যেমন "২৪ সেপ্টেম্বর ২০২৬") */
 export function bnDate(d: Date | string, lang: Lang = "bn"): string {
   return fmtDate(d, lang, { day: "numeric", month: "long", year: "numeric" });

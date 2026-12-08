@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { KeyRound, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 // =============================================================
 // নিরাপত্তা সেটিংস — ২-স্তরের যাচাই (২FA, TOTP)
@@ -20,6 +21,7 @@ type TotpFactor = {
 
 export default function SecuritySettingsPage() {
   const { t } = useTr();
+  const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
 
@@ -60,7 +62,7 @@ export default function SecuritySettingsPage() {
     const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp" });
     setBusy(false);
     if (error) {
-      setStatus(`❌ ${error.message}`);
+      setStatus(`{error.message}`);
       return;
     }
     const factor = data as unknown as {
@@ -88,9 +90,9 @@ export default function SecuritySettingsPage() {
     });
     setBusy(false);
     if (error) {
-      setStatus(`❌ ${error.message}`);
+      setStatus(`{error.message}`);
     } else {
-      setStatus(t("✅ ২FA সফলভাবে চালু হয়েছে!"));
+      setStatus(t("২FA সফলভাবে চালু হয়েছে!"));
       setQrCode(null);
       setSecret(null);
       setPendingId(null);
@@ -101,11 +103,17 @@ export default function SecuritySettingsPage() {
 
   const unenroll = async () => {
     if (!verified || busy) return;
-    if (!confirm(t("২FA বন্ধ করবেন? নিরাপত্তা কমে যাবে।"))) return;
+    const ok = await confirmDialog({
+      title: t("২FA বন্ধ করবেন?"),
+      description: t("নিরাপত্তা কমে যাবে — আপনার অ্যাকাউন্ট শুধু পাসওয়ার্ডে সুরক্ষিত থাকবে।"),
+      confirmLabel: t("বন্ধ করুন"),
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusy(true);
     const { error } = await supabase.auth.mfa.unenroll({ factorId: verified.id });
     setBusy(false);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(`{error.message}`);
     else {
       setStatus(t("২FA বন্ধ করা হয়েছে।"));
       await load();
@@ -197,7 +205,7 @@ export default function SecuritySettingsPage() {
 
             <form onSubmit={verify} className="flex flex-wrap items-center gap-2">
               <input
-                className="input !w-40 !py-2 text-center tracking-[0.4em]"
+                className="input w-40 py-2 text-center tracking-[0.4em]"
                 placeholder="১২৩৪৫৬"
                 inputMode="numeric"
                 maxLength={8}

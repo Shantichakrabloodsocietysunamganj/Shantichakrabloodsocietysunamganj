@@ -1,14 +1,8 @@
-import { tr, type Lang } from "@/lib/i18n";
-
-function currentLang(): Lang {
-  if (typeof document === "undefined") return "bn";
-  return /(?:^|;\s*)lang=en\b/.test(document.cookie) ? "en" : "bn";
-}
-
 // CSV এক্সপোর্ট হেল্পার — রিপোর্টের জন্য
 export function exportCSV(filename: string, rows: Record<string, any>[]) {
   if (!rows.length) {
-    alert(tr("এক্সপোর্ট করার মতো তথ্য নেই", currentLang()));
+    // No rows to export: the caller shows the empty state; a native
+    // alert() here would fire a modal from a library helper.
     return;
   }
   const headers = Object.keys(rows[0]);

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import StatusBadge from "@/components/StatusBadge";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
@@ -16,6 +16,9 @@ import { useTr } from "@/lib/useLang";
 import { isAdminRole, isFinanceRole, isStaffRole } from "@/lib/roles";
 import { ADMIN_GROUPS } from "@/lib/adminNav";
 import { ChevronRight } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import AdminGate from "@/components/admin/AdminGate";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 
 type DonorListRow = Pick<
   Donor,
@@ -43,6 +46,7 @@ type Tab = "overview" | "requests" | "donors" | "contacts";
 
 export default function AdminPage() {
   const { t: tx } = useTr();
+  const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -199,8 +203,13 @@ export default function AdminPage() {
 
   async function bulkDeleteDonors() {
     if (selectedDonors.size === 0) return;
-    if (!confirm(`${selectedDonors.size} ${tx("জন দাতা মুছে ফেলবেন?")}`))
-      return;
+    const okDonors = await confirmDialog({
+      title: `${selectedDonors.size} ${tx("জন দাতা মুছবেন?")}`,
+      description: tx("নির্বাচিত দাতারা ট্র্যাশে যাবে — পরে ফেরত আনা যাবে।"),
+      confirmLabel: tx("মুছুন"),
+      tone: "danger",
+    });
+    if (!okDonors) return;
     setBulkBusy(true);
     const ids = Array.from(selectedDonors);
     for (const id of ids) {
@@ -216,8 +225,13 @@ export default function AdminPage() {
   }
   async function bulkDeleteReqs() {
     if (selectedReqs.size === 0) return;
-    if (!confirm(`${selectedReqs.size} ${tx("টি অনুরোধ মুছে ফেলবেন?")}`))
-      return;
+    const okReqs = await confirmDialog({
+      title: `${selectedReqs.size} ${tx("টি অনুরোধ মুছবেন?")}`,
+      description: tx("নির্বাচিত অনুরোধগুলো ট্র্যাশে যাবে — পরে ফেরত আনা যাবে।"),
+      confirmLabel: tx("মুছুন"),
+      tone: "danger",
+    });
+    if (!okReqs) return;
     setBulkBusy(true);
     const ids = Array.from(selectedReqs);
     for (const id of ids) {
@@ -239,15 +253,7 @@ export default function AdminPage() {
     );
   if (!authed)
     return (
-      <div className="container-page py-20 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("এই পেজ শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -295,40 +301,40 @@ export default function AdminPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard
-              icon="🩸"
+              icon="Droplet"
               label={tx("মোট রক্তদাতা")}
               value={stats.donors}
               color="bg-tint text-brand-600"
             />
             <StatCard
-              icon="📋"
+              icon="ClipboardList"
               label={tx("মোট অনুরোধ")}
               value={stats.requests}
               color="bg-amber-50 text-amber-600"
             />
             <StatCard
-              icon="⏳"
+              icon="Clock"
               label={tx("চলমান অনুরোধ")}
               value={stats.pending}
               color="bg-blood-50 text-blood-600"
             />
             <StatCard
-              icon="✅"
+              icon="CircleCheck"
               label={tx("সম্পন্ন")}
               value={stats.completed}
               color="bg-success-50 text-success-700"
             />
             <StatCard
-              icon="✉️"
+              icon="Mail"
               label={tx("যোগাযোগ বার্তা")}
               value={stats.contacts}
-              color="bg-violet-50 text-violet-600"
+              color="bg-tint text-brand-600"
             />
             <StatCard
-              icon="🙋"
+              icon="HeartHandshake"
               label={tx("স্বেচ্ছাসেবক")}
               value={stats.volunteers}
-              color="bg-sky-50 text-sky-600"
+              color="bg-tint text-brand-600"
             />
           </div>
 
@@ -379,7 +385,7 @@ export default function AdminPage() {
                   disabled={bulkBusy}
                   className="btn-ghost btn-sm text-xs text-blood-600"
                 >
-                  🗑️ Bulk Delete
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden /> Bulk Delete
                 </button>
               </div>
             </div>
@@ -449,7 +455,7 @@ export default function AdminPage() {
                 disabled={bulkBusy}
                 className="btn-ghost btn-sm text-xs text-blood-600"
               >
-                🗑️ Bulk Delete
+                <Trash2 className="h-3.5 w-3.5" aria-hidden /> Bulk Delete
               </button>
             </div>
           )}
@@ -510,7 +516,7 @@ export default function AdminPage() {
                       {d.full_name}
                       {d.is_verified && <span title="verified"> ✓</span>}
                       {!d.approved && (
-                        <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                        <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-700">
                           {tx("⏳ অপেক্ষমাণ")}
                         </span>
                       )}
@@ -606,11 +612,11 @@ function StatCard({
   return (
     <div className="card p-5">
       <div
-        className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${color}`}
+        className={`flex h-11 w-11 items-center justify-center rounded-xl ${color}`}
       >
-        {icon}
+        <ServiceIcon name={icon} className="h-5 w-5" />
       </div>
-      <p className="mt-3 text-3xl font-extrabold text-ink">
+      <p className="mt-3 text-3xl font-bold tracking-tight text-ink">
         {value.toLocaleString("bn-BD")}
       </p>
       <p className="text-sm text-ink-2">{label}</p>
@@ -714,8 +720,8 @@ function DonorActions({
         onClick={toggleApproved}
         className={
           donor.approved
-            ? "btn-ghost !px-2 !py-1 text-xs text-success-700"
-            : "btn-primary !px-2 !py-1 text-xs"
+            ? "btn-ghost px-2 py-1 text-xs text-success-700"
+            : "btn-primary px-2 py-1 text-xs"
         }
       >
         {donor.approved ? tx("✓ অনুমোদিত") : tx("অনুমোদন করুন")}
@@ -751,7 +757,7 @@ function AdminModuleGrid({ role }: { role: string }) {
         if (items.length === 0) return null;
         return (
           <section key={group.id}>
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-ink-3">
               {tx(group.titleBn)}
             </h3>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -759,7 +765,7 @@ function AdminModuleGrid({ role }: { role: string }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
+                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
                     <item.Icon

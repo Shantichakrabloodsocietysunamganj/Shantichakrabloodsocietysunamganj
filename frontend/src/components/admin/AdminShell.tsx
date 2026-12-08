@@ -74,7 +74,7 @@ export default function AdminShell({
         if (items.length === 0) return null;
         return (
           <div key={group.id}>
-            <p className="px-2.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-3">
+            <p className="px-2.5 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-ink-3">
               {label(group.titleBn, group.titleEn)}
             </p>
             <ul className="space-y-0.5">
@@ -124,7 +124,7 @@ export default function AdminShell({
                   <p className="truncate text-ui-sm font-bold text-ink">
                     {label("অ্যাডমিন প্যানেল", "Admin panel")}
                   </p>
-                  <p className="truncate text-[11px] text-ink-3">
+                  <p className="truncate text-xs text-ink-3">
                     {profile?.full_name ?? "—"} · {roleLabelBn(role)}
                   </p>
                 </div>
@@ -175,7 +175,7 @@ export default function AdminShell({
           {allowed ? (
             children
           ) : (
-            <div className="rounded-3xl border border-line bg-surface p-6 text-center shadow-xs sm:p-10">
+            <div className="rounded-2xl border border-line bg-surface p-6 text-center shadow-xs sm:p-10">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-warning-50 text-warning-600">
                 <ShieldAlert className="h-6 w-6" aria-hidden="true" />
               </span>
@@ -203,7 +203,7 @@ export default function AdminShell({
 
       {/* ---- Mobile drawer ---- */}
       {drawer && (
-        <div className="fixed inset-0 z-[85] lg:hidden">
+        <div className="fixed inset-0 z-panel lg:hidden">
           <div className="absolute inset-0 bg-black/45 animate-fade-in" onClick={() => setDrawer(false)} aria-hidden="true" />
           <div
             role="dialog"
@@ -214,7 +214,7 @@ export default function AdminShell({
             <div className="mb-3 flex items-center justify-between">
               <div className="min-w-0">
                 <p className="truncate text-ui-sm font-bold text-ink">{label("অ্যাডমিন প্যানেল", "Admin panel")}</p>
-                <p className="truncate text-[11px] text-ink-3">
+                <p className="truncate text-xs text-ink-3">
                   {profile?.full_name ?? "—"} · {roleLabelBn(role)}
                 </p>
               </div>

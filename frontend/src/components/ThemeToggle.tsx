@@ -32,7 +32,7 @@ export default function ThemeToggle() {
     >
       {dark ? (
         <svg
-          className="h-[18px] w-[18px]"
+          className="h-[1.125rem] w-[1.125rem]"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -47,7 +47,7 @@ export default function ThemeToggle() {
         </svg>
       ) : (
         <svg
-          className="h-[18px] w-[18px]"
+          className="h-[1.125rem] w-[1.125rem]"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"

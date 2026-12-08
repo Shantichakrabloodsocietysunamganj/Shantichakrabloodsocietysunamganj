@@ -112,11 +112,11 @@ export default function RequesterFollowUp() {
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-end justify-center bg-zinc-950/45 p-4 backdrop-blur-[2px] sm:items-center"
+      className="fixed inset-0 z-sheet flex items-end justify-center bg-zinc-950/45 p-4 sm:items-center"
       role="presentation"
     >
       <div
-        className="animate-fade-up w-full max-w-md overflow-hidden rounded-3xl border border-white/20 bg-surface shadow-2xl"
+        className="animate-fade-up w-full max-w-md overflow-hidden rounded-2xl border border-white/20 bg-surface shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-follow-up-title"
@@ -133,7 +133,7 @@ export default function RequesterFollowUp() {
           >
             <X className="h-5 w-5" />
           </button>
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface">
             <Droplets className="h-7 w-7" />
           </span>
           <h2
@@ -154,7 +154,7 @@ export default function RequesterFollowUp() {
             type="button"
             disabled={busy}
             onClick={() => respond(true)}
-            className="btn-primary btn-sm w-full !justify-start !bg-success-600"
+            className="btn-primary btn-sm w-full !justify-start bg-success-600"
           >
             <CheckCircle2 className="h-5 w-5" />
             <span className="text-left">
@@ -182,7 +182,7 @@ export default function RequesterFollowUp() {
               </span>
             </span>
           </button>
-          <p className="px-2 pt-1 text-center text-[11px] leading-relaxed text-ink-3">
+          <p className="px-2 pt-1 text-center text-xs leading-relaxed text-ink-3">
             {tr(
               "This notice is visible only on the browser used to post the request.",
               lang,

@@ -171,6 +171,18 @@ const config: Config = {
           "50%": { transform: "translate3d(2%, -3%, 0) rotate(8deg) scale(1.06)" },
         },
       },
+      /* ---- একটাই z-index মই, যাতে ভাসমান জিনিসগুলো একে অপরকে ঢেকে না দেয় ----
+         decoration 30 < nav 40 < floating 50 < banner 60 < docked nav 70
+         < panel 80 < sheet 90 < toast 100 */
+      zIndex: {
+        nav: "40",
+        floating: "50",
+        banner: "60",
+        dock: "70",
+        panel: "80",
+        sheet: "90",
+        toast: "100",
+      },
       animation: {
         "fade-up": "fade-up 0.55s cubic-bezier(0.22,1,0.36,1) both",
         "fade-in": "fade-in 0.4s cubic-bezier(0.22,1,0.36,1) both",

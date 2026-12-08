@@ -1,6 +1,6 @@
 "use client";
 
-import type { Lang } from "@/lib/i18n";
+import { tr, type Lang } from "@/lib/i18n";
 
 // অ্যানিমেটেড ECG/heartbeat লাইন — "live activity" ফিল
 export default function HeartbeatLine({ lang }: { lang: Lang }) {
@@ -28,7 +28,7 @@ export default function HeartbeatLine({ lang }: { lang: Lang }) {
         </svg>
       </div>
       <span className="text-xs font-semibold text-blood-700">
-        {lang === "en" ? "Live" : "লাইভ"}
+        {tr("লাইভ", lang)}
       </span>
       <style>{`
  .ecg-trace { stroke-dashoffset: 600; animation: ecgDraw 2.6s linear infinite; }

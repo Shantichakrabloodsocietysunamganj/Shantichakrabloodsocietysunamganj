@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import AdminGate from "@/components/admin/AdminGate";
+import { Search } from "lucide-react";
 
 export default function AdminSeoPage() {
   const { t: tx } = useTr();
@@ -88,21 +90,15 @@ export default function AdminSeoPage() {
   if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            🔍 SEO Settings
+          <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
+            <Search className="h-6 w-6 text-brand-600" aria-hidden />SEO Settings
           </h1>
           <p className="text-sm text-ink-2">
             Search engine optimization — meta tags, keywords, analytics।
@@ -193,20 +189,20 @@ export default function AdminSeoPage() {
         </h3>
         <ul className="space-y-1 text-sm text-ink-2">
           <li>
-            ✅ robots.txt —{" "}
+            <span className="text-success-600">✓</span> robots.txt —{" "}
             <a href="/robots.txt" className="text-brand-600">
               /robots.txt
             </a>
           </li>
           <li>
-            ✅ sitemap.xml —{" "}
+            <span className="text-success-600">✓</span> sitemap.xml —{" "}
             <a href="/sitemap.xml" className="text-brand-600">
               /sitemap.xml
             </a>
           </li>
-          <li>✅ Canonical URL</li>
-          <li>✅ Open Graph + Twitter Card tags</li>
-          <li>✅ Bengali locale (bn_BD)</li>
+          <li><span className="text-success-600">✓</span> Canonical URL</li>
+          <li><span className="text-success-600">✓</span> Open Graph + Twitter Card tags</li>
+          <li><span className="text-success-600">✓</span> Bengali locale (bn_BD)</li>
         </ul>
       </div>
     </div>

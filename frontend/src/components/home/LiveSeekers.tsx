@@ -16,6 +16,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { useLiveRequests } from "@/lib/useLiveRequests";
 import { t, type Lang } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
+import { numLocaleOf } from "@/lib/format";
 
 export default function LiveSeekers({
   lang,
@@ -67,7 +68,7 @@ export default function LiveSeekers({
       {/* লাইভ নোটিশ — কেউ এইমাত্র অনুরোধ পোস্ট করলে সবাই দেখতে পাবে */}
       {showNotice && newCount > 0 && (
         <div
-          className="animate-pop mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blood-300 bg-gradient-to-r from-blood-600 to-blood-500 px-4 py-3 text-white shadow-glow-red"
+          className="animate-pop mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blood-300 bg-gradient-to-r from-blood-600 to-blood-500 px-4 py-3 text-white shadow-float"
           role="status"
           aria-live="polite"
         >
@@ -76,7 +77,7 @@ export default function LiveSeekers({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-80" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-surface" />
             </span>
-            +{newCount.toLocaleString(en ? "en-US" : "bn-BD")}{" "}
+            +{newCount.toLocaleString(numLocaleOf(lang))}{" "}
             {en
               ? newCount === 1
                 ? "new blood request just arrived"
@@ -113,7 +114,7 @@ export default function LiveSeekers({
           </div>
         ) : requests.length === 0 ? (
           <div className="card p-12 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-success-600">
               <HeartHandshake className="h-7 w-7" strokeWidth={1.8} />
             </div>
             <p className="font-medium text-ink">

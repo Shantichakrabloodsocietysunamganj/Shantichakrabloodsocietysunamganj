@@ -8,11 +8,15 @@ import { isStaffRole } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Trash2 } from "lucide-react";
+import AdminGate from "@/components/admin/AdminGate";
 
 type TrashTab = "donors" | "requests";
 
 export default function AdminTrashPage() {
   const { t: tx } = useTr();
+  const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -79,12 +83,13 @@ export default function AdminTrashPage() {
     load();
   }
   async function permDeleteDonor(id: string, name: string) {
-    if (
-      !confirm(
-        `"${name}" ${tx("স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।")}`,
-      )
-    )
-      return;
+    const ok = await confirmDialog({
+      title: `"${name}" ${tx("স্থায়ীভাবে মুছবেন?")}`,
+      description: tx("এটি আর ফেরত আনা যাবে না।"),
+      confirmLabel: tx("স্থায়ীভাবে মুছুন"),
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusy(true);
     await supabase.from("donors").delete().eq("id", id);
     logActivity(tx("দাতা স্থায়ীভাবে মুছেছেন"), name);
@@ -92,7 +97,13 @@ export default function AdminTrashPage() {
     load();
   }
   async function permDeleteReq(id: string, name: string) {
-    if (!confirm(`"${name}" ${tx("স্থায়ীভাবে মুছে ফেলবেন?")}`)) return;
+    const ok = await confirmDialog({
+      title: `"${name}" ${tx("স্থায়ীভাবে মুছবেন?")}`,
+      description: tx("এটি আর ফেরত আনা যাবে না।"),
+      confirmLabel: tx("স্থায়ীভাবে মুছুন"),
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusy(true);
     await supabase.from("blood_requests").delete().eq("id", id);
     logActivity(tx("অনুরোধ স্থায়ীভাবে মুছেছেন"), name);
@@ -106,15 +117,7 @@ export default function AdminTrashPage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   const active = tab === "donors" ? donors : requests;
@@ -151,8 +154,10 @@ export default function AdminTrashPage() {
 
       {active.length === 0 ? (
         <div className="card p-12 text-center">
-          <p className="text-3xl">🗑️</p>
-          <p className="mt-2 font-medium text-ink">{tx("ট্র্যাশ খালি")}</p>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
+            <Trash2 className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+          </span>
+          <p className="mt-3 font-medium text-ink">{tx("ট্র্যাশ খালি")}</p>
           <p className="mt-1 text-sm text-ink-2">
             {tx("কোনো আইটেম soft-delete করা হয়নি।")}
           </p>
@@ -190,7 +195,7 @@ export default function AdminTrashPage() {
                     disabled={busy}
                     className="btn-ghost btn-sm text-xs text-blood-600"
                   >
-                    🗑️ Permanent
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden /> Permanent
                   </button>
                 </div>
               </div>
@@ -226,7 +231,7 @@ export default function AdminTrashPage() {
                     disabled={busy}
                     className="btn-ghost btn-sm text-xs text-blood-600"
                   >
-                    🗑️ Permanent
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden /> Permanent
                   </button>
                 </div>
               </div>

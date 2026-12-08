@@ -219,6 +219,46 @@ export const UI: Record<string, string> = {
   "+ QR কোড": "+ QR code",
   "✓ QR": "✓ QR",
 
+  // Donor directory / search controls
+  "রক্তদাতা ফিল্টার": "Filter donors",
+  "খোঁজ আরও নির্দিষ্ট করুন": "Refine your search",
+  "নাম বা এলাকা লিখুন": "Name or area",
+  "দাতার গোপনীয়তা": "Donor privacy",
+  "দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।":
+    "Donor phone numbers are protected. Only people with the required organization permission can access contact details.",
+  "রক্তের প্রয়োজন? অনুরোধ করুন।": "Need blood? Post a request.",
+  "রক্তদাতার ফলাফল": "Donor search results",
+  "রক্তদাতার ফলাফলের পৃষ্ঠা": "Donor result pages",
+  "জন": "on this page",
+  "পৃষ্ঠা": "Page",
+  "রক্তদাতা খোঁজা হচ্ছে…": "Searching donors…",
+  "রক্তদাতা তালিকা আনা যায়নি": "Donors could not be loaded",
+  "রক্তদাতার ফলাফল লোড হচ্ছে": "Loading donor results",
+  "দাতা দিয়ে ফিল্টার করুন": "donors filter",
+
+  // Media / about
+  "গণমাধ্যমে": "Media Coverage",
+  "খবরে শান্তিচক্র": "Shantichakra in the News",
+  "পড়ুন →": "Read article →",
+  "ওয়েবসাইট ডেভেলপার": "Website Developer",
+  "ওয়েবসাইট দেখুন": "Visit Website",
+  "পোর্টফোলিও": "Portfolio",
+  "টি অর্জন": "Achievements",
+  "বার প্রথম স্থান": "1st Places",
+  "বার রক্তদান": "Blood Donations",
+  "বার জিপিএ ৫.০০": "GPA 5.00",
+
+  // Shell
+  "মূল বিষয়বস্তুতে যান": "Skip to content",
+  "আমাদের সহযোগী": "Our partners",
+  "খুলুন →": "Open →",
+  "দেখুন": "View",
+  "আগের বছর": "Previous year",
+  "পরের বছর": "Next year",
+  "মাস": "months",
+  "দেওয়া হয়েছে": "paid",
+  "বকেয়া": "unpaid",
+
   // Alt text
   "শান্তিচক্র ব্লাড সোসাইটি লোগো, সুনামগঞ্জ": "Shantichakra Blood Society logo, Sunamganj",
   "শান্তিচক্র ব্লাড সোসাইটি লোগো - সুনামগঞ্জ স্বেচ্ছাসেবী রক্তদান সংগঠন":

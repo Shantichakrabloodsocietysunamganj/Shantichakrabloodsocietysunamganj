@@ -1,6 +1,6 @@
 # ডিপ্লয়মেন্ট রানবুক — শান্তিচক্র ব্লাড সোসাইটি
 
-এই নথিটি deployment ও database rollout-এর ছোট অপারেশনাল চেকলিস্ট। গোপন credential/ধাপে-ধাপে Vercel নির্দেশনার জন্য repository root-এর [`DEPLOYMENT.md`](../DEPLOYMENT.md) দেখুন।
+এই নথিটি deployment ও database rollout-এর ছোট অপারেশনাল চেকলিস্ট। গোপন credential/ধাপে-ধাপে Vercel নির্দেশনার জন্য repository root-এর [`DEPLOYMENT.md`](../DEPLOYMENT.md) দেখুন। CI/workflow সম্পর্কে [`ci/README.md`](ci/README.md)।
 
 ## বর্তমান production অবস্থা (২০২৬-১২-০৭)
 

@@ -43,7 +43,7 @@ export default function Tabs({
             {item.label}
             {typeof item.count === "number" && item.count > 0 && (
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                className={`rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${
                   active ? "bg-surface text-white" : "bg-surface-3 text-ink-2"
                 }`}
               >

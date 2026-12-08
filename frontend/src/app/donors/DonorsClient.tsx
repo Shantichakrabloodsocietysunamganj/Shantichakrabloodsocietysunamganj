@@ -20,6 +20,7 @@ import DonorCard from "@/components/DonorCard";
 import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 
 const PAGE_SIZE = 24;
 const PUBLIC_DONOR_FIELDS = "id, full_name, blood_group, district, upazila";
@@ -60,7 +61,7 @@ function DonorsContent() {
   const router = useRouter();
   const params = useSearchParams();
   const lang = useLang();
-  const locale = lang === "en" ? "en-US" : "bn-BD";
+  const locale = numLocaleOf(lang);
 
   const [group, setGroup] = useState(() => params.get("group") ?? "");
   const [district, setDistrict] = useState(() => params.get("district") ?? "");
@@ -283,11 +284,7 @@ function DonorsContent() {
                   }}
                   className={`focus-ring border border-line bg-surface shadow-xs flex min-h-[5.5rem] flex-col items-center justify-center rounded-2xl p-2 text-center transition-colors hover:border-brand-300 hover:bg-tint sm:min-h-24 sm:p-3 ${active ? "border-blood-300 bg-blood-50 ring-2 ring-blood-400 " : ""}`}
                   aria-pressed={active}
-                  aria-label={
-                    lang === "en"
-                      ? `Filter ${bloodGroup} donors`
-                      : `${bloodGroup} দাতা দিয়ে ফিল্টার করুন`
-                  }
+                  aria-label={`${bloodGroup} ${tx("দাতা দিয়ে ফিল্টার করুন")}`}
                 >
                   <span
                     className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold ${active ? "bg-blood-600 text-white" : "bg-blood-50 text-blood-700 "}`}
@@ -305,15 +302,15 @@ function DonorsContent() {
       )}
 
       <section
-        className="border border-line bg-surface shadow-xs mt-7 rounded-3xl p-4 shadow-sm sm:p-6"
-        aria-label={lang === "en" ? "Filter donors" : "রক্তদাতা ফিল্টার"}
+        className="border border-line bg-surface shadow-xs mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
+        aria-label={tx("রক্তদাতা ফিল্টার")}
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
           <SlidersHorizontal
             className="h-4 w-4 text-brand-600"
             aria-hidden="true"
           />
-          {lang === "en" ? "Refine your search" : "খোঁজ আরও নির্দিষ্ট করুন"}
+          {tx("খোঁজ আরও নির্দিষ্ট করুন")}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
@@ -395,7 +392,7 @@ function DonorsContent() {
                 maxLength={80}
                 className="input min-h-12 pl-10"
                 placeholder={
-                  lang === "en" ? "Name or area" : "নাম বা এলাকা লিখুন"
+                  tx("নাম বা এলাকা লিখুন")
                 }
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
@@ -411,9 +408,7 @@ function DonorsContent() {
             aria-atomic="true"
           >
             {loading
-              ? lang === "en"
-                ? "Searching donors…"
-                : "রক্তদাতা খোঁজা হচ্ছে…"
+              ? tx("রক্তদাতা খোঁজা হচ্ছে…")
               : `${resultCount.toLocaleString(locale)} ${tx(
                   resultCount === 1 ? "donor found" : "donors found",
                 )}`}
@@ -433,23 +428,19 @@ function DonorsContent() {
       {permissionResolved && !canContact && (
         <aside
           className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
-          aria-label={lang === "en" ? "Donor privacy" : "দাতার গোপনীয়তা"}
+          aria-label={tx("দাতার গোপনীয়তা")}
         >
           <LockKeyhole
             className="mt-0.5 h-5 w-5 shrink-0 text-brand-700"
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
-            {lang === "en"
-              ? "Donor phone numbers are protected. Only people with the required organization permission can access contact details."
-              : "দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।"}{" "}
+            {tx("দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।")}{" "}
             <Link
               href="/request-blood"
               className="font-bold text-brand-700 underline underline-offset-2"
             >
-              {lang === "en"
-                ? "Need blood? Post a request."
-                : "রক্তের প্রয়োজন? অনুরোধ করুন।"}
+              {tx("রক্তের প্রয়োজন? অনুরোধ করুন।")}
             </Link>
           </p>
         </aside>
@@ -457,25 +448,21 @@ function DonorsContent() {
 
       <section
         className="mt-7"
-        aria-label={lang === "en" ? "Donor search results" : "রক্তদাতার ফলাফল"}
+        aria-label={tx("রক্তদাতার ফলাফল")}
       >
         {error ? (
           <div
-            className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12"
+            className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12"
             role="alert"
           >
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-50 text-blood-700">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 text-blood-700">
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {lang === "en"
-                ? "Donors could not be loaded"
-                : "রক্তদাতা তালিকা আনা যায়নি"}
+              {tx("রক্তদাতা তালিকা আনা যায়নি")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
-              {lang === "en"
-                ? "Please check your connection and try again."
-                : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"}
+              {tx("ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")}
             </p>
             <button
               type="button"
@@ -483,18 +470,14 @@ function DonorsContent() {
               className="btn-primary mt-5 min-h-11"
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
-              {lang === "en" ? "Try again" : "আবার চেষ্টা করুন"}
+              {tx("আবার চেষ্টা করুন")}
             </button>
           </div>
         ) : loading ? (
           <div
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
             role="status"
-            aria-label={
-              lang === "en"
-                ? "Loading donor results"
-                : "রক্তদাতার ফলাফল লোড হচ্ছে"
-            }
+            aria-label={tx("রক্তদাতার ফলাফল লোড হচ্ছে")}
           >
             {Array.from({ length: 6 }).map((_, index) => (
               <div
@@ -504,8 +487,8 @@ function DonorsContent() {
             ))}
           </div>
         ) : donors.length === 0 ? (
-          <div className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-700">
+          <div className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-700">
               <Search className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
@@ -549,11 +532,11 @@ function DonorsContent() {
                     id={bloodGroupHeadingId(bloodGroup)}
                     className="text-lg font-bold text-ink"
                   >
-                    {lang === "en" ? "Group" : "গ্রুপ"} {bloodGroup}
+                    {tx("গ্রুপ")} {bloodGroup}
                   </h2>
                   <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
                     {list.length.toLocaleString(locale)}{" "}
-                    {lang === "en" ? "on this page" : "জন"}
+                    {tx("জন")}
                   </span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -576,9 +559,7 @@ function DonorsContent() {
       {!loading && !error && resultCount > PAGE_SIZE && (
         <nav
           className="mt-8 flex flex-wrap items-center justify-between gap-3"
-          aria-label={
-            lang === "en" ? "Donor result pages" : "রক্তদাতার ফলাফলের পৃষ্ঠা"
-          }
+          aria-label={tx("রক্তদাতার ফলাফলের পৃষ্ঠা")}
         >
           <button
             type="button"
@@ -587,12 +568,10 @@ function DonorsContent() {
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {lang === "en" ? "Previous" : "আগের পৃষ্ঠা"}
+            {tx("আগের পৃষ্ঠা")}
           </button>
           <p className="text-sm font-medium text-ink-2" aria-live="polite">
-            {lang === "en"
-              ? `Page ${page} of ${pageCount}`
-              : `পৃষ্ঠা ${page.toLocaleString(locale)} / ${pageCount.toLocaleString(locale)}`}
+            {`${tx("পৃষ্ঠা")} ${page.toLocaleString(locale)} / ${pageCount.toLocaleString(locale)}`}
           </p>
           <button
             type="button"
@@ -602,7 +581,7 @@ function DonorsContent() {
             disabled={page >= pageCount}
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >
-            {lang === "en" ? "Next" : "পরের পৃষ্ঠা"}
+            {tx("পরের পৃষ্ঠা")}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </nav>

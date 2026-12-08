@@ -10,12 +10,12 @@ export default async function NotFound() {
     <div className="container-page relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden py-20 text-center">
       <div className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-200/40 blur-3xl" />
       <div className="relative">
-        <p className="font-display text-[7rem] font-extrabold leading-none tracking-tighter">
+        <p className="font-display text-[7rem] font-bold leading-none tracking-tighter">
           <span className="bg-gradient-to-br from-brand-600 to-blood-600 bg-clip-text text-transparent">
             {tx("৪০৪")}
           </span>
         </p>
-        <div className="mx-auto -mt-2 flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-800 text-white shadow-card">
+        <div className="mx-auto -mt-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-800 text-white shadow-card">
           <Droplet className="h-7 w-7" strokeWidth={1.6} aria-hidden="true" />
         </div>
         <h1 className="mt-6 font-display text-2xl font-extrabold tracking-tight text-ink">

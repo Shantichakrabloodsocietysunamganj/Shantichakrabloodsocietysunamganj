@@ -34,6 +34,7 @@ import { fmtDateOnly, todayDateOnly } from "@/lib/date";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 
 import { trFor } from "@/lib/i18n";
+import { numLocaleOf } from "@/lib/format";
 const STEP_FIELDS = [
   [
     "patient_name",
@@ -54,7 +55,7 @@ export default function RequestBloodPage() {
   const lang = useLang();
   const en = lang === "en";
   const tx = (text: string) => trFor("app/request-blood", text, lang);
-  const locale = en ? "en-US" : "bn-BD";
+  const locale = numLocaleOf(lang);
   const [form, setForm] = useState<Record<string, any>>({
     patient_name: "",
     blood_group: "",
@@ -282,7 +283,7 @@ export default function RequestBloodPage() {
   if (done) {
     return (
       <div className="container-page py-10 sm:py-16">
-        <div className="border border-line bg-surface shadow-xs mx-auto max-w-2xl rounded-3xl p-6 text-center shadow-sm sm:p-10">
+        <div className="border border-line bg-surface shadow-xs mx-auto max-w-2xl rounded-2xl p-6 text-center shadow-sm sm:p-10">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success-700 /30">
             <Check className="h-8 w-8" aria-hidden="true" />
           </span>
@@ -341,7 +342,7 @@ export default function RequestBloodPage() {
           </p>
         </aside>
 
-        <div className="border border-line bg-surface shadow-xs mt-6 rounded-3xl p-4 shadow-sm sm:p-6">
+        <div className="border border-line bg-surface shadow-xs mt-6 rounded-2xl p-4 shadow-sm sm:p-6">
           <ol
             className="grid grid-cols-3 gap-2"
             aria-label={tx("Request steps")}
@@ -395,7 +396,7 @@ export default function RequestBloodPage() {
 
         <form
           onSubmit={submit}
-          className="border border-line bg-surface shadow-xs mt-4 rounded-3xl p-5 shadow-sm sm:p-8"
+          className="border border-line bg-surface shadow-xs mt-4 rounded-2xl p-5 shadow-sm sm:p-8"
         >
           {serverError && (
             <div

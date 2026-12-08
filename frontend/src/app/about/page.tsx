@@ -119,7 +119,7 @@ export default async function AboutPage() {
         <div className="grid gap-6 md:grid-cols-2">
           <Reveal>
             <div className="card h-full p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-600">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-600">
                 <Target className="h-6 w-6" strokeWidth={1.8} />
               </div>
               <h2 className="mt-4 text-xl font-bold text-ink">
@@ -132,7 +132,7 @@ export default async function AboutPage() {
           </Reveal>
           <Reveal delay={120}>
             <div className="card h-full p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                 <Star className="h-6 w-6" strokeWidth={1.8} />
               </div>
               <h2 className="mt-4 text-xl font-bold text-ink">
@@ -158,7 +158,7 @@ export default async function AboutPage() {
             {VALUES.map((v, i) => (
               <Reveal key={v.title} delay={i * 80}>
                 <div className="card h-full p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-600">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-600">
                     <Icon name={v.icon} className="h-6 w-6" strokeWidth={1.8} />
                   </div>
                   <h3 className="mt-3 font-semibold text-ink">{tx(v.title)}</h3>
@@ -208,9 +208,9 @@ export default async function AboutPage() {
         <div className="container-page">
           <Reveal>
             <SectionHeading
-              eyebrow={lang === "en" ? "Media Coverage" : "গণমাধ্যমে"}
+              eyebrow={tx("গণমাধ্যমে")}
               title={
-                lang === "en" ? "Shantichakra in the News" : "খবরে শান্তিচক্র"
+                tx("খবরে শান্তিচক্র")
               }
               subtitle={
                 lang === "en"
@@ -238,7 +238,7 @@ export default async function AboutPage() {
                     {tx(p.title)}
                   </p>
                   <span className="mt-auto text-xs font-semibold text-brand-600">
-                    {lang === "en" ? "Read article →" : "পড়ুন →"}
+                    {tx("পড়ুন →")}
                   </span>
                 </a>
               </Reveal>
@@ -257,7 +257,7 @@ export default async function AboutPage() {
             <div className="mx-auto max-w-2xl text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-brand-100 ring-1 ring-white/15">
                 <Code className="h-3.5 w-3.5" />{" "}
-                {lang === "en" ? "Website Developer" : "ওয়েবসাইট ডেভেলপার"}
+                {tx("ওয়েবসাইট ডেভেলপার")}
               </span>
               <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 {lang === "en"
@@ -281,7 +281,7 @@ export default async function AboutPage() {
           </Reveal>
 
           <Reveal delay={120}>
-            <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-surface/[0.05] shadow-glow backdrop-blur-md">
+            <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-surface/[0.05]">
               <div className="grid gap-10 p-8 md:p-10 lg:grid-cols-[260px_1fr]">
                 {/* Left: Profile */}
                 <div className="flex flex-col items-center gap-4 text-center">
@@ -305,7 +305,7 @@ export default async function AboutPage() {
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-display text-xl font-extrabold text-white">
+                    <h3 className="font-display text-xl font-bold text-white">
                       Rahat Ahmed
                     </h3>
                     <p className="text-sm text-brand-200">
@@ -324,7 +324,7 @@ export default async function AboutPage() {
                     ).map((r) => (
                       <span
                         key={r}
-                        className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-semibold text-white/85 ring-1 ring-white/10"
+                        className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-white/85 ring-1 ring-white/10"
                       >
                         {r}
                       </span>
@@ -378,35 +378,35 @@ export default async function AboutPage() {
                   {/* Stats */}
                   <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
-                      <p className="font-display text-xl font-extrabold text-white">
+                      <p className="font-display text-xl font-bold text-white">
                         9
                       </p>
-                      <p className="mt-0.5 text-[10px] text-brand-200/60">
-                        {lang === "en" ? "Achievements" : "টি অর্জন"}
+                      <p className="mt-0.5 text-xs text-brand-200/60">
+                        {tx("টি অর্জন")}
                       </p>
                     </div>
                     <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
-                      <p className="font-display text-xl font-extrabold text-white">
+                      <p className="font-display text-xl font-bold text-white">
                         5×
                       </p>
-                      <p className="mt-0.5 text-[10px] text-brand-200/60">
-                        {lang === "en" ? "1st Places" : "বার প্রথম স্থান"}
+                      <p className="mt-0.5 text-xs text-brand-200/60">
+                        {tx("বার প্রথম স্থান")}
                       </p>
                     </div>
                     <div className="rounded-xl bg-blood-500/10 p-3 text-center ring-1 ring-blood-400/20">
-                      <p className="font-display text-xl font-extrabold text-blood-300">
+                      <p className="font-display text-xl font-bold text-blood-300">
                         4×
                       </p>
-                      <p className="mt-0.5 text-[10px] text-blood-200/70">
-                        {lang === "en" ? "Blood Donations" : "বার রক্তদান"}
+                      <p className="mt-0.5 text-xs text-blood-200/70">
+                        {tx("বার রক্তদান")}
                       </p>
                     </div>
                     <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
-                      <p className="font-display text-xl font-extrabold text-white">
+                      <p className="font-display text-xl font-bold text-white">
                         2×
                       </p>
-                      <p className="mt-0.5 text-[10px] text-brand-200/60">
-                        {lang === "en" ? "GPA 5.00" : "বার জিপিএ ৫.০০"}
+                      <p className="mt-0.5 text-xs text-brand-200/60">
+                        {tx("বার জিপিএ ৫.০০")}
                       </p>
                     </div>
                   </div>
@@ -420,7 +420,7 @@ export default async function AboutPage() {
                       className="btn inline-flex items-center gap-1.5 bg-surface text-brand-700 hover:bg-tint"
                     >
                       <Globe className="h-4 w-4" />{" "}
-                      {lang === "en" ? "Visit Website" : "ওয়েবসাইট দেখুন"}
+                      {tx("ওয়েবসাইট দেখুন")}
                     </a>
                     <a
                       href="https://www.rahatahmed.site/en/order"
@@ -440,7 +440,7 @@ export default async function AboutPage() {
                       className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-surface"
                     >
                       <Images className="h-4 w-4" />{" "}
-                      {lang === "en" ? "Portfolio" : "পোর্টফোলিও"}
+                      {tx("পোর্টফোলিও")}
                     </a>
                   </div>
                 </div>
@@ -463,7 +463,7 @@ export default async function AboutPage() {
                     href="https://www.rahatahmed.site/en/contact"
                     target="_blank"
                     rel="noreferrer"
-                    className="btn shrink-0 bg-surface text-brand-700 hover:bg-tint !py-2 text-sm"
+                    className="btn shrink-0 bg-surface text-brand-700 hover:bg-tint py-2 text-sm"
                   >
                     {lang === "en"
                       ? "Contact Rahat Ahmed →"
@@ -477,7 +477,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="container-page pb-20">
-        <div className="rounded-3xl bg-brand-600 px-8 py-12 text-center text-white">
+        <div className="rounded-2xl bg-brand-600 px-8 py-12 text-center text-white">
           <h2 className="text-2xl font-bold">{t("about.ctaTitle", lang)}</h2>
           <p className="mx-auto mt-3 max-w-xl text-brand-50">
             {t("about.ctaSub", lang)}

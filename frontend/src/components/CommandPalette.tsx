@@ -112,14 +112,14 @@ export default function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]"
+      className="fixed inset-0 z-panel flex items-start justify-center px-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
       aria-label={tx("কমান্ড প্যালেট")}
     >
       <button
         type="button"
-        className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-slate-950/50"
         aria-label={tx("প্যালেট বন্ধ করুন")}
         onClick={close}
       />
@@ -134,7 +134,7 @@ export default function CommandPalette() {
             placeholder={tx("সেবা বা পেজ খুঁজুন")}
             className="h-14 w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
           />
-          <kbd className="hidden rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-ink-3 sm:inline">
+          <kbd className="hidden rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold text-ink-3 sm:inline">
             Esc
           </kbd>
         </div>
@@ -182,7 +182,7 @@ export default function CommandPalette() {
             </ul>
           )}
         </div>
-        <p className="border-t border-line px-4 py-2 text-[11px] text-ink-3">
+        <p className="border-t border-line px-4 py-2 text-xs text-ink-3">
           {tx("নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc")}
         </p>
       </div>

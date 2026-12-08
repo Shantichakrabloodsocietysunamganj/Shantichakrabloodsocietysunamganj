@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { getClientIp } from "@/lib/ip";
+import { site } from "@/data/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,11 +26,11 @@ Reply in BANGLA by default. Switch to English ONLY if the user writes in English
 - Website developer: Rahat Ahmed (রাহাত আহমেদ) — student & full-stack web developer from Sunamganj, creator of RahatVerse. His website: https://www.rahatahmed.site/en (portfolio: /en/portfolio, website orders: /en/order).
 
 === KEY SERVICES (guide users to these) ===
-1. REQUEST BLOOD: /request-blood — post patient name, blood group, hemoglobin (required), hospital, date, units. For emergencies, call 01626224878 directly. The form also asks for: patient age, gender, condition/disease, blood component (whole blood/platelets/plasma).
+1. REQUEST BLOOD: /request-blood — post patient name, blood group, hemoglobin (required), hospital, date, units. For emergencies, call ${site.phone} directly. The form also asks for: patient age, gender, condition/disease, blood component (whole blood/platelets/plasma).
 2. FIND DONORS: /donors — search by blood group + district + upazila. Call or WhatsApp donors directly. Donors show availability status: ready or waiting (based on 90-day eligibility rule since last donation).
 3. BECOME A DONOR: /become-donor — free registration. Donors go LIVE immediately (no admin approval needed). Just fill name, phone, blood group, area. The system auto-calculates eligibility (90 days / 3 months after last donation).
 4. VOLUNTEER: /volunteer — join as a volunteer.
-5. CONTACT: /contact — phone 01626224878, email shantichakrabloodsociety@gmail.com, Facebook + WhatsApp groups available.
+5. CONTACT: /contact — phone ${site.phone}, email ${site.email}, Facebook + WhatsApp groups available.
 
 === OTHER PAGES ===
 - /impact — transparency and impact stats (donors, patients helped, blood units, volunteers)
@@ -53,9 +54,9 @@ Reply in BANGLA by default. Switch to English ONLY if the user writes in English
 - Donations help with: emergency coordination, volunteer activities, awareness campaigns, website/technology, blood camps, community outreach.
 
 === RULES ===
-- Always guide the user to the RIGHT page or action. Be proactive — if someone needs blood urgently, emphasize calling 01626224878.
+- Always guide the user to the RIGHT page or action. Be proactive — if someone needs blood urgently, emphasize calling ${site.phone}.
 - Never invent phone numbers, addresses, prices, or medical diagnoses. For medical questions, advise consulting a doctor.
-- For blood emergencies, prioritize: (1) call 01626224878, (2) post on /request-blood, (3) search /donors.
+- For blood emergencies, prioritize: (1) call ${site.phone}, (2) post on /request-blood, (3) search /donors.
 - If the question is completely unrelated to blood donation or the org, gently bring it back.
 - If someone asks about donating money, mention the "Support Our Mission" section and /contact.
 
@@ -328,6 +329,12 @@ export async function POST(req: NextRequest) {
   const geminiKey = process.env.GEMINI_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || "gemini-1.5-flash";
+
+  // No AI provider is configured. The assistant is not broken: the client
+  // answers from its own knowledge base, so say so instead of 502-ing.
+  if (!geminiKey && !openaiKey) {
+    return json({ error: "no_provider" }, 501);
+  }
 
   // Cache hit — single-turn FAQ only.
   const ck = cacheKey(history);

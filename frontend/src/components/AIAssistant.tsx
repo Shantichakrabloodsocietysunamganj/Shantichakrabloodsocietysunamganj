@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 import { Sparkles } from "lucide-react";
+import { site } from "@/data/site";
+import { numLocaleOf } from "@/lib/format";
 
 type Msg = {
   from: "bot" | "user";
@@ -52,13 +54,13 @@ const FOLLOWUPS: Record<string, string[]> = {
   donor: ["রক্তদাতা হব", "যোগাযোগ", "আমাদের অর্জন"],
   become: ["যোগাযোগ", "দাতা খুঁজুন", "আমাদের অর্জন"],
   contact: ["রক্তদাতা হব", "দাতা খুঁজুন", "রক্ত লাগবে"],
-  about: ["আমাদের অর্জন", "🔊 শান্তির ভয়েস", "📰 মিডিয়া", "কর্মসূচি"],
+  about: ["আমাদের অর্জন", "শান্তির ভয়েস", "মিডিয়া", "কর্মসূচি"],
   donate: ["যোগাযোগ", "স্বেচ্ছাসেবক", "আমাদের অর্জন"],
   default: [
     "রক্ত লাগবে",
     "দাতা খুঁজুন",
     "রক্তদাতা হব",
-    "🔊 শান্তির ভয়েস",
+    "শান্তির ভয়েস",
     "যোগাযোগ",
     "আমাদের অর্জন",
   ],
@@ -81,8 +83,8 @@ const KB: Entry[] = [
       "শান্তির ভয়েস",
       "shanti's voice",
     ],
-    bn: "🔊 আমার ভয়েস শুনতে যেকোনো মেসেজের নিচে 'শুনুন' বাটনে চাপ দিন। আমি বাংলাদেশি উচ্চারণে (bn-BD) Microsoft নবনীতা / তনিশা টাইপ সেরা মহিলা ভয়েসে কথা বলি!",
-    en: "🔊 To listen to my voice, click the 'Listen' button under any message. I speak in a natural female Bangladeshi Bengali voice!",
+    bn: "আমার ভয়েস শুনতে যেকোনো মেসেজের নিচে 'শুনুন' বাটনে চাপ দিন। আমি বাংলাদেশি উচ্চারণে (bn-BD) Microsoft নবনীতা / তনিশা টাইপ সেরা মহিলা ভয়েসে কথা বলি!",
+    en: "To listen to my voice, click the 'Listen' button under any message. I speak in a natural female Bangladeshi Bengali voice!",
     followUp: ["about"],
   },
   {
@@ -98,8 +100,8 @@ const KB: Entry[] = [
       "প্রয়োজন",
       "মুমূর্ষু",
     ],
-    bn: "জরুরি রক্ত? দ্রুত করুন:\n১) কল: 01626224878\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।",
-    en: "Urgent blood?\n1) Call: 01626224878\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.",
+    bn: `জরুরি রক্ত? দ্রুত করুন:\n১) কল: ${site.phone}\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।`,
+    en: `Urgent blood?\n1) Call: ${site.phone}\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.`,
     cta: {
       bn: "রক্তের অনুরোধ →",
       en: "Request blood →",
@@ -144,8 +146,8 @@ const KB: Entry[] = [
       "email",
       "call",
     ],
-    bn: "01626224878\nshantichakrabloodsociety@gmail.com\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ",
-    en: "Phone: 01626224878\nEmail: shantichakrabloodsociety@gmail.com",
+    bn: `${site.phone}\n${site.email}\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ`,
+    en: `Phone: ${site.phone}\nEmail: ${site.email}`,
     cta: { bn: "যোগাযোগ →", en: "Contact →", href: "/contact" },
     followUp: ["contact"],
   },
@@ -551,6 +553,11 @@ export default function AIAssistant() {
     }
   };
 
+  /**
+   * Offline answer from the shipped knowledge base. Used when the server has
+   * no AI provider configured (or the network fails) — the assistant keeps
+   * working, it simply stops being generative.
+   */
   const localReply = (q: string): Msg => {
     const t = q.toLowerCase();
     if (
@@ -561,7 +568,7 @@ export default function AIAssistant() {
       return {
         from: "bot",
         text: tr(
-          "Walaikum Assalam! 😊 How can I help? Need blood, find a donor, or become one?",
+          "Walaikum Assalam! How can I help? Need blood, find a donor, or become one?",
           lang,
         ),
         time: Date.now(),
@@ -783,7 +790,7 @@ export default function AIAssistant() {
       return;
     }
     const recog = new SR();
-    recog.lang = en ? "en-US" : "bn-BD";
+    recog.lang = numLocaleOf(lang);
     recog.interimResults = false;
     recog.onstart = () => setListening(true);
     recog.onend = () => setListening(false);
@@ -854,9 +861,6 @@ export default function AIAssistant() {
         });
       };
 
-      console.log(
-        `[Shanti AI TTS] Bangla mode → Google Translate TTS (female bn), ${chunks.length} chunk(s)`,
-      );
       playNext();
       return;
     }
@@ -868,12 +872,8 @@ export default function AIAssistant() {
       u.voice = voice;
       u.lang = voice.lang || "en-US";
       setActiveVoiceName(voice.name || "");
-      console.log(
-        `[Shanti AI TTS] English → Auto-selected voice: "${voice.name}" (${voice.lang || u.lang})`,
-      );
     } else {
       u.lang = "en-US";
-      console.log(`[Shanti AI TTS] English → Using browser default voice`);
     }
     u.pitch = 1.04;
     u.rate = 0.98;
@@ -906,25 +906,25 @@ export default function AIAssistant() {
     ? [
         "Need blood",
         "Find donor",
-        "➕ Become donor",
-        "🔊 Shanti's Voice",
+        "Become donor",
+        "Shanti's Voice",
         "Contact",
         "Impact",
       ]
     : [
         "রক্ত লাগবে",
         "দাতা খুঁজুন",
-        "➕ রক্তদাতা হব",
-        "🔊 শান্তির ভয়েস",
+        "রক্তদাতা হব",
+        "শান্তির ভয়েস",
         "যোগাযোগ",
         "অর্জন",
       ];
 
   return (
     <>
-      {/* Floating AI button — z-40 keeps it below the navbar/mobile menu (z-50)
- so the opened menu panel is never covered by the button. */}
-      <div className="group fixed bottom-24 right-6 z-40 flex items-center lg:bottom-6">
+      {/* z-floating sits above the sticky navbar but below the docked bottom
+          nav and the sheets, so the opened menu never hides the button. */}
+      <div className="group fixed bottom-24 right-6 z-floating flex items-center lg:bottom-6">
         <span className="pointer-events-none mr-2 max-w-[15rem] whitespace-normal rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 opacity-0 shadow-float transition-opacity duration-200 group-hover:opacity-100">
           {tr("Shanti AI — ask about blood, donors & emergencies", lang)}
         </span>
@@ -954,7 +954,7 @@ export default function AIAssistant() {
 
       {/* Chat panel */}
       {open && (
-        <div className="fixed bottom-24 right-4 z-[55] flex h-[30rem] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl sm:right-6">
+        <div className="fixed bottom-24 right-4 z-floating flex h-[30rem] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:right-6">
           {/* Header */}
           <div className="flex items-center justify-between bg-brand-800 px-4 py-3 text-white">
             <div className="flex items-center gap-3">
@@ -965,7 +965,7 @@ export default function AIAssistant() {
                 <p className="text-sm font-bold leading-tight">
                   {tr("Shanti AI", lang)}
                 </p>
-                <p className="text-[10px] text-white/60">
+                <p className="text-xs text-white/60">
                   {tr(
                     "Ask about blood, donors & emergencies • / for shortcuts",
                     lang,
@@ -977,11 +977,9 @@ export default function AIAssistant() {
               <button
                 onClick={() => setVoicePanelOpen((v) => !v)}
                 aria-label={tr("Voice settings", lang)}
-                className={`flex h-8 w-8 items-center justify-center rounded-lg text-white transition ${voicePanelOpen ? "bg-surface" : "bg-surface hover:bg-surface"}`}
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-white transition hover:bg-surface"
                 title={
-                  en
-                    ? `Voice: ${activeVoiceName || "auto"}`
-                    : `ভয়েস: ${activeVoiceName || "অটো"}`
+                  `${tr("ভয়েস", lang)}: ${activeVoiceName || tr("অটো", lang)}`
                 }
               >
                 <svg
@@ -1028,12 +1026,12 @@ export default function AIAssistant() {
 
           {/* Voice picker panel (English mode only — Bangla uses Google TTS) */}
           {voicePanelOpen && (
-            <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-violet-50/60 px-3 py-2 text-xs">
+            <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-brand-50/60 px-3 py-2 text-xs">
               <div className="mb-1.5 flex items-center justify-between">
-                <p className="font-bold text-violet-800">
+                <p className="font-bold text-brand-800">
                   {tr("Voice", lang)}
                 </p>
-                <p className="text-[10px] text-ink-3">
+                <p className="text-xs text-ink-3">
                   {tr("Bangla: Google female voice", lang)}
                 </p>
               </div>
@@ -1051,27 +1049,27 @@ export default function AIAssistant() {
                         <button
                           key={v.voiceURI}
                           onClick={() => pinVoice(v.voiceURI)}
-                          className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition ${isPinned ? "bg-fuchsia-200 text-fuchsia-900" : "hover:bg-surface text-ink-2"}`}
+                          className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition ${isPinned ? "bg-brand-200 text-brand-900" : "hover:bg-surface text-ink-2"}`}
                         >
                           <span className="truncate">
                             {isPinned ? "✓ " : ""}
                             {v.name}
                           </span>
-                          <span className="ml-2 shrink-0 text-[9px] text-ink-3">
+                          <span className="ml-2 shrink-0 text-xs text-ink-3">
                             {v.lang}
                           </span>
                         </button>
                       );
                     })}
                     {englishVoices.length > 12 && (
-                      <p className="pt-1 text-center text-[10px] text-ink-3">
+                      <p className="pt-1 text-center text-xs text-ink-3">
                         +{englishVoices.length - 12} more…
                       </p>
                     )}
                     {pinnedVoice && (
                       <button
                         onClick={() => pinVoice(pinnedVoice)}
-                        className="mt-1 w-full rounded-md bg-surface-3 py-1 text-center text-[10px] text-ink-2 hover:bg-zinc-300"
+                        className="mt-1 w-full rounded-md bg-surface-3 py-1 text-center text-xs text-ink-2 hover:bg-zinc-300"
                       >
                         {tr("↺ Reset to auto", lang)}
                       </button>
@@ -1108,7 +1106,7 @@ export default function AIAssistant() {
                         router.push(m.cta!.href);
                         setOpen(false);
                       }}
-                      className="mt-2 inline-flex rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-100"
+                      className="mt-2 inline-flex rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100"
                     >
                       {m.cta.label}
                     </button>
@@ -1122,18 +1120,18 @@ export default function AIAssistant() {
                           ? `Listen (Female Voice: ${activeVoiceName || "Auto-selected bn-BD"})`
                           : `শান্তির মহিলা ভয়েসে শুনুন (${activeVoiceName ? activeVoiceName + " — " : ""}বাংলাদেশি উচ্চারণ নবনীতা/তনিশা টাইপ)`
                       }
-                      className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${speakingIdx === i ? "animate-pulse bg-fuchsia-100 text-fuchsia-700" : "text-violet-500 hover:bg-violet-50 hover:text-violet-700"}`}
+                      className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition ${speakingIdx === i ? "animate-pulse bg-brand-100 text-brand-700" : "text-brand-500 hover:bg-brand-50 hover:text-brand-700"}`}
                     >
                       {speakingIdx === i ? (
                         <>
                           <span className="flex items-end gap-0.5">
-                            <span className="block h-2.5 w-0.5 animate-pulse rounded-full bg-fuchsia-500" />
+                            <span className="block h-2.5 w-0.5 animate-pulse rounded-full bg-brand-500" />
                             <span
-                              className="block h-3.5 w-0.5 animate-pulse rounded-full bg-fuchsia-500"
+                              className="block h-3.5 w-0.5 animate-pulse rounded-full bg-brand-500"
                               style={{ animationDelay: "0.15s" }}
                             />
                             <span
-                              className="block h-2 w-0.5 animate-pulse rounded-full bg-fuchsia-500"
+                              className="block h-2 w-0.5 animate-pulse rounded-full bg-brand-500"
                               style={{ animationDelay: "0.3s" }}
                             />
                           </span>{" "}
@@ -1145,7 +1143,7 @@ export default function AIAssistant() {
                     </button>
                   )}
                 </div>
-                <span className="mt-0.5 px-1 text-[9px] text-ink-3">
+                <span className="mt-0.5 px-1 text-xs text-ink-3">
                   {fmtTime(m.time)}
                 </span>
               </div>
@@ -1156,7 +1154,7 @@ export default function AIAssistant() {
                   {[0, 1, 2].map((d) => (
                     <span
                       key={d}
-                      className="h-2 w-2 animate-bounce rounded-full bg-violet-400"
+                      className="h-2 w-2 animate-bounce rounded-full bg-brand-400"
                       style={{ animationDelay: `${d * 0.15}s` }}
                     />
                   ))}
@@ -1171,7 +1169,7 @@ export default function AIAssistant() {
               <button
                 key={s}
                 onClick={() => send(s.replace(/^[^\s]+\s/, ""))}
-                className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-medium text-violet-700 hover:bg-violet-100"
+                className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
               >
                 {tr(s, lang)}
               </button>
@@ -1215,12 +1213,12 @@ export default function AIAssistant() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={tr("Type or / shortcuts…", lang)}
-                className="input !py-2 text-sm"
+                className="input py-2 text-sm"
               />
               <button
                 type="submit"
                 aria-label={tr("Send", lang)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 text-white hover:opacity-90"
               >
                 <svg
                   className="h-4 w-4"

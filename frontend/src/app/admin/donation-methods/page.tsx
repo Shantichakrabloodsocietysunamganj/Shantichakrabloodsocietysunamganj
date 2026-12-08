@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminDonationMethodsPage() {
   const { t: tx } = useTr();
@@ -100,13 +101,7 @@ export default function AdminDonationMethodsPage() {
   if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -198,7 +193,7 @@ export default function AdminDonationMethodsPage() {
               <p className="font-medium text-ink">
                 {m.method_name}{" "}
                 <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${m.is_active ? "bg-success-100 text-success-700" : "bg-surface-3 text-ink-3"}`}
+                  className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${m.is_active ? "bg-success-100 text-success-700" : "bg-surface-3 text-ink-3"}`}
                 >
                   {m.is_active ? tx("সক্রিয়") : tx("বন্ধ")}
                 </span>

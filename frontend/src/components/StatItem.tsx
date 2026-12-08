@@ -10,7 +10,7 @@ export default function StatItem({
 }) {
   return (
     <div className="text-center">
-      <p className="text-3xl font-extrabold text-brand-600 sm:text-4xl">
+      <p className="text-3xl font-bold text-brand-600 sm:text-4xl">
         {value.toLocaleString("bn-BD")}
         {suffix && <span className="text-2xl">{suffix}</span>}
       </p>

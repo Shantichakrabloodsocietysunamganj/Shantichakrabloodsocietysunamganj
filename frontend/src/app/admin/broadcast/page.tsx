@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isAdminRole } from "@/lib/roles";
 import { useToast } from "@/components/Toast";
 import { useTr } from "@/lib/useLang";
+import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminBroadcastPage() {
   const { t: tx } = useTr();
@@ -81,13 +82,7 @@ export default function AdminBroadcastPage() {
   if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (

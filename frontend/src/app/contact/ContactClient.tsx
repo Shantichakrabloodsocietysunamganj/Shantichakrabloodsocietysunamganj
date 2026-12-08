@@ -57,7 +57,7 @@ export default function ContactPage() {
       <div className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("Get in touch")}</span>
         <h1 className="page-title mt-3">
-          {en ? "Contact Us" : t("nav.contact", lang)}
+          {t("nav.contact", lang)}
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("Questions, suggestions or partnership? Reach out.")}
@@ -86,7 +86,7 @@ export default function ContactPage() {
         <div className="lg:col-span-3">
           {done ? (
             <div className="card p-10 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-3xl">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-3xl">
                 ✓
               </div>
               <h2 className="text-xl font-bold text-ink">{tx("Thank you!")}</h2>
@@ -98,7 +98,7 @@ export default function ContactPage() {
             <form onSubmit={submit} className="card p-6 sm:p-8">
               {serverError && (
                 <div className="mb-5 rounded-xl bg-tint p-3 text-sm font-medium text-brand-700">
-                  ⚠️ {serverError}
+                  {serverError}
                 </div>
               )}
               <div className="grid gap-5 sm:grid-cols-2">

@@ -114,7 +114,7 @@ export default async function DonatePage() {
         {supports.map((s, i) => (
           <Reveal key={s.title} delay={i * 60}>
             <div className="card h-full p-5 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-600">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-600">
                 <s.icon className="h-6 w-6" strokeWidth={1.8} />
               </span>
               <p className="mt-2.5 font-semibold text-ink">{tx(s.title)}</p>
@@ -156,7 +156,7 @@ export default async function DonatePage() {
                         {m.method_name}
                       </p>
                       {m.account_type && (
-                        <span className="mt-0.5 inline-block rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-ink-2">
+                        <span className="mt-0.5 inline-block rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2">
                           {m.account_type}
                         </span>
                       )}
@@ -192,7 +192,7 @@ export default async function DonatePage() {
           </div>
         ) : (
           <div className="card mx-auto mt-8 max-w-xl p-10 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-500/10 text-blood-600">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood-600">
               <Wallet className="h-6 w-6" strokeWidth={1.8} />
             </span>
             <p className="mt-3 font-semibold text-ink">
@@ -239,13 +239,13 @@ export default async function DonatePage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/become-donor"
-              className="btn-primary btn-sm !bg-surface !text-blood-600 text-sm"
+              className="btn-primary btn-sm bg-surface text-blood-600 text-sm"
             >
               {tx("রক্তদাতা হোন")}
             </Link>
             <Link
               href="/eligibility"
-              className="btn-outline btn-sm !border-white/40 !text-white text-sm hover:!bg-surface"
+              className="btn-outline btn-sm border-white/40 text-white text-sm hover:!bg-surface"
             >
               {tx("যোগ্যতা যাচাই করুন")}
             </Link>

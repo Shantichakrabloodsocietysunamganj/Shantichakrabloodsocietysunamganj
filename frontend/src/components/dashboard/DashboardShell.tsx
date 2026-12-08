@@ -84,10 +84,10 @@ export default function DashboardShell({
                 <img
                   src={profile.avatar_url}
                   alt={profile.full_name ?? ""}
-                  className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white"
+                  className="h-12 w-12 rounded-xl object-cover ring-2 ring-white"
                 />
               ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
                   {(profile.full_name ?? "?").trim().charAt(0).toUpperCase()}
                 </span>
               )}
@@ -98,11 +98,11 @@ export default function DashboardShell({
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-surface-2 p-2.5 text-center">
-                <p className="text-[11px] text-ink-3">{t("সদস্য নং")}</p>
+                <p className="text-xs text-ink-3">{t("সদস্য নং")}</p>
                 <p className="text-sm font-bold text-ink">{profile.member_no ?? "—"}</p>
               </div>
               <div className="rounded-xl bg-surface-2 p-2.5 text-center">
-                <p className="text-[11px] text-ink-3">{t("রক্তের গ্রুপ")}</p>
+                <p className="text-xs text-ink-3">{t("রক্তের গ্রুপ")}</p>
                 <p className="text-sm font-bold text-blood-600">{profile.blood_group ?? "—"}</p>
               </div>
             </div>

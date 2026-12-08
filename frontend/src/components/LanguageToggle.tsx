@@ -26,7 +26,7 @@ export default function LanguageToggle({ lang }: { lang: Lang }) {
           onClick={() => set(l)}
           aria-pressed={lang === l}
           aria-label={l === "bn" ? "বাংলা" : "English"}
-          className={`min-h-8 min-w-9 rounded-md px-2 text-[11px] font-bold uppercase tracking-wide transition-colors ${
+          className={`min-h-8 min-w-9 rounded-md px-2 text-xs font-bold uppercase tracking-wide transition-colors ${
             lang === l ? "bg-surface text-brand-700 shadow-xs" : "text-ink-3 hover:text-ink"
           }`}
         >

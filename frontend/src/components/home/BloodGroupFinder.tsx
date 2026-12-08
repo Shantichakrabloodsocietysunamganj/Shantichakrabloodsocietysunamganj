@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, BLOOD_GROUP_COLORS } from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
+import { numLocaleOf } from "@/lib/format";
 
 // রক্তের গ্রুপ গ্রিড — অনুমোদিত public counts দেখায় এবং filtered donor search-এ যায়।
 export default function BloodGroupFinder({
@@ -43,7 +44,7 @@ export default function BloodGroupFinder({
     };
   }, []);
 
-  const numberFormat = en ? "en-US" : "bn-BD";
+  const numberFormat = numLocaleOf(lang);
 
   return (
     <div
@@ -63,13 +64,13 @@ export default function BloodGroupFinder({
           >
             {group}
           </span>
-          <span className="text-[11px] font-semibold leading-none text-ink-2">
+          <span className="text-xs font-semibold leading-none text-ink-2">
             {counts[group] !== undefined ? (
               <>
                 {counts[group].toLocaleString(numberFormat)}
                 <span className="font-normal text-ink-3">
                   {" "}
-                  {en ? "" : "জন"}
+                  {tr("জন", lang)}
                 </span>
               </>
             ) : (
