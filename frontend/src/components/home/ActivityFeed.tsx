@@ -6,13 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 import type { Lang } from "@/lib/i18n";
 import Reveal from "@/components/Reveal";
 import { maskName } from "@/lib/sanitize";
+import { tr } from "@/lib/i18n";
 
 type Item = { icon: LucideIcon; text: string; at: number; group: string };
 
-function rel(ts: number, en: boolean) {
+function rel(ts: number, en: boolean, lang: Lang) {
   const d = Date.now() - ts;
   const m = Math.floor(d / 60000);
-  if (m < 1) return en ? "just now" : "এইমাত্র";
+  if (m < 1) return tr("just now", lang);
   if (m < 60) return en ? `${m}m ago` : `${m} মিনিট আগে`;
   const h = Math.floor(m / 60);
   if (h < 24) return en ? `${h}h ago` : `${h} ঘণ্টা আগে`;
@@ -43,7 +44,12 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
       ]);
       const list: Item[] = [];
       (reqs.data ?? []).forEach(
-        (r: { patient_name: string; blood_group: string; upazila: string; created_at: string }) =>
+        (r: {
+          patient_name: string;
+          blood_group: string;
+          upazila: string;
+          created_at: string;
+        }) =>
           list.push({
             icon: Siren,
             group: "request",
@@ -54,7 +60,11 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
           }),
       );
       (vols.data ?? []).forEach(
-        (v: { full_name: string; upazila: string | null; created_at: string }) =>
+        (v: {
+          full_name: string;
+          upazila: string | null;
+          created_at: string;
+        }) =>
           list.push({
             icon: Users,
             group: "volunteer",
@@ -93,10 +103,10 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success-500" />
             </span>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
-              {en ? "Live Activity" : "লাইভ কার্যকলাপ"}
+              {tr("Live Activity", lang)}
             </h2>
             <span className="text-xs text-ink-3">
-              {en ? "updates automatically" : "স্বয়ংক্রিয় আপডেট"}
+              {tr("updates automatically", lang)}
             </span>
           </div>
         </Reveal>
@@ -118,8 +128,12 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
                   >
                     <it.icon className="h-4 w-4" strokeWidth={1.8} />
                   </span>
-                  <p className="min-w-0 flex-1 truncate text-sm text-ink">{it.text}</p>
-                  <span className="shrink-0 text-[11px] text-ink-3">{rel(it.at, en)}</span>
+                  <p className="min-w-0 flex-1 truncate text-sm text-ink">
+                    {it.text}
+                  </p>
+                  <span className="shrink-0 text-[11px] text-ink-3">
+                    {rel(it.at, en, lang)}
+                  </span>
                 </div>
               ))}
         </div>

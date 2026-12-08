@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { SERVICES, serviceBadge, serviceDesc, serviceTitle } from "@/data/services";
+import {
+  SERVICES,
+  serviceBadge,
+  serviceDesc,
+  serviceTitle,
+} from "@/data/services";
 import type { Lang } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -61,7 +66,7 @@ export default function ServicesPreview({ lang }: { lang: Lang }) {
                 {serviceDesc(s, lang)}
               </p>
               <span className="mt-2 inline-flex items-center gap-1 text-ui-xs font-semibold text-brand-600">
-                {tx("খুলুন")}
+                {tx("খুলুন →")}
                 <ArrowRight
                   className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
                   aria-hidden="true"

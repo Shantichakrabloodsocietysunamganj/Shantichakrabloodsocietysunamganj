@@ -1,5 +1,8 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+import { useLang } from "@/lib/useLang";
+
 // =============================================================
 // মাসিক আয়-ব্যয় বার-চার্ট — কোনো চার্ট লাইব্রেরি ছাড়া, বিশুদ্ধ SVG
 // সবুজ = আয়, লাল = ব্যয়; মাউস হোভারে হিসাব দেখা যায়
@@ -12,6 +15,7 @@ export type MonthlyPoint = {
 };
 
 export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
+  const lang = useLang();
   const max = Math.max(1, ...data.map((d) => Math.max(d.income, d.expense)));
   const W = 720;
   const H = 220;
@@ -58,7 +62,12 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
                 className="stroke-zinc-200 dark:stroke-white/10"
                 strokeWidth={1}
               />
-              <text x={padL - 6} y={y + 4} textAnchor="end" className="fill-ink/40 text-[9px]">
+              <text
+                x={padL - 6}
+                y={y + 4}
+                textAnchor="end"
+                className="fill-ink/40 text-[9px]"
+              >
                 {f === 0 ? "০" : `${Math.round((max * f) / 1000)}k`}
               </text>
             </g>
@@ -88,7 +97,12 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
                 rx={3}
                 className="fill-blood-500/85"
               />
-              <text x={x} y={H - 10} textAnchor="middle" className="fill-ink/50 text-[10px]">
+              <text
+                x={x}
+                y={H - 10}
+                textAnchor="middle"
+                className="fill-ink/50 text-[10px]"
+              >
                 {bnMonths[i]}
               </text>
             </g>
@@ -98,10 +112,12 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
 
       <div className="mt-2 flex items-center justify-center gap-5 text-xs text-ink-2">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-success-500/85" /> আয়
+          <span className="h-2.5 w-2.5 rounded-full bg-success-500/85" />{" "}
+          {tr("আয়", lang)}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-blood-500/85" /> ব্যয়
+          <span className="h-2.5 w-2.5 rounded-full bg-blood-500/85" />{" "}
+          {tr("ব্যয়", lang)}
         </span>
       </div>
     </div>

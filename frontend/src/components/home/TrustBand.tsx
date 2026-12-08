@@ -1,5 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 import { BadgeCheck, CalendarDays, Clock, Gift, Handshake } from "lucide-react";
+import { tr } from "@/lib/i18n";
 
 // বিশ্বাসযোগ্যতা ও সততা ব্যাজ — homepage trust strip (এক লাইন, app-style)
 export default function TrustBand({
@@ -11,11 +12,11 @@ export default function TrustBand({
 }) {
   const en = lang === "en";
   const items = [
-    { icon: BadgeCheck, label: en ? "Voluntary society" : "স্বেচ্ছাসেবী সংগঠন" },
-    { icon: Clock, label: en ? "24/7 support" : "২৪/৭ সেবা" },
-    { icon: Handshake, label: en ? "Volunteer-run" : "স্বেচ্ছাসেবক পরিচালিত" },
-    { icon: Gift, label: en ? "100% free" : "১০০% ফ্রি" },
-    { icon: CalendarDays, label: en ? "Since 2024" : "২০২৪ থেকে" },
+    { icon: BadgeCheck, label: tr("Voluntary society", lang) },
+    { icon: Clock, label: tr("24/7 support", lang) },
+    { icon: Handshake, label: tr("Volunteer-run", lang) },
+    { icon: Gift, label: tr("100% free", lang) },
+    { icon: CalendarDays, label: tr("Since 2024", lang) },
   ];
 
   return (
@@ -26,7 +27,11 @@ export default function TrustBand({
             key={it.label}
             className="inline-flex items-center gap-2 text-ui-xs font-semibold text-ink-2"
           >
-            <it.icon className="h-4 w-4 text-brand-600" strokeWidth={1.9} aria-hidden="true" />
+            <it.icon
+              className="h-4 w-4 text-brand-600"
+              strokeWidth={1.9}
+              aria-hidden="true"
+            />
             {it.label}
           </span>
         ))}

@@ -11,6 +11,7 @@ import {
 } from "@/lib/requestOwnership";
 import { useToast } from "@/components/Toast";
 import { useLang } from "@/lib/useLang";
+import { tr } from "@/lib/i18n";
 
 /** Only appears in the browser that originally posted the request. */
 export default function RequesterFollowUp() {
@@ -40,7 +41,10 @@ export default function RequesterFollowUp() {
     if (error) return;
 
     const statuses = new Map(
-      (data ?? []).map((row: { id: string; status: string }) => [row.id, row.status]),
+      (data ?? []).map((row: { id: string; status: string }) => [
+        row.id,
+        row.status,
+      ]),
     );
     for (const item of due) {
       const status = statuses.get(item.id);
@@ -83,9 +87,7 @@ export default function RequesterFollowUp() {
     if (error) {
       toast(
         "error",
-        en
-          ? "Could not update the request. Please try again."
-          : "অনুরোধ আপডেট করা যায়নি। আবার চেষ্টা করুন।",
+        tr("Could not update the request. Please try again.", lang),
       );
       return;
     }
@@ -94,17 +96,13 @@ export default function RequesterFollowUp() {
       forgetOwnedBloodRequest(request.id);
       toast(
         "success",
-        en
-          ? "Thank you. The request is now marked fulfilled."
-          : "ধন্যবাদ। অনুরোধটি ‘রক্ত পাওয়া গেছে’ হিসেবে সম্পন্ন হয়েছে।",
+        tr("Thank you. The request is now marked fulfilled.", lang),
       );
     } else {
       postponeOwnedBloodRequest(request.id, 24);
       toast(
         "info",
-        en
-          ? "The request will stay live. We will ask again tomorrow."
-          : "অনুরোধটি লাইভ থাকবে। আগামীকাল আবার জানতে চাইব।",
+        tr("The request will stay live. We will ask again tomorrow.", lang),
       );
     }
     setRequest(null);
@@ -131,15 +129,18 @@ export default function RequesterFollowUp() {
               setRequest(null);
             }}
             className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-surface text-white transition hover:bg-surface"
-            aria-label={en ? "Remind me later" : "পরে মনে করিয়ে দিন"}
+            aria-label={tr("Remind me later", lang)}
           >
             <X className="h-5 w-5" />
           </button>
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface">
             <Droplets className="h-7 w-7" />
           </span>
-          <h2 id="request-follow-up-title" className="mt-4 font-display text-2xl font-extrabold">
-            {en ? "Did you receive blood?" : "আপনি কি রক্ত পেয়েছেন?"}
+          <h2
+            id="request-follow-up-title"
+            className="mt-4 font-display text-2xl font-extrabold"
+          >
+            {tr("Did you receive blood?", lang)}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-white/80">
             {en
@@ -158,10 +159,10 @@ export default function RequesterFollowUp() {
             <CheckCircle2 className="h-5 w-5" />
             <span className="text-left">
               <span className="block font-bold">
-                {en ? "Yes, we received blood" : "হ্যাঁ, রক্ত পেয়েছি"}
+                {tr("Yes, we received blood", lang)}
               </span>
               <span className="block text-xs font-normal text-white/75">
-                {en ? "Mark this request as fulfilled" : "অনুরোধটি সম্পন্ন হিসেবে দেখাবে"}
+                {tr("Mark this request as fulfilled", lang)}
               </span>
             </span>
           </button>
@@ -173,18 +174,19 @@ export default function RequesterFollowUp() {
           >
             <Clock3 className="h-5 w-5 text-blood-600" />
             <span className="text-left">
-              <span className="block font-bold">{en ? "No, still looking" : "না, এখনো পাইনি"}</span>
+              <span className="block font-bold">
+                {tr("No, still looking", lang)}
+              </span>
               <span className="block text-xs font-normal text-ink-3">
-                {en
-                  ? "Keep the request live and ask tomorrow"
-                  : "অনুরোধ লাইভ থাকবে, আগামীকাল আবার জানাবে"}
+                {tr("Keep the request live and ask tomorrow", lang)}
               </span>
             </span>
           </button>
           <p className="px-2 pt-1 text-center text-[11px] leading-relaxed text-ink-3">
-            {en
-              ? "This notice is visible only on the browser used to post the request."
-              : "এই নোটিশটি শুধু যে ব্রাউজার থেকে অনুরোধ করা হয়েছিল সেখানেই দেখা যায়।"}
+            {tr(
+              "This notice is visible only on the browser used to post the request.",
+              lang,
+            )}
           </p>
         </div>
       </div>

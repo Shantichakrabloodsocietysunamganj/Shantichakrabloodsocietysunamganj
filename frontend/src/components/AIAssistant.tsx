@@ -99,7 +99,11 @@ const KB: Entry[] = [
     ],
     bn: "🚨 জরুরি রক্ত? দ্রুত করুন:\n১) কল: 01626224878\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।",
     en: "🚨 Urgent blood?\n1) Call: 01626224878\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.",
-    cta: { bn: "রক্তের অনুরোধ →", en: "Request blood →", href: "/request-blood" },
+    cta: {
+      bn: "রক্তের অনুরোধ →",
+      en: "Request blood →",
+      href: "/request-blood",
+    },
     followUp: ["request"],
   },
   {
@@ -110,27 +114,65 @@ const KB: Entry[] = [
     followUp: ["donor"],
   },
   {
-    keys: ["দাতা হব", "রেজিস্ট্রি", "যুক্ত হব", "নিবন্ধন", "register", "become", "join"],
+    keys: [
+      "দাতা হব",
+      "রেজিস্ট্রি",
+      "যুক্ত হব",
+      "নিবন্ধন",
+      "register",
+      "become",
+      "join",
+    ],
     bn: "/become-donor ফর্মে নাম, মোবাইল, গ্রুপ ও এলাকা দিন। সম্পূর্ণ ফ্রি। সরাসরি live হবেন (admin approval লাগে না)। ৯০ দিন পর স্বয়ংক্রিয় 'প্রস্তুত'।",
     en: "Fill /become-donor form — name, phone, group, area. Free. Live immediately. Auto-eligible after 90 days.",
-    cta: { bn: "রক্তদাতা হোন →", en: "Become a donor →", href: "/become-donor" },
+    cta: {
+      bn: "রক্তদাতা হোন →",
+      en: "Become a donor →",
+      href: "/become-donor",
+    },
     followUp: ["become"],
   },
   {
-    keys: ["যোগাযোগ", "ফোন", "নম্বর", "মেইল", "contact", "phone", "email", "call"],
+    keys: [
+      "যোগাযোগ",
+      "ফোন",
+      "নম্বর",
+      "মেইল",
+      "contact",
+      "phone",
+      "email",
+      "call",
+    ],
     bn: "📞 01626224878\n✉️ shantichakrabloodsociety@gmail.com\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ",
     en: "Phone: 01626224878\nEmail: shantichakrabloodsociety@gmail.com",
     cta: { bn: "যোগাযোগ →", en: "Contact →", href: "/contact" },
     followUp: ["contact"],
   },
   {
-    keys: ["টাকা", "দান", "ডোনেশন", "সাহায্য করব", "donate", "support", "contribute"],
+    keys: [
+      "টাকা",
+      "দান",
+      "ডোনেশন",
+      "সাহায্য করব",
+      "donate",
+      "support",
+      "contribute",
+    ],
     bn: "আমাদের মিশনে সহযোগিতা করুন! হোমপেজের 'সহযোগিতা করুন' সেকশনে বিস্তারিত আছে — সেখানে সরাসরি কল/WhatsApp করে স্বেচ্ছাসেবকদের কাছ থেকে সহায়তার মাধ্যম জেনে নিতে পারবেন।",
     en: "Support our mission! Check the 'Support Us' section on the homepage — call or WhatsApp us and our volunteers will guide you.",
     followUp: ["donate"],
   },
   {
-    keys: ["কী", "কি এটা", "কে", "সংগঠন", "about", "shantichakra", "পরিচয়", "what"],
+    keys: [
+      "কী",
+      "কি এটা",
+      "কে",
+      "সংগঠন",
+      "about",
+      "shantichakra",
+      "পরিচয়",
+      "what",
+    ],
     bn: "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ — ২০২৪ সালে প্রতিষ্ঠিত স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক। সিলেটের ৪ জেলায় সক্রিয়। সম্পূর্ণ ফ্রি, ২৪/৭।",
     en: "Shantichakra Blood Society, Sunamganj — voluntary blood network since 2024. Active in 4 Sylhet districts. 100% free, 24/7.",
     cta: { bn: "সম্পর্কে →", en: "About →", href: "/about" },
@@ -180,7 +222,10 @@ const KB: Entry[] = [
 ];
 
 function fmtTime(ts: number) {
-  return new Date(ts).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+  return new Date(ts).toLocaleTimeString("bn-BD", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export default function AIAssistant() {
@@ -204,9 +249,10 @@ export default function AIAssistant() {
 
   const greet: Msg = {
     from: "bot",
-    text: en
-      ? "Assalamu Alaikum! 👋 I'm Shanti 🤖, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts."
-      : "আসসালামু আলাইকুম! 👋 আমি শান্তি 🤖 — আপনার AI সহকারী। রক্ত লাগলে, দাতা খুঁজতে, বা যেকোনো প্রশ্নে আমি সবসময় পাশে আছি। শর্টকাট: / দিয়ে শুরু করুন।",
+    text: tr(
+      "Assalamu Alaikum! 👋 I'm Shanti 🤖, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts.",
+      lang,
+    ),
     time: Date.now(),
   };
   const [msgs, setMsgs] = useState<Msg[]>([greet]);
@@ -230,8 +276,13 @@ export default function AIAssistant() {
     const frame = requestAnimationFrame(() => {
       const area = scrollRef.current;
       if (!area) return;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      area.scrollTo({ top: area.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      area.scrollTo({
+        top: area.scrollHeight,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
     });
     return () => cancelAnimationFrame(frame);
   }, [msgs, open, typing]);
@@ -280,7 +331,8 @@ export default function AIAssistant() {
     for (let i = 0; i < normalized.length; i++) {
       const ch = normalized[i];
       buf += ch;
-      const isSentenceEnd = ch === "।" || ch === "." || ch === "?" || ch === "!" || ch === "\n";
+      const isSentenceEnd =
+        ch === "।" || ch === "." || ch === "?" || ch === "!" || ch === "\n";
       const isClauseEnd = ch === "," || ch === ";" || ch === ":" || ch === "—";
       if (buf.length >= maxLen && (isSentenceEnd || isClauseEnd)) {
         flush();
@@ -315,10 +367,15 @@ export default function AIAssistant() {
     if (en) {
       try {
         const pinned =
-          typeof window !== "undefined" ? localStorage.getItem("shanti-voice-en") : null;
+          typeof window !== "undefined"
+            ? localStorage.getItem("shanti-voice-en")
+            : null;
         if (pinned) {
-          const found = voices.find((v) => v.voiceURI === pinned || v.name === pinned);
-          if (found) return { voice: found, isFemale: isFemaleName(found.name) };
+          const found = voices.find(
+            (v) => v.voiceURI === pinned || v.name === pinned,
+          );
+          if (found)
+            return { voice: found, isFemale: isFemaleName(found.name) };
         }
       } catch {
         /* ignore */
@@ -332,7 +389,8 @@ export default function AIAssistant() {
       const combined = `${name} ${vLang} ${uri}`;
 
       if (en) {
-        if (!vLang.startsWith("en") && !combined.includes("english")) return -10000;
+        if (!vLang.startsWith("en") && !combined.includes("english"))
+          return -10000;
         if (
           /guy|christopher|ryan|george|david|mark|wavenet-b|wavenet-d|standard-b|standard-d|neural2-b|neural2-d|\bmale\b/i.test(
             combined,
@@ -347,7 +405,8 @@ export default function AIAssistant() {
           )
         )
           score += 1000;
-        if (/natural|neural|online|wavenet|google/i.test(combined)) score += 300;
+        if (/natural|neural|online|wavenet|google/i.test(combined))
+          score += 300;
         if (v.default) score += 50;
         return score;
       } else {
@@ -421,14 +480,21 @@ export default function AIAssistant() {
         voice: best,
         isFemale:
           isFemaleName(best.name) ||
-          !/male|guy|pradeep|bashkar|bhaskar|wavenet-b|wavenet-d/i.test(best.name),
+          !/male|guy|pradeep|bashkar|bhaskar|wavenet-b|wavenet-d/i.test(
+            best.name,
+          ),
       };
     }
     const fallback =
       voices.find((v) =>
-        en ? v.lang?.toLowerCase().startsWith("en") : v.lang?.toLowerCase().startsWith("bn"),
+        en
+          ? v.lang?.toLowerCase().startsWith("en")
+          : v.lang?.toLowerCase().startsWith("bn"),
       ) ?? voices[0];
-    return { voice: fallback, isFemale: fallback ? isFemaleName(fallback.name) : false };
+    return {
+      voice: fallback,
+      isFemale: fallback ? isFemaleName(fallback.name) : false,
+    };
   }, [en]);
 
   // Load available TTS voices — async on most browsers, retry up to 2s
@@ -493,22 +559,24 @@ export default function AIAssistant() {
     )
       return {
         from: "bot",
-        text: en
-          ? "Walaikum Assalam! 😊 How can I help? Need blood, find a donor, or become one?"
-          : "ওয়ালাইকুম আসসালাম! 😊 বলুন — রক্ত লাগবে, দাতা খুঁজবেন, নাকি রক্তদাতা হবেন?",
+        text: tr(
+          "Walaikum Assalam! 😊 How can I help? Need blood, find a donor, or become one?",
+          lang,
+        ),
         time: Date.now(),
       };
     if (/(ধন্যবাদ|থ্যাংকস|thank|thnx|tnx|thanks)/.test(t))
       return {
         from: "bot",
-        text: en
-          ? "You're welcome! 🤍 Donate blood, save lives."
-          : "আপনাকেও ধন্যবাদ! 🤍 রক্ত দিন, জীবন বাঁচান।",
+        text: tr("You're welcome! 🤍 Donate blood, save lives.", lang),
         time: Date.now(),
       };
     let best: { score: number; entry: Entry } | null = null;
     for (const entry of KB) {
-      const score = entry.keys.reduce((s, k) => (t.includes(k.toLowerCase()) ? s + 1 : s), 0);
+      const score = entry.keys.reduce(
+        (s, k) => (t.includes(k.toLowerCase()) ? s + 1 : s),
+        0,
+      );
       if (score > 0 && (!best || score > best.score)) best = { score, entry };
     }
     const e = best?.entry;
@@ -516,17 +584,21 @@ export default function AIAssistant() {
       ? {
           from: "bot",
           text: en ? e.en : e.bn,
-          cta: e.cta ? { label: en ? e.cta.en : e.cta.bn, href: e.cta.href } : undefined,
+          cta: e.cta
+            ? { label: en ? e.cta.en : e.cta.bn, href: e.cta.href }
+            : undefined,
           time: Date.now(),
         }
       : {
           from: "bot",
-          text: en
-            ? "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!"
-            : "আমি রক্ত চাওয়া, দাতা খোঁজা, নিবন্ধন, ডোনেশন ইত্যাদিতে সাহায্য করি। / দিয়ে শর্টকাট বা যা খুশি জিজ্ঞাসা করুন!",
+          text: tr(
+            "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!",
+            lang,
+          ),
           time: Date.now(),
         };
-    if (e?.followUp?.[0]) setFollowUp(FOLLOWUPS[e.followUp[0]] ?? FOLLOWUPS.default);
+    if (e?.followUp?.[0])
+      setFollowUp(FOLLOWUPS[e.followUp[0]] ?? FOLLOWUPS.default);
     else setFollowUp(FOLLOWUPS.default);
     return msg;
   };
@@ -540,7 +612,11 @@ export default function AIAssistant() {
       setMsgs((m) => [
         ...m,
         { from: "user", text: q, time: Date.now() },
-        { from: "bot", text: en ? `Taking you there… →` : `নিয়ে যাচ্ছি… →`, time: Date.now() },
+        {
+          from: "bot",
+          text: en ? `Taking you there… →` : `নিয়ে যাচ্ছি… →`,
+          time: Date.now(),
+        },
       ]);
       router.push(sc);
       return;
@@ -555,19 +631,27 @@ export default function AIAssistant() {
     setInput("");
     setTyping(true);
 
-    const history = [...msgs, userMsg]
-      .slice(-10)
-      .map((m) => ({ role: m.from === "user" ? "user" : "assistant", content: m.text }));
+    const history = [...msgs, userMsg].slice(-10).map((m) => ({
+      role: m.from === "user" ? "user" : "assistant",
+      content: m.text,
+    }));
 
     // Try streaming first (SSE) so the user sees tokens as they arrive
     let streamed = false;
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
         body: JSON.stringify({ messages: history, stream: true }),
       });
-      if (res.ok && res.body && res.headers.get("content-type")?.includes("text/event-stream")) {
+      if (
+        res.ok &&
+        res.body &&
+        res.headers.get("content-type")?.includes("text/event-stream")
+      ) {
         streamed = true;
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -612,7 +696,11 @@ export default function AIAssistant() {
             const next = [...cur];
             // Find the most recent bot message that's empty (the one we just appended)
             for (let i = next.length - 1; i >= 0; i--) {
-              if (next[i].from === "bot" && next[i].text === "" && next[i].time === botMsg.time) {
+              if (
+                next[i].from === "bot" &&
+                next[i].text === "" &&
+                next[i].time === botMsg.time
+              ) {
                 next[i] = { ...next[i], text: acc };
                 break;
               }
@@ -679,15 +767,15 @@ export default function AIAssistant() {
 
   // Voice input
   const startVoice = () => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
     if (!SR) {
       setMsgs((m) => [
         ...m,
         {
           from: "bot",
-          text: en
-            ? "Voice input not supported in this browser."
-            : "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়।",
+          text: tr("Voice input not supported in this browser.", lang),
           time: Date.now(),
         },
       ]);
@@ -837,13 +925,11 @@ export default function AIAssistant() {
  so the opened menu panel is never covered by the button. */}
       <div className="group fixed bottom-24 right-6 z-40 flex items-center lg:bottom-6">
         <span className="pointer-events-none mr-2 max-w-[15rem] whitespace-normal rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-violet-700 opacity-0 shadow-glow transition-opacity duration-200 group-hover:opacity-100 dark:text-violet-300">
-          {en
-            ? "Shanti AI — ask about blood, donors & emergencies"
-            : "শান্তি AI — রক্ত, দাতা ও জরুরি সেবা নিয়ে প্রশ্ন করুন"}
+          {tr("Shanti AI — ask about blood, donors & emergencies", lang)}
         </span>
         <button
           onClick={() => setOpen((v) => !v)}
-          aria-label={en ? "Shanti" : "শান্তি"}
+          aria-label={tr("Shanti", lang)}
           className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-brand-600 text-white shadow-[0_14px_34px_-8px_rgba(124,58,237,0.6)] transition-transform hover:scale-105"
         >
           <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5">
@@ -881,21 +967,26 @@ export default function AIAssistant() {
                 🤖
               </span>
               <div>
-                <p className="text-sm font-bold leading-tight">{en ? "Shanti AI" : "শান্তি AI"}</p>
+                <p className="text-sm font-bold leading-tight">
+                  {tr("Shanti AI", lang)}
+                </p>
                 <p className="text-[10px] text-white/60">
-                  {en
-                    ? "Ask about blood, donors & emergencies • / for shortcuts"
-                    : "রক্ত, দাতা, জরুরি সেবা নিয়ে প্রশ্ন করুন • / দিয়ে শর্টকাট"}
+                  {tr(
+                    "Ask about blood, donors & emergencies • / for shortcuts",
+                    lang,
+                  )}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setVoicePanelOpen((v) => !v)}
-                aria-label={en ? "Voice settings" : "ভয়েস সেটিংস"}
+                aria-label={tr("Voice settings", lang)}
                 className={`flex h-8 w-8 items-center justify-center rounded-lg text-white transition ${voicePanelOpen ? "bg-surface" : "bg-surface hover:bg-surface"}`}
                 title={
-                  en ? `Voice: ${activeVoiceName || "auto"}` : `ভয়েস: ${activeVoiceName || "অটো"}`
+                  en
+                    ? `Voice: ${activeVoiceName || "auto"}`
+                    : `ভয়েস: ${activeVoiceName || "অটো"}`
                 }
               >
                 <svg
@@ -910,14 +1001,17 @@ export default function AIAssistant() {
                     strokeLinejoin="round"
                     d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
                   />
-                  <path strokeLinecap="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
+                  <path
+                    strokeLinecap="round"
+                    d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"
+                  />
                 </svg>
               </button>
               <button
                 onClick={clearChat}
-                aria-label={en ? "New chat" : "নতুন চ্যাট"}
+                aria-label={tr("New chat", lang)}
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-white transition hover:bg-surface"
-                title={en ? "Clear chat" : "নতুন চ্যাট"}
+                title={tr("Clear chat", lang)}
               >
                 <svg
                   className="h-4 w-4"
@@ -941,20 +1035,23 @@ export default function AIAssistant() {
           {voicePanelOpen && (
             <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-violet-50/60 px-3 py-2 text-xs">
               <div className="mb-1.5 flex items-center justify-between">
-                <p className="font-bold text-violet-800">{en ? "🔊 Voice" : "🔊 ভয়েস"}</p>
+                <p className="font-bold text-violet-800">
+                  {tr("🔊 Voice", lang)}
+                </p>
                 <p className="text-[10px] text-ink-3">
-                  {en ? "Bangla: Google female voice" : "বাংলা: Google মহিলা ভয়েস"}
+                  {tr("Bangla: Google female voice", lang)}
                 </p>
               </div>
               {en ? (
                 englishVoices.length === 0 ? (
                   <p className="py-2 text-center text-ink-3">
-                    {en ? "No voices loaded yet…" : "এখনো ভয়েস লোড হচ্ছে…"}
+                    {tr("No voices loaded yet…", lang)}
                   </p>
                 ) : (
                   <div className="space-y-0.5">
                     {englishVoices.slice(0, 12).map((v) => {
-                      const isPinned = pinnedVoice === v.voiceURI || pinnedVoice === v.name;
+                      const isPinned =
+                        pinnedVoice === v.voiceURI || pinnedVoice === v.name;
                       return (
                         <button
                           key={v.voiceURI}
@@ -965,7 +1062,9 @@ export default function AIAssistant() {
                             {isPinned ? "✓ " : ""}
                             {v.name}
                           </span>
-                          <span className="ml-2 shrink-0 text-[9px] text-ink-3">{v.lang}</span>
+                          <span className="ml-2 shrink-0 text-[9px] text-ink-3">
+                            {v.lang}
+                          </span>
                         </button>
                       );
                     })}
@@ -979,16 +1078,14 @@ export default function AIAssistant() {
                         onClick={() => pinVoice(pinnedVoice)}
                         className="mt-1 w-full rounded-md bg-surface-3 py-1 text-center text-[10px] text-ink-2 hover:bg-zinc-300"
                       >
-                        {en ? "↺ Reset to auto" : "↺ অটোতে ফিরুন"}
+                        {tr("↺ Reset to auto", lang)}
                       </button>
                     )}
                   </div>
                 )
               ) : (
                 <p className="py-1.5 text-center text-ink-3">
-                  {en
-                    ? "Voice selection works in English mode."
-                    : "বাংলা মোডে Google Translate-এর মহিলা ভয়েস ব্যবহৃত হয়।"}
+                  {tr("Voice selection works in English mode.", lang)}
                 </p>
               )}
             </div>
@@ -1007,7 +1104,9 @@ export default function AIAssistant() {
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm ${m.from === "user" ? "bg-brand-600 text-white" : "bg-surface text-ink shadow-soft ring-1 ring-line"}`}
                 >
-                  <p className="whitespace-pre-line leading-relaxed">{m.text}</p>
+                  <p className="whitespace-pre-line leading-relaxed">
+                    {m.text}
+                  </p>
                   {m.cta && (
                     <button
                       onClick={() => {
@@ -1043,15 +1142,17 @@ export default function AIAssistant() {
                               style={{ animationDelay: "0.3s" }}
                             />
                           </span>{" "}
-                          {en ? "Stop" : "থামুন"}
+                          {tr("Stop", lang)}
                         </>
                       ) : (
-                        "🔊 " + (en ? "Listen" : "শুনুন")
+                        "🔊 " + tr("Listen", lang)
                       )}
                     </button>
                   )}
                 </div>
-                <span className="mt-0.5 px-1 text-[9px] text-ink-3">{fmtTime(m.time)}</span>
+                <span className="mt-0.5 px-1 text-[9px] text-ink-3">
+                  {fmtTime(m.time)}
+                </span>
               </div>
             ))}
             {typing && (
@@ -1094,7 +1195,7 @@ export default function AIAssistant() {
               <button
                 type="button"
                 onClick={startVoice}
-                aria-label={en ? "Voice" : "ভয়েস"}
+                aria-label={tr("Voice", lang)}
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${listening ? "animate-pulse bg-blood-600 text-white" : "bg-surface-2 text-ink-3 hover:bg-surface-3"}`}
               >
                 <svg
@@ -1109,18 +1210,21 @@ export default function AIAssistant() {
                     strokeLinejoin="round"
                     d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"
                   />
-                  <path strokeLinecap="round" d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8" />
+                  <path
+                    strokeLinecap="round"
+                    d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"
+                  />
                 </svg>
               </button>
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={en ? "Type or / shortcuts…" : "লিখুন বা / শর্টকাট…"}
+                placeholder={tr("Type or / shortcuts…", lang)}
                 className="input !py-2 text-sm"
               />
               <button
                 type="submit"
-                aria-label={en ? "Send" : "পাঠান"}
+                aria-label={tr("Send", lang)}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
               >
                 <svg

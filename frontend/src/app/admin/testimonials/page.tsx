@@ -14,7 +14,12 @@ export default function AdminTestimonialsPage() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [items, setItems] = useState<any[]>([]);
-  const [form, setForm] = useState({ name: "", role: "", message: "", rating: 5 });
+  const [form, setForm] = useState({
+    name: "",
+    role: "",
+    message: "",
+    rating: 5,
+  });
 
   const load = useCallback(async () => {
     const {
@@ -48,7 +53,9 @@ export default function AdminTestimonialsPage() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.from("testimonials").insert({ ...form, approved: true });
+    const { error } = await supabase
+      .from("testimonials")
+      .insert({ ...form, approved: true });
     if (!error) {
       setForm({ name: "", role: "", message: "", rating: 5 });
       load();
@@ -64,12 +71,17 @@ export default function AdminTestimonialsPage() {
     load();
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -85,7 +97,9 @@ export default function AdminTestimonialsPage() {
       </header>
 
       <form onSubmit={add} className="card mb-6 p-5">
-        <h2 className="mb-3 font-semibold text-ink">{tx("নতুন testimonial যোগ করুন")}</h2>
+        <h2 className="mb-3 font-semibold text-ink">
+          {tx("নতুন testimonial যোগ করুন")}
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <input
             className="input"
@@ -113,7 +127,9 @@ export default function AdminTestimonialsPage() {
           <select
             className="input !w-auto"
             value={form.rating}
-            onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}
+            onChange={(e) =>
+              setForm({ ...form, rating: Number(e.target.value) })
+            }
           >
             {[5, 4, 3, 2, 1].map((n) => (
               <option key={n} value={n}>
@@ -132,7 +148,9 @@ export default function AdminTestimonialsPage() {
               <div>
                 <p className="font-semibold text-ink">
                   {t.name}{" "}
-                  <span className="text-amber-500 text-xs">{"★".repeat(t.rating ?? 5)}</span>
+                  <span className="text-amber-500 text-xs">
+                    {"★".repeat(t.rating ?? 5)}
+                  </span>
                 </p>
                 <p className="text-sm text-ink-2">{t.message}</p>
               </div>
@@ -154,7 +172,9 @@ export default function AdminTestimonialsPage() {
           </div>
         ))}
         {items.length === 0 && (
-          <p className="text-center text-sm text-ink-3">{tx("কোনো testimonial নেই।")}</p>
+          <p className="text-center text-sm text-ink-3">
+            {tx("কোনো testimonial নেই।")}
+          </p>
         )}
       </div>
     </div>

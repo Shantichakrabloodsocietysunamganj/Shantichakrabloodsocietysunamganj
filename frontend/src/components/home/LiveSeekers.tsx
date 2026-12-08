@@ -15,12 +15,20 @@ import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { useLiveRequests } from "@/lib/useLiveRequests";
 import { t, type Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
-export default function LiveSeekers({ lang, limit = 6 }: { lang: Lang; limit?: number }) {
+export default function LiveSeekers({
+  lang,
+  limit = 6,
+}: {
+  lang: Lang;
+  limit?: number;
+}) {
   const en = lang === "en";
-  const { requests, loading, freshIds, live, lastUpdated, newCount, resetNew } = useLiveRequests({
-    limit,
-  });
+  const { requests, loading, freshIds, live, lastUpdated, newCount, resetNew } =
+    useLiveRequests({
+      limit,
+    });
 
   // নতুন অনুরোধ এলে নোটিশ বার — ১৫ সেকেন্ড পরে নিজে থেকেই চলে যায়
   const [showNotice, setShowNotice] = useState(false);
@@ -87,7 +95,7 @@ export default function LiveSeekers({ lang, limit = 6 }: { lang: Lang; limit?: n
             </button>
             <button
               onClick={() => setShowNotice(false)}
-              aria-label={en ? "Close" : "বন্ধ"}
+              aria-label={tr("Close", lang)}
               className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 transition hover:bg-surface hover:text-white"
             >
               <X className="h-4 w-4" />
@@ -109,14 +117,10 @@ export default function LiveSeekers({ lang, limit = 6 }: { lang: Lang; limit?: n
               <HeartHandshake className="h-7 w-7" strokeWidth={1.8} />
             </div>
             <p className="font-medium text-ink">
-              {en
-                ? "No one is waiting for blood right now"
-                : "এই মুহূর্তে কেউ রক্তের অপেক্ষায় নেই"}
+              {tr("No one is waiting for blood right now", lang)}
             </p>
             <p className="mt-1 text-sm text-ink-2">
-              {en
-                ? "New requests will appear here instantly."
-                : "নতুন অনুরোধ এলে সাথে সাথেই এখানে দেখা যাবে।"}
+              {tr("New requests will appear here instantly.", lang)}
             </p>
             <Link href="/request-blood" className="btn-blood mt-5">
               {t("seekers.new", lang)}

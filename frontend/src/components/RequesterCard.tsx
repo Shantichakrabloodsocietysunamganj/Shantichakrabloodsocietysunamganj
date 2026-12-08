@@ -13,6 +13,7 @@ import {
   relativeTime,
 } from "@/lib/request";
 import { maskName } from "@/lib/sanitize";
+import { tr, trFor } from "@/lib/i18n";
 
 export default function RequesterCard({
   req,
@@ -23,6 +24,7 @@ export default function RequesterCard({
   lang?: Lang;
   fresh?: boolean;
 }) {
+  const ti = (text: string) => trFor("components/RequesterCard", text, lang);
   const en = lang === "en";
   const status = getRequestStatus(req, en);
   const critical = status.key === "critical" || status.key === "urgent";
@@ -38,7 +40,7 @@ export default function RequesterCard({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-80" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-surface" />
           </span>
-          {en ? "NEW" : "এইমাত্র এলো"}
+          {ti("NEW")}
         </span>
       )}
 
@@ -59,7 +61,9 @@ export default function RequesterCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className="break-words font-display text-base font-bold text-ink">{patientName}</h2>
+          <h2 className="break-words font-display text-base font-bold text-ink">
+            {patientName}
+          </h2>
           <p className="mt-1 flex items-start gap-1 text-sm leading-5 text-ink-2">
             <MapPin
               className="mt-0.5 h-4 w-4 shrink-0 text-blood-500"
@@ -72,7 +76,7 @@ export default function RequesterCard({
             </span>
           </p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-blood-600">
-            {en ? "Needs blood" : "রক্ত প্রয়োজন"}
+            {ti("Needs blood")}
           </p>
         </div>
 
@@ -81,19 +85,19 @@ export default function RequesterCard({
 
       <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm">
         <div>
-          <dt className="text-xs font-medium text-ink-3">{en ? "Units" : "ইউনিট"}</dt>
+          <dt className="text-xs font-medium text-ink-3">{ti("Units")}</dt>
           <dd className="mt-1 font-semibold text-ink-2">
-            {req.units_needed} {en ? "unit(s)" : "ব্যাগ"}
+            {req.units_needed} {ti("unit(s)")}
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-medium text-ink-3">{en ? "Component" : "কী দরকার"}</dt>
+          <dt className="text-xs font-medium text-ink-3">{ti("Component")}</dt>
           <dd className="mt-1 break-words font-semibold text-ink-2">
             {componentLabel(req.blood_component, en)}
           </dd>
         </div>
         <div className="col-span-2">
-          <dt className="text-xs font-medium text-ink-3">{en ? "Hospital" : "হাসপাতাল"}</dt>
+          <dt className="text-xs font-medium text-ink-3">{ti("Hospital")}</dt>
           <dd className="mt-1 flex items-start gap-1.5 break-words font-semibold text-ink-2">
             <Hospital
               className="mt-0.5 h-4 w-4 shrink-0 text-ink-3"
@@ -104,8 +108,10 @@ export default function RequesterCard({
           </dd>
         </div>
         <div className="col-span-2">
-          <dt className="text-xs font-medium text-ink-3">{en ? "Needed on" : "লাগবে যেদিন"}</dt>
-          <dd className="mt-1 font-semibold text-ink-2">{formatDate(req.needed_date, en)}</dd>
+          <dt className="text-xs font-medium text-ink-3">{ti("Needed on")}</dt>
+          <dd className="mt-1 font-semibold text-ink-2">
+            {formatDate(req.needed_date, en)}
+          </dd>
         </div>
       </dl>
 
@@ -120,7 +126,9 @@ export default function RequesterCard({
                   className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-70 ${status.dot}`}
                 />
               )}
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${status.dot}`} />
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${status.dot}`}
+              />
             </span>
             {status.label}
           </span>
@@ -128,18 +136,24 @@ export default function RequesterCard({
             className="inline-flex items-center gap-1 text-xs text-ink-3"
             title={relativeTime(req.created_at, en)}
           >
-            <Clock className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+            <Clock
+              className="h-3.5 w-3.5"
+              strokeWidth={1.9}
+              aria-hidden="true"
+            />
             {relativeTime(req.created_at, en)}
           </span>
         </div>
 
         <Link href={`/requests/${req.id}`} className="btn-outline mt-3 w-full">
-          {en ? "Request details" : "অনুরোধের বিস্তারিত"}
+          {ti("Request details")}
         </Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 text-xs text-ink-3">
-            <span>{en ? "Requested by" : "অনুরোধকারী"}: </span>
-            <span className="font-semibold text-ink">{maskName(req.contact_name)}</span>
+            <span>{ti("Requested by")}: </span>
+            <span className="font-semibold text-ink">
+              {maskName(req.contact_name)}
+            </span>
           </p>
           <div className="flex items-center gap-2">
             <a
@@ -148,20 +162,31 @@ export default function RequesterCard({
               rel="noreferrer"
               className="inline-flex h-11 min-w-11 items-center justify-center rounded-xl bg-[#25D366] px-3 text-white transition hover:brightness-95"
               aria-label={
-                en ? `WhatsApp about ${patientName}'s request` : `${patientName}-এর জন্য WhatsApp`
+                en
+                  ? `WhatsApp about ${patientName}'s request`
+                  : `${patientName}-এর জন্য WhatsApp`
               }
             >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
                 <path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 0 1 8.413 3.488 11.82 11.82 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24z" />
               </svg>
             </a>
             <a
               href={`/api/requests/${req.id}/contact?channel=call`}
               className="btn-blood"
-              aria-label={en ? `Call about ${patientName}'s request` : `${patientName}-এর জন্য কল`}
+              aria-label={
+                en
+                  ? `Call about ${patientName}'s request`
+                  : `${patientName}-এর জন্য কল`
+              }
             >
               <Phone className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              {en ? "Call" : "কল"}
+              {ti("Call")}
             </a>
           </div>
         </div>

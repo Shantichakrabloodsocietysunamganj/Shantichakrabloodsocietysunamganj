@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, BLOOD_GROUP_COLORS } from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
 /**
  * BloodAvailability — গ্রুপভিত্তিক প্রস্তুত দাতার সংখ্যা, এক নজরে।
@@ -20,7 +21,9 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
     let cancelled = false;
     (async () => {
       try {
-        const { data: rows, error } = await supabase.rpc("get_available_blood_group_counts");
+        const { data: rows, error } = await supabase.rpc(
+          "get_available_blood_group_counts",
+        );
         if (error) throw error;
         const map: Record<string, number> = {};
         BLOOD_GROUPS.forEach((group) => {
@@ -52,13 +55,25 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
       return {
         bar: "bg-blood-500",
         text: "text-blood-600",
-        label: en ? "Critical" : "জরুরি ঘাটতি",
+        label: tr("Critical", lang),
       };
     if (count <= 2)
-      return { bar: "bg-warning-500", text: "text-warning-600", label: en ? "Low" : "কম" };
+      return {
+        bar: "bg-warning-500",
+        text: "text-warning-600",
+        label: tr("Low", lang),
+      };
     if (count <= 5)
-      return { bar: "bg-brand-500", text: "text-brand-600", label: en ? "Moderate" : "মোটামুটি" };
-    return { bar: "bg-success-500", text: "text-success-700", label: en ? "Good" : "ভালো" };
+      return {
+        bar: "bg-brand-500",
+        text: "text-brand-600",
+        label: tr("Moderate", lang),
+      };
+    return {
+      bar: "bg-success-500",
+      text: "text-success-700",
+      label: tr("Good", lang),
+    };
   };
 
   return (
@@ -66,7 +81,9 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
       {BLOOD_GROUPS.map((group) => {
         const count = data[group] ?? 0;
         const s = status(count);
-        const pct = loading ? 0 : Math.max((count / max) * 100, count > 0 ? 6 : 0);
+        const pct = loading
+          ? 0
+          : Math.max((count / max) * 100, count > 0 ? 6 : 0);
         return (
           <Link
             key={group}
@@ -83,7 +100,7 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
                 <span className="block font-display text-ui-base font-bold text-ink">
                   {loading ? "—" : count}
                   <span className="ml-1 text-ui-xs font-medium text-ink-3">
-                    {en ? "available" : "জন প্রস্তুত"}
+                    {tr("available", lang)}
                   </span>
                 </span>
                 <span className="mt-1 block h-1.5 w-24 overflow-hidden rounded-full bg-surface-3 sm:w-40">

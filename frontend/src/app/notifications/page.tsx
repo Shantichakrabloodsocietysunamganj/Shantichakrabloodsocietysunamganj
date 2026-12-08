@@ -64,7 +64,9 @@ export default function NotificationsPage() {
           <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
             <Bell className="h-6 w-6 text-brand-600" /> {tx("বিজ্ঞপ্তি")}
           </h1>
-          <p className="text-sm text-ink-2">{tx("আপনার সাম্প্রতিক নোটিফিকেশন।")}</p>
+          <p className="text-sm text-ink-2">
+            {tx("আপনার সাম্প্রতিক নোটিফিকেশন।")}
+          </p>
         </div>
         {items.some((i) => !i.is_read) && (
           <button onClick={markAll} className="btn-outline">
@@ -76,9 +78,11 @@ export default function NotificationsPage() {
       {items.length === 0 ? (
         <div className="card p-12 text-center">
           <p className="text-3xl">🔕</p>
-          <p className="mt-2 font-medium text-ink">কোনো নোটিফিকেশন নেই</p>
+          <p className="mt-2 font-medium text-ink">
+            {tx("কোনো নোটিফিকেশন নেই")}
+          </p>
           <Link href="/" className="btn-outline mt-4">
-            হোমে যান
+            {tx("হোমে যান")}
           </Link>
         </div>
       ) : (
@@ -91,9 +95,13 @@ export default function NotificationsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-ink">{n.title}</p>
-                  {n.body && <p className="mt-1 text-sm text-ink-2">{n.body}</p>}
+                  {n.body && (
+                    <p className="mt-1 text-sm text-ink-2">{n.body}</p>
+                  )}
                 </div>
-                {!n.is_read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
+                {!n.is_read && (
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
+                )}
               </div>
             </div>
           ))}

@@ -70,13 +70,21 @@ export default function AdminTrashPage() {
   }
   async function restoreReq(id: string, name: string) {
     setBusy(true);
-    await supabase.from("blood_requests").update({ deleted_at: null }).eq("id", id);
+    await supabase
+      .from("blood_requests")
+      .update({ deleted_at: null })
+      .eq("id", id);
     logActivity(tx("অনুরোধ restore করেছেন"), name);
     setBusy(false);
     load();
   }
   async function permDeleteDonor(id: string, name: string) {
-    if (!confirm(`"${name}" ${tx("স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।")}`)) return;
+    if (
+      !confirm(
+        `"${name}" ${tx("স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।")}`,
+      )
+    )
+      return;
     setBusy(true);
     await supabase.from("donors").delete().eq("id", id);
     logActivity(tx("দাতা স্থায়ীভাবে মুছেছেন"), name);
@@ -92,12 +100,17 @@ export default function AdminTrashPage() {
     load();
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -140,20 +153,27 @@ export default function AdminTrashPage() {
         <div className="card p-12 text-center">
           <p className="text-3xl">🗑️</p>
           <p className="mt-2 font-medium text-ink">{tx("ট্র্যাশ খালি")}</p>
-          <p className="mt-1 text-sm text-ink-2">{tx("কোনো আইটেম soft-delete করা হয়নি।")}</p>
+          <p className="mt-1 text-sm text-ink-2">
+            {tx("কোনো আইটেম soft-delete করা হয়নি।")}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
           {tab === "donors" &&
             donors.map((d) => (
-              <div key={d.id} className="card flex items-center justify-between gap-3 p-4">
+              <div
+                key={d.id}
+                className="card flex items-center justify-between gap-3 p-4"
+              >
                 <div className="flex items-center gap-3">
                   <BloodGroupBadge group={d.blood_group} size="sm" />
                   <div>
                     <p className="font-medium text-ink">{d.full_name}</p>
                     <p className="text-xs text-ink-3">
                       {tx("মুছেছেন:")}{" "}
-                      {d.deleted_at ? new Date(d.deleted_at).toLocaleString("bn-BD") : ""}
+                      {d.deleted_at
+                        ? new Date(d.deleted_at).toLocaleString("bn-BD")
+                        : ""}
                     </p>
                   </div>
                 </div>
@@ -177,14 +197,19 @@ export default function AdminTrashPage() {
             ))}
           {tab === "requests" &&
             requests.map((r) => (
-              <div key={r.id} className="card flex items-center justify-between gap-3 p-4">
+              <div
+                key={r.id}
+                className="card flex items-center justify-between gap-3 p-4"
+              >
                 <div className="flex items-center gap-3">
                   <BloodGroupBadge group={r.blood_group} size="sm" />
                   <div>
                     <p className="font-medium text-ink">{r.patient_name}</p>
                     <p className="text-xs text-ink-3">
                       {tx("মুছেছেন:")}{" "}
-                      {r.deleted_at ? new Date(r.deleted_at).toLocaleString("bn-BD") : ""}
+                      {r.deleted_at
+                        ? new Date(r.deleted_at).toLocaleString("bn-BD")
+                        : ""}
                     </p>
                   </div>
                 </div>

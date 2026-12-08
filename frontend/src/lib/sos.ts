@@ -4,7 +4,7 @@
 // =============================================================
 
 import { site } from "@/data/site";
-import type { Lang } from "@/lib/i18n";
+import { tr, type Lang } from "@/lib/i18n";
 
 export type SosDraft = {
   patientName: string;
@@ -33,8 +33,9 @@ export function buildSosMessage(draft: SosDraft, lang: Lang = "bn"): string {
     push("Blood group", draft.bloodGroup);
     push("Units", draft.units);
     push("Hospital", draft.hospital);
+    // ইংরেজি মেসেজে জেলা/উপজেলার নামও ইংরেজিতে — নইলে অর্ধেক বাংলা থাকে
     const area = [draft.upazila, draft.district]
-      .map((x) => x.trim())
+      .map((x) => tr(x.trim(), "en"))
       .filter(Boolean)
       .join(", ");
     push("Area", area);
@@ -55,8 +56,9 @@ export function buildSosMessage(draft: SosDraft, lang: Lang = "bn"): string {
     push("রক্তের গ্রুপ", draft.bloodGroup);
     push("ইউনিট", draft.units);
     push("হাসপাতাল", draft.hospital);
+    // ইংরেজি মেসেজে জেলা/উপজেলার নামও ইংরেজিতে — নইলে অর্ধেক বাংলা থাকে
     const area = [draft.upazila, draft.district]
-      .map((x) => x.trim())
+      .map((x) => tr(x.trim(), "en"))
       .filter(Boolean)
       .join(", ");
     push("এলাকা", area);

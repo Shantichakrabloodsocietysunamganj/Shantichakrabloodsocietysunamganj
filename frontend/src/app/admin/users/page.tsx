@@ -28,7 +28,11 @@ export default function AdminUsersPage() {
       return;
     }
     setCurrentUserId(user.id);
-    const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    const { data: me } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
     if (!isAdminRole(me?.role)) {
       setReady(true);
       return;
@@ -50,7 +54,10 @@ export default function AdminUsersPage() {
     if (busy || id === currentUserId) return;
     setBusy(true);
     setStatus(null);
-    const { error } = await supabase.rpc("set_member_role", { p_target: id, p_new_role: role });
+    const { error } = await supabase.rpc("set_member_role", {
+      p_target: id,
+      p_new_role: role,
+    });
     setBusy(false);
     if (error) setStatus(`❌ ${error.message}`);
     else {
@@ -85,12 +92,17 @@ export default function AdminUsersPage() {
     { value: "founder", label: "Founder", icon: "🛡️" },
   ];
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -111,7 +123,10 @@ export default function AdminUsersPage() {
       </header>
 
       {status && (
-        <p className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm text-brand-700" role="status">
+        <p
+          className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm text-brand-700"
+          role="status"
+        >
           {status}
         </p>
       )}
@@ -137,7 +152,10 @@ export default function AdminUsersPage() {
 
       <div className="space-y-3">
         {users.map((u) => (
-          <div key={u.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <div
+            key={u.id}
+            className="card flex flex-wrap items-center justify-between gap-3 p-4"
+          >
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-sm font-bold text-brand-600">
                 {(u.full_name ?? "?").charAt(0)}
@@ -147,7 +165,9 @@ export default function AdminUsersPage() {
                   {u.full_name ?? "Unknown"}{" "}
                   {u.is_verified && <span className="text-success-600">✓</span>}
                 </p>
-                <p className="text-xs text-ink-3">joined {fmtDate(u.created_at, lang)}</p>
+                <p className="text-xs text-ink-3">
+                  joined {fmtDate(u.created_at, lang)}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -188,7 +208,9 @@ export default function AdminUsersPage() {
           </div>
         ))}
         {users.length === 0 && (
-          <p className="py-10 text-center text-sm text-ink-3">{tx("কোনো নিবন্ধিত ইউজার নেই।")}</p>
+          <p className="py-10 text-center text-sm text-ink-3">
+            {tx("কোনো নিবন্ধিত ইউজার নেই।")}
+          </p>
         )}
       </div>
     </div>

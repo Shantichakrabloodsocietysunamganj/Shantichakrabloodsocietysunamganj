@@ -24,6 +24,7 @@ import {
   BadgePercent,
 } from "lucide-react";
 import { site } from "@/data/site";
+import { tr } from "@/lib/i18n";
 
 type Method = {
   id?: string;
@@ -74,8 +75,10 @@ const WHAT_WE_DO = [
     icon: Droplets,
     bn: "রক্তদাতা যুক্ত করি",
     en: "Connect Blood Donors",
-    desc_bn: "সিলেট বিভাগ জুড়ে নিবন্ধিত দাতাদের এক ছাদে — রোগীর প্রয়োজনে তাৎক্ষণিক যুক্ত করি।",
-    desc_en: "Registered donors across Sylhet — instantly connected to patients in need.",
+    desc_bn:
+      "সিলেট বিভাগ জুড়ে নিবন্ধিত দাতাদের এক ছাদে — রোগীর প্রয়োজনে তাৎক্ষণিক যুক্ত করি।",
+    desc_en:
+      "Registered donors across Sylhet — instantly connected to patients in need.",
   },
   {
     icon: Siren,
@@ -121,7 +124,12 @@ export default function DonationSection({
   const [methods, setMethods] = useState<Method[]>([]);
   const [hasMethods, setHasMethods] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
-  const [stats, setStats] = useState({ donors: donorCount, completed: 0, units: 0, volunteers: 0 });
+  const [stats, setStats] = useState({
+    donors: donorCount,
+    completed: 0,
+    units: 0,
+    volunteers: 0,
+  });
 
   useEffect(() => {
     (async () => {
@@ -155,11 +163,11 @@ export default function DonationSection({
   const trustItems = [
     {
       value: Math.max(stats.donors, donorCount),
-      label: en ? "Registered Donors" : "নিবন্ধিত দাতা",
+      label: tr("Registered blood donors", lang),
     },
-    { value: stats.completed, label: en ? "Patients Helped" : "সাহায্যপ্রাপ্ত রোগী" },
-    { value: stats.units, label: en ? "Blood Units" : "রক্ত ইউনিট" },
-    { value: stats.volunteers, label: en ? "Volunteers" : "স্বেচ্ছাসেবক" },
+    { value: stats.completed, label: tr("Patients Helped", lang) },
+    { value: stats.units, label: tr("Blood Units", lang) },
+    { value: stats.volunteers, label: tr("Volunteers", lang) },
   ];
 
   return (
@@ -172,10 +180,11 @@ export default function DonationSection({
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-blood-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-blood-600">
-              <Heart className="h-3.5 w-3.5 fill-current" /> {en ? "Support Us" : "সহযোগিতা করুন"}
+              <Heart className="h-3.5 w-3.5 fill-current" />{" "}
+              {tr("Support Us", lang)}
             </span>
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {en ? "Support Our Mission" : "আমাদের মিশনে পাশে দাঁড়ান"}
+              {tr("Support Our Mission", lang)}
             </h2>
           </div>
         </Reveal>
@@ -184,9 +193,10 @@ export default function DonationSection({
         <Reveal delay={100}>
           <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-white p-6 text-center dark:from-white/5">
             <p className="text-base leading-relaxed text-ink-2">
-              {en
-                ? "Every day across Sylhet, patients fight for survival — waiting for the right blood. We connect them with registered donors in minutes. But running a 24/7 blood network costs money — technology, awareness camps, volunteer coordination. Your support keeps this life-saving service alive."
-                : "প্রতিদিন সিলেট জুড়ে রোগীরা বেঁচে থাকার লড়াই করে — সঠিক রক্তের জন্য অপেক্ষা করে। আমরা মাত্র কয়েক মিনিটে তাদের নিবন্ধিত দাতার সাথে যুক্ত করি। কিন্তু একটি ২৪/৭ রক্তদান নেটওয়ার্ক চালানোর খরচ আছে — প্রযুক্তি, সচেতনতামূলক শিবির, স্বেচ্ছাসেবক সমন্বয়। আপনার সহযোগিতায় এই জীবনরক্ষার সেবা টিকে থাকে।"}
+              {tr(
+                "Every day across Sylhet, patients fight for survival — waiting for the right blood. We connect them with registered donors in minutes. But running a 24/7 blood network costs money — technology, awareness camps, volunteer coordination. Your support keeps this life-saving service alive.",
+                lang,
+              )}
             </p>
           </div>
         </Reveal>
@@ -199,7 +209,9 @@ export default function DonationSection({
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-500/10 text-blood-600">
                   <w.icon className="h-6 w-6" strokeWidth={1.8} />
                 </span>
-                <h3 className="mt-2 font-display text-sm font-bold text-ink">{en ? w.en : w.bn}</h3>
+                <h3 className="mt-2 font-display text-sm font-bold text-ink">
+                  {en ? w.en : w.bn}
+                </h3>
                 <p className="mt-1 text-xs leading-relaxed text-ink-3">
                   {en ? w.desc_en : w.desc_bn}
                 </p>
@@ -216,7 +228,9 @@ export default function DonationSection({
                 <p className="font-display text-2xl font-extrabold text-brand-600 sm:text-3xl">
                   <CountUp end={t.value} />
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink-3">{t.label}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-ink-3">
+                  {t.label}
+                </p>
               </div>
             ))}
           </div>
@@ -226,9 +240,10 @@ export default function DonationSection({
         <Reveal delay={150}>
           <div className="mx-auto mt-10 max-w-2xl text-center">
             <p className="font-display text-lg font-bold text-blood-600">
-              {en
-                ? "One unit of blood saves three lives. Your donation keeps the network running."
-                : "এক ইউনিট রক্ত তিনটি জীবন বাঁচায়। আপনার সহযোগিতায় এই নেটওয়ার্ক চলমান থাকে।"}
+              {tr(
+                "One unit of blood saves three lives. Your donation keeps the network running.",
+                lang,
+              )}
             </p>
           </div>
         </Reveal>
@@ -250,26 +265,34 @@ export default function DonationSection({
                     >
                       {m.method_name.charAt(0)}
                     </span>
-                    <span className="font-display text-sm font-bold text-ink">{m.method_name}</span>
+                    <span className="font-display text-sm font-bold text-ink">
+                      {m.method_name}
+                    </span>
                   </div>
-                  <p className="mt-3 break-all text-sm font-bold text-ink">{m.account_number}</p>
-                  {m.account_type && <p className="text-[11px] text-ink-3">{m.account_type}</p>}
+                  <p className="mt-3 break-all text-sm font-bold text-ink">
+                    {m.account_number}
+                  </p>
+                  {m.account_type && (
+                    <p className="text-[11px] text-ink-3">{m.account_type}</p>
+                  )}
                   <button
                     onClick={() => copy(m.account_number)}
                     className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-tint px-3 py-1.5 text-xs font-bold text-brand-700 transition hover:bg-brand-100 dark:bg-surface"
                   >
                     {copied === m.account_number ? (
                       <>
-                        <Check className="h-3.5 w-3.5" /> {en ? "Copied!" : "কপি হয়েছে!"}
+                        <Check className="h-3.5 w-3.5" /> {tr("Copied!", lang)}
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" /> {en ? "Copy" : "কপি করুন"}
+                        <Copy className="h-3.5 w-3.5" /> {tr("Copy", lang)}
                       </>
                     )}
                   </button>
                   {m.instructions && (
-                    <p className="mt-2 text-[11px] leading-relaxed text-ink-3">{m.instructions}</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-ink-3">
+                      {m.instructions}
+                    </p>
                   )}
                   {m.qr_url && (
                     <div className="mt-3 flex justify-center">
@@ -292,19 +315,20 @@ export default function DonationSection({
                 <HeartHandshake className="h-6 w-6" strokeWidth={1.8} />
               </span>
               <p className="mt-3 font-medium text-ink">
-                {en ? "Want to support us directly?" : "সরাসরি সহযোগিতা করতে চান?"}
+                {tr("Want to support us directly?", lang)}
               </p>
               <p className="mt-1 text-sm text-ink-3">
-                {en
-                  ? "Call or WhatsApp us — our volunteers will guide you."
-                  : "কল বা WhatsApp করুন — আমাদের স্বেচ্ছাসেবকরা আপনাকে গাইড করবেন।"}
+                {tr(
+                  "Call or WhatsApp us — our volunteers will guide you.",
+                  lang,
+                )}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                 <a
                   href={`tel:${site.phone}`}
                   className="btn-primary inline-flex items-center gap-2"
                 >
-                  <Phone className="h-4 w-4" /> {en ? "Call Us" : "কল করুন"}
+                  <Phone className="h-4 w-4" /> {tr("Call Us", lang)}
                 </a>
                 <a
                   href={site.whatsapp}
@@ -323,10 +347,10 @@ export default function DonationSection({
         <Reveal delay={200}>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/volunteer" className="btn-primary">
-              {en ? "Become a Supporter" : "সমর্থক হোন"}
+              {tr("Become a Supporter", lang)}
             </Link>
             <Link href="/contact" className="btn-outline">
-              {en ? "Contact Us" : "যোগাযোগ করুন"}
+              {tr("Contact Us", lang)}
             </Link>
           </div>
         </Reveal>
@@ -335,7 +359,7 @@ export default function DonationSection({
         <div className="mt-16">
           <Reveal>
             <h3 className="text-center font-display text-xl font-bold text-ink">
-              {en ? "Where Your Money Goes" : "আপনার সহযোগিতা কোথায় ব্যবহৃত হয়"}
+              {tr("Where Your Money Goes", lang)}
             </h3>
           </Reveal>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -345,7 +369,9 @@ export default function DonationSection({
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
                     <w.icon className="h-5 w-5" strokeWidth={1.8} />
                   </span>
-                  <p className="pt-1 text-sm font-medium text-ink-2">{en ? w.en : w.bn}</p>
+                  <p className="pt-1 text-sm font-medium text-ink-2">
+                    {en ? w.en : w.bn}
+                  </p>
                 </div>
               </Reveal>
             ))}
@@ -356,11 +382,14 @@ export default function DonationSection({
         <Reveal>
           <div className="mt-16 rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-blood-600 p-8 text-center text-white sm:p-10">
             <h3 className="font-display text-xl font-bold">
-              {en ? "How Your Donation Saves a Life" : "আপনার সহযোগিতা কীভাবে জীবন বাঁচায়"}
+              {tr("How Your Donation Saves a Life", lang)}
             </h3>
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
               {TIMELINE.map((t, i) => (
-                <div key={i} className="flex flex-1 flex-col items-center gap-2">
+                <div
+                  key={i}
+                  className="flex flex-1 flex-col items-center gap-2"
+                >
                   <div className="relative">
                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface ring-2 ring-white/25 backdrop-blur-sm">
                       <t.icon className="h-6 w-6" strokeWidth={1.8} />
@@ -369,7 +398,9 @@ export default function DonationSection({
                       <span className="absolute left-full top-1/2 hidden h-0.5 w-full bg-surface sm:block" />
                     )}
                   </div>
-                  <p className="text-xs font-semibold text-white/90">{en ? t.en : t.bn}</p>
+                  <p className="text-xs font-semibold text-white/90">
+                    {en ? t.en : t.bn}
+                  </p>
                 </div>
               ))}
             </div>

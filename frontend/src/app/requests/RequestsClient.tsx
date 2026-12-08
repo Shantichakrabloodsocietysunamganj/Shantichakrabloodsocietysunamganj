@@ -101,9 +101,7 @@ export default function RequestsPage() {
     <div className="container-page py-8 sm:py-12">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="max-w-2xl">
-          <span className="eyebrow">
-            {en ? "Open blood requests" : "চলমান রক্তের অনুরোধ"}
-          </span>
+          <span className="eyebrow">{tx("Open blood requests")}</span>
           <h1 className="page-title mt-3">{t("requests.title", lang)}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
             {t("requests.desc", lang)}
@@ -112,7 +110,7 @@ export default function RequestsPage() {
             <LiveBadge live={live} lastUpdated={lastUpdated} en={en} />
             <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blood-50 px-3 text-xs font-bold text-blood-700">
               <Siren className="h-3.5 w-3.5" aria-hidden="true" />
-              {urgentCount.toLocaleString(locale)} {en ? "urgent" : "জরুরি"}
+              {urgentCount.toLocaleString(locale)} {tx("urgent")}
             </span>
             <Link
               href="/blood-seekers"
@@ -129,14 +127,14 @@ export default function RequestsPage() {
 
       <section
         className="border border-line bg-surface shadow-xs mt-7 rounded-3xl p-4 shadow-sm sm:p-6"
-        aria-label={en ? "Filter blood requests" : "রক্তের অনুরোধ ফিল্টার"}
+        aria-label={tx("Filter blood requests")}
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
           <SlidersHorizontal
             className="h-4 w-4 text-brand-600"
             aria-hidden="true"
           />
-          {en ? "Find a request" : "অনুরোধ খুঁজুন"}
+          {tx("Find a request")}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
@@ -199,7 +197,7 @@ export default function RequestsPage() {
           </div>
           <div>
             <label htmlFor="request-search" className="label">
-              {en ? "Search name or place" : "নাম বা এলাকা দিয়ে খুঁজুন"}
+              {tx("Search name or place")}
             </label>
             <div className="relative">
               <Search
@@ -211,9 +209,7 @@ export default function RequestsPage() {
                 type="search"
                 maxLength={80}
                 className="input min-h-12 pl-10"
-                placeholder={
-                  en ? "Patient, hospital, area" : "রোগী, হাসপাতাল, এলাকা"
-                }
+                placeholder={tx("Patient, hospital, area")}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -232,7 +228,7 @@ export default function RequestsPage() {
               onChange={(event) => setUrgentOnly(event.target.checked)}
               className="h-5 w-5 rounded border-line-strong text-blood-600 focus:ring-blood-500"
             />
-            {en ? "Urgent or critical only" : "শুধু জরুরি / সংকটাপন্ন"}
+            {tx("Urgent or critical only")}
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <p
@@ -241,10 +237,8 @@ export default function RequestsPage() {
               aria-atomic="true"
             >
               {loading
-                ? en
-                  ? "Loading requests…"
-                  : "অনুরোধ লোড হচ্ছে…"
-                : `${filtered.length.toLocaleString(locale)} ${en ? "requests" : "টি অনুরোধ"}`}
+                ? tx("Loading requests…")
+                : `${filtered.length.toLocaleString(locale)} ${tx("requests")}`}
             </p>
             {hasFilter && (
               <button
@@ -259,19 +253,16 @@ export default function RequestsPage() {
               type="button"
               onClick={() => void refresh()}
               className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink-2 hover:bg-surface-2"
-              aria-label={en ? "Refresh requests" : "অনুরোধ রিফ্রেশ করুন"}
+              aria-label={tx("Refresh requests")}
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
-              {en ? "Refresh" : "রিফ্রেশ"}
+              {tx("Refresh")}
             </button>
           </div>
         </div>
       </section>
 
-      <section
-        className="mt-7"
-        aria-label={en ? "Blood request results" : "রক্তের অনুরোধের ফলাফল"}
-      >
+      <section className="mt-7" aria-label={tx("Blood request results")}>
         {error ? (
           <div
             className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12"
@@ -281,14 +272,10 @@ export default function RequestsPage() {
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {en
-                ? "Requests could not be loaded"
-                : "অনুরোধের তালিকা আনা যায়নি"}
+              {tx("Requests could not be loaded")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
-              {en
-                ? "Check your connection and try again."
-                : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"}
+              {tx("Check your connection and try again.")}
             </p>
             <button
               type="button"
@@ -296,14 +283,14 @@ export default function RequestsPage() {
               className="btn-primary mt-5 min-h-11"
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
-              {en ? "Try again" : "আবার চেষ্টা করুন"}
+              {tx("Try again")}
             </button>
           </div>
         ) : loading ? (
           <div
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
             role="status"
-            aria-label={en ? "Loading requests" : "অনুরোধ লোড হচ্ছে"}
+            aria-label={tx("Loading requests")}
           >
             {Array.from({ length: 6 }).map((_, index) => (
               <div
@@ -319,17 +306,13 @@ export default function RequestsPage() {
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
               {hasFilter
-                ? en
-                  ? "No requests match these filters"
-                  : "এই ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি"
-                : en
-                  ? "No active requests listed right now"
-                  : "এই মুহূর্তে কোনো চলমান অনুরোধ তালিকাভুক্ত নেই"}
+                ? tx("No requests match these filters")
+                : tx("No active requests listed right now")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
-              {en
-                ? "Try a different area or blood group, or search the live seeker list."
-                : "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা লাইভ রক্তপ্রার্থী তালিকায় খুঁজুন।"}
+              {tx(
+                "Try a different area or blood group, or search the live seeker list.",
+              )}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {hasFilter && (
@@ -368,7 +351,7 @@ export default function RequestsPage() {
       {!loading && !error && filtered.length > PAGE_SIZE && (
         <nav
           className="mt-8 flex flex-wrap items-center justify-between gap-3"
-          aria-label={en ? "Request result pages" : "অনুরোধের ফলাফলের পৃষ্ঠা"}
+          aria-label={tx("Request result pages")}
         >
           <button
             type="button"
@@ -377,7 +360,7 @@ export default function RequestsPage() {
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {en ? "Previous" : "আগের পৃষ্ঠা"}
+            {tx("Previous")}
           </button>
           <p className="text-sm font-medium text-ink-2" aria-live="polite">
             {en
@@ -392,7 +375,7 @@ export default function RequestsPage() {
             disabled={currentPage >= pageCount}
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >
-            {en ? "Next" : "পরের পৃষ্ঠা"}
+            {tx("Next")}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </nav>

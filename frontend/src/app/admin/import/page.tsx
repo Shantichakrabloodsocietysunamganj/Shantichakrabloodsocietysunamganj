@@ -15,9 +15,11 @@ export default function AdminImportPage() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [text, setText] = useState("");
-  const [results, setResults] = useState<{ ok: number; fail: number; errors: string[] } | null>(
-    null,
-  );
+  const [results, setResults] = useState<{
+    ok: number;
+    fail: number;
+    errors: string[];
+  } | null>(null);
   const [importing, setImporting] = useState(false);
 
   useEffect(() => {
@@ -60,18 +62,30 @@ export default function AdminImportPage() {
       .trim()
       .split(",")
       .map((s) => s.trim());
-    const nameIdx = header.findIndex((h) => h.includes("name") || h.includes("নাম"));
-    const phoneIdx = header.findIndex((h) => h.includes("phone") || h.includes("ফোন"));
-    const groupIdx = header.findIndex((h) => h.includes("group") || h.includes("গ্রুপ"));
-    const districtIdx = header.findIndex((h) => h.includes("district") || h.includes("জেলা"));
-    const upazilaIdx = header.findIndex((h) => h.includes("upazila") || h.includes("উপজেলা"));
+    const nameIdx = header.findIndex(
+      (h) => h.includes("name") || h.includes("নাম"),
+    );
+    const phoneIdx = header.findIndex(
+      (h) => h.includes("phone") || h.includes("ফোন"),
+    );
+    const groupIdx = header.findIndex(
+      (h) => h.includes("group") || h.includes("গ্রুপ"),
+    );
+    const districtIdx = header.findIndex(
+      (h) => h.includes("district") || h.includes("জেলা"),
+    );
+    const upazilaIdx = header.findIndex(
+      (h) => h.includes("upazila") || h.includes("উপজেলা"),
+    );
 
     let ok = 0,
       fail = 0;
     const errors: string[] = [];
 
     for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
+      const cols = lines[i]
+        .split(",")
+        .map((s) => s.trim().replace(/^"|"$/g, ""));
       const row = {
         full_name: nameIdx >= 0 ? cols[nameIdx] : cols[0],
         phone: phoneIdx >= 0 ? cols[phoneIdx] : cols[1],
@@ -97,12 +111,17 @@ export default function AdminImportPage() {
     setImporting(false);
   };
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -118,17 +137,28 @@ export default function AdminImportPage() {
       </header>
 
       <div className="card p-6">
-        <h2 className="mb-2 font-semibold text-ink">{tx("CSV ফাইল আপলোড করুন")}</h2>
+        <h2 className="mb-2 font-semibold text-ink">
+          {tx("CSV ফাইল আপলোড করুন")}
+        </h2>
         <p className="mb-4 text-sm text-ink-2">
           {tx("কলাম:")}{" "}
           <code className="rounded bg-surface-2 px-1.5 py-0.5">
             full_name, phone, blood_group, district, upazila
           </code>
           <br />
-          {tx("প্রথম লাইনে header থাকতে হবে। রক্তের গ্রুপ: A+, B+, O+ ইত্যাদি।")}
+          {tx(
+            "প্রথম লাইনে header থাকতে হবে। রক্তের গ্রুপ: A+, B+, O+ ইত্যাদি।",
+          )}
         </p>
-        <input type="file" accept=".csv,text/csv" onChange={onFile} className="input mb-4" />
-        <p className="mb-3 text-xs text-ink-3">{tx("অথবা নিচে সরাসরি CSV পেস্ট করুন:")}</p>
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          onChange={onFile}
+          className="input mb-4"
+        />
+        <p className="mb-3 text-xs text-ink-3">
+          {tx("অথবা নিচে সরাসরি CSV পেস্ট করুন:")}
+        </p>
         <textarea
           className="input min-h-32 mb-4 font-mono text-xs"
           placeholder={tx(
@@ -137,7 +167,11 @@ export default function AdminImportPage() {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <button onClick={doImport} disabled={!text.trim() || importing} className="btn-primary">
+        <button
+          onClick={doImport}
+          disabled={!text.trim() || importing}
+          className="btn-primary"
+        >
           {importing ? tx("ইমপোর্ট হচ্ছে…") : tx("ইমপোর্ট করুন")}
         </button>
       </div>

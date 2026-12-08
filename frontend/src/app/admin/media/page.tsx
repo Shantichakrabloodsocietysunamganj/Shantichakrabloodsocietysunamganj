@@ -59,25 +59,52 @@ export default function AdminMediaPage() {
     (g.data ?? []).forEach(
       (x: any) =>
         x.image_url &&
-        list.push({ id: x.id, url: x.image_url, source: "gallery", label: x.title ?? "gallery" }),
+        list.push({
+          id: x.id,
+          url: x.image_url,
+          source: "gallery",
+          label: x.title ?? "gallery",
+        }),
     );
     (d.data ?? []).forEach(
       (x: any) =>
         x.photo_url &&
-        list.push({ id: x.id, url: x.photo_url, source: "donor", label: x.full_name }),
+        list.push({
+          id: x.id,
+          url: x.photo_url,
+          source: "donor",
+          label: x.full_name,
+        }),
     );
     (b.data ?? []).forEach(
       (x: any) =>
-        x.cover_url && list.push({ id: x.id, url: x.cover_url, source: "blog", label: x.title }),
+        x.cover_url &&
+        list.push({
+          id: x.id,
+          url: x.cover_url,
+          source: "blog",
+          label: x.title,
+        }),
     );
     (e.data ?? []).forEach(
       (x: any) =>
-        x.cover_url && list.push({ id: x.id, url: x.cover_url, source: "event", label: x.title }),
+        x.cover_url &&
+        list.push({
+          id: x.id,
+          url: x.cover_url,
+          source: "event",
+          label: x.title,
+        }),
     );
     (c.data ?? []).forEach(
       (x: any) =>
         x.photo_url &&
-        list.push({ id: x.id, url: x.photo_url, source: "committee", label: x.name }),
+        list.push({
+          id: x.id,
+          url: x.photo_url,
+          source: "committee",
+          label: x.name,
+        }),
     );
     setItems(list);
     setReady(true);
@@ -108,14 +135,20 @@ export default function AdminMediaPage() {
     setPreview(null);
   }
 
-  const filtered = cat === "all" ? items : items.filter((x) => x.source === cat);
+  const filtered =
+    cat === "all" ? items : items.filter((x) => x.source === cat);
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -142,13 +175,16 @@ export default function AdminMediaPage() {
             onClick={() => setCat(c)}
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${cat === c ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint"}`}
           >
-            {tx(CAT_LABEL[c])} {c !== "all" && `(${items.filter((x) => x.source === c).length})`}
+            {tx(CAT_LABEL[c])}{" "}
+            {c !== "all" && `(${items.filter((x) => x.source === c).length})`}
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <p className="py-16 text-center text-sm text-ink-3">{tx("এই ক্যাটেগরিতে কোনো ছবি নেই।")}</p>
+        <p className="py-16 text-center text-sm text-ink-3">
+          {tx("এই ক্যাটেগরিতে কোনো ছবি নেই।")}
+        </p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {filtered.map((it) => (
@@ -184,12 +220,22 @@ export default function AdminMediaPage() {
           onClick={() => setPreview(null)}
           className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 animate-fade-in"
         >
-          <div onClick={(e) => e.stopPropagation()} className="relative max-h-full max-w-2xl">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-full max-w-2xl"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview.url} alt={preview.label} className="max-h-[80vh] w-auto rounded-xl" />
+            <img
+              src={preview.url}
+              alt={preview.label}
+              className="max-h-[80vh] w-auto rounded-xl"
+            />
             <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-surface p-3 text-sm">
               <span className="truncate text-ink">
-                {preview.label} <span className="text-ink-3">• {CAT_LABEL[preview.source]}</span>
+                {preview.label}{" "}
+                <span className="text-ink-3">
+                  • {CAT_LABEL[preview.source]}
+                </span>
               </span>
               <button
                 onClick={() => remove(preview)}

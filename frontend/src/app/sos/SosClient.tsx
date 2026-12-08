@@ -4,7 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import CopyButton from "@/components/CopyButton";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
-import { buildSosMessage, facebookShareUrl, smsShareUrl, whatsappShareUrl } from "@/lib/sos";
+import {
+  buildSosMessage,
+  facebookShareUrl,
+  smsShareUrl,
+  whatsappShareUrl,
+} from "@/lib/sos";
 import { useTr } from "@/lib/useLang";
 
 export default function SosClient() {
@@ -51,15 +56,22 @@ export default function SosClient() {
     <div className="container-page py-12">
       <header className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("SOS শেয়ার মেসেজ")}</span>
-        <h1 className="page-title mt-3">{tx("এক ক্লিকে WhatsApp, SMS ও Facebook-এ পাঠান")}</h1>
+        <h1 className="page-title mt-3">
+          {tx("এক ক্লিকে WhatsApp, SMS ও Facebook-এ পাঠান")}
+        </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
-          {tx("তথ্য দিন — নিচে প্রস্তুত বার্তা তৈরি হবে। ফোন নম্বর শুধু আপনি দিলেই বার্তায় যাবে।")}
+          {tx(
+            "তথ্য দিন — নিচে প্রস্তুত বার্তা তৈরি হবে। ফোন নম্বর শুধু আপনি দিলেই বার্তায় যাবে।",
+          )}
         </p>
       </header>
 
       <div className="mx-auto mt-10 grid max-w-5xl gap-6 lg:grid-cols-2">
-        <form className="card space-y-4 p-6" onSubmit={(e) => e.preventDefault()}>
-          <Field label={en ? "Patient name" : "রোগীর নাম"}>
+        <form
+          className="card space-y-4 p-6"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <Field label={tx("Patient name")}>
             <input
               className="input"
               value={form.patientName}
@@ -67,13 +79,13 @@ export default function SosClient() {
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={en ? "Blood group" : "রক্তের গ্রুপ"}>
+            <Field label={tx("Blood group")}>
               <select
                 className="input"
                 value={form.bloodGroup}
                 onChange={(e) => set("bloodGroup", e.target.value)}
               >
-                <option value="">{en ? "Select" : "নির্বাচন"}</option>
+                <option value="">{tx("Select")}</option>
                 {BLOOD_GROUPS.map((g) => (
                   <option key={g} value={g}>
                     {g}
@@ -81,7 +93,7 @@ export default function SosClient() {
                 ))}
               </select>
             </Field>
-            <Field label={en ? "Units" : "ইউনিট"}>
+            <Field label={tx("Units")}>
               <input
                 type="number"
                 min={1}
@@ -92,7 +104,7 @@ export default function SosClient() {
               />
             </Field>
           </div>
-          <Field label={en ? "Hospital" : "হাসপাতাল"}>
+          <Field label={tx("Hospital")}>
             <input
               className="input"
               value={form.hospital}
@@ -100,7 +112,7 @@ export default function SosClient() {
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={en ? "District" : "জেলা"}>
+            <Field label={tx("District")}>
               <select
                 className="input"
                 value={form.district}
@@ -116,13 +128,13 @@ export default function SosClient() {
                 ))}
               </select>
             </Field>
-            <Field label={en ? "Upazila" : "উপজেলা"}>
+            <Field label={tx("Upazila")}>
               <select
                 className="input"
                 value={form.upazila}
                 onChange={(e) => set("upazila", e.target.value)}
               >
-                <option value="">{en ? "Select" : "নির্বাচন"}</option>
+                <option value="">{tx("Select")}</option>
                 {upazilasOf(form.district).map((u) => (
                   <option key={u} value={u}>
                     {tx(u)}
@@ -132,7 +144,7 @@ export default function SosClient() {
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={en ? "Needed by" : "লাগবে তারিখ"}>
+            <Field label={tx("Needed by")}>
               <input
                 type="date"
                 className="input"
@@ -140,7 +152,7 @@ export default function SosClient() {
                 onChange={(e) => set("neededDate", e.target.value)}
               />
             </Field>
-            <Field label={en ? "Contact mobile (optional)" : "যোগাযোগ মোবাইল (ঐচ্ছিক)"}>
+            <Field label={tx("Contact mobile (optional)")}>
               <input
                 className="input"
                 value={form.contactPhone}
@@ -161,7 +173,9 @@ export default function SosClient() {
 
         <div className="card flex flex-col p-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-ink">{tx("বার্তা প্রিভিউ")}</h2>
+            <h2 className="font-display text-lg font-bold text-ink">
+              {tx("বার্তা প্রিভিউ")}
+            </h2>
             <CopyButton text={message} label={tx("বার্তা কপি করুন")} />
           </div>
           <pre className="mt-4 flex-1 whitespace-pre-wrap rounded-2xl bg-surface-2 p-4 text-sm leading-relaxed text-ink">
@@ -191,7 +205,9 @@ export default function SosClient() {
           <div className="mt-5 rounded-2xl bg-tint p-4 text-sm text-brand-800">
             <p className="font-semibold">{tx("অনুরোধও পোস্ট করুন")}</p>
             <p className="mt-1 text-brand-800/80">
-              {tx("শেয়ারের পাশাপাশি ওয়েবসাইটে অনুরোধ রাখলে দাতারা খুঁজে পান।")}
+              {tx(
+                "শেয়ারের পাশাপাশি ওয়েবসাইটে অনুরোধ রাখলে দাতারা খুঁজে পান।",
+              )}
             </p>
             <Link href={requestHref} className="btn-primary mt-3">
               {tx("অনুরোধ পোস্ট করুন")}
@@ -203,7 +219,13 @@ export default function SosClient() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <label className="label">{label}</label>

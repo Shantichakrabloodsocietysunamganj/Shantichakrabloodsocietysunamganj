@@ -28,7 +28,9 @@ export default function CertificatePage() {
       }
       const { data: d } = await supabase
         .from("donors")
-        .select("id, user_id, full_name, blood_group, district, upazila, deleted_at")
+        .select(
+          "id, user_id, full_name, blood_group, district, upazila, deleted_at",
+        )
         .eq("user_id", user.id)
         .is("deleted_at", null)
         .maybeSingle();
@@ -47,7 +49,11 @@ export default function CertificatePage() {
   }, [supabase, router]);
 
   if (!ready)
-    return <div className="container-page py-20 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+    return (
+      <div className="container-page py-20 text-center text-ink-3">
+        {tx("লোড হচ্ছে…")}
+      </div>
+    );
   if (!donor)
     return (
       <div className="container-page py-20 text-center">
@@ -66,7 +72,10 @@ export default function CertificatePage() {
         <Link href="/dashboard" className="btn-outline btn-sm text-xs">
           {tx("← ড্যাশবোর্ড")}
         </Link>
-        <button onClick={() => window.print()} className="btn-primary btn-sm ml-2 text-xs">
+        <button
+          onClick={() => window.print()}
+          className="btn-primary btn-sm ml-2 text-xs"
+        >
           {tx("🖨️ সার্টিফিকেট ডাউনলোড/প্রিন্ট")}
         </button>
       </div>
@@ -81,17 +90,25 @@ export default function CertificatePage() {
               {tx(site.name)}
             </p>
             <div className="mx-auto my-4 h-px w-24 bg-brand-300" />
-            <h1 className="text-3xl font-extrabold text-brand-800">{tx("সম্মাননা সনদ")}</h1>
-            <p className="mt-1 text-sm text-ink-2">Certificate of Appreciation</p>
+            <h1 className="text-3xl font-extrabold text-brand-800">
+              {tx("সম্মাননা সনদ")}
+            </h1>
+            <p className="mt-1 text-sm text-ink-2">
+              Certificate of Appreciation
+            </p>
 
-            <p className="mt-8 text-sm text-ink-2">{tx("এই সনদ প্রদান করা হলো")}</p>
+            <p className="mt-8 text-sm text-ink-2">
+              {tx("এই সনদ প্রদান করা হলো")}
+            </p>
             <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">
               {donor.full_name}
             </h2>
             <p className="mt-1 text-sm text-ink-2">
               {tx("রক্তের গ্রুপ")}{" "}
-              <span className="font-semibold text-ink">{donor.blood_group}</span> • {donor.district}
-              , {donor.upazila}
+              <span className="font-semibold text-ink">
+                {donor.blood_group}
+              </span>{" "}
+              • {donor.district}, {donor.upazila}
             </p>
 
             <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-ink-2">
@@ -106,11 +123,15 @@ export default function CertificatePage() {
 
             <div className="mx-auto mt-8 grid max-w-md grid-cols-2 gap-4 text-center">
               <div className="rounded-xl bg-surface-2 p-3">
-                <p className="text-2xl font-extrabold text-brand-600">{count}</p>
+                <p className="text-2xl font-extrabold text-brand-600">
+                  {count}
+                </p>
                 <p className="text-xs text-ink-3">{tx("মোট রক্তদান")}</p>
               </div>
               <div className="rounded-xl bg-surface-2 p-3">
-                <p className="text-2xl font-extrabold text-blood-600">{units}</p>
+                <p className="text-2xl font-extrabold text-blood-600">
+                  {units}
+                </p>
                 <p className="text-xs text-ink-3">{tx("মোট ইউনিট")}</p>
               </div>
             </div>
@@ -123,13 +144,19 @@ export default function CertificatePage() {
                 </p>
               </div>
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 text-white">
-                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-8 w-8"
+                  fill="currentColor"
+                >
                   <path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
                 </svg>
               </div>
               <div className="text-right">
                 <div className="h-12 w-32 border-b border-ink/30" />
-                <p className="mt-1 text-xs text-ink-3">{tx("সাধারণ সম্পাদক")}</p>
+                <p className="mt-1 text-xs text-ink-3">
+                  {tx("সাধারণ সম্পাদক")}
+                </p>
               </div>
             </div>
 

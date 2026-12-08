@@ -6,6 +6,7 @@ import { formatDate, getRequestStatus, relativeTime } from "@/lib/request";
 import { maskName } from "@/lib/sanitize";
 import BloodGroupBadge from "./BloodGroupBadge";
 import WhatsAppShare from "./WhatsAppShare";
+import { tr, trFor } from "@/lib/i18n";
 
 export default function RequestCard({
   req,
@@ -14,15 +15,20 @@ export default function RequestCard({
   req: PublicBloodRequest;
   lang?: Lang;
 }) {
+  const ti = (text: string) => trFor("components/RequestCard", text, lang);
   const en = lang === "en";
   const status = getRequestStatus(req, en);
   const urgent = status.key === "critical" || status.key === "urgent";
   const patientName = maskName(req.patient_name);
   const timeline = [
-    { key: "approved", label: en ? "Live" : "লাইভ" },
-    { key: "completed", label: en ? "Fulfilled" : "সম্পন্ন" },
+    { key: "approved", label: ti("Live") },
+    { key: "completed", label: ti("Fulfilled") },
   ];
-  const timelineOrder: Record<string, number> = { pending: 0, approved: 0, completed: 1 };
+  const timelineOrder: Record<string, number> = {
+    pending: 0,
+    approved: 0,
+    completed: 1,
+  };
   const currentStep = timelineOrder[req.status] ?? 0;
 
   return (
@@ -35,7 +41,10 @@ export default function RequestCard({
         <span
           className={`inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-xs font-bold ${status.color} ${urgent ? "bg-surface " : "bg-surface "}`}
         >
-          <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden="true" />
+          <span
+            className={`h-2 w-2 rounded-full ${status.dot}`}
+            aria-hidden="true"
+          />
           {status.label}
         </span>
         <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-3">
@@ -49,26 +58,31 @@ export default function RequestCard({
           <BloodGroupBadge group={req.blood_group} size="lg" />
           <div className="min-w-0 flex-1">
             <h2 className="line-clamp-2 break-words font-display text-base font-bold leading-snug text-ink">
-              {en ? `Blood needed for ${patientName}` : `${patientName}-এর জন্য রক্ত দরকার`}
+              {en
+                ? `Blood needed for ${patientName}`
+                : `${patientName}-এর জন্য রক্ত দরকার`}
             </h2>
             <p className="mt-1.5 break-words text-sm leading-5 text-ink-2">
-              {req.units_needed} {en ? "units" : "ইউনিট"} · {req.hospital}
+              {req.units_needed} {ti("units")} · {req.hospital}
             </p>
           </div>
         </div>
 
         <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
           <div>
-            <dt className="text-xs font-medium text-ink-3">{en ? "Location" : "স্থান"}</dt>
+            <dt className="text-xs font-medium text-ink-3">{ti("Location")}</dt>
             <dd className="mt-1 flex items-start gap-1.5 break-words text-sm font-semibold text-ink">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                aria-hidden="true"
+              />
               {req.upazila}
               {req.district ? `, ${req.district}` : ""}
             </dd>
           </div>
           <div>
             <dt className="text-xs font-medium text-ink-3">
-              {en ? "Needed by" : "প্রয়োজনের তারিখ"}
+              {ti("Needed by")}
             </dt>
             <dd className="mt-1 text-sm font-semibold text-ink">
               {formatDate(req.needed_date, en)}
@@ -76,9 +90,11 @@ export default function RequestCard({
           </div>
           <div className="col-span-2">
             <dt className="text-xs font-medium text-ink-3">
-              {en ? "Contact name" : "যোগাযোগের নাম"}
+              {ti("Contact name")}
             </dt>
-            <dd className="mt-1 text-sm font-semibold text-ink">{maskName(req.contact_name)}</dd>
+            <dd className="mt-1 text-sm font-semibold text-ink">
+              {maskName(req.contact_name)}
+            </dd>
           </div>
         </dl>
 
@@ -90,8 +106,11 @@ export default function RequestCard({
 
         <div className="mt-auto border-t border-line pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href={`/requests/${req.id}`} className="btn-outline btn-sm min-h-11 text-xs">
-              {en ? "Request details" : "বিস্তারিত"}
+            <Link
+              href={`/requests/${req.id}`}
+              className="btn-outline btn-sm min-h-11 text-xs"
+            >
+              {ti("Request details")}
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               <WhatsAppShare req={req} />
@@ -99,11 +118,13 @@ export default function RequestCard({
                 href={`/api/requests/${req.id}/contact?channel=call`}
                 className="btn-primary btn-sm min-h-11 text-xs"
                 aria-label={
-                  en ? `Call about ${patientName}'s request` : `${patientName}-এর অনুরোধে কল করুন`
+                  en
+                    ? `Call about ${patientName}'s request`
+                    : `${patientName}-এর অনুরোধে কল করুন`
                 }
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
-                {en ? "Call" : "কল"}
+                {ti("Call")}
               </a>
             </div>
           </div>
@@ -111,12 +132,15 @@ export default function RequestCard({
           <div
             role="group"
             className="mt-4 flex items-center border-t border-line pt-3"
-            aria-label={en ? "Request status timeline" : "অনুরোধের অবস্থা"}
+            aria-label={ti("Request status timeline")}
           >
             {timeline.map((step, index) => {
               const done = req.status !== "cancelled" && currentStep >= index;
               return (
-                <div key={step.key} className="flex flex-1 flex-col items-center gap-1">
+                <div
+                  key={step.key}
+                  className="flex flex-1 flex-col items-center gap-1"
+                >
                   <span
                     className={`h-3 w-3 rounded-full ${done ? "bg-brand-600" : "bg-surface-3 "}`}
                     aria-hidden="true"
@@ -131,7 +155,7 @@ export default function RequestCard({
             })}
             {req.status === "cancelled" && (
               <span className="ml-2 shrink-0 text-xs font-bold text-blood-600">
-                ✕ {en ? "Cancelled" : "বাতিল"}
+                ✕ {ti("Cancelled")}
               </span>
             )}
           </div>

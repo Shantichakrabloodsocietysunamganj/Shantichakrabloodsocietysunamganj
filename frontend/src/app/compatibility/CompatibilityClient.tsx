@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BLOOD_COMPATIBILITY, BLOOD_GROUP_FACTS, BLOOD_GROUPS } from "@/data/constants";
+import {
+  BLOOD_COMPATIBILITY,
+  BLOOD_GROUP_FACTS,
+  BLOOD_GROUPS,
+} from "@/data/constants";
 import { useTr } from "@/lib/useLang";
 
 export default function CompatibilityClient() {
@@ -24,7 +28,9 @@ export default function CompatibilityClient() {
     <div className="container-page py-12">
       <header className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("রক্ত সামঞ্জস্যতা")}</span>
-        <h1 className="page-title mt-3">{tx("কাকে দিতে পারি, কার কাছ থেকে নিতে পারি?")}</h1>
+        <h1 className="page-title mt-3">
+          {tx("কাকে দিতে পারি, কার কাছ থেকে নিতে পারি?")}
+        </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx(
             "গ্রুপ বেছে নিন — লাল রক্তকণিকা (RBC) সামঞ্জস্যতা মুহূর্তে দেখাবে। এটি সাধারণ নির্দেশিকা, চূড়ান্ত মিল হাসপাতালের ল্যাব করবে।",
@@ -34,7 +40,9 @@ export default function CompatibilityClient() {
 
       <div className="mx-auto mt-10 max-w-3xl card overflow-hidden">
         <div className="border-b border-line p-5 sm:p-6">
-          <p className="text-sm font-semibold text-ink">{tx("আপনার / রোগীর গ্রুপ")}</p>
+          <p className="text-sm font-semibold text-ink">
+            {tx("আপনার / রোগীর গ্রুপ")}
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {BLOOD_GROUPS.map((g) => (
               <button
@@ -56,12 +64,15 @@ export default function CompatibilityClient() {
         {group === "O-" && (
           <div className="mx-5 mt-5 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
             ⭐ {tx("সর্বজনীন দাতা")} —{" "}
-            {tx("O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।")}
+            {tx(
+              "O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।",
+            )}
           </div>
         )}
         {group === "AB+" && (
           <div className="mx-5 mt-5 rounded-xl bg-tint p-3 text-sm font-semibold text-brand-800 ring-1 ring-brand-200">
-            ⭐ {tx("সর্বজনীন গ্রহীতা")} — {tx("AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।")}
+            ⭐ {tx("সর্বজনীন গ্রহীতা")} —{" "}
+            {tx("AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।")}
           </div>
         )}
         {fact && <p className="mx-5 mt-4 text-sm text-ink-2">{tx(fact)}</p>}
@@ -102,10 +113,16 @@ export default function CompatibilityClient() {
         </div>
 
         <div className="flex flex-wrap gap-3 border-t border-line p-5">
-          <Link href={`/donors?group=${encodeURIComponent(group)}`} className="btn-primary">
+          <Link
+            href={`/donors?group=${encodeURIComponent(group)}`}
+            className="btn-primary"
+          >
             {tx("মিলিয়ে দাতা খুঁজুন")} ({group})
           </Link>
-          <Link href={`/request-blood?group=${encodeURIComponent(group)}`} className="btn-blood">
+          <Link
+            href={`/request-blood?group=${encodeURIComponent(group)}`}
+            className="btn-blood"
+          >
             {tx("এই গ্রুপের অনুরোধ করুন")}
           </Link>
           <Link href="/sos" className="btn-outline">
@@ -115,7 +132,9 @@ export default function CompatibilityClient() {
       </div>
 
       <section className="mx-auto mt-14 max-w-4xl">
-        <h2 className="font-display text-xl font-bold text-ink">{tx("পূর্ণ সামঞ্জস্যতা সারণি")}</h2>
+        <h2 className="font-display text-xl font-bold text-ink">
+          {tx("পূর্ণ সামঞ্জস্যতা সারণি")}
+        </h2>
         <p className="mt-1 text-sm text-ink-3">
           {tx("সারি = দাতা, কলাম = গ্রহীতা। ✓ মানে দিতে পারে।")}
         </p>
@@ -124,7 +143,7 @@ export default function CompatibilityClient() {
             <thead>
               <tr className="bg-surface-2">
                 <th className="sticky left-0 bg-surface-2 px-3 py-2 text-left text-xs font-semibold text-ink-2">
-                  {en ? "Donor" : "দাতা"}
+                  {tx("Donor")}
                 </th>
                 {BLOOD_GROUPS.map((g) => (
                   <th key={g} className="px-2 py-2 font-bold text-ink">
@@ -162,7 +181,9 @@ export default function CompatibilityClient() {
           )}
         </p>
         <p className="mt-3 text-xs">
-          {tx("⚠️ এটি শিক্ষামূলক তথ্য — রক্ত সঞ্চালনের আগে অবশ্যই ক্রস-ম্যাচ করতে হবে।")}
+          {tx(
+            "⚠️ এটি শিক্ষামূলক তথ্য — রক্ত সঞ্চালনের আগে অবশ্যই ক্রস-ম্যাচ করতে হবে।",
+          )}
         </p>
       </div>
     </div>

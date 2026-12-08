@@ -27,7 +27,8 @@ export const metadata: Metadata = {
     "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
   alternates: { canonical: "/donate" },
   openGraph: {
-    title: "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
+    title:
+      "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
     description:
       "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
     url: absoluteUrl("/donate"),
@@ -117,7 +118,9 @@ export default async function DonatePage() {
                 <s.icon className="h-6 w-6" strokeWidth={1.8} />
               </span>
               <p className="mt-2.5 font-semibold text-ink">{tx(s.title)}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{tx(s.desc)}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
+                {tx(s.desc)}
+              </p>
             </div>
           </Reveal>
         ))}
@@ -126,7 +129,8 @@ export default async function DonatePage() {
       {/* অনুদানের মাধ্যম */}
       <div className="mt-14">
         <h2 className="flex items-center justify-center gap-2 text-center font-display text-xl font-bold text-ink">
-          <CreditCard className="h-5 w-5 text-brand-600" /> {tx("অনুদান পাঠানোর মাধ্যম")}
+          <CreditCard className="h-5 w-5 text-brand-600" />{" "}
+          {tx("অনুদান পাঠানোর মাধ্যম")}
         </h2>
 
         {methods.length > 0 ? (
@@ -148,7 +152,9 @@ export default async function DonatePage() {
                       </span>
                     )}
                     <div>
-                      <p className="font-display font-bold text-ink">{m.method_name}</p>
+                      <p className="font-display font-bold text-ink">
+                        {m.method_name}
+                      </p>
                       {m.account_type && (
                         <span className="mt-0.5 inline-block rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-ink-2">
                           {m.account_type}
@@ -165,7 +171,9 @@ export default async function DonatePage() {
                   </div>
 
                   {m.instructions && (
-                    <p className="mt-3 text-sm leading-relaxed text-ink-2">{m.instructions}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                      {m.instructions}
+                    </p>
                   )}
 
                   {m.qr_url && (
@@ -187,9 +195,13 @@ export default async function DonatePage() {
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-500/10 text-blood-600">
               <Wallet className="h-6 w-6" strokeWidth={1.8} />
             </span>
-            <p className="mt-3 font-semibold text-ink">{tx("সরাসরি সহযোগিতা করতে চান?")}</p>
+            <p className="mt-3 font-semibold text-ink">
+              {tx("সরাসরি সহযোগিতা করতে চান?")}
+            </p>
             <p className="mt-1 text-sm text-ink-2">
-              {tx("আমাদের স্বেচ্ছাসেবকদের সাথে সরাসরি কথা বলে সহায়তার মাধ্যম জেনে নিন —")}{" "}
+              {tx(
+                "আমাদের স্বেচ্ছাসেবকদের সাথে সরাসরি কথা বলে সহায়তার মাধ্যম জেনে নিন —",
+              )}{" "}
               <a
                 href={`tel:${site.phone}`}
                 className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
@@ -205,7 +217,8 @@ export default async function DonatePage() {
       <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
         <div className="card p-6">
           <p className="flex items-center gap-2 font-display font-bold text-ink">
-            <ShieldCheck className="h-5 w-5 text-brand-600" /> {tx("আমাদের অঙ্গীকার")}
+            <ShieldCheck className="h-5 w-5 text-brand-600" />{" "}
+            {tx("আমাদের অঙ্গীকার")}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
             {tx(site.name)}{" "}
@@ -219,7 +232,9 @@ export default async function DonatePage() {
             <Droplets className="h-5 w-5" /> {tx("সবচেয়ে বড় দান: আপনার রক্ত")}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-white/85">
-            {tx("টাকার চেয়েও মূল্যবান হলো আপনার এক ব্যাগ রক্ত — যা বাঁচাতে পারে তিনটি প্রাণ।")}
+            {tx(
+              "টাকার চেয়েও মূল্যবান হলো আপনার এক ব্যাগ রক্ত — যা বাঁচাতে পারে তিনটি প্রাণ।",
+            )}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link

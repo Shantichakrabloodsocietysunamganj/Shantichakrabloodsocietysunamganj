@@ -41,7 +41,10 @@ export default function DonorsPage() {
   return (
     <Suspense
       fallback={
-        <div className="container-page py-20 text-center text-ink-2" role="status">
+        <div
+          className="container-page py-20 text-center text-ink-2"
+          role="status"
+        >
           {tx("লোড হচ্ছে…")}
         </div>
       }
@@ -62,11 +65,15 @@ function DonorsContent() {
   const [group, setGroup] = useState(() => params.get("group") ?? "");
   const [district, setDistrict] = useState(() => params.get("district") ?? "");
   const [upazila, setUpazila] = useState(() => params.get("upazila") ?? "");
-  const [searchInput, setSearchInput] = useState(() => (params.get("q") ?? "").slice(0, 80));
+  const [searchInput, setSearchInput] = useState(() =>
+    (params.get("q") ?? "").slice(0, 80),
+  );
   const [q, setQ] = useState(() => (params.get("q") ?? "").slice(0, 80));
   const [page, setPage] = useState(() => {
     const requested = Number.parseInt(params.get("page") ?? "1", 10);
-    return Number.isFinite(requested) ? Math.min(10000, Math.max(1, requested)) : 1;
+    return Number.isFinite(requested)
+      ? Math.min(10000, Math.max(1, requested))
+      : 1;
   });
 
   const [donors, setDonors] = useState<PublicDonor[]>([]);
@@ -90,7 +97,10 @@ function DonorsContent() {
         if (!cancelled && Array.isArray(data)) {
           const map: Record<string, number> = {};
           let total = 0;
-          for (const row of data as { blood_group: string; donor_count: number | string }[]) {
+          for (const row of data as {
+            blood_group: string;
+            donor_count: number | string;
+          }[]) {
             const count = Number(row.donor_count) || 0;
             map[row.blood_group] = count;
             total += count;
@@ -177,7 +187,11 @@ function DonorsContent() {
       }
 
       const start = (page - 1) * PAGE_SIZE;
-      const { data, error: queryError, count } = await query.range(start, start + PAGE_SIZE - 1);
+      const {
+        data,
+        error: queryError,
+        count,
+      } = await query.range(start, start + PAGE_SIZE - 1);
       if (queryError) throw queryError;
       const list = (data as PublicDonor[] | null) ?? [];
       setDonors(list);
@@ -201,7 +215,9 @@ function DonorsContent() {
     if (q) searchParams.set("q", q);
     if (page > 1) searchParams.set("page", String(page));
     const queryString = searchParams.toString();
-    router.replace(queryString ? `/donors?${queryString}` : "/donors", { scroll: false });
+    router.replace(queryString ? `/donors?${queryString}` : "/donors", {
+      scroll: false,
+    });
   }, [fetchDonors, group, district, upazila, q, page, router]);
 
   const grouped = useMemo(() => {
@@ -235,17 +251,23 @@ function DonorsContent() {
       <header className="max-w-3xl">
         <span className="eyebrow">{t("donors.group", lang)}</span>
         <h1 className="page-title mt-3">{t("donors.title", lang)}</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-ink-2">{t("donors.desc", lang)}</p>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-ink-2">
+          {t("donors.desc", lang)}
+        </p>
       </header>
 
       {totalDonors > 0 && (
         <section className="mt-7" aria-labelledby="donor-groups-heading">
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h2 id="donor-groups-heading" className="text-sm font-bold text-ink">
+            <h2
+              id="donor-groups-heading"
+              className="text-sm font-bold text-ink"
+            >
               {lang === "en" ? "Choose a blood group" : "রক্তের গ্রুপ বেছে নিন"}
             </h2>
             <span className="rounded-full bg-tint px-3 py-1 text-xs font-semibold text-brand-700">
-              {lang === "en" ? "All groups" : "সব গ্রুপ"}: {totalDonors.toLocaleString(locale)}{" "}
+              {lang === "en" ? "All groups" : "সব গ্রুপ"}:{" "}
+              {totalDonors.toLocaleString(locale)}{" "}
               {lang === "en" ? "donors" : "জন"}
             </span>
           </div>
@@ -288,7 +310,10 @@ function DonorsContent() {
         aria-label={lang === "en" ? "Filter donors" : "রক্তদাতা ফিল্টার"}
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
-          <SlidersHorizontal className="h-4 w-4 text-brand-600" aria-hidden="true" />
+          <SlidersHorizontal
+            className="h-4 w-4 text-brand-600"
+            aria-hidden="true"
+          />
           {lang === "en" ? "Refine your search" : "খোঁজ আরও নির্দিষ্ট করুন"}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -370,7 +395,9 @@ function DonorsContent() {
                 type="search"
                 maxLength={80}
                 className="input min-h-12 pl-10"
-                placeholder={lang === "en" ? "Name or area" : "নাম বা এলাকা লিখুন"}
+                placeholder={
+                  lang === "en" ? "Name or area" : "নাম বা এলাকা লিখুন"
+                }
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
@@ -379,7 +406,11 @@ function DonorsContent() {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-sm text-ink-2" aria-live="polite" aria-atomic="true">
+          <p
+            className="text-sm text-ink-2"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             {loading
               ? lang === "en"
                 ? "Searching donors…"
@@ -405,7 +436,10 @@ function DonorsContent() {
           className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
           aria-label={lang === "en" ? "Donor privacy" : "দাতার গোপনীয়তা"}
         >
-          <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+          <LockKeyhole
+            className="mt-0.5 h-5 w-5 shrink-0 text-brand-700"
+            aria-hidden="true"
+          />
           <p className="text-sm leading-6 text-ink-2">
             {lang === "en"
               ? "Donor phone numbers are protected. Only people with the required organization permission can access contact details."
@@ -414,7 +448,9 @@ function DonorsContent() {
               href="/request-blood"
               className="font-bold text-brand-700 underline underline-offset-2"
             >
-              {lang === "en" ? "Need blood? Post a request." : "রক্তের প্রয়োজন? অনুরোধ করুন।"}
+              {lang === "en"
+                ? "Need blood? Post a request."
+                : "রক্তের প্রয়োজন? অনুরোধ করুন।"}
             </Link>
           </p>
         </aside>
@@ -433,7 +469,9 @@ function DonorsContent() {
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {lang === "en" ? "Donors could not be loaded" : "রক্তদাতা তালিকা আনা যায়নি"}
+              {lang === "en"
+                ? "Donors could not be loaded"
+                : "রক্তদাতা তালিকা আনা যায়নি"}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
               {lang === "en"
@@ -453,7 +491,11 @@ function DonorsContent() {
           <div
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
             role="status"
-            aria-label={lang === "en" ? "Loading donor results" : "রক্তদাতার ফলাফল লোড হচ্ছে"}
+            aria-label={
+              lang === "en"
+                ? "Loading donor results"
+                : "রক্তদাতার ফলাফল লোড হচ্ছে"
+            }
           >
             {Array.from({ length: 6 }).map((_, index) => (
               <div
@@ -487,7 +529,11 @@ function DonorsContent() {
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {hasFilter && (
-                <button type="button" onClick={clearFilters} className="btn-outline min-h-11">
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="btn-outline min-h-11"
+                >
                   {t("donors.clearFilters", lang)}
                 </button>
               )}
@@ -501,19 +547,30 @@ function DonorsContent() {
         ) : (
           <div className="space-y-9">
             {grouped.map(([bloodGroup, list]) => (
-              <section key={bloodGroup} aria-labelledby={bloodGroupHeadingId(bloodGroup)}>
+              <section
+                key={bloodGroup}
+                aria-labelledby={bloodGroupHeadingId(bloodGroup)}
+              >
                 <div className="mb-4 flex items-center gap-3">
-                  <h2 id={bloodGroupHeadingId(bloodGroup)} className="text-lg font-bold text-ink">
+                  <h2
+                    id={bloodGroupHeadingId(bloodGroup)}
+                    className="text-lg font-bold text-ink"
+                  >
                     {lang === "en" ? "Group" : "গ্রুপ"} {bloodGroup}
                   </h2>
                   <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
-                    {list.length.toLocaleString(locale)} {lang === "en" ? "on this page" : "জন"}
+                    {list.length.toLocaleString(locale)}{" "}
+                    {lang === "en" ? "on this page" : "জন"}
                   </span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {list.map((donor, index) => (
                     <Reveal key={donor.id} delay={(index % 3) * 60}>
-                      <DonorCard donor={donor} lang={lang} canContact={canContact} />
+                      <DonorCard
+                        donor={donor}
+                        lang={lang}
+                        canContact={canContact}
+                      />
                     </Reveal>
                   ))}
                 </div>
@@ -526,7 +583,9 @@ function DonorsContent() {
       {!loading && !error && resultCount > PAGE_SIZE && (
         <nav
           className="mt-8 flex flex-wrap items-center justify-between gap-3"
-          aria-label={lang === "en" ? "Donor result pages" : "রক্তদাতার ফলাফলের পৃষ্ঠা"}
+          aria-label={
+            lang === "en" ? "Donor result pages" : "রক্তদাতার ফলাফলের পৃষ্ঠা"
+          }
         >
           <button
             type="button"
@@ -544,7 +603,9 @@ function DonorsContent() {
           </p>
           <button
             type="button"
-            onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+            onClick={() =>
+              setPage((current) => Math.min(pageCount, current + 1))
+            }
             disabled={page >= pageCount}
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >

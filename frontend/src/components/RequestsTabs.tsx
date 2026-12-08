@@ -1,5 +1,6 @@
 import Tabs from "@/components/ui/Tabs";
 import { getLang } from "@/lib/i18n-server";
+import { tr } from "@/lib/i18n";
 
 /**
  * RequestsTabs — একই লাইভ রক্তের অনুরোধের দুই ভিউ এক জায়গায়।
@@ -11,12 +12,12 @@ export default async function RequestsTabs() {
   const en = lang === "en";
   return (
     <Tabs
-      ariaLabel={en ? "Blood request views" : "রক্তের অনুরোধের ভিউ"}
+      ariaLabel={tr("Blood request views", lang)}
       items={[
-        { href: "/requests", label: en ? "Request list" : "অনুরোধ তালিকা" },
+        { href: "/requests", label: tr("Request list", lang) },
         {
           href: "/blood-seekers",
-          label: en ? "Live seekers" : "লাইভ রক্তপ্রার্থী",
+          label: tr("Live seekers", lang),
         },
       ]}
       className="mb-4"

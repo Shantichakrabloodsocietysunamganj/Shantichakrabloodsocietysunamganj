@@ -3,7 +3,8 @@
 //  Client-safe (no next/headers). Server-only getLang lives in i18n-server.ts
 // =============================================================
 
-import { toEnglish } from "./i18n-dict";
+import { toBangla, toEnglish } from "./i18n-dict";
+import { COPY_OVERRIDES } from "./i18n-dict/copy";
 
 export type Lang = "bn" | "en";
 
@@ -49,7 +50,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "hero.selectGroup": { bn: "রক্তের গ্রুপ বেছে নিন", en: "Select blood group" },
   "hero.findDonors": { bn: "রক্তদাতা খুঁজুন", en: "Find Donors" },
   "hero.needBlood": { bn: "রক্তের অনুরোধ করুন", en: "Need Blood?" },
-  "hero.emergency": { bn: "🚨 জরুরি রক্তের অনুরোধ", en: "🚨 Emergency Blood Request" },
+  "hero.emergency": {
+    bn: "🚨 জরুরি রক্তের অনুরোধ",
+    en: "🚨 Emergency Blood Request",
+  },
   "hero.join": { bn: "রক্তদাতা হিসেবে যুক্ত হোন →", en: "Join as a Donor →" },
   "hero.donors": { bn: "নিবন্ধিত দাতা", en: "Registered Donors" },
   "hero.requests": { bn: "চলমান অনুরোধ", en: "Active Requests" },
@@ -69,7 +73,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     bn: "রক্তের প্রয়োজনে, মানুষ মানুষের পাশে",
     en: "When blood is needed, people show up",
   },
-  "home.hero.searchTitle": { bn: "রক্তের গ্রুপ বেছে নিন", en: "Choose a blood group" },
+  "home.hero.searchTitle": {
+    bn: "রক্তের গ্রুপ বেছে নিন",
+    en: "Choose a blood group",
+  },
   "home.hero.searchSub": {
     bn: "সুনামগঞ্জ ও সিলেট বিভাগের নিবন্ধিত দাতা খুঁজুন।",
     en: "Find registered donors across Sunamganj and Sylhet.",
@@ -84,7 +91,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "home.stats.lives": { bn: "বাঁচানো জীবন", en: "Lives Saved" },
   "home.stats.upazilas": { bn: "উপজেলা কভারেজ", en: "Upazilas Covered" },
   "home.how.eyebrow": { bn: "কীভাবে কাজ করে", en: "How it works" },
-  "home.how.title": { bn: "মাত্র ৩ ধাপে একটি জীবন বাঁচান", en: "Save a life in 3 simple steps" },
+  "home.how.title": {
+    bn: "মাত্র ৩ ধাপে একটি জীবন বাঁচান",
+    en: "Save a life in 3 simple steps",
+  },
   "home.how.sub": {
     bn: "সহজ, দ্রুত এবং সম্পূর্ণ স্বেচ্ছাসেবী — কোনো মধ্যস্বত্বভোগী নেই।",
     en: "Simple, fast and fully voluntary — no middlemen.",
@@ -122,7 +132,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     bn: "আপনার এক ইউনিট রক্ত তিনটি জীবন বাঁচাতে পারে।",
     en: "One unit of your blood can save three lives.",
   },
-  "home.cta.btn": { bn: "রক্তদাতা হিসেবে নিবন্ধন করুন", en: "Register as a Donor" },
+  "home.cta.btn": {
+    bn: "রক্তদাতা হিসেবে নিবন্ধন করুন",
+    en: "Register as a Donor",
+  },
 
   // Footer
   "footer.quickLinks": { bn: "দ্রুত লিংক", en: "Quick Links" },
@@ -136,7 +149,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "about.mission": { bn: "আমাদের লক্ষ্য", en: "Our Mission" },
   "about.vision": { bn: "আমাদের স্বপ্ন", en: "Our Vision" },
   "about.values.eyebrow": { bn: "মূল্যবোধ", en: "Core Values" },
-  "about.values.title": { bn: "যে নীতিতে আমরা চলি", en: "Principles We Follow" },
+  "about.values.title": {
+    bn: "যে নীতিতে আমরা চলি",
+    en: "Principles We Follow",
+  },
   "about.team.eyebrow": { bn: "নেতৃত্ব", en: "Leadership" },
   "about.team.title": { bn: "আমাদের পরিবার", en: "Our Family" },
   "about.team.sub": {
@@ -150,7 +166,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     en: "Executive Committee & Volunteers",
   },
   "about.join": { bn: "যুক্ত হোন", en: "Get Involved" },
-  "about.ctaTitle": { bn: "একসাথে একটি পরিবর্তন গড়ি", en: "Let's Build Change Together" },
+  "about.ctaTitle": {
+    bn: "একসাথে একটি পরিবর্তন গড়ি",
+    en: "Let's Build Change Together",
+  },
   "about.ctaSub": {
     bn: "আপনার সহযোগিতা ছাড়া এই উদ্যোগ অসম্পূর্ণ। আজই রক্তদাতা হিসেবে যুক্ত হোন।",
     en: "This initiative is incomplete without you. Join as a donor today.",
@@ -174,7 +193,10 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "donors.clearFilters": { bn: "ফিল্টার মুছুন", en: "Clear Filters" },
 
   // Requests page
-  "requests.title": { bn: "জরুরি রক্তের অনুরোধ", en: "Emergency Blood Requests" },
+  "requests.title": {
+    bn: "জরুরি রক্তের অনুরোধ",
+    en: "Emergency Blood Requests",
+  },
   "requests.desc": {
     bn: "সিলেট বিভাগ জুড়ে সাহায্যের অপেক্ষায় থাকা রোগীদের তালিকা।",
     en: "Patients waiting for help across Sylhet.",
@@ -189,16 +211,28 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     en: "People searching for blood right now — the list updates live as new requests arrive.",
   },
   "seekers.new": { bn: "+ রক্তের অনুরোধ দিন", en: "+ Post a Request" },
-  "seekers.search": { bn: "রোগী / হাসপাতাল / ফোন", en: "Patient / Hospital / Phone" },
+  "seekers.search": {
+    bn: "রোগী / হাসপাতাল / ফোন",
+    en: "Patient / Hospital / Phone",
+  },
   "seekers.onlyUrgent": { bn: "শুধু জরুরি অনুরোধ", en: "Urgent only" },
-  "seekers.includeClosed": { bn: "সম্পন্ন/বাতিলসহ দেখুন", en: "Include fulfilled/cancelled" },
+  "seekers.includeClosed": {
+    bn: "সম্পন্ন/বাতিলসহ দেখুন",
+    en: "Include fulfilled/cancelled",
+  },
   "seekers.eyebrow": { bn: "লাইভ রক্তপ্রার্থী", en: "Live Blood Seekers" },
-  "seekers.homeTitle": { bn: "এই মুহূর্তে যাঁরা রক্ত খুঁজছেন", en: "Who needs blood right now" },
+  "seekers.homeTitle": {
+    bn: "এই মুহূর্তে যাঁরা রক্ত খুঁজছেন",
+    en: "Who needs blood right now",
+  },
   "seekers.homeSub": {
     bn: "রক্তদাতাদের মতোই — অনুরোধকারীরাও এখানে লাইভ। নতুন অনুরোধ এলে সাথে সাথে দেখতে পাবেন।",
     en: "Just like donors — requesters appear live here the moment they post.",
   },
-  "seekers.viewAll": { bn: "সব রক্তপ্রার্থী দেখুন →", en: "View all seekers →" },
+  "seekers.viewAll": {
+    bn: "সব রক্তপ্রার্থী দেখুন →",
+    en: "View all seekers →",
+  },
   "seekers.postRequest": { bn: "রক্তের অনুরোধ করুন", en: "Post Blood Request" },
   "seekers.gotIt": { bn: "দেখলাম ✓", en: "Got it ✓" },
 };
@@ -230,8 +264,22 @@ export function useLangClient(): Lang {
 //  breaks if a phrase is missing from the dictionary.
 // -------------------------------------------------------------
 export function tr(text: string, lang: Lang): string {
-  if (lang !== "en") return text;
-  return toEnglish(text) ?? text;
+  if (lang === "en") {
+    // পুরনো বাংলা-কি কল, নয়তো ইতিমধ্যে ইংরেজি — দুটোই ঠিক থাকবে।
+    return toEnglish(text) ?? text;
+  }
+  // বাংলা পেজ: পুরনো বাংলা লেখা অপরিবর্তিত, নতুন ইংরেজি-কি লেখা বাংলায়।
+  return toBangla(text) ?? text;
+}
+
+/**
+ * ফাইল-নির্দিষ্ট অনুবাদক — একই ইংরেজি শব্দ ভিন্ন পেজে ভিন্ন বাংলা হলে
+ * (`copy.ts`-এর `COPY_OVERRIDES`) সেটি আগে দেখে, নাহলে সাধারণ `tr()`।
+ */
+export function trFor(file: string, text: string, lang: Lang): string {
+  if (lang === "en") return toEnglish(text) ?? text;
+  const local = COPY_OVERRIDES[file]?.[text];
+  return local ?? toBangla(text) ?? text;
 }
 
 /** Pick between a Bangla and an English value. */

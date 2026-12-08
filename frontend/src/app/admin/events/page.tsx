@@ -59,7 +59,13 @@ export default function AdminEventsPage() {
     e.preventDefault();
     const { error } = await supabase.from("events").insert(form);
     if (!error) {
-      setForm({ title: "", location: "", event_date: "", description: "", status: "upcoming" });
+      setForm({
+        title: "",
+        location: "",
+        event_date: "",
+        description: "",
+        status: "upcoming",
+      });
       load();
     }
   }
@@ -68,12 +74,17 @@ export default function AdminEventsPage() {
     load();
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -134,9 +145,13 @@ export default function AdminEventsPage() {
           <div key={e.id} className="card p-5">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm font-bold text-brand-600">{shortDate(e.event_date, lang)}</p>
+                <p className="text-sm font-bold text-brand-600">
+                  {shortDate(e.event_date, lang)}
+                </p>
                 <h3 className="font-semibold text-ink">{e.title}</h3>
-                {e.location && <p className="text-xs text-ink-2">📍 {e.location}</p>}
+                {e.location && (
+                  <p className="text-xs text-ink-2">📍 {e.location}</p>
+                )}
               </div>
               <button
                 onClick={() => remove(e.id)}
@@ -148,7 +163,9 @@ export default function AdminEventsPage() {
           </div>
         ))}
         {items.length === 0 && (
-          <p className="col-span-full text-center text-sm text-ink-3">{tx("কোনো ইভেন্ট নেই।")}</p>
+          <p className="col-span-full text-center text-sm text-ink-3">
+            {tx("কোনো ইভেন্ট নেই।")}
+          </p>
         )}
       </div>
     </div>

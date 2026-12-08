@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Sparkles } from "lucide-react";
-import { BLOOD_GROUPS, BLOOD_COMPATIBILITY, BLOOD_GROUP_FACTS } from "@/data/constants";
+import {
+  BLOOD_GROUPS,
+  BLOOD_COMPATIBILITY,
+  BLOOD_GROUP_FACTS,
+} from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
 export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
   const en = lang === "en";
@@ -14,12 +19,10 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
     <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
       <div className="border-b border-line p-4 sm:p-5">
         <h3 className="font-display text-ui-lg font-bold text-ink">
-          {en ? "Check compatibility" : "রক্ত সামঞ্জস্যতা যাচাই"}
+          {tr("Check compatibility", lang)}
         </h3>
         <p className="mt-0.5 text-ui-sm text-ink-2">
-          {en
-            ? "Pick a group to see who can give and receive."
-            : "গ্রুপ বেছে নিন — কে দিতে পারে, কে নিতে পারে।"}
+          {tr("Pick a group to see who can give and receive.", lang)}
         </p>
       </div>
 
@@ -42,15 +45,17 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
 
       {(group === "O-" || group === "AB+") && (
         <div className="mx-4 mb-4 flex items-start gap-2 rounded-xl bg-warning-50 p-3 text-ui-xs font-semibold text-warning-700 sm:mx-5">
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <Sparkles
+            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+            aria-hidden="true"
+          />
           <span>
             {group === "O-"
-              ? en
-                ? "Universal donor — can give red cells to every group."
-                : "সর্বজনীন দাতা (Universal Donor) — যেকোনো গ্রুপকে রক্ত দিতে পারে।"
-              : en
-                ? "Universal recipient — can receive red cells from every group."
-                : "সর্বজনীন গ্রহীতা (Universal Recipient) — যেকোনো গ্রুপের রক্ত নিতে পারে।"}
+              ? tr("Universal donor — can give red cells to every group.", lang)
+              : tr(
+                  "Universal recipient — can receive red cells from every group.",
+                  lang,
+                )}
           </span>
         </div>
       )}
@@ -60,7 +65,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
           <div className="flex items-center gap-1.5 text-success-700">
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             <h4 className="text-ui-xs font-bold uppercase tracking-wide">
-              {en ? "Can donate to" : "দিতে পারে"}
+              {tr("Can donate to", lang)}
             </h4>
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -79,7 +84,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
           <div className="flex items-center gap-1.5 text-brand-700">
             <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
             <h4 className="text-ui-xs font-bold uppercase tracking-wide">
-              {en ? "Can receive from" : "নিতে পারে"}
+              {tr("Can receive from", lang)}
             </h4>
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -96,7 +101,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
       </div>
 
       <p className="border-t border-line px-4 py-3 text-ui-xs text-ink-3 sm:px-5">
-        {en ? BLOOD_GROUP_FACTS[group] : BLOOD_GROUP_FACTS[group]}
+        {tr(BLOOD_GROUP_FACTS[group], lang)}
       </p>
     </div>
   );

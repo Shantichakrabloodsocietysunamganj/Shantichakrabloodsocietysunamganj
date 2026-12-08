@@ -14,7 +14,12 @@ export default function AdminBlogPage() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [items, setItems] = useState<any[]>([]);
-  const [form, setForm] = useState({ title: "", excerpt: "", content: "", author: "" });
+  const [form, setForm] = useState({
+    title: "",
+    excerpt: "",
+    content: "",
+    author: "",
+  });
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -76,12 +81,17 @@ export default function AdminBlogPage() {
     load();
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -126,12 +136,18 @@ export default function AdminBlogPage() {
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="btn-outline cursor-pointer">
-            {uploading ? tx("আপলোড…") : coverUrl ? tx("✓ কভার সেট") : tx("+ কভার ছবি")}
+            {uploading
+              ? tx("আপলোড…")
+              : coverUrl
+                ? tx("✓ কভার সেট")
+                : tx("+ কভার ছবি")}
             <input
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])}
+              onChange={(e) =>
+                e.target.files?.[0] && uploadCover(e.target.files[0])
+              }
             />
           </label>
           <button className="btn-primary">{tx("পোস্ট প্রকাশ করুন")}</button>
@@ -143,7 +159,11 @@ export default function AdminBlogPage() {
           <div key={b.id} className="card overflow-hidden">
             {b.cover_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={b.cover_url} alt={b.title} className="h-32 w-full object-cover" />
+              <img
+                src={b.cover_url}
+                alt={b.title}
+                className="h-32 w-full object-cover"
+              />
             )}
             <div className="p-4">
               <div className="flex items-start justify-between">
@@ -155,12 +175,18 @@ export default function AdminBlogPage() {
                   ✕
                 </button>
               </div>
-              {b.excerpt && <p className="mt-1 text-xs text-ink-2 line-clamp-2">{b.excerpt}</p>}
+              {b.excerpt && (
+                <p className="mt-1 text-xs text-ink-2 line-clamp-2">
+                  {b.excerpt}
+                </p>
+              )}
             </div>
           </div>
         ))}
         {items.length === 0 && (
-          <p className="col-span-full text-center text-sm text-ink-3">{tx("কোনো পোস্ট নেই।")}</p>
+          <p className="col-span-full text-center text-sm text-ink-3">
+            {tx("কোনো পোস্ট নেই।")}
+          </p>
         )}
       </div>
     </div>

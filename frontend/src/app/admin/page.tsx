@@ -59,7 +59,9 @@ export default function AdminPage() {
   });
   const [requests, setRequests] = useState<BloodRequest[]>([]);
   const [donors, setDonors] = useState<DonorListRow[]>([]);
-  const [revealedPhones, setRevealedPhones] = useState<Record<string, string>>({});
+  const [revealedPhones, setRevealedPhones] = useState<Record<string, string>>(
+    {},
+  );
   const [phoneBusyId, setPhoneBusyId] = useState<string | null>(null);
   const [phoneNotice, setPhoneNotice] = useState<string | null>(null);
   const [contacts, setContacts] = useState<any[]>([]);
@@ -103,7 +105,10 @@ export default function AdminPage() {
         .select("*")
         .is("deleted_at", null)
         .order("created_at", { ascending: false }),
-      supabase.from("contacts").select("*").order("created_at", { ascending: false }),
+      supabase
+        .from("contacts")
+        .select("*")
+        .order("created_at", { ascending: false }),
       supabase.from("volunteers").select("*", { count: "exact", head: true }),
     ]);
     const reqs = (br.data as BloodRequest[]) ?? [];
@@ -113,7 +118,9 @@ export default function AdminPage() {
     setStats({
       donors: d.data?.length ?? 0,
       requests: reqs.length,
-      pending: reqs.filter((r) => ["pending", "approved"].includes((r as any).status)).length,
+      pending: reqs.filter((r) =>
+        ["pending", "approved"].includes((r as any).status),
+      ).length,
       contacts: c.data?.length ?? 0,
       completed: reqs.filter((r) => (r as any).status === "completed").length,
       volunteers: v.count ?? 0,
@@ -137,7 +144,9 @@ export default function AdminPage() {
       return;
     }
     setPhoneBusyId(id);
-    const { data, error } = await supabase.rpc("get_donor_phone", { p_donor_id: id });
+    const { data, error } = await supabase.rpc("get_donor_phone", {
+      p_donor_id: id,
+    });
     setPhoneBusyId(null);
     if (error || typeof data !== "string") {
       setPhoneNotice(
@@ -175,22 +184,30 @@ export default function AdminPage() {
   };
   const toggleAllDonors = () => {
     setSelectedDonors((prev) =>
-      prev.size === donors.length ? new Set() : new Set(donors.map((d) => d.id)),
+      prev.size === donors.length
+        ? new Set()
+        : new Set(donors.map((d) => d.id)),
     );
   };
   const toggleAllReqs = () => {
     setSelectedReqs((prev) =>
-      prev.size === requests.length ? new Set() : new Set(requests.map((r) => r.id)),
+      prev.size === requests.length
+        ? new Set()
+        : new Set(requests.map((r) => r.id)),
     );
   };
 
   async function bulkDeleteDonors() {
     if (selectedDonors.size === 0) return;
-    if (!confirm(`${selectedDonors.size} ${tx("জন দাতা মুছে ফেলবেন?")}`)) return;
+    if (!confirm(`${selectedDonors.size} ${tx("জন দাতা মুছে ফেলবেন?")}`))
+      return;
     setBulkBusy(true);
     const ids = Array.from(selectedDonors);
     for (const id of ids) {
-      await supabase.from("donors").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+      await supabase
+        .from("donors")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", id);
     }
     logActivity(`${ids.length} জন দাতা bulk delete করেছেন`);
     setSelectedDonors(new Set());
@@ -199,7 +216,8 @@ export default function AdminPage() {
   }
   async function bulkDeleteReqs() {
     if (selectedReqs.size === 0) return;
-    if (!confirm(`${selectedReqs.size} ${tx("টি অনুরোধ মুছে ফেলবেন?")}`)) return;
+    if (!confirm(`${selectedReqs.size} ${tx("টি অনুরোধ মুছে ফেলবেন?")}`))
+      return;
     setBulkBusy(true);
     const ids = Array.from(selectedReqs);
     for (const id of ids) {
@@ -223,7 +241,9 @@ export default function AdminPage() {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("এই পেজ শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("এই পেজ শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -237,7 +257,9 @@ export default function AdminPage() {
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
             {tx("🛡️ ব্যবস্থাপনা ড্যাশবোর্ড")}
           </h1>
-          <p className="text-sm text-ink-2">{tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}</p>
+          <p className="text-sm text-ink-2">
+            {tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
+          </p>
         </div>
         <div className="flex gap-2">
           <Link href="/" className="btn-outline">
@@ -318,10 +340,13 @@ export default function AdminPage() {
             </h3>
             {(() => {
               const m = new Map<string, number>();
-              donors.forEach((d) => m.set(d.blood_group, (m.get(d.blood_group) ?? 0) + 1));
-              const data = Array.from(m, ([label, value]) => ({ label, value })).sort(
-                (a, b) => b.value - a.value,
+              donors.forEach((d) =>
+                m.set(d.blood_group, (m.get(d.blood_group) ?? 0) + 1),
               );
+              const data = Array.from(m, ([label, value]) => ({
+                label,
+                value,
+              })).sort((a, b) => b.value - a.value);
               return data.length ? (
                 <DonutChart data={data} />
               ) : (
@@ -363,7 +388,9 @@ export default function AdminPage() {
           <div className="flex items-center gap-2 px-1">
             <input
               type="checkbox"
-              checked={selectedReqs.size === requests.length && requests.length > 0}
+              checked={
+                selectedReqs.size === requests.length && requests.length > 0
+              }
               onChange={toggleAllReqs}
               className="h-4 w-4 rounded border-line-strong text-brand-600"
             />
@@ -389,10 +416,12 @@ export default function AdminPage() {
                       <div className="flex items-start gap-3">
                         <BloodGroupBadge group={r.blood_group} />
                         <div>
-                          <p className="font-semibold text-ink">{r.patient_name}</p>
+                          <p className="font-semibold text-ink">
+                            {r.patient_name}
+                          </p>
                           <p className="text-sm text-ink-2">
-                            {r.hospital}, {r.upazila} • {r.units_needed} {tx("ইউনিট • 📞")}{" "}
-                            {r.contact_phone}
+                            {r.hospital}, {r.upazila} • {r.units_needed}{" "}
+                            {tx("ইউনিট • 📞")} {r.contact_phone}
                           </p>
                         </div>
                       </div>
@@ -447,7 +476,10 @@ export default function AdminPage() {
                   <th className="p-3">
                     <input
                       type="checkbox"
-                      checked={selectedDonors.size === donors.length && donors.length > 0}
+                      checked={
+                        selectedDonors.size === donors.length &&
+                        donors.length > 0
+                      }
                       onChange={toggleAllDonors}
                       className="h-4 w-4 rounded border-line-strong text-brand-600"
                     />
@@ -462,7 +494,10 @@ export default function AdminPage() {
               </thead>
               <tbody className="divide-y divide-line">
                 {donors.map((d) => (
-                  <tr key={d.id} className={selectedDonors.has(d.id) ? "bg-tint/50" : ""}>
+                  <tr
+                    key={d.id}
+                    className={selectedDonors.has(d.id) ? "bg-tint/50" : ""}
+                  >
                     <td className="p-3">
                       <input
                         type="checkbox"
@@ -508,7 +543,9 @@ export default function AdminPage() {
                     </td>
                     <td className="p-3">
                       {d.is_available ? (
-                        <span className="text-success-700">{tx("প্রস্তুত")}</span>
+                        <span className="text-success-700">
+                          {tx("প্রস্তুত")}
+                        </span>
                       ) : (
                         <span className="text-ink-3">{tx("অনুপস্থিত")}</span>
                       )}
@@ -568,10 +605,14 @@ function StatCard({
 }) {
   return (
     <div className="card p-5">
-      <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${color}`}>
+      <div
+        className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${color}`}
+      >
         {icon}
       </div>
-      <p className="mt-3 text-3xl font-extrabold text-ink">{value.toLocaleString("bn-BD")}</p>
+      <p className="mt-3 text-3xl font-extrabold text-ink">
+        {value.toLocaleString("bn-BD")}
+      </p>
       <p className="text-sm text-ink-2">{label}</p>
     </div>
   );
@@ -580,13 +621,25 @@ function Empty({ text }: { text: string }) {
   return <div className="card p-10 text-center text-ink-3">{text}</div>;
 }
 
-function RequestActions({ req, onChanged }: { req: BloodRequest; onChanged: () => void }) {
+function RequestActions({
+  req,
+  onChanged,
+}: {
+  req: BloodRequest;
+  onChanged: () => void;
+}) {
   const { t: tx } = useTr();
   const supabase = createClient();
   const status = (req as any).status ?? "pending";
   async function setStatus(s: string) {
-    await supabase.from("blood_requests").update({ status: s }).eq("id", req.id);
-    logActivity(tx("অনুরোধের স্ট্যাটাস পরিবর্তন"), `${req.patient_name} → ${s}`);
+    await supabase
+      .from("blood_requests")
+      .update({ status: s })
+      .eq("id", req.id);
+    logActivity(
+      tx("অনুরোধের স্ট্যাটাস পরিবর্তন"),
+      `${req.patient_name} → ${s}`,
+    );
     onChanged();
   }
   async function remove() {
@@ -608,11 +661,17 @@ function RequestActions({ req, onChanged }: { req: BloodRequest; onChanged: () =
         </button>
       )}
       {status !== "cancelled" && (
-        <button onClick={() => setStatus("cancelled")} className="btn-ghost btn-sm text-xs">
+        <button
+          onClick={() => setStatus("cancelled")}
+          className="btn-ghost btn-sm text-xs"
+        >
           {tx("বাতিল")}
         </button>
       )}
-      <button onClick={remove} className="btn-ghost btn-sm text-xs text-blood-600">
+      <button
+        onClick={remove}
+        className="btn-ghost btn-sm text-xs text-blood-600"
+      >
         {tx("মুছুন")}
       </button>
     </div>
@@ -629,9 +688,14 @@ function DonorActions({
   const { t: tx } = useTr();
   const supabase = createClient();
   async function toggleApproved() {
-    await supabase.from("donors").update({ approved: !donor.approved }).eq("id", donor.id);
+    await supabase
+      .from("donors")
+      .update({ approved: !donor.approved })
+      .eq("id", donor.id);
     logActivity(
-      donor.approved ? tx("দাতা অনুমোদন বাতিল করেছেন") : tx("দাতা অনুমোদন করেছেন"),
+      donor.approved
+        ? tx("দাতা অনুমোদন বাতিল করেছেন")
+        : tx("দাতা অনুমোদন করেছেন"),
       donor.full_name,
     );
     onChanged();
@@ -656,7 +720,10 @@ function DonorActions({
       >
         {donor.approved ? tx("✓ অনুমোদিত") : tx("অনুমোদন করুন")}
       </button>
-      <button onClick={remove} className="btn-ghost btn-sm text-xs text-blood-600">
+      <button
+        onClick={remove}
+        className="btn-ghost btn-sm text-xs text-blood-600"
+      >
         ✕
       </button>
     </div>
@@ -695,7 +762,11 @@ function AdminModuleGrid({ role }: { role: string }) {
                   className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
-                    <item.Icon className="h-4.5 w-4.5" strokeWidth={1.9} aria-hidden="true" />
+                    <item.Icon
+                      className="h-4.5 w-4.5"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-ui-sm font-semibold text-ink">
                     {tx(item.labelBn)}

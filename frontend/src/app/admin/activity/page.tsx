@@ -39,19 +39,33 @@ export default function AdminActivityPage() {
       .order("created_at", { ascending: false })
       .limit(100);
     const rows = data ?? [];
-    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const uuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const actorIds = Array.from(
       new Set(
         rows
           .map((row) => row.actor)
-          .filter((actor): actor is string => typeof actor === "string" && uuid.test(actor)),
+          .filter(
+            (actor): actor is string =>
+              typeof actor === "string" && uuid.test(actor),
+          ),
       ),
     );
     const { data: actors } = actorIds.length
-      ? await supabase.from("profiles").select("id, full_name").in("id", actorIds)
+      ? await supabase
+          .from("profiles")
+          .select("id, full_name")
+          .in("id", actorIds)
       : { data: [] };
-    const actorNames = new Map((actors ?? []).map((actor) => [actor.id, actor.full_name]));
-    setLogs(rows.map((row) => ({ ...row, actorLabel: actorNames.get(row.actor) ?? row.actor })));
+    const actorNames = new Map(
+      (actors ?? []).map((actor) => [actor.id, actor.full_name]),
+    );
+    setLogs(
+      rows.map((row) => ({
+        ...row,
+        actorLabel: actorNames.get(row.actor) ?? row.actor,
+      })),
+    );
     setReady(true);
   }, [supabase, router]);
 
@@ -59,12 +73,17 @@ export default function AdminActivityPage() {
     load();
   }, [load]);
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -80,10 +99,14 @@ export default function AdminActivityPage() {
       </header>
       <div className="space-y-2">
         {logs.map((l) => (
-          <div key={l.id} className="card flex items-center justify-between gap-3 p-3 text-sm">
+          <div
+            key={l.id}
+            className="card flex items-center justify-between gap-3 p-3 text-sm"
+          >
             <div>
               <p className="font-medium text-ink">
-                {l.action} {l.detail && <span className="text-ink-3">— {l.detail}</span>}
+                {l.action}{" "}
+                {l.detail && <span className="text-ink-3">— {l.detail}</span>}
               </p>
               <p className="text-xs text-ink-3">by {l.actorLabel ?? l.actor}</p>
             </div>
@@ -93,7 +116,9 @@ export default function AdminActivityPage() {
           </div>
         ))}
         {logs.length === 0 && (
-          <p className="text-center text-sm text-ink-3">{tx("এখনো কোনো কার্যকলাপ লগ নেই।")}</p>
+          <p className="text-center text-sm text-ink-3">
+            {tx("এখনো কোনো কার্যকলাপ লগ নেই।")}
+          </p>
         )}
       </div>
     </div>

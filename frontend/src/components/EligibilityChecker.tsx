@@ -47,7 +47,10 @@ export default function EligibilityChecker() {
         {
           id: "fever",
           q: tx("এই মুহূর্তে কি জ্বর, সর্দি-কাশি বা কোনো সংক্রমণ আছে?"),
-          onYes: { kind: "temp" as const, msg: tx("সম্পূর্ণ সুস্থ হওয়ার পর রক্ত দিন।") },
+          onYes: {
+            kind: "temp" as const,
+            msg: tx("সম্পূর্ণ সুস্থ হওয়ার পর রক্ত দিন।"),
+          },
         },
         {
           id: "dental",
@@ -71,7 +74,9 @@ export default function EligibilityChecker() {
           : []),
         {
           id: "surgery",
-          q: tx("গত ৬ মাসে কি বড় শল্যচিকিৎসা হয়েছে বা রক্ত/রক্তের উপাদান গ্রহণ করেছেন?"),
+          q: tx(
+            "গত ৬ মাসে কি বড় শল্যচিকিৎসা হয়েছে বা রক্ত/রক্তের উপাদান গ্রহণ করেছেন?",
+          ),
           onYes: {
             kind: "temp" as const,
             msg: tx("ঘটনার অন্তত ৬ মাস পর চিকিৎসকের পরামর্শে রক্ত দিন।"),
@@ -79,8 +84,13 @@ export default function EligibilityChecker() {
         },
         {
           id: "tattoo",
-          q: tx("গত ৬ মাসে কি ট্যাটু, বডি পিয়ার্সিং করেছেন বা ব্যবহৃত সুই/সিরিঞ্জ শরীরে লেগেছে?"),
-          onYes: { kind: "temp" as const, msg: tx("ঘটনার অন্তত ৬ মাস পর রক্তদান করা যাবে।") },
+          q: tx(
+            "গত ৬ মাসে কি ট্যাটু, বডি পিয়ার্সিং করেছেন বা ব্যবহৃত সুই/সিরিঞ্জ শরীরে লেগেছে?",
+          ),
+          onYes: {
+            kind: "temp" as const,
+            msg: tx("ঘটনার অন্তত ৬ মাস পর রক্তদান করা যাবে।"),
+          },
         },
         {
           id: "chronic",
@@ -96,10 +106,14 @@ export default function EligibilityChecker() {
         },
         {
           id: "meds",
-          q: tx("এই মুহূর্তে কি নিয়মিত কোনো ঔষধ (অ্যান্টিবায়োটিকসহ) সেবন করছেন?"),
+          q: tx(
+            "এই মুহূর্তে কি নিয়মিত কোনো ঔষধ (অ্যান্টিবায়োটিকসহ) সেবন করছেন?",
+          ),
           onYes: {
             kind: "info" as const,
-            msg: tx("রক্তদানের দিন ঔষধের নাম টেকনিশিয়ান/চিকিৎসককে অবশ্যই জানাবেন।"),
+            msg: tx(
+              "রক্তদানের দিন ঔষধের নাম টেকনিশিয়ান/চিকিৎসককে অবশ্যই জানাবেন।",
+            ),
           },
         },
       ] as const,
@@ -108,8 +122,11 @@ export default function EligibilityChecker() {
 
   const allHealthAnswered = healthQuestions.every((q) => ans[q.id]);
   const basicOk = age.trim() !== "" && weight.trim() !== "" && gender !== "";
-  const donationOk = donatedBefore === "no" || (donatedBefore === "yes" && lastDate.trim() !== "");
-  const formComplete = basicOk && donatedBefore !== "" && donationOk && allHealthAnswered;
+  const donationOk =
+    donatedBefore === "no" ||
+    (donatedBefore === "yes" && lastDate.trim() !== "");
+  const formComplete =
+    basicOk && donatedBefore !== "" && donationOk && allHealthAnswered;
 
   function evaluate() {
     const reasons: string[] = [];
@@ -125,12 +142,16 @@ export default function EligibilityChecker() {
     if (isNaN(ageNum) || ageNum < 18) {
       status = "ineligible";
       reasons.push(
-        tx("রক্তদানের ন্যূনতম বয়স ১৮ বছর। আগ্রহের জন্য অসংখ্য ধন্যবাদ — ১৮ পূর্ণ হলে আবার আসুন!"),
+        tx(
+          "রক্তদানের ন্যূনতম বয়স ১৮ বছর। আগ্রহের জন্য অসংখ্য ধন্যবাদ — ১৮ পূর্ণ হলে আবার আসুন!",
+        ),
       );
     } else if (ageNum > 65) {
       status = "doctor";
       reasons.push(
-        tx("৬৫ বছরের বেশি বয়সে নিয়মিত দাতা হিসেবে চিকিৎসকের পরামর্শে রক্তদান করা যেতে পারে।"),
+        tx(
+          "৬৫ বছরের বেশি বয়সে নিয়মিত দাতা হিসেবে চিকিৎসকের পরামর্শে রক্তদান করা যেতে পারে।",
+        ),
       );
     }
 
@@ -168,10 +189,16 @@ export default function EligibilityChecker() {
         const interval = gender === "নারী" ? 120 : 90;
         const next = addDays(last, interval);
         const today = new Date(new Date().toDateString());
-        if (next.getTime() > today.getTime() && (status === "eligible" || status === "wait")) {
+        if (
+          next.getTime() > today.getTime() &&
+          (status === "eligible" || status === "wait")
+        ) {
           status = status === "eligible" ? "wait" : status;
           eligibleFrom = next;
-          daysLeft = Math.max(1, Math.ceil((next.getTime() - today.getTime()) / DAY));
+          daysLeft = Math.max(
+            1,
+            Math.ceil((next.getTime() - today.getTime()) / DAY),
+          );
           reasons.push(
             `শেষ রক্তদানের পর ${gender === "নারী" ? tx("৪ মাস (১২০ দিন)") : tx("৩ মাস (৯০ দিন)")} না হওয়া পর্যন্ত পুনরায় রক্তদান নিরাপদ নয়।`,
           );
@@ -226,8 +253,12 @@ export default function EligibilityChecker() {
     } as const;
     return (
       <div className="mx-auto max-w-2xl">
-        <div className={`card border-2 p-8 text-center ${styles[verdict.status]}`}>
-          <h2 className="font-display text-2xl font-extrabold text-ink">{verdict.title}</h2>
+        <div
+          className={`card border-2 p-8 text-center ${styles[verdict.status]}`}
+        >
+          <h2 className="font-display text-2xl font-extrabold text-ink">
+            {verdict.title}
+          </h2>
 
           {verdict.eligibleFrom && (
             <div className="mx-auto mt-5 inline-block rounded-2xl bg-surface px-6 py-4 shadow-sm ring-1 ring-amber-200">
@@ -239,7 +270,8 @@ export default function EligibilityChecker() {
               </p>
               {verdict.daysLeft !== undefined && (
                 <p className="mt-1 text-sm font-semibold text-blood-600">
-                  {tx("আর মাত্র")} {num(verdict.daysLeft, lang)} {tx("দিন বাকি ⏳")}
+                  {tx("আর মাত্র")} {num(verdict.daysLeft, lang)}{" "}
+                  {tx("দিন বাকি ⏳")}
                 </p>
               )}
             </div>
@@ -275,11 +307,17 @@ export default function EligibilityChecker() {
 
           {verdict.status === "eligible" && (
             <div className="mx-auto mt-6 max-w-md rounded-xl bg-surface p-4 text-left text-sm leading-relaxed text-ink ring-1 ring-black/5">
-              <p className="font-semibold">{tx("🩸 রক্তদানের আগে মনে রাখুন:")}</p>
+              <p className="font-semibold">
+                {tx("🩸 রক্তদানের আগে মনে রাখুন:")}
+              </p>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink">
                 <li>{tx("আগের রাতে পর্যাপ্ত ঘুম ও হালকা বেলা খাবার খান")}</li>
                 <li>{tx("পর্যাপ্ত পানি পান করুন, খালি পেটে যাবেন না")}</li>
-                <li>{tx("পরিচয়পত্র (জাতীয় পরিচয়পত্র/বহনযোগ্য আইডি) সঙ্গে রাখুন")}</li>
+                <li>
+                  {tx(
+                    "পরিচয়পত্র (জাতীয় পরিচয়পত্র/বহনযোগ্য আইডি) সঙ্গে রাখুন",
+                  )}
+                </li>
               </ul>
             </div>
           )}
@@ -357,7 +395,11 @@ export default function EligibilityChecker() {
               </label>
               <div className="flex flex-wrap gap-2">
                 {(["পুরুষ", "নারী", "অন্যান্য"] as const).map((g) => (
-                  <ChoiceBtn key={g} active={gender === g} onClick={() => setGender(g)}>
+                  <ChoiceBtn
+                    key={g}
+                    active={gender === g}
+                    onClick={() => setGender(g)}
+                  >
                     {tx(g)}
                   </ChoiceBtn>
                 ))}
@@ -379,7 +421,10 @@ export default function EligibilityChecker() {
             >
               {tx("না, এটাই প্রথম 😊")}
             </ChoiceBtn>
-            <ChoiceBtn active={donatedBefore === "yes"} onClick={() => setDonatedBefore("yes")}>
+            <ChoiceBtn
+              active={donatedBefore === "yes"}
+              onClick={() => setDonatedBefore("yes")}
+            >
               {tx("হ্যাঁ, দিয়েছি")}
             </ChoiceBtn>
           </div>
@@ -399,16 +444,29 @@ export default function EligibilityChecker() {
 
         {/* ধাপ ৩: স্বাস্থ্য প্রশ্ন */}
         <section>
-          <SectionLabel num={tx("৩")} title={tx("স্বাস্থ্য সংক্রান্ত কয়েকটি প্রশ্ন")} />
+          <SectionLabel
+            num={tx("৩")}
+            title={tx("স্বাস্থ্য সংক্রান্ত কয়েকটি প্রশ্ন")}
+          />
           <div className="mt-4 space-y-4">
             {healthQuestions.map((q) => (
               <div key={q.id} className="rounded-xl bg-surface-2 p-4">
-                <p className="text-sm font-medium leading-relaxed text-ink">{q.q}</p>
+                <p className="text-sm font-medium leading-relaxed text-ink">
+                  {q.q}
+                </p>
                 <div className="mt-2.5 flex gap-2">
-                  <ChoiceBtn small active={ans[q.id] === "yes"} onClick={() => setA(q.id, "yes")}>
+                  <ChoiceBtn
+                    small
+                    active={ans[q.id] === "yes"}
+                    onClick={() => setA(q.id, "yes")}
+                  >
                     {tx("হ্যাঁ")}
                   </ChoiceBtn>
-                  <ChoiceBtn small active={ans[q.id] === "no"} onClick={() => setA(q.id, "no")}>
+                  <ChoiceBtn
+                    small
+                    active={ans[q.id] === "no"}
+                    onClick={() => setA(q.id, "no")}
+                  >
                     {tx("না")}
                   </ChoiceBtn>
                 </div>
@@ -422,12 +480,16 @@ export default function EligibilityChecker() {
           disabled={!formComplete}
           className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {formComplete ? tx("🔍 ফলাফল দেখুন") : tx("👆 সবগুলো প্রশ্নের উত্তর দিন")}
+          {formComplete
+            ? tx("🔍 ফলাফল দেখুন")
+            : tx("👆 সবগুলো প্রশ্নের উত্তর দিন")}
         </button>
       </div>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-3">
-        {tx("🔒 আপনার কোনো তথ্য সার্ভারে পাঠানো হয় না — হিসাবটা আপনার ব্রাউজারেই হয়।")}
+        {tx(
+          "🔒 আপনার কোনো তথ্য সার্ভারে পাঠানো হয় না — হিসাবটা আপনার ব্রাউজারেই হয়।",
+        )}
       </p>
     </div>
   );

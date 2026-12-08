@@ -74,7 +74,10 @@ export default function TrackClient() {
         </h1>
       </header>
 
-      <form onSubmit={search} className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+      <form
+        onSubmit={search}
+        className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
+      >
         <label className="sr-only" htmlFor="track-q">
           {tx("রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি")}
         </label>
@@ -85,7 +88,11 @@ export default function TrackClient() {
           onChange={(e) => setQ(e.target.value)}
           placeholder={tx("রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি")}
         />
-        <button type="submit" disabled={loading || !q.trim()} className="btn-primary h-12 sm:w-36">
+        <button
+          type="submit"
+          disabled={loading || !q.trim()}
+          className="btn-primary h-12 sm:w-36"
+        >
           {loading ? tx("খুঁছি…") : tx("খুঁজুন")}
         </button>
       </form>
@@ -109,11 +116,15 @@ export default function TrackClient() {
       )}
 
       <section className="mx-auto mt-10 max-w-3xl">
-        {error && <p className="card p-6 text-center text-sm text-blood-600">{error}</p>}
+        {error && (
+          <p className="card p-6 text-center text-sm text-blood-600">{error}</p>
+        )}
         {searched && !loading && results.length === 0 && !error && (
           <div className="card p-10 text-center">
             <p className="text-3xl">📡</p>
-            <p className="mt-3 font-semibold text-ink">{tx("কোনো অনুরোধ পাওয়া যায়নি")}</p>
+            <p className="mt-3 font-semibold text-ink">
+              {tx("কোনো অনুরোধ পাওয়া যায়নি")}
+            </p>
             <Link href="/request-blood" className="btn-primary mt-4">
               {tx("নতুন অনুরোধ পোস্ট করুন")}
             </Link>
@@ -157,19 +168,27 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
       : "bg-surface-20";
 
   return (
-    <Link href={`/requests/${r.id}`} className="card-hover flex items-start gap-4 p-4">
+    <Link
+      href={`/requests/${r.id}`}
+      className="card-hover flex items-start gap-4 p-4"
+    >
       <BloodGroupBadge group={r.blood_group} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold text-ink">{maskName(r.patient_name)}</p>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${tone}`}>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${tone}`}
+          >
             {label}
           </span>
         </div>
         <p className="mt-0.5 truncate text-sm text-ink-3">
-          {r.units_needed} {lang === "en" ? "units" : "ইউনিট"} • {r.hospital} • {r.upazila}
+          {r.units_needed} {lang === "en" ? "units" : "ইউনিট"} • {r.hospital} •{" "}
+          {r.upazila}
         </p>
-        <p className="mt-0.5 text-xs text-ink-3">{shortDate(r.needed_date, lang)}</p>
+        <p className="mt-0.5 text-xs text-ink-3">
+          {shortDate(r.needed_date, lang)}
+        </p>
       </div>
       <span className="shrink-0 text-sm font-semibold text-brand-600">
         {lang === "en" ? "View" : "দেখুন"} →

@@ -14,7 +14,12 @@ export default function AdminCommitteePage() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [items, setItems] = useState<any[]>([]);
-  const [form, setForm] = useState({ name: "", role: "", category: "member", order: 0 });
+  const [form, setForm] = useState({
+    name: "",
+    role: "",
+    category: "member",
+    order: 0,
+  });
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -76,12 +81,17 @@ export default function AdminCommitteePage() {
     load();
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -104,7 +114,9 @@ export default function AdminCommitteePage() {
       </header>
 
       <form onSubmit={add} className="card mb-6 p-5">
-        <h2 className="mb-3 font-semibold text-ink">{tx("নতুন সদস্য যোগ করুন")}</h2>
+        <h2 className="mb-3 font-semibold text-ink">
+          {tx("নতুন সদস্য যোগ করুন")}
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <input
             className="input"
@@ -142,15 +154,25 @@ export default function AdminCommitteePage() {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {photoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photoUrl} alt="preview" className="h-12 w-12 rounded-full object-cover" />
+            <img
+              src={photoUrl}
+              alt="preview"
+              className="h-12 w-12 rounded-full object-cover"
+            />
           )}
           <label className="btn-outline cursor-pointer">
-            {uploading ? tx("আপলোড…") : photoUrl ? tx("✓ ছবি সেট") : tx("+ ছবি")}
+            {uploading
+              ? tx("আপলোড…")
+              : photoUrl
+                ? tx("✓ ছবি সেট")
+                : tx("+ ছবি")}
             <input
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])}
+              onChange={(e) =>
+                e.target.files?.[0] && uploadPhoto(e.target.files[0])
+              }
             />
           </label>
           <button className="btn-primary">{tx("যোগ করুন")}</button>
@@ -195,7 +217,9 @@ export default function AdminCommitteePage() {
         );
       })}
       {items.length === 0 && (
-        <p className="text-center text-sm text-ink-3">{tx("কোনো সদস্য যোগ করা হয়নি।")}</p>
+        <p className="text-center text-sm text-ink-3">
+          {tx("কোনো সদস্য যোগ করা হয়নি।")}
+        </p>
       )}
     </div>
   );

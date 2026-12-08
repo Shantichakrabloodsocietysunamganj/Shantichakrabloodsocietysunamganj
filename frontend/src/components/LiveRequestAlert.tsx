@@ -17,6 +17,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { PublicBloodRequest } from "@/lib/types";
 import { useLang } from "@/lib/useLang";
 import { maskName } from "@/lib/sanitize";
+import { tr } from "@/lib/i18n";
 
 const DISMISS_MS = 14000;
 const POLL_MS = 30000;
@@ -36,7 +37,9 @@ export default function LiveRequestAlert() {
     const check = async () => {
       const { data } = await supabase
         .from("public_blood_requests")
-        .select("id, patient_name, blood_group, units_needed, hospital, upazila, created_at")
+        .select(
+          "id, patient_name, blood_group, units_needed, hospital, upazila, created_at",
+        )
         .order("created_at", { ascending: false })
         .limit(5);
       if (!data) return;
@@ -51,7 +54,8 @@ export default function LiveRequestAlert() {
         if (knownIds.has(row.id)) continue;
         knownIds.add(row.id);
         // Only alert for genuinely new requests (posted within the last minute).
-        if (Date.now() - new Date(row.created_at).getTime() > FRESH_MS) continue;
+        if (Date.now() - new Date(row.created_at).getTime() > FRESH_MS)
+          continue;
         setItem(row);
         clearTimeout(hideTimer);
         hideTimer = setTimeout(() => setItem(null), DISMISS_MS);
@@ -64,7 +68,8 @@ export default function LiveRequestAlert() {
                 webkitAudioContext?: typeof AudioContext;
               }
             ).AudioContext ??
-            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+            (window as unknown as { webkitAudioContext?: typeof AudioContext })
+              .webkitAudioContext;
           if (!Ctx) continue;
           const ctx = new Ctx();
           const osc = ctx.createOscillator();
@@ -108,11 +113,11 @@ export default function LiveRequestAlert() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-surface" />
             </span>
-            {en ? "NEW BLOOD REQUEST" : "নতুন রক্তের অনুরোধ"}
+            {tr("NEW BLOOD REQUEST", lang)}
           </span>
           <button
             onClick={() => setItem(null)}
-            aria-label={en ? "Close" : "বন্ধ"}
+            aria-label={tr("Close", lang)}
             className="text-white/80 transition hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -130,7 +135,7 @@ export default function LiveRequestAlert() {
                 : `${maskName(item.patient_name)}-এর রক্ত দরকার`}
             </p>
             <p className="mt-0.5 truncate text-xs text-ink-3">
-              {item.units_needed} {en ? "unit(s)" : "ব্যাগ"} • {item.hospital}
+              {item.units_needed} {tr("unit(s)", lang)} • {item.hospital}
             </p>
             <p className="mt-0.5 truncate text-xs text-ink-3">{item.upazila}</p>
           </div>
@@ -141,14 +146,14 @@ export default function LiveRequestAlert() {
             href={`/api/requests/${item.id}/contact?channel=call`}
             className="btn-blood btn-sm flex-1 text-xs"
           >
-            <Droplets className="h-3.5 w-3.5" /> {en ? "Call now" : "এখনই কল"}
+            <Droplets className="h-3.5 w-3.5" /> {tr("Call now", lang)}
           </a>
           <Link
             href="/blood-seekers"
             onClick={() => setItem(null)}
             className="btn-ghost btn-sm text-xs"
           >
-            {en ? "See all" : "সব দেখুন"}
+            {tr("See all", lang)}
           </Link>
         </div>
       </div>

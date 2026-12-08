@@ -94,7 +94,9 @@ export default function BecomeDonorPage() {
   }, [photo]);
 
   useEffect(() => {
-    const firstInvalid = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const firstInvalid = document.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
     firstInvalid?.focus();
   }, [errors]);
 
@@ -106,9 +108,7 @@ export default function BecomeDonorPage() {
     const selected = event.target.files?.[0] ?? null;
     if (selected && selected.size > 200 * 1024) {
       setServerError(
-        en
-          ? "Image must be under 200KB. Please compress it and try again."
-          : "ছবি ২০০ কিলোবাইটের মধ্যে হতে হবে। ছবি ছোট করে আবার চেষ্টা করুন।",
+        tx("Image must be under 200KB. Please compress it and try again."),
       );
       setPhoto(null);
       event.target.value = "";
@@ -134,7 +134,10 @@ export default function BecomeDonorPage() {
       if (photo) {
         const formData = new FormData();
         formData.append("file", photo);
-        const response = await fetch("/api/upload", { method: "POST", body: formData });
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
         const json = await response.json();
         if (!response.ok) throw new Error(json.error);
         photo_url = json.url;
@@ -160,7 +163,9 @@ export default function BecomeDonorPage() {
       setDone(true);
       scrollToPageTop();
     } catch (submitError: unknown) {
-      setServerError(submitError instanceof Error ? submitError.message : "error");
+      setServerError(
+        submitError instanceof Error ? submitError.message : "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -176,9 +181,9 @@ export default function BecomeDonorPage() {
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 /30">
             <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
           </span>
-          <p className="eyebrow mx-auto mt-5">{en ? "Registration received" : "নিবন্ধন সম্পন্ন"}</p>
+          <p className="eyebrow mx-auto mt-5">{tx("Registration received")}</p>
           <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            {en ? "Thank you for stepping forward" : "মানবিক উদ্যোগে এগিয়ে আসার জন্য ধন্যবাদ"}
+            {tx("Thank you for stepping forward")}
           </h1>
           <p className="mt-3 leading-7 text-ink-2">
             {en
@@ -191,11 +196,11 @@ export default function BecomeDonorPage() {
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/donors" className="btn-primary min-h-12">
-              {en ? "View donor directory" : "রক্তদাতা তালিকা দেখুন"}
+              {tx("View donor directory")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link href="/" className="btn-outline min-h-12">
-              {en ? "Back home" : "হোমে ফিরুন"}
+              {tx("Back home")}
             </Link>
           </div>
         </section>
@@ -213,27 +218,30 @@ export default function BecomeDonorPage() {
           />
           <div className="relative flex items-start gap-4 sm:gap-5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface text-white ring-1 ring-white/20 sm:h-14 sm:w-14">
-              <HeartHandshake className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+              <HeartHandshake
+                className="h-6 w-6 sm:h-7 sm:w-7"
+                aria-hidden="true"
+              />
             </span>
             <div className="min-w-0">
               <span className="inline-flex rounded-full bg-surface px-3 py-1 text-xs font-bold tracking-wide text-white/90">
-                {en ? "Humanitarian initiative" : "মানবিক উদ্যোগ"}
+                {tx("Humanitarian initiative")}
               </span>
               <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-                {en ? "Register as a blood donor" : "রক্তদাতা হিসেবে নিবন্ধন করুন"}
+                {tx("Register as a blood donor")}
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
-                {en
-                  ? "Join the Sylhet blood donation network. Every registration can help save a life."
-                  : "সিলেট বিভাগের রক্তদান নেটওয়ার্কে যুক্ত হোন। আপনার নিবন্ধন কারও জীবন বাঁচাতে সাহায্য করতে পারে।"}
+                {tx(
+                  "Join the Sylhet blood donation network. Every registration can help save a life.",
+                )}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-semibold text-white">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {en ? "Private by default" : "ডিফল্টভাবে ব্যক্তিগত"}
+                  {tx("Private by default")}
                 </span>
                 <span className="inline-flex min-h-8 items-center rounded-full bg-surface px-3 text-xs font-semibold text-white">
-                  {en ? "You control public listing" : "প্রকাশ্য তালিকার সিদ্ধান্ত আপনার"}
+                  {tx("You control public listing")}
                 </span>
               </div>
             </div>
@@ -266,13 +274,16 @@ export default function BecomeDonorPage() {
                 <UserRound className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 id="donor-form-heading" className="font-display text-lg font-bold text-ink">
-                  {en ? "Your details" : "আপনার তথ্য"}
+                <h2
+                  id="donor-form-heading"
+                  className="font-display text-lg font-bold text-ink"
+                >
+                  {tx("Your details")}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
-                  {en
-                    ? "Fields marked with * are required. Your phone is never shown in the public directory."
-                    : "* চিহ্নিত তথ্যগুলো আবশ্যক। আপনার ফোন নম্বর কখনো প্রকাশ্য তালিকায় দেখানো হয় না।"}
+                  {tx(
+                    "Fields marked with * are required. Your phone is never shown in the public directory.",
+                  )}
                 </p>
               </div>
             </div>
@@ -283,7 +294,7 @@ export default function BecomeDonorPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={photoPreview}
-                    alt={en ? "Donor profile photo preview" : "রক্তদাতার প্রোফাইল ছবির প্রিভিউ"}
+                    alt={tx("Donor profile photo preview")}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -292,7 +303,7 @@ export default function BecomeDonorPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <label htmlFor="donor-photo" className="label">
-                  {en ? "Profile photo (optional)" : "প্রোফাইল ছবি (ঐচ্ছিক)"}
+                  {tx("Profile photo (optional)")}
                 </label>
                 <input
                   id="donor-photo"
@@ -302,9 +313,7 @@ export default function BecomeDonorPage() {
                   className="block min-h-11 w-full cursor-pointer text-sm text-ink-2 file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-0 file:bg-tint file:px-4 file:font-semibold file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-slate-800 dark:file:text-brand-200"
                 />
                 <p className="mt-1 text-xs leading-5 text-ink-3">
-                  {en
-                    ? "Maximum 200 KB; a square crop works best."
-                    : "সর্বোচ্চ ২০০ কিলোবাইট; চৌকো ছবি ভালো দেখাবে।"}
+                  {tx("Maximum 200 KB; a square crop works best.")}
                 </p>
               </div>
             </div>
@@ -312,10 +321,8 @@ export default function BecomeDonorPage() {
             <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
               <Field
                 id="donor-full-name"
-                label={en ? "Full name *" : "পুরো নাম *"}
-                error={
-                  errors.full_name ? (en ? "Enter your name." : "আপনার নাম লিখুন।") : undefined
-                }
+                label={tx("Full name *")}
+                error={errors.full_name ? tx("Enter your name.") : undefined}
               >
                 <input
                   id="donor-full-name"
@@ -325,17 +332,17 @@ export default function BecomeDonorPage() {
                   value={form.full_name}
                   onChange={(event) => set("full_name", event.target.value)}
                   aria-invalid={Boolean(errors.full_name)}
-                  aria-describedby={errors.full_name ? "donor-full-name-error" : undefined}
+                  aria-describedby={
+                    errors.full_name ? "donor-full-name-error" : undefined
+                  }
                 />
               </Field>
               <Field
                 id="donor-phone"
-                label={en ? "Mobile number *" : "মোবাইল নম্বর *"}
+                label={tx("Mobile number *")}
                 error={
                   errors.phone
-                    ? en
-                      ? "Enter a valid Bangladesh mobile number."
-                      : "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।"
+                    ? tx("Enter a valid Bangladesh mobile number.")
                     : undefined
                 }
               >
@@ -350,18 +357,16 @@ export default function BecomeDonorPage() {
                   onChange={(event) => set("phone", event.target.value)}
                   placeholder="01XXXXXXXXX"
                   aria-invalid={Boolean(errors.phone)}
-                  aria-describedby={errors.phone ? "donor-phone-error" : undefined}
+                  aria-describedby={
+                    errors.phone ? "donor-phone-error" : undefined
+                  }
                 />
               </Field>
               <Field
                 id="donor-blood-group"
-                label={en ? "Blood group *" : "রক্তের গ্রুপ *"}
+                label={tx("Blood group *")}
                 error={
-                  errors.blood_group
-                    ? en
-                      ? "Choose a blood group."
-                      : "রক্তের গ্রুপ নির্বাচন করুন।"
-                    : undefined
+                  errors.blood_group ? tx("Choose a blood group.") : undefined
                 }
               >
                 <select
@@ -370,9 +375,11 @@ export default function BecomeDonorPage() {
                   value={form.blood_group}
                   onChange={(event) => set("blood_group", event.target.value)}
                   aria-invalid={Boolean(errors.blood_group)}
-                  aria-describedby={errors.blood_group ? "donor-blood-group-error" : undefined}
+                  aria-describedby={
+                    errors.blood_group ? "donor-blood-group-error" : undefined
+                  }
                 >
-                  <option value="">{en ? "Select a group" : "রক্তের গ্রুপ নির্বাচন করুন"}</option>
+                  <option value="">{tx("Select a group")}</option>
                   {BLOOD_GROUPS.map((bloodGroup) => (
                     <option key={bloodGroup} value={bloodGroup}>
                       {bloodGroup}
@@ -382,13 +389,9 @@ export default function BecomeDonorPage() {
               </Field>
               <Field
                 id="donor-age"
-                label={en ? "Age (18–60, optional)" : "বয়স (১৮–৬০, ঐচ্ছিক)"}
+                label={tx("Age (18–60, optional)")}
                 error={
-                  errors.age
-                    ? en
-                      ? "Age must be between 18 and 60."
-                      : "বয়স ১৮ থেকে ৬০-এর মধ্যে হতে হবে।"
-                    : undefined
+                  errors.age ? tx("Age must be between 18 and 60.") : undefined
                 }
               >
                 <input
@@ -404,14 +407,14 @@ export default function BecomeDonorPage() {
                   aria-describedby={errors.age ? "donor-age-error" : undefined}
                 />
               </Field>
-              <Field id="donor-gender" label={en ? "Gender (optional)" : "লিঙ্গ (ঐচ্ছিক)"}>
+              <Field id="donor-gender" label={tx("Gender (optional)")}>
                 <select
                   id="donor-gender"
                   className="input min-h-12"
                   value={form.gender}
                   onChange={(event) => set("gender", event.target.value)}
                 >
-                  <option value="">{en ? "Prefer not to say" : "উল্লেখ করতে চাই না"}</option>
+                  <option value="">{tx("Prefer not to say")}</option>
                   {GENDERS.map((gender) => (
                     <option key={gender} value={gender}>
                       {tx(gender)}
@@ -421,7 +424,7 @@ export default function BecomeDonorPage() {
               </Field>
               <Field
                 id="donor-area"
-                label={en ? "Area or neighborhood (optional)" : "এলাকা বা মহল্লা (ঐচ্ছিক)"}
+                label={tx("Area or neighborhood (optional)")}
               >
                 <input
                   id="donor-area"
@@ -444,13 +447,16 @@ export default function BecomeDonorPage() {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 id="donor-location-heading" className="font-display text-lg font-bold text-ink">
-                  {en ? "Where can you donate?" : "কোথায় রক্ত দিতে পারবেন?"}
+                <h2
+                  id="donor-location-heading"
+                  className="font-display text-lg font-bold text-ink"
+                >
+                  {tx("Where can you donate?")}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
-                  {en
-                    ? "Choose the district and upazila where donors can reach you."
-                    : "যে জেলা ও উপজেলায় আপনার সঙ্গে যোগাযোগ করা যাবে তা বেছে নিন।"}
+                  {tx(
+                    "Choose the district and upazila where donors can reach you.",
+                  )}
                 </p>
               </div>
             </div>
@@ -458,10 +464,8 @@ export default function BecomeDonorPage() {
             <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
               <Field
                 id="donor-district"
-                label={en ? "District *" : "জেলা *"}
-                error={
-                  errors.district ? (en ? "Choose a district." : "জেলা নির্বাচন করুন।") : undefined
-                }
+                label={tx("District *")}
+                error={errors.district ? tx("Choose a district.") : undefined}
               >
                 <select
                   id="donor-district"
@@ -473,7 +477,9 @@ export default function BecomeDonorPage() {
                     set("upazila", "");
                   }}
                   aria-invalid={Boolean(errors.district)}
-                  aria-describedby={errors.district ? "donor-district-error" : undefined}
+                  aria-describedby={
+                    errors.district ? "donor-district-error" : undefined
+                  }
                 >
                   {DISTRICTS.map((district) => (
                     <option key={district} value={district}>
@@ -484,10 +490,8 @@ export default function BecomeDonorPage() {
               </Field>
               <Field
                 id="donor-upazila"
-                label={en ? "Upazila *" : "উপজেলা *"}
-                error={
-                  errors.upazila ? (en ? "Choose an upazila." : "উপজেলা নির্বাচন করুন।") : undefined
-                }
+                label={tx("Upazila *")}
+                error={errors.upazila ? tx("Choose an upazila.") : undefined}
               >
                 <select
                   id="donor-upazila"
@@ -496,9 +500,11 @@ export default function BecomeDonorPage() {
                   value={form.upazila}
                   onChange={(event) => set("upazila", event.target.value)}
                   aria-invalid={Boolean(errors.upazila)}
-                  aria-describedby={errors.upazila ? "donor-upazila-error" : undefined}
+                  aria-describedby={
+                    errors.upazila ? "donor-upazila-error" : undefined
+                  }
                 >
-                  <option value="">{en ? "Select an upazila" : "উপজেলা নির্বাচন করুন"}</option>
+                  <option value="">{tx("Select an upazila")}</option>
                   {upazilasOf(form.district).map((upazila) => (
                     <option key={upazila} value={upazila}>
                       {tx(upazila)}
@@ -522,19 +528,19 @@ export default function BecomeDonorPage() {
                   id="donor-availability-heading"
                   className="font-display text-lg font-bold text-ink"
                 >
-                  {en ? "Donation availability" : "রক্তদানের প্রস্তুতি"}
+                  {tx("Donation availability")}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
-                  {en
-                    ? "An optional last donation date helps estimate when you may be eligible again."
-                    : "সর্বশেষ রক্তদানের তারিখ দিলে পরবর্তীবার কবে দিতে পারবেন তা বোঝা সহজ হবে।"}
+                  {tx(
+                    "An optional last donation date helps estimate when you may be eligible again.",
+                  )}
                 </p>
               </div>
             </div>
 
             <Field
               id="donor-last-donation-date"
-              label={en ? "Last donation date (optional)" : "সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)"}
+              label={tx("Last donation date (optional)")}
             >
               <input
                 id="donor-last-donation-date"
@@ -556,9 +562,7 @@ export default function BecomeDonorPage() {
                       className={`mt-2 text-sm font-medium ${eligibility.eligible ? "text-emerald-700 " : "text-amber-700 dark:text-amber-300"}`}
                     >
                       {eligibility.eligible
-                        ? en
-                          ? "✓ You may be eligible to donate now."
-                          : "✓ আপনি এখন রক্তদানে প্রস্তুত হতে পারেন।"
+                        ? tx("✓ You may be eligible to donate now.")
                         : en
                           ? `${eligibility.daysRemaining} days remaining (eligible ${eligibility.nextEligibleText}).`
                           : `আর ${eligibility.daysRemaining.toLocaleString("bn-BD")} দিন বাকি (${eligibility.nextEligibleText})।`}
@@ -579,16 +583,14 @@ export default function BecomeDonorPage() {
                 className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-emerald-600 focus:ring-emerald-500"
               />
               <span className="text-sm font-semibold leading-6">
-                {en
-                  ? "I am currently available to donate blood."
-                  : "আমি বর্তমানে রক্তদানে প্রস্তুত আছি।"}
+                {tx("I am currently available to donate blood.")}
               </span>
             </label>
 
             <div className="mt-5">
               <Field
                 id="donor-notes"
-                label={en ? "Additional information (optional)" : "অতিরিক্ত তথ্য (ঐচ্ছিক)"}
+                label={tx("Additional information (optional)")}
               >
                 <textarea
                   id="donor-notes"
@@ -611,13 +613,16 @@ export default function BecomeDonorPage() {
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 id="donor-privacy-heading" className="font-display text-lg font-bold text-ink">
-                  {en ? "Your privacy, your choice" : "আপনার গোপনীয়তা, আপনার সিদ্ধান্ত"}
+                <h2
+                  id="donor-privacy-heading"
+                  className="font-display text-lg font-bold text-ink"
+                >
+                  {tx("Your privacy, your choice")}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
-                  {en
-                    ? "Your donor record is private by default. Your phone number is never displayed in the public list; authorized people may reveal it only through the protected contact flow."
-                    : "ডিফল্টভাবে আপনার দাতা-তথ্য ব্যক্তিগত থাকে। ফোন নম্বর প্রকাশ্য তালিকায় দেখানো হয় না—অনুমোদিত ব্যক্তিরা সুরক্ষিত যোগাযোগ-প্রক্রিয়ায় এটি দেখতে পারেন।"}
+                  {tx(
+                    "Your donor record is private by default. Your phone number is never displayed in the public list; authorized people may reveal it only through the protected contact flow.",
+                  )}
                 </p>
               </div>
             </div>
@@ -633,21 +638,21 @@ export default function BecomeDonorPage() {
                 className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-brand-600 focus:ring-brand-500"
               />
               <span className="text-sm leading-6 text-ink">
-                {en
-                  ? "I agree to show only my name, blood group, district, and upazila in the public donor directory."
-                  : "আমি সম্মতি দিচ্ছি—প্রকাশ্য দাতা তালিকায় শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা দেখানো যাবে।"}
+                {tx(
+                  "I agree to show only my name, blood group, district, and upazila in the public donor directory.",
+                )}
               </span>
             </label>
             <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-xs leading-5 text-ink-3">
-              {en
-                ? "You can update this listing preference later from your profile."
-                : "পরে নিজের প্রোফাইল থেকেও তালিকায় দেখানোর সিদ্ধান্ত বদলাতে পারবেন।"}
+              {tx(
+                "You can update this listing preference later from your profile.",
+              )}
             </p>
           </section>
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Link href="/" className="btn-outline min-h-12">
-              {en ? "Cancel" : "বাতিল"}
+              {tx("Cancel")}
             </Link>
             <button
               type="submit"
@@ -655,14 +660,10 @@ export default function BecomeDonorPage() {
               className="btn-primary min-h-12 disabled:cursor-wait"
               aria-live="polite"
             >
-              {submitting
-                ? en
-                  ? "Registering…"
-                  : "নিবন্ধন হচ্ছে…"
-                : en
-                  ? "Complete registration"
-                  : "নিবন্ধন সম্পন্ন করুন"}
-              {!submitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+              {submitting ? tx("Registering…") : tx("Complete registration")}
+              {!submitting && (
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
           </div>
         </form>
@@ -689,7 +690,11 @@ function Field({
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-blood-700" role="alert">
+        <p
+          id={`${id}-error`}
+          className="mt-1.5 text-sm font-medium text-blood-700"
+          role="alert"
+        >
           {error}
         </p>
       )}

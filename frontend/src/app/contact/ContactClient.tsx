@@ -12,7 +12,12 @@ export default function ContactPage() {
   const lang = useLang();
   const en = lang === "en";
   const tx = (v: string) => tr(v, lang);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -49,20 +54,20 @@ export default function ContactPage() {
   return (
     <div className="container-page py-12">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="eyebrow">{en ? "Get in touch" : "যোগাযোগ"}</span>
-        <h1 className="page-title mt-3">{en ? "Contact Us" : t("nav.contact", lang)}</h1>
+        <span className="eyebrow">{tx("Get in touch")}</span>
+        <h1 className="page-title mt-3">
+          {en ? "Contact Us" : t("nav.contact", lang)}
+        </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
-          {en
-            ? "Questions, suggestions or partnership? Reach out."
-            : "প্রশ্ন, পরামর্শ বা সহযোগিতার জন্য যোগাযোগ করুন।"}
+          {tx("Questions, suggestions or partnership? Reach out.")}
         </p>
       </div>
 
       <div className="mx-auto mt-10 grid max-w-4xl gap-8 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-2">
-          <InfoCard icon="📞" title={en ? "Phone" : "ফোন"} value={site.phone} />
-          <InfoCard icon="✉️" title={en ? "Email" : "ইমেইল"} value={site.email} />
-          <InfoCard icon="📍" title={en ? "Address" : "ঠিকানা"} value={tx(site.address)} />
+          <InfoCard icon="📞" title={tx("Phone")} value={site.phone} />
+          <InfoCard icon="✉️" title={tx("Email")} value={site.email} />
+          <InfoCard icon="📍" title={tx("Address")} value={tx(site.address)} />
           <a
             href={site.facebook}
             target="_blank"
@@ -72,9 +77,7 @@ export default function ContactPage() {
             <span className="text-2xl">📘</span>
             <div>
               <p className="font-medium text-ink">Facebook</p>
-              <p className="text-sm text-brand-600">
-                {en ? "Visit our page →" : "আমাদের পেজে লাইক দিন →"}
-              </p>
+              <p className="text-sm text-brand-600">{tx("Visit our page →")}</p>
             </div>
           </a>
         </div>
@@ -85,11 +88,9 @@ export default function ContactPage() {
               <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-3xl">
                 ✓
               </div>
-              <h2 className="text-xl font-bold text-ink">{en ? "Thank you!" : "ধন্যবাদ!"}</h2>
+              <h2 className="text-xl font-bold text-ink">{tx("Thank you!")}</h2>
               <p className="mt-1 text-ink-2">
-                {en
-                  ? "Your message has been received."
-                  : "আপনার বার্তা পেয়েছি। শীঘ্রই যোগাযোগ করব।"}
+                {tx("Your message has been received.")}
               </p>
             </div>
           ) : (
@@ -101,7 +102,7 @@ export default function ContactPage() {
               )}
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="label">{en ? "Name *" : "নাম *"}</label>
+                  <label className="label">{tx("Name *")}</label>
                   <input
                     className="input"
                     value={form.name}
@@ -109,12 +110,12 @@ export default function ContactPage() {
                   />
                   {errors.name && (
                     <p className="mt-1 text-xs font-medium text-brand-600">
-                      {en ? "Required" : "দিন"}
+                      {tx("Required")}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="label">{en ? "Phone" : "ফোন"}</label>
+                  <label className="label">{tx("Phone")}</label>
                   <input
                     className="input"
                     value={form.phone}
@@ -122,7 +123,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="label">{en ? "Email" : "ইমেইল"}</label>
+                  <label className="label">{tx("Email")}</label>
                   <input
                     className="input"
                     value={form.email}
@@ -130,7 +131,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="label">{en ? "Message *" : "বার্তা *"}</label>
+                  <label className="label">{tx("Message *")}</label>
                   <textarea
                     className="input min-h-28"
                     value={form.message}
@@ -143,13 +144,7 @@ export default function ContactPage() {
                 disabled={submitting}
                 className="btn-primary mt-6 w-full sm:w-auto"
               >
-                {submitting
-                  ? en
-                    ? "Sending…"
-                    : "পাঠানো হচ্ছে…"
-                  : en
-                    ? "Send Message"
-                    : "বার্তা পাঠান"}
+                {submitting ? tx("Sending…") : tx("Send Message")}
               </button>
             </form>
           )}
@@ -159,7 +154,15 @@ export default function ContactPage() {
   );
 }
 
-function InfoCard({ icon, title, value }: { icon: string; title: string; value: string }) {
+function InfoCard({
+  icon,
+  title,
+  value,
+}: {
+  icon: string;
+  title: string;
+  value: string;
+}) {
   return (
     <div className="card flex items-start gap-4 p-5">
       <span className="text-2xl">{icon}</span>

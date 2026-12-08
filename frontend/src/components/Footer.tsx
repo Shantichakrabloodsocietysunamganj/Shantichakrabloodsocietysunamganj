@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Ambulance, Code, Mail, MapPin, Phone } from "lucide-react";
 import { site } from "@/data/site";
 import type { SiteSettings } from "@/lib/settings";
-import { t, tr, type Lang } from "@/lib/i18n";
+import { t, tr, type Lang, trFor } from "@/lib/i18n";
 
 export default function Footer({
   settings,
@@ -11,7 +11,7 @@ export default function Footer({
   settings: SiteSettings;
   lang: Lang;
 }) {
-  const tx = (s: string) => tr(s, lang);
+  const ti = (text: string) => trFor("components/Footer", text, lang);
   const en = lang === "en";
   const phone = settings.phone || site.phone;
   const email = settings.email || site.email;
@@ -22,55 +22,55 @@ export default function Footer({
   const columns: { title: string; links: { href: string; label: string }[] }[] =
     [
       {
-        title: en ? "Blood support" : "রক্ত সহায়তা",
+        title: ti("Blood support"),
         links: [
           {
             href: "/request-blood",
-            label: en ? "Request blood" : "রক্তের অনুরোধ",
+            label: ti("Request blood"),
           },
-          { href: "/donors", label: en ? "Find a donor" : "রক্তদাতা খুঁজুন" },
-          { href: "/requests", label: en ? "Active requests" : "চলমান অনুরোধ" },
+          { href: "/donors", label: ti("Find a donor") },
+          { href: "/requests", label: ti("Active requests") },
           {
             href: "/emergency",
-            label: en ? "Emergency numbers" : "জরুরি নম্বর",
+            label: ti("Emergency numbers"),
           },
-          { href: "/track", label: en ? "Track a request" : "অনুরোধ ট্র্যাক" },
-          { href: "/sos", label: en ? "SOS message" : "SOS মেসেজ" },
+          { href: "/track", label: ti("Track a request") },
+          { href: "/sos", label: ti("SOS message") },
         ],
       },
       {
-        title: en ? "For donors" : "দাতার জন্য",
+        title: ti("For donors"),
         links: [
           {
             href: "/become-donor",
-            label: en ? "Become a donor" : "রক্তদাতা হোন",
+            label: ti("Become a donor"),
           },
           {
             href: "/eligibility",
-            label: en ? "Check eligibility" : "যোগ্যতা যাচাই",
+            label: ti("Check eligibility"),
           },
-          { href: "/guide", label: en ? "Donation guide" : "রক্তদান গাইড" },
+          { href: "/guide", label: ti("Donation guide") },
           {
             href: "/compatibility",
-            label: en ? "Compatibility" : "সামঞ্জস্যতা",
+            label: ti("Compatibility"),
           },
-          { href: "/certificate", label: en ? "Certificate" : "সনদ" },
-          { href: "/volunteer", label: en ? "Volunteer" : "স্বেচ্ছাসেবক" },
+          { href: "/certificate", label: ti("Certificate") },
+          { href: "/volunteer", label: ti("Volunteer") },
         ],
       },
       {
-        title: en ? "The society" : "সংগঠন",
+        title: ti("The society"),
         links: [
-          { href: "/about", label: en ? "About us" : "আমাদের সম্পর্কে" },
-          { href: "/impact", label: en ? "Impact" : "আমাদের অর্জন" },
+          { href: "/about", label: ti("About us") },
+          { href: "/impact", label: ti("Impact") },
           {
             href: "/transparency",
-            label: en ? "Transparency" : "স্বচ্ছতা ও হিসাব",
+            label: ti("Transparency"),
           },
-          { href: "/events", label: en ? "Events" : "কর্মসূচি" },
-          { href: "/blog", label: en ? "Blog" : "ব্লগ" },
-          { href: "/faq", label: en ? "FAQ" : "সাধারণ প্রশ্ন" },
-          { href: "/contact", label: en ? "Contact" : "যোগাযোগ" },
+          { href: "/events", label: ti("Events") },
+          { href: "/blog", label: ti("Blog") },
+          { href: "/faq", label: ti("FAQ") },
+          { href: "/contact", label: ti("Contact") },
         ],
       },
     ];
@@ -100,7 +100,7 @@ export default function Footer({
               </div>
             </div>
             <p className="mt-3 max-w-xs text-ui-sm leading-relaxed text-ink-2">
-              {tx(site.mission)}
+              {ti(site.mission)}
             </p>
 
             <div className="mt-4 space-y-2 text-ui-sm text-ink-2">
@@ -129,7 +129,7 @@ export default function Footer({
                   className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
                   aria-hidden="true"
                 />
-                <span>{tx(address)}</span>
+                <span>{ti(address)}</span>
               </p>
             </div>
 
@@ -204,11 +204,11 @@ export default function Footer({
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <Link href="/privacy" className="hover:text-ink">
-              {en ? "Privacy" : "গোপনীয়তা"}
+              {ti("Privacy")}
             </Link>
             <span aria-hidden="true">·</span>
             <Link href="/terms" className="hover:text-ink">
-              {en ? "Terms" : "শর্তাবলী"}
+              {ti("Terms")}
             </Link>
             <span aria-hidden="true">·</span>
             <a

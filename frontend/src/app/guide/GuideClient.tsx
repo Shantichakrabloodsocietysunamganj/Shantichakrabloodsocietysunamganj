@@ -90,7 +90,12 @@ const EAT = {
     ],
   },
   after: {
-    bn: ["প্রচুর পানি সারাদিন", "লবণাক্ত হালকা নাস্তা", "ফল ও জুস", "আয়রনসমৃদ্ধ রাতের খাবার"],
+    bn: [
+      "প্রচুর পানি সারাদিন",
+      "লবণাক্ত হালকা নাস্তা",
+      "ফল ও জুস",
+      "আয়রনসমৃদ্ধ রাতের খাবার",
+    ],
     en: [
       "Plenty of water all day",
       "A light salty snack",
@@ -159,14 +164,18 @@ export default function GuideClient() {
   const items = CHECKLIST.filter((c) => c.phase === phase);
   const checkedCount = CHECKLIST.filter((c) => done[c.id]).length;
   const elig = useMemo(() => getEligibility(lastDate || null), [lastDate]);
-  const eat = phase === "during" ? null : EAT[phase === "after" ? "after" : "before"];
-  const avoid = phase === "during" ? null : AVOID[phase === "after" ? "after" : "before"];
+  const eat =
+    phase === "during" ? null : EAT[phase === "after" ? "after" : "before"];
+  const avoid =
+    phase === "during" ? null : AVOID[phase === "after" ? "after" : "before"];
 
   return (
     <div className="container-page py-12">
       <header className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("রক্তদান গাইড")}</span>
-        <h1 className="page-title mt-3">{tx("আগে, দিনে ও পরে যা জানা দরকার")}</h1>
+        <h1 className="page-title mt-3">
+          {tx("আগে, দিনে ও পরে যা জানা দরকার")}
+        </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("প্রথমবার বা নিয়মিত — নিরাপদ রক্তদানের ছোট ছোট অভ্যাস।")}
         </p>
@@ -179,10 +188,16 @@ export default function GuideClient() {
             type="button"
             onClick={() => setPhase(p)}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              phase === p ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line "
+              phase === p
+                ? "bg-brand-600 text-white"
+                : "bg-surface text-ink-2 ring-1 ring-line "
             }`}
           >
-            {p === "before" ? tx("আগে") : p === "during" ? tx("দিনে") : tx("পরে")}
+            {p === "before"
+              ? tx("আগে")
+              : p === "during"
+                ? tx("দিনে")
+                : tx("পরে")}
           </button>
         ))}
       </div>
@@ -191,9 +206,12 @@ export default function GuideClient() {
         <div className="lg:col-span-3 space-y-6">
           <section className="card p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-ink">{tx("আমার চেকলিস্ট")}</h2>
+              <h2 className="font-display text-lg font-bold text-ink">
+                {tx("আমার চেকলিস্ট")}
+              </h2>
               <span className="text-xs font-semibold text-ink-3">
-                {num(checkedCount, lang)}/{num(CHECKLIST.length, lang)} {tx("সম্পন্ন")}
+                {num(checkedCount, lang)}/{num(CHECKLIST.length, lang)}{" "}
+                {tx("সম্পন্ন")}
               </span>
             </div>
             <ul className="mt-4 space-y-2">
@@ -204,7 +222,9 @@ export default function GuideClient() {
                       type="checkbox"
                       className="mt-1 h-4 w-4 rounded border-line-strong text-brand-600"
                       checked={!!done[item.id]}
-                      onChange={(e) => setDone((s) => ({ ...s, [item.id]: e.target.checked }))}
+                      onChange={(e) =>
+                        setDone((s) => ({ ...s, [item.id]: e.target.checked }))
+                      }
                     />
                     <span
                       className={`text-sm leading-relaxed ${done[item.id] ? "text-ink-3 line-through" : "text-ink"}`}
@@ -239,7 +259,9 @@ export default function GuideClient() {
           {eat && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="card p-5">
-                <h3 className="font-semibold text-success-700">🥗 {tx("কী খাবেন")}</h3>
+                <h3 className="font-semibold text-success-700">
+                  🥗 {tx("কী খাবেন")}
+                </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
                   {(en ? eat.en : eat.bn).map((x) => (
                     <li key={x}>{x}</li>
@@ -247,7 +269,9 @@ export default function GuideClient() {
                 </ul>
               </div>
               <div className="card p-5">
-                <h3 className="font-semibold text-blood-600">🚫 {tx("কী এড়াবেন")}</h3>
+                <h3 className="font-semibold text-blood-600">
+                  🚫 {tx("কী এড়াবেন")}
+                </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
                   {(en ? avoid!.en : avoid!.bn).map((x) => (
                     <li key={x}>{x}</li>
@@ -277,10 +301,14 @@ export default function GuideClient() {
             <div className="mt-4 rounded-2xl bg-surface-2 p-4 text-center">
               {!lastDate ? (
                 <p className="text-sm text-ink-2">
-                  {tx("কখনো দেননি? তাহলে আজই যোগ্য — শুধু স্বাস্থ্য যাচাই বাকি।")}
+                  {tx(
+                    "কখনো দেননি? তাহলে আজই যোগ্য — শুধু স্বাস্থ্য যাচাই বাকি।",
+                  )}
                 </p>
               ) : elig.eligible ? (
-                <p className="font-semibold text-success-700">{tx("আপনি এখনই রক্ত দিতে পারবেন")}</p>
+                <p className="font-semibold text-success-700">
+                  {tx("আপনি এখনই রক্ত দিতে পারবেন")}
+                </p>
               ) : (
                 <>
                   <p className="text-xs uppercase tracking-wide text-ink-3">

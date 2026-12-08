@@ -37,7 +37,12 @@ export const metadata: Metadata = {
   },
 };
 
-type Member = { id: string; name: string; role: string; photo_url: string | null };
+type Member = {
+  id: string;
+  name: string;
+  role: string;
+  photo_url: string | null;
+};
 
 async function getCommittee() {
   try {
@@ -46,7 +51,8 @@ async function getCommittee() {
       .from("committee_members")
       .select("id, name, role, photo_url, category")
       .order("order", { ascending: true });
-    if (error || !data) return { ok: false, list: [] as (Member & { category: string })[] };
+    if (error || !data)
+      return { ok: false, list: [] as (Member & { category: string })[] };
     return { ok: true, list: data as (Member & { category: string })[] };
   } catch {
     return { ok: false, list: [] as (Member & { category: string })[] };
@@ -59,7 +65,11 @@ export default async function AboutPage() {
   const tx = (s: string) => tr(s, lang);
   const founders = ok
     ? list.filter((m) => m.category === "founder")
-    : site.founders.map((f) => ({ ...f, id: f.name, photo_url: (f as any).photo_url ?? null }));
+    : site.founders.map((f) => ({
+        ...f,
+        id: f.name,
+        photo_url: (f as any).photo_url ?? null,
+      }));
   const advisors = ok ? list.filter((m) => m.category === "advisor") : [];
   const members = ok
     ? list.filter((m) => m.category === "member")
@@ -83,12 +93,13 @@ export default async function AboutPage() {
           <span className="eyebrow">{t("about.eyebrow", lang)}</span>
           <h1 className="page-title mt-4">{tx(site.name)}</h1>
           <p className="mt-2 font-display text-sm font-semibold tracking-wide text-brand-600 sm:text-base">
-            Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ)
+            Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি
+            সুনামগঞ্জ)
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-ink sm:text-lg">
-            Shantichakra Blood Society Sunamganj is a community-focused blood donation organization
-            working to connect blood donors with people who need blood support in Sunamganj and
-            surrounding areas.
+            Shantichakra Blood Society Sunamganj is a community-focused blood
+            donation organization working to connect blood donors with people
+            who need blood support in Sunamganj and surrounding areas.
           </p>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
             {tx(site.mission)}
@@ -111,8 +122,12 @@ export default async function AboutPage() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-600">
                 <Target className="h-6 w-6" strokeWidth={1.8} />
               </div>
-              <h2 className="mt-4 text-xl font-bold text-ink">{t("about.mission", lang)}</h2>
-              <p className="mt-2 leading-relaxed text-ink-2">{tx(site.mission)}</p>
+              <h2 className="mt-4 text-xl font-bold text-ink">
+                {t("about.mission", lang)}
+              </h2>
+              <p className="mt-2 leading-relaxed text-ink-2">
+                {tx(site.mission)}
+              </p>
             </div>
           </Reveal>
           <Reveal delay={120}>
@@ -120,8 +135,12 @@ export default async function AboutPage() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
                 <Star className="h-6 w-6" strokeWidth={1.8} />
               </div>
-              <h2 className="mt-4 text-xl font-bold text-ink">{t("about.vision", lang)}</h2>
-              <p className="mt-2 leading-relaxed text-ink-2">{tx(site.vision)}</p>
+              <h2 className="mt-4 text-xl font-bold text-ink">
+                {t("about.vision", lang)}
+              </h2>
+              <p className="mt-2 leading-relaxed text-ink-2">
+                {tx(site.vision)}
+              </p>
             </div>
           </Reveal>
         </div>
@@ -143,7 +162,9 @@ export default async function AboutPage() {
                     <Icon name={v.icon} className="h-6 w-6" strokeWidth={1.8} />
                   </div>
                   <h3 className="mt-3 font-semibold text-ink">{tx(v.title)}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{tx(v.desc)}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                    {tx(v.desc)}
+                  </p>
                 </div>
               </Reveal>
             ))}
@@ -160,13 +181,25 @@ export default async function AboutPage() {
           />
         </Reveal>
         {founders.length > 0 && (
-          <PeopleGroup lang={lang} title={t("about.founders", lang)} people={founders} />
+          <PeopleGroup
+            lang={lang}
+            title={t("about.founders", lang)}
+            people={founders}
+          />
         )}
         {advisors.length > 0 && (
-          <PeopleGroup lang={lang} title={t("about.advisors", lang)} people={advisors} />
+          <PeopleGroup
+            lang={lang}
+            title={t("about.advisors", lang)}
+            people={advisors}
+          />
         )}
         {members.length > 0 && (
-          <PeopleGroup lang={lang} title={t("about.committee", lang)} people={members} />
+          <PeopleGroup
+            lang={lang}
+            title={t("about.committee", lang)}
+            people={members}
+          />
         )}
       </section>
 
@@ -176,7 +209,9 @@ export default async function AboutPage() {
           <Reveal>
             <SectionHeading
               eyebrow={lang === "en" ? "Media Coverage" : "গণমাধ্যমে"}
-              title={lang === "en" ? "Shantichakra in the News" : "খবরে শান্তিচক্র"}
+              title={
+                lang === "en" ? "Shantichakra in the News" : "খবরে শান্তিচক্র"
+              }
               subtitle={
                 lang === "en"
                   ? "Where the press has covered our work."
@@ -225,7 +260,9 @@ export default async function AboutPage() {
                 {lang === "en" ? "Website Developer" : "ওয়েবসাইট ডেভেলপার"}
               </span>
               <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                {lang === "en" ? "Designed & Developed by" : "ডিজাইন ও ডেভেলপ করেছেন"}
+                {lang === "en"
+                  ? "Designed & Developed by"
+                  : "ডিজাইন ও ডেভেলপ করেছেন"}
               </h2>
               <a
                 href="https://www.rahatahmed.site/en"
@@ -258,18 +295,31 @@ export default async function AboutPage() {
                     />
                     <span
                       className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-success-500 ring-4 ring-brand-950"
-                      title={lang === "en" ? "Available for projects" : "প্রজেক্টের জন্য উপলব্ধ"}
+                      title={
+                        lang === "en"
+                          ? "Available for projects"
+                          : "প্রজেক্টের জন্য উপলব্ধ"
+                      }
                     >
                       <span className="h-2 w-2 rounded-full bg-surface" />
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-display text-xl font-extrabold text-white">Rahat Ahmed</h3>
-                    <p className="text-sm text-brand-200">{tx("রাহাত আহমেদ")}</p>
+                    <h3 className="font-display text-xl font-extrabold text-white">
+                      Rahat Ahmed
+                    </h3>
+                    <p className="text-sm text-brand-200">
+                      {tx("রাহাত আহমেদ")}
+                    </p>
                   </div>
                   <div className="flex flex-wrap justify-center gap-1.5">
                     {(lang === "en"
-                      ? ["Web Developer", "Blood Donor", "BNCC Cadet", "Teacher"]
+                      ? [
+                          "Web Developer",
+                          "Blood Donor",
+                          "BNCC Cadet",
+                          "Teacher",
+                        ]
                       : ["ওয়েব ডেভেলপার", "রক্তদাতা", "BNCC ক্যাডেট", "শিক্ষক"]
                     ).map((r) => (
                       <span
@@ -328,25 +378,33 @@ export default async function AboutPage() {
                   {/* Stats */}
                   <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
-                      <p className="font-display text-xl font-extrabold text-white">9</p>
+                      <p className="font-display text-xl font-extrabold text-white">
+                        9
+                      </p>
                       <p className="mt-0.5 text-[10px] text-brand-200/60">
                         {lang === "en" ? "Achievements" : "টি অর্জন"}
                       </p>
                     </div>
                     <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
-                      <p className="font-display text-xl font-extrabold text-white">5×</p>
+                      <p className="font-display text-xl font-extrabold text-white">
+                        5×
+                      </p>
                       <p className="mt-0.5 text-[10px] text-brand-200/60">
                         {lang === "en" ? "1st Places" : "বার প্রথম স্থান"}
                       </p>
                     </div>
                     <div className="rounded-xl bg-blood-500/10 p-3 text-center ring-1 ring-blood-400/20">
-                      <p className="font-display text-xl font-extrabold text-blood-300">4×</p>
+                      <p className="font-display text-xl font-extrabold text-blood-300">
+                        4×
+                      </p>
                       <p className="mt-0.5 text-[10px] text-blood-200/70">
                         {lang === "en" ? "Blood Donations" : "বার রক্তদান"}
                       </p>
                     </div>
                     <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
-                      <p className="font-display text-xl font-extrabold text-white">2×</p>
+                      <p className="font-display text-xl font-extrabold text-white">
+                        2×
+                      </p>
                       <p className="mt-0.5 text-[10px] text-brand-200/60">
                         {lang === "en" ? "GPA 5.00" : "বার জিপিএ ৫.০০"}
                       </p>
@@ -371,7 +429,9 @@ export default async function AboutPage() {
                       className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-surface"
                     >
                       <Briefcase className="h-4 w-4" />{" "}
-                      {lang === "en" ? "Order a Website" : "ওয়েবসাইট অর্ডার করুন"}
+                      {lang === "en"
+                        ? "Order a Website"
+                        : "ওয়েবসাইট অর্ডার করুন"}
                     </a>
                     <a
                       href="https://www.rahatahmed.site/en/portfolio"
@@ -379,7 +439,8 @@ export default async function AboutPage() {
                       rel="noreferrer"
                       className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-surface"
                     >
-                      <Images className="h-4 w-4" /> {lang === "en" ? "Portfolio" : "পোর্টফোলিও"}
+                      <Images className="h-4 w-4" />{" "}
+                      {lang === "en" ? "Portfolio" : "পোর্টফোলিও"}
                     </a>
                   </div>
                 </div>
@@ -404,7 +465,9 @@ export default async function AboutPage() {
                     rel="noreferrer"
                     className="btn shrink-0 bg-surface text-brand-700 hover:bg-tint !py-2 text-sm"
                   >
-                    {lang === "en" ? "Contact Rahat Ahmed →" : "রাহাত আহমেদের সাথে যোগাযোগ →"}
+                    {lang === "en"
+                      ? "Contact Rahat Ahmed →"
+                      : "রাহাত আহমেদের সাথে যোগাযোগ →"}
                   </a>
                 </div>
               </div>
@@ -416,7 +479,9 @@ export default async function AboutPage() {
       <section className="container-page pb-20">
         <div className="rounded-3xl bg-brand-600 px-8 py-12 text-center text-white">
           <h2 className="text-2xl font-bold">{t("about.ctaTitle", lang)}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-brand-50">{t("about.ctaSub", lang)}</p>
+          <p className="mx-auto mt-3 max-w-xl text-brand-50">
+            {t("about.ctaSub", lang)}
+          </p>
           <Link
             href="/become-donor"
             className="mt-6 inline-flex btn bg-surface text-brand-700 hover:bg-tint"
@@ -435,7 +500,12 @@ function PeopleGroup({
   lang,
 }: {
   title: string;
-  people: { id: string; name: string; role: string; photo_url: string | null }[];
+  people: {
+    id: string;
+    name: string;
+    role: string;
+    photo_url: string | null;
+  }[];
   lang: Lang;
 }) {
   const tx = (v: string) => tr(v, lang);
@@ -476,7 +546,11 @@ const VALUES = [
     title: "মানবিকতা",
     desc: "ধর্ম, বর্ণ বা পেশা ভেদে নয় — প্রতিটি জীবনের পাশে দাঁড়াই।",
   },
-  { icon: "zap", title: "দ্রুততা", desc: "জরুরি মুহূর্তে সবচেয়ে কম সময়ে সঠিক দাতায় পৌঁছাই।" },
+  {
+    icon: "zap",
+    title: "দ্রুততা",
+    desc: "জরুরি মুহূর্তে সবচেয়ে কম সময়ে সঠিক দাতায় পৌঁছাই।",
+  },
   {
     icon: "lock",
     title: "নিরাপত্তা",
@@ -510,19 +584,22 @@ const PRESS = [
   {
     source: "Business Times BD",
     date: "27 Jun 2026",
-    title: "Shanti Chakra Blood Society Marks Second Anniversary, Announces New Committee",
+    title:
+      "Shanti Chakra Blood Society Marks Second Anniversary, Announces New Committee",
     url: "https://www.businesstimes-bd.com/bangladesh/8306",
   },
   {
     source: "The Daily Sylheter Shomoy",
     date: "২৬ আগস্ট ২০২৫",
-    title: "শান্তিগঞ্জ জেবিবি উচ্চ বিদ্যালয়ে বিনামূল্যে রক্তের গ্রুপ নির্ধারণ কর্মসূচি",
+    title:
+      "শান্তিগঞ্জ জেবিবি উচ্চ বিদ্যালয়ে বিনামূল্যে রক্তের গ্রুপ নির্ধারণ কর্মসূচি",
     url: "https://dailysylhetersomoy.com/wc-96/",
   },
   {
     source: "Sylher Kotha",
     date: "২৬ আগস্ট ২০২৫",
-    title: "শান্তিগঞ্জ জেবিবি উচ্চ বিদ্যালয়ে বিনামূল্যে রক্তের গ্রুপ নির্ধারণ কর্মসূচি",
+    title:
+      "শান্তিগঞ্জ জেবিবি উচ্চ বিদ্যালয়ে বিনামূল্যে রক্তের গ্রুপ নির্ধারণ কর্মসূচি",
     url: "https://sylherkotha.com/2025/08/26/%E0%A6%B6%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%A4%E0%A6%BF%E0%A6%97%E0%A6%9E%E0%A7%8D%E0%A6%9C-%E0%A6%9C%E0%A7%87%E0%A6%AC%E0%A6%BF%E0%A6%AC%E0%A6%BF-%E0%A6%89%E0%A6%9A%E0%A7%8D%E0%A6%9A-%E0%A6%AC/",
   },
 ];

@@ -86,7 +86,9 @@ export default function MatchClient() {
                     type="button"
                     onClick={() => setGroup(g)}
                     className={`h-11 min-w-11 rounded-xl px-3 text-sm font-bold ${
-                      group === g ? "bg-brand-600 text-white" : "bg-surface-2 text-ink "
+                      group === g
+                        ? "bg-brand-600 text-white"
+                        : "bg-surface-2 text-ink "
                     }`}
                   >
                     {g}
@@ -101,7 +103,7 @@ export default function MatchClient() {
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
               >
-                <option value="">{en ? "Any district" : "যেকোনো জেলা"}</option>
+                <option value="">{tx("Any district")}</option>
                 {DISTRICTS.map((d) => (
                   <option key={d} value={d}>
                     {tx(d)}
@@ -113,20 +115,34 @@ export default function MatchClient() {
               <div>
                 <p className="label">{tx("কত জরুরি?")}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Choice active={urgent === "now"} onClick={() => setUrgent("now")}>
+                  <Choice
+                    active={urgent === "now"}
+                    onClick={() => setUrgent("now")}
+                  >
                     {tx("এখনই / আজ")}
                   </Choice>
-                  <Choice active={urgent === "soon"} onClick={() => setUrgent("soon")}>
+                  <Choice
+                    active={urgent === "soon"}
+                    onClick={() => setUrgent("soon")}
+                  >
                     {tx("আগামী কয়েকদিন")}
                   </Choice>
                 </div>
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <button type="button" className="btn-ghost" onClick={() => setStep(1)}>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setStep(1)}
+              >
                 {tx("আগের ধাপ")}
               </button>
-              <button type="button" className="btn-primary" onClick={() => setStep(3)}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => setStep(3)}
+              >
                 {tx("পরবর্তী")}
               </button>
             </div>
@@ -240,7 +256,9 @@ function IntentCard({
         {icon}
       </span>
       <span>
-        <span className="block font-display text-lg font-bold text-ink">{title}</span>
+        <span className="block font-display text-lg font-bold text-ink">
+          {title}
+        </span>
         <span className="mt-1 block text-sm text-ink-2">{desc}</span>
       </span>
     </button>

@@ -94,12 +94,17 @@ export default function AdminMediaCoveragePage() {
     if (res.ok) setForm((f) => ({ ...f, thumbnail: json.url }));
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -141,7 +146,9 @@ export default function AdminMediaCoveragePage() {
             type="date"
             className="input"
             value={form.published_date}
-            onChange={(e) => setForm({ ...form, published_date: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, published_date: e.target.value })
+            }
           />
         </div>
         <textarea
@@ -152,7 +159,11 @@ export default function AdminMediaCoveragePage() {
         />
         <div className="flex flex-wrap items-center gap-3">
           {form.thumbnail && (
-            <img src={form.thumbnail} alt="" className="h-12 w-12 rounded-lg object-cover" />
+            <img
+              src={form.thumbnail}
+              alt=""
+              className="h-12 w-12 rounded-lg object-cover"
+            />
           )}
           <label className="btn-outline cursor-pointer text-sm">
             {form.thumbnail ? tx("✓ থাম্বনেইল") : tx("+ থাম্বনেইল")}
@@ -160,7 +171,9 @@ export default function AdminMediaCoveragePage() {
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => e.target.files?.[0] && uploadThumb(e.target.files[0])}
+              onChange={(e) =>
+                e.target.files?.[0] && uploadThumb(e.target.files[0])
+              }
             />
           </label>
           <select
@@ -181,12 +194,18 @@ export default function AdminMediaCoveragePage() {
 
       <div className="space-y-3">
         {items.length === 0 && (
-          <p className="text-center text-sm text-ink-3">{tx("এখনো কোনো কভারেজ যোগ করা হয়নি।")}</p>
+          <p className="text-center text-sm text-ink-3">
+            {tx("এখনো কোনো কভারেজ যোগ করা হয়নি।")}
+          </p>
         )}
         {items.map((m) => (
           <div key={m.id} className="card flex items-center gap-4 p-4">
             {m.thumbnail ? (
-              <img src={m.thumbnail} alt="" className="h-14 w-14 rounded-lg object-cover" />
+              <img
+                src={m.thumbnail}
+                alt=""
+                className="h-14 w-14 rounded-lg object-cover"
+              />
             ) : (
               <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-tint text-2xl">
                 📰
@@ -195,7 +214,8 @@ export default function AdminMediaCoveragePage() {
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium text-ink">{m.title}</p>
               <p className="text-xs text-ink-3">
-                {m.source} {m.published_date ? `• ${fmtDate(m.published_date, lang)}` : ""}
+                {m.source}{" "}
+                {m.published_date ? `• ${fmtDate(m.published_date, lang)}` : ""}
               </p>
             </div>
             <button

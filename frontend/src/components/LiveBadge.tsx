@@ -1,5 +1,8 @@
 "use client";
 
+import { useLang } from "@/lib/useLang";
+import { tr } from "@/lib/i18n";
+
 // লাইভ সংযোগের ছোট ইন্ডিকেটর — সবুজ পালস = রিয়েল-টাইম চালু
 export default function LiveBadge({
   live,
@@ -12,6 +15,7 @@ export default function LiveBadge({
   en?: boolean;
   className?: string;
 }) {
+  const lang = useLang();
   const time = lastUpdated
     ? new Date(lastUpdated).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
         hour: "2-digit",
@@ -34,7 +38,7 @@ export default function LiveBadge({
           className={`relative inline-flex h-2 w-2 rounded-full ${live ? "bg-success-500" : "bg-ink-3"}`}
         />
       </span>
-      {live ? (en ? "LIVE" : "লাইভ") : en ? "Auto-refresh" : "স্বয়ংক্রিয় আপডেট"}
+      {live ? tr("LIVE", lang) : tr("Auto-refresh", lang)}
     </span>
   );
 }

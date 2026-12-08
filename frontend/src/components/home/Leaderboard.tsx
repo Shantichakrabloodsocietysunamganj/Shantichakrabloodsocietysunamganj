@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import DonorCard from "@/components/DonorCard";
 import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
 /** Optional preview sourced only from the donor's consent-scoped public view. */
 export default function PublicDonorPreview({ lang }: { lang: Lang }) {
@@ -47,9 +48,7 @@ export default function PublicDonorPreview({ lang }: { lang: Lang }) {
   if (items.length === 0) {
     return (
       <p className="text-center text-sm text-ink-3">
-        {en
-          ? "No donors have opted into the public directory yet."
-          : "এখনো কেউ প্রকাশ্য দাতা তালিকায় সম্মতি দেননি।"}
+        {tr("No donors have opted into the public directory yet.", lang)}
       </p>
     );
   }

@@ -44,10 +44,15 @@ export default function AdminDonationsPage() {
     }
     setAuthed(true);
     const [d, dons] = await Promise.all([
-      supabase.from("donors").select("id, full_name, blood_group").order("full_name"),
+      supabase
+        .from("donors")
+        .select("id, full_name, blood_group")
+        .order("full_name"),
       supabase
         .from("donations")
-        .select("id, units, donated_at, note, donor:donors(full_name, blood_group)")
+        .select(
+          "id, units, donated_at, note, donor:donors(full_name, blood_group)",
+        )
         .order("donated_at", { ascending: false })
         .limit(50),
     ]);
@@ -91,12 +96,17 @@ export default function AdminDonationsPage() {
     load();
   }
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
@@ -112,7 +122,9 @@ export default function AdminDonationsPage() {
       </header>
 
       <form onSubmit={record} className="card mb-6 p-5">
-        <h2 className="mb-3 font-semibold text-ink">{tx("নতুন রক্তদান রেকর্ড করুন")}</h2>
+        <h2 className="mb-3 font-semibold text-ink">
+          {tx("নতুন রক্তদান রেকর্ড করুন")}
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <select
             className="input"
@@ -134,7 +146,9 @@ export default function AdminDonationsPage() {
             className="input"
             placeholder={tx("ইউনিট")}
             value={form.units}
-            onChange={(e) => setForm({ ...form, units: Number(e.target.value) })}
+            onChange={(e) =>
+              setForm({ ...form, units: Number(e.target.value) })
+            }
           />
           <input
             type="date"
@@ -154,12 +168,18 @@ export default function AdminDonationsPage() {
 
       <div className="space-y-2">
         {items.map((it) => (
-          <div key={it.id} className="card flex items-center justify-between gap-3 p-4">
+          <div
+            key={it.id}
+            className="card flex items-center justify-between gap-3 p-4"
+          >
             <div className="flex items-center gap-3">
-              {it.donor && <BloodGroupBadge group={it.donor.blood_group} size="sm" />}
+              {it.donor && (
+                <BloodGroupBadge group={it.donor.blood_group} size="sm" />
+              )}
               <div>
                 <p className="font-medium text-ink">
-                  {it.donor?.full_name ?? tx("অজানা দাতা")} • {it.units} {tx("ইউনিট")}
+                  {it.donor?.full_name ?? tx("অজানা দাতা")} • {it.units}{" "}
+                  {tx("ইউনিট")}
                 </p>
                 <p className="text-xs text-ink-3">
                   {fmtDate(it.donated_at, lang)}
@@ -176,7 +196,9 @@ export default function AdminDonationsPage() {
           </div>
         ))}
         {items.length === 0 && (
-          <p className="text-center text-sm text-ink-3">{tx("এখনো কোনো রক্তদান রেকর্ড নেই।")}</p>
+          <p className="text-center text-sm text-ink-3">
+            {tx("এখনো কোনো রক্তদান রেকর্ড নেই।")}
+          </p>
         )}
       </div>
     </div>

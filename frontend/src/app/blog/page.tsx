@@ -14,7 +14,8 @@ export const metadata: Metadata = {
     "Articles on blood donation benefits, eligibility, and health awareness by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
   alternates: { canonical: "/blog" },
   openGraph: {
-    title: "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog) | Shantichakra Blood Society Sunamganj",
+    title:
+      "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog) | Shantichakra Blood Society Sunamganj",
     description:
       "Articles on blood donation benefits, eligibility, and health awareness by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
     url: absoluteUrl("/blog"),
@@ -56,7 +57,9 @@ export default async function BlogPage() {
       <SectionHeading
         eyebrow={tx("ব্লগ ও খবর")}
         title={tx("রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ")}
-        subtitle={tx("রক্তদান, স্বাস্থ্য ও সমিতির কার্যক্রম সম্পর্কে প্রয়োজনীয় নিবন্ধ ও খবর।")}
+        subtitle={tx(
+          "রক্তদান, স্বাস্থ্য ও সমিতির কার্যক্রম সম্পর্কে প্রয়োজনীয় নিবন্ধ ও খবর।",
+        )}
       />
 
       <div className="mt-10">
@@ -78,14 +81,19 @@ export default async function BlogPage() {
               )}
               <div className="p-5">
                 <p className="text-xs text-ink-3">
-                  {new Date(p.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "bn-BD", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
+                  {new Date(p.created_at).toLocaleDateString(
+                    lang === "en" ? "en-GB" : "bn-BD",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    },
+                  )}
                 </p>
                 <h3 className="mt-1 font-bold text-ink">{tx(p.title)}</h3>
-                {p.excerpt && <p className="mt-2 text-sm text-ink-2">{tx(p.excerpt)}</p>}
+                {p.excerpt && (
+                  <p className="mt-2 text-sm text-ink-2">{tx(p.excerpt)}</p>
+                )}
               </div>
             </Link>
           ))}

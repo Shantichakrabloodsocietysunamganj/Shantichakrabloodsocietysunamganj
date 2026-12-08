@@ -145,13 +145,11 @@ export default async function TransparencyPage({
       />
 
       <PageHeader
-        eyebrow={en ? "Transparency" : "স্বচ্ছতা"}
-        title={en ? "Where the money goes" : "আমাদের হিসাব, সবার সামনে"}
-        description={
-          en
-            ? "Published income, expense and balance — no member or donor names, no private notes."
-            : "প্রকাশযোগ্য আয়, ব্যয় ও ব্যালেন্স — সদস্য বা দাতার নাম, অভ্যন্তরীণ নোট কিছুই প্রকাশ করা হয় না।"
-        }
+        eyebrow={tx("Transparency")}
+        title={tx("Where the money goes")}
+        description={tx(
+          "Published income, expense and balance — no member or donor names, no private notes.",
+        )}
         breadcrumbs={[{ name: tx("হোম"), href: "/" }, { name: tx("স্বচ্ছতা") }]}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -166,7 +164,7 @@ export default async function TransparencyPage({
               </Link>
             ))}
             <Link href="/donate" className="btn-primary btn-sm">
-              {en ? "Support us" : "সহযোগিতা করুন"}
+              {tx("Support us")}
             </Link>
           </div>
         }
@@ -177,14 +175,14 @@ export default async function TransparencyPage({
         <div className="grid gap-2.5 sm:grid-cols-3">
           <StatTile
             icon={<ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
-            label={en ? "Total income" : "মোট আয়"}
+            label={tx("Total income")}
             value={ok ? money(income, lang) : "—"}
             hint={en ? `Year ${year}` : `${year} সাল`}
             tone="success"
           />
           <StatTile
             icon={<ArrowDownRight className="h-4 w-4" aria-hidden="true" />}
-            label={en ? "Total expense" : "মোট ব্যয়"}
+            label={tx("Total expense")}
             value={ok ? money(expense, lang) : "—"}
             hint={
               en
@@ -195,9 +193,9 @@ export default async function TransparencyPage({
           />
           <StatTile
             icon={<Scale className="h-4 w-4" aria-hidden="true" />}
-            label={en ? "Balance" : "অবশিষ্ট ব্যালেন্স"}
+            label={tx("Balance")}
             value={ok ? money(balance, lang) : "—"}
-            hint={en ? "Income − expense" : "আয় − ব্যয়"}
+            hint={tx("Income − expense")}
           />
         </div>
 
@@ -210,21 +208,15 @@ export default async function TransparencyPage({
             id="monthly-heading"
             className="font-display text-ui-lg font-bold text-ink"
           >
-            {en ? "Month by month" : "মাস অনুযায়ী আয় ও ব্যয়"}
+            {tx("Month by month")}
           </h2>
           <p className="mt-0.5 text-ui-xs text-ink-3">
-            {en
-              ? "Only published entries are counted."
-              : "কেবল প্রকাশযোগ্য এন্ট্রিগুলো এখানে গণনা করা হয়েছে।"}
+            {tx("Only published entries are counted.")}
           </p>
           <div
             className="mt-4 flex items-end justify-between gap-1.5 sm:gap-3"
             role="img"
-            aria-label={
-              en
-                ? "Monthly income and expense chart"
-                : "মাসিক আয় ও ব্যয়ের চার্ট"
-            }
+            aria-label={tx("Monthly income and expense chart")}
           >
             {Array.from({ length: 12 }).map((_, i) => {
               const row = months.find((m) => Number(m.month) === i + 1);
@@ -241,14 +233,14 @@ export default async function TransparencyPage({
                       style={{
                         height: `${Math.max((inc / maxMonth) * 100, inc > 0 ? 6 : 2)}%`,
                       }}
-                      title={`${en ? "Income" : "আয়"}: ${money(inc, lang)}`}
+                      title={`${tx("Income")}: ${money(inc, lang)}`}
                     />
                     <span
                       className="w-1/2 rounded-t bg-blood-500/80"
                       style={{
                         height: `${Math.max((exp / maxMonth) * 100, exp > 0 ? 6 : 2)}%`,
                       }}
-                      title={`${en ? "Expense" : "ব্যয়"}: ${money(exp, lang)}`}
+                      title={`${tx("Expense")}: ${money(exp, lang)}`}
                     />
                   </div>
                   <span className="text-[9px] font-medium text-ink-3">
@@ -264,14 +256,14 @@ export default async function TransparencyPage({
                 className="h-2 w-2 rounded-sm bg-success-500"
                 aria-hidden="true"
               />{" "}
-              {en ? "Income" : "আয়"}
+              {tx("Income")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="h-2 w-2 rounded-sm bg-blood-500"
                 aria-hidden="true"
               />{" "}
-              {en ? "Expense" : "ব্যয়"}
+              {tx("Expense")}
             </span>
           </div>
         </section>
@@ -283,25 +275,19 @@ export default async function TransparencyPage({
               id="ledger-heading"
               className="font-display text-ui-lg font-bold text-ink"
             >
-              {en ? "Published entries" : "প্রকাশিত এন্ট্রি"}
+              {tx("Published entries")}
             </h2>
-            <p className="text-ui-xs text-ink-3">
-              {en ? "Newest 100 entries" : "সর্বশেষ ১০০টি এন্ট্রি"}
-            </p>
+            <p className="text-ui-xs text-ink-3">{tx("Newest 100 entries")}</p>
           </div>
 
           {!ok ? (
             <EmptyState
               icon={<Wallet className="h-6 w-6" aria-hidden="true" />}
-              title={en ? "The ledger could not be loaded" : "হিসাব আনা যায়নি"}
-              description={
-                en
-                  ? "Please try again in a moment."
-                  : "একটু পরে আবার চেষ্টা করুন।"
-              }
+              title={tx("The ledger could not be loaded")}
+              description={tx("Please try again in a moment.")}
               action={{
                 href: `/transparency?year=${year}`,
-                label: en ? "Reload" : "রিফ্রেশ",
+                label: tx("Reload"),
                 variant: "outline",
               }}
             />
@@ -314,11 +300,9 @@ export default async function TransparencyPage({
                   ? `No published entries for ${year}`
                   : `${year} সালে এখনো প্রকাশযোগ্য এন্ট্রি নেই`
               }
-              description={
-                en
-                  ? "Entries appear here once the cashier publishes them."
-                  : "ক্যাশিয়ার হিসাব প্রকাশ করলে এখানে দেখা যাবে।"
-              }
+              description={tx(
+                "Entries appear here once the cashier publishes them.",
+              )}
             />
           ) : (
             <div className="list-card row-divide">
@@ -347,15 +331,11 @@ export default async function TransparencyPage({
                         {e.category
                           ? tx(e.category)
                           : isIncome
-                            ? en
-                              ? "Income"
-                              : "আয়"
-                            : en
-                              ? "Expense"
-                              : "ব্যয়"}
+                            ? tx("Income")
+                            : tx("Expense")}
                         {e.is_reversal && (
                           <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-ink-2">
-                            {en ? "reversal" : "বিপরীত এন্ট্রি"}
+                            {tx("reversal")}
                           </span>
                         )}
                       </p>
@@ -392,19 +372,19 @@ export default async function TransparencyPage({
           />
           <div className="text-ui-sm text-ink-2">
             <p className="font-semibold text-ink">
-              {en ? "What is never published" : "যা কখনো প্রকাশ করা হয় না"}
+              {tx("What is never published")}
             </p>
             <p className="mt-1">
-              {en
-                ? "Member names and dues, donor contact details, private notes, voucher images and the person who recorded an entry. Totals include dues income without naming who paid."
-                : "সদস্যের নাম ও চাঁদার ব্যক্তিগত হিসাব, দাতার যোগাযোগ, অভ্যন্তরীণ নোট, ভাউচারের ছবি বা এন্ট্রি কে করেছেন — কিছুই প্রকাশ করা হয় না। চাঁদার মোট আয় সামগ্রিকভাবে অন্তর্ভুক্ত, কিন্তু কে কত দিয়েছেন তা নয়।"}
+              {tx(
+                "Member names and dues, donor contact details, private notes, voucher images and the person who recorded an entry. Totals include dues income without naming who paid.",
+              )}
             </p>
             <p className="mt-2">
               <Link
                 href="/privacy"
                 className="font-semibold text-brand-600 hover:underline"
               >
-                {en ? "Privacy policy →" : "গোপনীয়তা নীতি →"}
+                {tx("Privacy policy →")}
               </Link>
             </p>
           </div>

@@ -124,9 +124,7 @@ function SeekersContent() {
     <div className="container-page py-8 sm:py-12">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="max-w-2xl">
-          <span className="eyebrow">
-            {en ? "Live requests" : "লাইভ অনুরোধ"}
-          </span>
+          <span className="eyebrow">{tx("Live requests")}</span>
           <h1 className="page-title mt-3">{t("seekers.title", lang)}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
             {t("seekers.desc", lang)}
@@ -135,16 +133,16 @@ function SeekersContent() {
             <LiveBadge live={live} lastUpdated={lastUpdated} en={en} />
             <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blood-50 px-3 text-xs font-bold text-blood-700">
               <Siren className="h-3.5 w-3.5" aria-hidden="true" />
-              {urgentCount.toLocaleString(locale)} {en ? "urgent" : "জরুরি"}
+              {urgentCount.toLocaleString(locale)} {tx("urgent")}
             </span>
             <button
               type="button"
               onClick={() => void refresh()}
               className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-ink-2 hover:bg-surface-2"
-              aria-label={en ? "Refresh requests" : "অনুরোধ রিফ্রেশ করুন"}
+              aria-label={tx("Refresh requests")}
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
-              {en ? "Refresh" : "রিফ্রেশ"}
+              {tx("Refresh")}
             </button>
           </div>
         </div>
@@ -155,16 +153,14 @@ function SeekersContent() {
 
       <section
         className="border border-line bg-surface shadow-xs mt-7 rounded-3xl p-4 shadow-sm sm:p-6"
-        aria-label={
-          en ? "Filter blood seekers" : "রক্তপ্রার্থীর তালিকা ফিল্টার"
-        }
+        aria-label={tx("Filter blood seekers")}
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
           <SlidersHorizontal
             className="h-4 w-4 text-brand-600"
             aria-hidden="true"
           />
-          {en ? "Find a blood seeker" : "রক্তপ্রার্থী খুঁজুন"}
+          {tx("Find a blood seeker")}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
@@ -239,9 +235,7 @@ function SeekersContent() {
                 type="search"
                 maxLength={80}
                 className="input min-h-12 pl-10"
-                placeholder={
-                  en ? "Patient, hospital, area" : "রোগী, হাসপাতাল, এলাকা"
-                }
+                placeholder={tx("Patient, hospital, area")}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -284,10 +278,8 @@ function SeekersContent() {
               aria-atomic="true"
             >
               {loading
-                ? en
-                  ? "Loading requests…"
-                  : "অনুরোধ লোড হচ্ছে…"
-                : `${filtered.length.toLocaleString(locale)} ${en ? "requests" : "টি অনুরোধ"}`}
+                ? tx("Loading requests…")
+                : `${filtered.length.toLocaleString(locale)} ${tx("requests")}`}
             </p>
             {hasFilter && (
               <button
@@ -302,10 +294,7 @@ function SeekersContent() {
         </div>
       </section>
 
-      <section
-        className="mt-7"
-        aria-label={en ? "Blood seeker results" : "রক্তপ্রার্থীর ফলাফল"}
-      >
+      <section className="mt-7" aria-label={tx("Blood seeker results")}>
         {error ? (
           <div
             className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12"
@@ -315,14 +304,10 @@ function SeekersContent() {
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
-              {en
-                ? "Requests could not be loaded"
-                : "অনুরোধের তালিকা আনা যায়নি"}
+              {tx("Requests could not be loaded")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
-              {en
-                ? "Check your connection and try again."
-                : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"}
+              {tx("Check your connection and try again.")}
             </p>
             <button
               type="button"
@@ -330,14 +315,14 @@ function SeekersContent() {
               className="btn-primary mt-5 min-h-11"
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
-              {en ? "Try again" : "আবার চেষ্টা করুন"}
+              {tx("Try again")}
             </button>
           </div>
         ) : loading ? (
           <div
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
             role="status"
-            aria-label={en ? "Loading requests" : "অনুরোধ লোড হচ্ছে"}
+            aria-label={tx("Loading requests")}
           >
             {Array.from({ length: 6 }).map((_, index) => (
               <div
@@ -353,17 +338,13 @@ function SeekersContent() {
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
               {hasFilter
-                ? en
-                  ? "No requests match these filters"
-                  : "এই ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি"
-                : en
-                  ? "No blood requests listed right now"
-                  : "এই মুহূর্তে কোনো রক্তের অনুরোধ তালিকাভুক্ত নেই"}
+                ? tx("No requests match these filters")
+                : tx("No blood requests listed right now")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
-              {en
-                ? "Try a different area or blood group, or create a new request."
-                : "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা নতুন অনুরোধ তৈরি করুন।"}
+              {tx(
+                "Try a different area or blood group, or create a new request.",
+              )}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {hasFilter && (
@@ -392,11 +373,10 @@ function SeekersContent() {
                     id={`seeker-group-${bloodGroup.replace("+", "plus").replace("-", "negative")}`}
                     className="font-display text-lg font-bold text-ink"
                   >
-                    {en ? "Group" : "গ্রুপ"} {bloodGroup}
+                    {tx("Group")} {bloodGroup}
                   </h2>
                   <span className="inline-flex min-h-7 items-center rounded-full bg-blood-50 px-3 text-xs font-semibold text-blood-700">
-                    {list.length.toLocaleString(locale)}{" "}
-                    {en ? "requests" : "টি অনুরোধ"}
+                    {list.length.toLocaleString(locale)} {tx("requests")}
                   </span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -419,9 +399,7 @@ function SeekersContent() {
       {!loading && !error && filtered.length > PAGE_SIZE && (
         <nav
           className="mt-8 flex flex-wrap items-center justify-between gap-3"
-          aria-label={
-            en ? "Seeker result pages" : "রক্তপ্রার্থীর ফলাফলের পৃষ্ঠা"
-          }
+          aria-label={tx("Seeker result pages")}
         >
           <button
             type="button"
@@ -430,7 +408,7 @@ function SeekersContent() {
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {en ? "Previous" : "আগের পৃষ্ঠা"}
+            {tx("Previous")}
           </button>
           <p className="text-sm font-medium text-ink-2" aria-live="polite">
             {en
@@ -445,7 +423,7 @@ function SeekersContent() {
             disabled={page >= pageCount}
             className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
           >
-            {en ? "Next" : "পরের পৃষ্ঠা"}
+            {tx("Next")}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </nav>

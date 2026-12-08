@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Droplet, Search, ShieldCheck, UserPlus } from "lucide-react";
+import {
+  ArrowRight,
+  Droplet,
+  Search,
+  ShieldCheck,
+  UserPlus,
+} from "lucide-react";
 import BloodGroupFinder from "./BloodGroupFinder";
 import { t, type Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
 /**
  * Hero — এক মেসেজ, দুইটি প্রধান কাজ, একটাই ইনপুট (রক্তের গ্রুপ)।
@@ -27,7 +34,9 @@ export default function Hero({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blood-500 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-blood-600" />
             </span>
-            <span className="truncate">{heroBadge || t("home.hero.kicker", lang)}</span>
+            <span className="truncate">
+              {heroBadge || t("home.hero.kicker", lang)}
+            </span>
           </span>
 
           <h1 className="mt-5 font-display text-hero font-extrabold tracking-tight text-ink text-balance sm:text-hero-lg">
@@ -39,11 +48,17 @@ export default function Hero({
           </p>
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-            <Link href="/request-blood" className="btn-blood btn-lg w-full sm:w-auto">
+            <Link
+              href="/request-blood"
+              className="btn-blood btn-lg w-full sm:w-auto"
+            >
               <Droplet className="h-4 w-4" aria-hidden="true" />
               {t("hero.needBlood", lang)}
             </Link>
-            <Link href="/donors" className="btn-outline btn-lg w-full sm:w-auto">
+            <Link
+              href="/donors"
+              className="btn-outline btn-lg w-full sm:w-auto"
+            >
               <Search className="h-4 w-4" aria-hidden="true" />
               {t("hero.findDonors", lang)}
             </Link>
@@ -51,12 +66,21 @@ export default function Hero({
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-xs text-ink-3">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-success-600" aria-hidden="true" />
-              {en ? "Phone numbers stay private" : "ফোন নম্বর কখনো প্রকাশ্য নয়"}
+              <ShieldCheck
+                className="h-3.5 w-3.5 text-success-600"
+                aria-hidden="true"
+              />
+              {tr("Phone numbers stay private", lang)}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <UserPlus className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
-              <Link href="/become-donor" className="font-semibold text-brand-600 hover:underline">
+              <UserPlus
+                className="h-3.5 w-3.5 text-brand-600"
+                aria-hidden="true"
+              />
+              <Link
+                href="/become-donor"
+                className="font-semibold text-brand-600 hover:underline"
+              >
                 {t("nav.becomeDonor", lang)}
               </Link>
             </span>

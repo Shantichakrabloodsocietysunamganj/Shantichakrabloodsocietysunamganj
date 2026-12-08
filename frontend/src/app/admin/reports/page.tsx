@@ -62,7 +62,10 @@ export default function AdminReportsPage() {
           "id, full_name, blood_group, gender, age, district, upazila, area, last_donation_date, is_available, is_verified, approved, created_at, org_id",
         )
         .is("deleted_at", null),
-      supabase.from("blood_requests").select("*").order("created_at", { ascending: false }),
+      supabase
+        .from("blood_requests")
+        .select("*")
+        .order("created_at", { ascending: false }),
     ]);
     setDonors((d.data as ReportDonor[] | null) ?? []);
     setRequests((r.data as BloodRequest[]) ?? []);
@@ -73,19 +76,26 @@ export default function AdminReportsPage() {
     load();
   }, [load]);
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready)
+    return (
+      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+    );
   if (!authed)
     return (
       <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("শুধু অ্যাডমিনদের জন্য।")}</p>
+        <p className="mt-2 font-medium text-ink">
+          {tx("শুধু অ্যাডমিনদের জন্য।")}
+        </p>
         <Link href="/" className="btn-outline mt-4">
           {tx("হোমে ফিরুন")}
         </Link>
       </div>
     );
 
-  const completed = requests.filter((r) => (r as any).status === "completed").length;
+  const completed = requests.filter(
+    (r) => (r as any).status === "completed",
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -106,7 +116,10 @@ export default function AdminReportsPage() {
           >
             {tx("অনুরোধ CSV")}
           </button>
-          <button onClick={() => window.print()} className="btn-primary btn-sm text-xs">
+          <button
+            onClick={() => window.print()}
+            className="btn-primary btn-sm text-xs"
+          >
             {tx("🖨️ PDF হিসেবে সেভ করুন")}
           </button>
         </div>
@@ -114,7 +127,9 @@ export default function AdminReportsPage() {
 
       <div className="card p-8">
         <div className="border-b border-line pb-4 text-center">
-          <h2 className="text-2xl font-extrabold text-brand-700">{tx(site.name)}</h2>
+          <h2 className="text-2xl font-extrabold text-brand-700">
+            {tx(site.name)}
+          </h2>
           <p className="text-sm text-ink-2">
             {tx("সারসংক্ষেপ রিপোর্ট •")} {fmtDate(new Date(), lang)}
           </p>
@@ -128,7 +143,9 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="mt-8">
-          <h3 className="mb-2 font-bold text-ink">{tx("রক্তের গ্রুপ অনুযায়ী দাতা")}</h3>
+          <h3 className="mb-2 font-bold text-ink">
+            {tx("রক্তের গ্রুপ অনুযায়ী দাতা")}
+          </h3>
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="bg-surface-2 text-left">
@@ -158,7 +175,9 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="mt-6">
-          <h3 className="mb-2 font-bold text-ink">{tx("সাম্প্রতিক অনুরোধ (সর্বোচ্চ ১০)")}</h3>
+          <h3 className="mb-2 font-bold text-ink">
+            {tx("সাম্প্রতিক অনুরোধ (সর্বোচ্চ ১০)")}
+          </h3>
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="bg-surface-2 text-left">
@@ -174,7 +193,9 @@ export default function AdminReportsPage() {
                   <td className="border border-line p-2">{r.patient_name}</td>
                   <td className="border border-line p-2">{r.blood_group}</td>
                   <td className="border border-line p-2">{r.hospital}</td>
-                  <td className="border border-line p-2">{(r as any).status ?? "pending"}</td>
+                  <td className="border border-line p-2">
+                    {(r as any).status ?? "pending"}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -185,7 +206,15 @@ export default function AdminReportsPage() {
   );
 }
 
-function Box({ label, value, suffix = "" }: { label: string; value: number; suffix?: string }) {
+function Box({
+  label,
+  value,
+  suffix = "",
+}: {
+  label: string;
+  value: number;
+  suffix?: string;
+}) {
   return (
     <div className="rounded-xl border border-line bg-surface-2 p-4 text-center">
       <p className="text-2xl font-extrabold text-brand-700">
