@@ -12,6 +12,8 @@ import {
   Download,
   Printer,
 } from "lucide-react";
+import TxnList from "./TxnList";
+import type { Txn } from "./types";
 import { createClient } from "@/lib/supabase/client";
 import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyChart";
 import { isFinanceRole } from "@/lib/roles";
@@ -24,22 +26,6 @@ import { LockKeyhole } from "lucide-react";
 // নিরাপদ আর্থিক লেজার — সবার জন্য শুধু public-safe projection;
 // কাঁচা ভাউচার ও এন্ট্রি/বাতিল কেবল finance permission-এ।
 // =============================================================
-
-type Txn = {
-  id: string;
-  txn_type: "income" | "expense";
-  amount: number;
-  category: string;
-  txn_date: string;
-  description: string | null;
-  voucher_no: string | null;
-  method: string | null;
-  deleted_at: string | null;
-  voided_at: string | null;
-  reversal_of: string | null;
-  is_reversal: boolean;
-  public_visible: boolean;
-};
 
 type FinanceSummary = { income: number; expense: number; balance: number };
 
@@ -505,76 +491,15 @@ export default function FinancePage() {
         )}
 
         {/* লেনদেন তালিকা */}
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {(["all", "income", "expense"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  filter === f
-                    ? "bg-brand-600 text-white"
-                    : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand-700 dark:bg-surface"
-                }`}
-              >
-                {f === "all" ? t("সব") : f === "income" ? t("আয়") : t("ব্যয়")}
-              </button>
-            ))}
-            <span className="ml-auto text-xs text-ink-3">
-              {num(visible.length, lang)} {t("টি এন্ট্রি")}
-            </span>
-          </div>
-
-          <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
-            {visible.map((x) => (
-              <div key={x.id} className="flex items-center gap-3 px-4 py-3">
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
-                    x.txn_type === "income"
-                      ? "bg-success-50 text-success-700 dark:bg-success-500/10"
-                      : "bg-blood-50 text-blood-600 "
-                  }`}
-                >
-                  {x.txn_type === "income" ? "+" : "−"}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink">
-                    {x.category}
-                    {x.description ? ` · ${x.description}` : ""}
-                  </p>
-                  <p className="text-xs text-ink-3">
-                    {x.voucher_no ?? "—"} · {x.txn_date}
-                    {x.is_reversal
-                      ? ` · ${t("বাতিলের বিপরীত এন্ট্রি")}`
-                      : x.voided_at
-                        ? ` · ${t("বাতিল করা হয়েছে")}`
-                        : ""}
-                  </p>
-                </div>
-                <p
-                  className={`text-sm font-bold ${
-                    x.txn_type === "income" ? "text-success-700" : "text-blood-600"
-                  }`}
-                >
-                  {x.txn_type === "income" ? "+" : "−"}৳{num(Number(x.amount), lang)}
-                </p>
-                {canEdit && !x.voided_at && !x.is_reversal && (
-                  <button
-                    onClick={() => voidTransaction(x.id)}
-                    className="rounded-lg p-1.5 text-ink-3 transition hover:bg-blood-50 hover:text-blood-600"
-                    aria-label={t("বাতিল করুন")}
-                    title={t("বাতিল করুন")}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-            ))}
-            {visible.length === 0 && (
-              <p className="p-10 text-center text-sm text-ink-3">{t("কোনো এন্ট্রি নেই")}</p>
-            )}
-          </div>
-        </div>
+        <TxnList
+          rows={visible}
+          lang={lang}
+          t={t}
+          filter={filter}
+          onFilter={setFilter}
+          canEdit={canEdit}
+          onVoid={voidTransaction}
+        />
       </div>
     </div>
   );
