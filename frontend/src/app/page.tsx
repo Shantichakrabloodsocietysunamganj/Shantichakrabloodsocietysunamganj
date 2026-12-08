@@ -24,6 +24,8 @@ import DonorCard from "@/components/DonorCard";
 import TrustBand from "@/components/home/TrustBand";
 import LiveSeekers from "@/components/home/LiveSeekers";
 import ServicesPreview from "@/components/home/ServicesPreview";
+import EventCard from "@/components/home/EventCard";
+import HomeClosing from "@/components/home/HomeClosing";
 import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
 import { t, tr, type Lang, trFor } from "@/lib/i18n";
@@ -402,184 +404,13 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ---- সাফল্যের গল্প ---- */}
-      <section className="border-y border-line bg-surface py-10 sm:py-14">
-        <div className="container-page">
-          <SectionHeading
-            align="center"
-            eyebrow={tx("Success stories")}
-            title={tx("Experiences from our community")}
-            subtitle={tx("Lives this network has touched.")}
-          />
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            {(testimonials.length > 0 ? testimonials : site.successStories).map(
-              (s: any, i: number) => (
-                <figure
-                  key={s.id ?? i}
-                  className="rounded-2xl border border-line bg-surface-2 p-5"
-                >
-                  <div
-                    className="mb-2 text-warning-500"
-                    aria-label={`${s.rating ?? 5}/5`}
-                  >
-                    {"★".repeat(s.rating ?? 5)}
-                  </div>
-                  <blockquote className="text-ui-sm leading-relaxed text-ink-2">
-                    “{tx(s.message ?? s.text)}”
-                  </blockquote>
-                  <figcaption className="mt-4 flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blood-600 text-ui-sm font-bold text-white">
-                      {tx(s.name ?? "?").charAt(0)}
-                    </span>
-                    <span>
-                      <span className="block text-ui-sm font-semibold text-ink">
-                        {tx(s.name)}
-                      </span>
-                      <span className="block text-ui-xs text-ink-3">
-                        {tx(s.role)}
-                      </span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ),
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ---- FAQ ---- */}
-      <section className="container-page py-10 sm:py-14">
-        <SectionHeading
-          align="center"
-          eyebrow="FAQ"
-          title={tx("Frequently asked questions")}
-        />
-        <div className="mt-6">
-          <Faq items={faqs.length > 0 ? faqs : undefined} />
-        </div>
-      </section>
-
-      {/* ---- সহযোগী ---- */}
-      <PartnerStrip lang={lang} />
-
-      <Newsletter />
-
-      {/* ---- শেষ CTA ---- */}
-      <section className="container-page pb-6">
-        <div className="relative overflow-hidden rounded-2xl bg-brand-gradient px-5 py-9 text-center text-white sm:px-12 sm:py-12">
-          <h2 className="font-display text-title font-extrabold sm:text-title-lg">
-            {t("home.cta.title", lang)}
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-ui-sm text-white/85">
-            {t("home.cta.sub", lang)}
-          </p>
-          <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-            <Link href="/become-donor" className="btn-white btn-lg">
-              <Handshake className="h-4 w-4" aria-hidden="true" />
-              {t("home.cta.btn", lang)}
-            </Link>
-            <Link
-              href="/donors"
-              className="btn btn-lg border border-white/35 text-white hover:bg-surface"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              {t("hero.findDonors", lang)}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <HomeClosing
+        lang={lang}
+        testimonials={testimonials}
+        faqs={faqs}
+      />
     </>
   );
 }
 
 /* ---------------- ছোট লোকাল কম্পোনেন্ট ---------------- */
-
-function EventCard({ event, lang }: { event: any; lang: string }) {
-  const tx = (v: string) => tr(v, lang as Lang);
-  return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card">
-      {event.cover_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={event.cover_url}
-          alt={`${tx(event.title)} — ${tx("রক্তদান কর্মসূচি, সুনামগঞ্জ")}`}
-          loading="lazy"
-          className="h-36 w-full object-cover"
-        />
-      )}
-      <div className="p-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-brand-700">
-          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-          {shortDate(event.event_date, lang as Lang)}
-        </span>
-        <h3 className="mt-2 font-display text-ui-base font-bold text-ink">
-          {tx(event.title)}
-        </h3>
-        {event.location && (
-          <p className="mt-1 flex items-center gap-1 text-ui-xs text-ink-2">
-            <MapPin
-              className="h-3.5 w-3.5 shrink-0 text-ink-3"
-              aria-hidden="true"
-            />
-            {event.location}
-          </p>
-        )}
-        {event.description && (
-          <p className="mt-1.5 line-clamp-2 text-ui-sm text-ink-2">
-            {event.description}
-          </p>
-        )}
-      </div>
-    </article>
-  );
-}
-
-async function PartnerStrip({ lang }: { lang: Lang }) {
-  const tx = (text: string) => trFor("app/page", text, lang);
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("partners")
-    .select("name, logo_url")
-    .order("order", { ascending: true })
-    .limit(8);
-  const partners = (data ?? []) as Array<{
-    name: string;
-    logo_url: string | null;
-  }>;
-  if (partners.length === 0) return null;
-
-  return (
-    <section className="border-y border-line bg-surface">
-      <div className="container-page py-7">
-        <p className="text-center text-ui-xs font-bold uppercase tracking-wide text-ink-3">
-          {tx("আমাদের সহযোগী")}
-        </p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          {partners.map((p, i) => (
-            <span
-              key={i}
-              className="inline-flex items-center gap-2 text-ui-sm font-semibold text-ink-2"
-            >
-              {p.logo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.logo_url}
-                  alt=""
-                  loading="lazy"
-                  className="h-7 w-7 rounded object-contain opacity-80"
-                />
-              ) : (
-                <Handshake
-                  className="h-5 w-5 text-ink-3"
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
-              )}
-              {p.name}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
