@@ -5,22 +5,22 @@
 
 export const PAGES: Record<string, string> = {
   // ---- About ----
-  "মানবিকতা": "Humanity",
+  মানবিকতা: "Humanity",
   "ধর্ম, বর্ণ বা পেশা ভেদে নয় — প্রতিটি জীবনের পাশে দাঁড়াই।":
     "Regardless of religion, race or profession — we stand beside every life.",
-  "দ্রুততা": "Speed",
+  দ্রুততা: "Speed",
   "জরুরি মুহূর্তে সবচেয়ে কম সময়ে সঠিক দাতায় পৌঁছাই।":
     "In an emergency we reach the right donor in the shortest possible time.",
-  "নিরাপত্তা": "Safety",
+  নিরাপত্তা: "Safety",
   "দাতা ও গ্রহীতার তথ্য সুরক্ষিত ও দায়িত্বশীলভাবে ব্যবহৃত হয়।":
     "Donor and recipient information is kept secure and used responsibly.",
-  "স্বেচ্ছাসেবা": "Volunteering",
+  স্বেচ্ছাসেবা: "Volunteering",
   "কোনো আর্থিক লেনদেন নেই — পুরোপুরি স্বেচ্ছাসেবী নেটওয়ার্ক।":
     "No money changes hands — this is an entirely voluntary network.",
-  "স্থানীয়তা": "Local roots",
+  স্থানীয়তা: "Local roots",
   "সিলেট বিভাগের মানুষের জন্য, সিলেটের মানুষের দ্বারা।":
     "For the people of Sylhet Division, by the people of Sylhet.",
-  "নিরবচ্ছিন্নতা": "Always on",
+  নিরবচ্ছিন্নতা: "Always on",
   "২৪/৭ অনুরোধ গ্রহণ ও সমন্বয় — কখনো থামি না।":
     "We take and coordinate requests 24/7 — we never stop.",
   "২৭ জুন ২০২৬": "27 June 2026",
@@ -30,16 +30,15 @@ export const PAGES: Record<string, string> = {
   "শান্তিগঞ্জ জেবিবি উচ্চ বিদ্যালয়ে বিনামূল্যে রক্তের গ্রুপ নির্ধারণ কর্মসূচি":
     "Free blood group testing programme at Shantiganj JBB High School",
   "খবরে শান্তিচক্র": "Shantichakra in the news",
-  "গণমাধ্যমে": "In the media",
+  গণমাধ্যমে: "In the media",
   "বিভিন্ন গণমাধ্যমে আমাদের কার্যক্রমের প্রতিবেদন।":
     "Reports on our work in various media outlets.",
   "পড়ুন →": "Read →",
   "ডিজাইন ও ডেভেলপ করেছেন": "Designed and developed by",
-  "আপনার সংগঠনের জন্য এরকম ওয়েবসাইট দরকার?":
-    "Need a website like this for your organisation?",
+  "আপনার সংগঠনের জন্য এরকম ওয়েবসাইট দরকার?": "Need a website like this for your organisation?",
   "ওয়েবসাইট অর্ডার করুন": "Order a website",
   "ওয়েবসাইট দেখুন": "Visit website",
-  "পোর্টফোলিও": "Portfolio",
+  পোর্টফোলিও: "Portfolio",
   "প্রজেক্টের জন্য উপলব্ধ": "Available for projects",
   "রাহাত আহমেদের সাথে যোগাযোগ →": "Contact Rahat Ahmed →",
   "টি অর্জন": "achievements",
@@ -57,13 +56,12 @@ export const PAGES: Record<string, string> = {
   "জরুরি সংগ্রহ": "Emergency outreach",
   "হাওর অঞ্চলসহ দূরবর্তী এলাকায় দাতা সংগ্রহের যাতায়াত":
     "Travel to reach donors in remote areas including the haor region",
-  "সচেতনতা": "Awareness",
+  সচেতনতা: "Awareness",
   "স্বেচ্ছায় রক্তদান নিয়ে প্রচারণা ও সচেতনতামূলক অনুষ্ঠান":
     "Campaigns and awareness events about voluntary blood donation",
   "আর্থিক সহযোগিতা": "Financial support",
-  "সহযোগিতা": "Support",
-  "আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ":
-    "Let this initiative move forward with your support",
+  সহযোগিতা: "Support",
+  "আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ": "Let this initiative move forward with your support",
   "রক্তদান সম্পূর্ণ বিনামূল্যে — তবে শিবির আয়োজন, রক্তের গ্রুপ টেস্ট কিট ও প্রচারণার খরচ চলে শুধু আপনাদের ভালোবাসায়।":
     "Blood donation is completely free — but camps, blood group testing kits and campaigns run purely on your generosity.",
   "অনুদান পাঠানোর মাধ্যম": "Ways to send a donation",
@@ -80,8 +78,7 @@ export const PAGES: Record<string, string> = {
   // ---- Emergency directory ----
   "🩸 ব্লাড ব্যাংক": "🩸 Blood bank",
   "জরুরি ডিরেক্টরি": "Emergency directory",
-  "জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক":
-    "Emergency numbers, hospitals and blood banks",
+  "জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক": "Emergency numbers, hospitals and blood banks",
   "জরুরি মুহূর্তে প্রয়োজনীয় সব ফোন নম্বর এক জায়গায়। যেকোনো নম্বরে চাপ দিলেই কল যাবে।":
     "Every phone number you need in an emergency, in one place. Tap any number to call.",
   "প্রাণঘাতী জরুরি অবস্থায় দেরি না করে সরাসরি":
@@ -95,8 +92,7 @@ export const PAGES: Record<string, string> = {
   "🏥 সুনামগঞ্জ জেলা": "🏥 Sunamganj district",
   "🏘️ উপজেলা স্বাস্থ্য কমপ্লেক্স": "🏘️ Upazila health complexes",
   "🩸 সিলেটের হাসপাতাল ও ব্লাড ব্যাংক": "🩸 Hospitals and blood banks in Sylhet",
-  "🩸 চিহ্নিত প্রতিষ্ঠানে ব্লাড ব্যাংক আছে":
-    "🩸 Marked facilities have a blood bank",
+  "🩸 চিহ্নিত প্রতিষ্ঠানে ব্লাড ব্যাংক আছে": "🩸 Marked facilities have a blood bank",
   "🚑 অ্যাম্বুলেন্স কীভাবে পাবেন?": "🚑 How to get an ambulance",
   "🩸 জরুরি রক্ত প্রয়োজন?": "🩸 Need blood urgently?",
   "হাসপাতালে রক্ত না পেলে আমাদের ওয়েবসাইটে অনুরোধ পোস্ট করুন — নিবন্ধিত দাতারা দ্রুত সাড়া দেন।":
@@ -129,8 +125,7 @@ export const PAGES: Record<string, string> = {
   "কতদিন পর পর রক্ত দেওয়া যায়?": "How often can I donate blood?",
   "সুস্থ পুরুষ ৩ মাস এবং নারী ৪ মাস পর পর রক্ত দিতে পারেন। বছরে সর্বোচ্চ ৪ বার।":
     "A healthy man can donate every 3 months and a woman every 4 months — at most 4 times a year.",
-  "জরুরি রক্ত লাগলে কীভাবে অনুরোধ করব?":
-    "How do I request blood in an emergency?",
+  "জরুরি রক্ত লাগলে কীভাবে অনুরোধ করব?": "How do I request blood in an emergency?",
   "'রক্ত লাগবে?' পেজে রোগীর তথ্য দিয়ে অনুরোধ পোস্ট করুন। তাৎক্ষণিকভাবে সারা সিলেটের দাতাদের কাছে তা পৌঁছে যাবে।":
     "Post a request with the patient's details on the 'Need Blood?' page. It instantly reaches donors across Sylhet.",
   "আমার তথ্য কি নিরাপদ?": "Is my information safe?",
@@ -167,8 +162,7 @@ export const PAGES: Record<string, string> = {
   "তথ্য সংশোধন বা মুছে ফেলার অনুরোধ": "Requesting correction or deletion",
   "আপনি যেকোনো সময় আপনার নিবন্ধিত তথ্য সংশোধন, আপডেট অথবা আমাদের ডেটাবেস থেকে মুছে ফেলার অনুরোধ করতে পারেন। এ জন্য আমাদের ইমেইল (":
     "You may at any time ask us to correct, update or delete your registered information. Just email us (",
-  ") অথবা যোগাযোগ পৃষ্ঠার মাধ্যমে আমাদের জানান।":
-    ") or tell us through the contact page.",
+  ") অথবা যোগাযোগ পৃষ্ঠার মাধ্যমে আমাদের জানান।": ") or tell us through the contact page.",
   "গোপনীয়তা নীতি সম্পর্কে কোনো জিজ্ঞাসা থাকলে যোগাযোগ করুন:":
     "If you have any questions about this privacy policy, contact us at:",
   "অথবা ফোনে:": "or by phone:",
@@ -189,17 +183,16 @@ export const PAGES: Record<string, string> = {
     "To prevent abuse, every 'Call' or 'WhatsApp' click is logged. Your IP address is not stored directly — it is kept as a one-way hash (SHA-256) from which the original IP cannot be recovered.",
   "রক্তদাতা চাইলে তাঁর নাম/রক্তের গ্রুপ/উপজেলা প্রকাশ্য ডিরেক্টরি থেকে লুকিয়ে রাখতে পারেন। এর জন্য আমাদের ইমেইলে অনুরোধ করলেই তা কার্যকর করা হয়।":
     "A donor may choose to hide their name, blood group and upazila from the public directory. Just email us and it will be done.",
-  "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।":
-    "Please fill in all required fields correctly.",
+  "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।": "Please fill in all required fields correctly.",
 
   // ---- Terms ----
-  "শর্তাবলী": "Terms & conditions",
+  শর্তাবলী: "Terms & conditions",
   "-এর পরিষেবা ব্যবহার করে আপনি নিচের শর্তাবলীতে সম্মত হচ্ছেন।":
     "— by using this service you agree to the terms below.",
   "স্বেচ্ছাসেবী পরিষেবা": "A voluntary service",
   "এই প্ল্যাটফর্ম সম্পূর্ণ স্বেচ্ছাসেবী ও অলাভজনক। রক্তদান বা সমন্বয়ের জন্য কোনো আর্থিক লেনদেন হয় না।":
     "This platform is entirely voluntary and non-profit. No money is exchanged for blood donation or coordination.",
-  "দায়বদ্ধতা": "Liability",
+  দায়বদ্ধতা: "Liability",
   "সংগঠন রক্তদাতা ও গ্রহীতার মধ্যে সমন্বয় সাহায্য করে মাত্র; রক্তের গুণগত মান বা চিকিৎসা সম্পর্কিত বিষয়ে দায়বদ্ধ নয়।":
     "The organisation only helps coordinate between donors and recipients; it is not responsible for blood quality or medical matters.",
   "সঠিক তথ্য": "Accurate information",
@@ -212,13 +205,13 @@ export const PAGES: Record<string, string> = {
   "🚨 জরুরি": "🚨 Urgent",
   "ইউনিট •": "units •",
   "লাগবে তারিখ": "Needed by",
-  "হিমোগ্লোবিন": "Haemoglobin",
+  হিমোগ্লোবিন: "Haemoglobin",
   "রোগীর বয়স": "Patient age",
   "রোগীর লিঙ্গ": "Patient gender",
   "রোগীর অবস্থা": "Patient condition",
   "কী দরকার": "What is needed",
-  "প্লেটলেট": "Platelets",
-  "প্লাজমা": "Plasma",
+  প্লেটলেট: "Platelets",
+  প্লাজমা: "Plasma",
   "সম্পূর্ণ রক্ত": "Whole blood",
   "✕ বাতিল": "✕ Cancel",
   "📞 কল করুন": "📞 Call now",
@@ -234,8 +227,7 @@ export const PAGES: Record<string, string> = {
   "এই রক্তদাতা শান্তিচক্র ব্লাড সোসাইটি কর্তৃক যাচাইকৃত।":
     "This donor has been verified by Shantichakra Blood Society.",
   "অ্যাডমিন কর্তৃক যাচাইের অপেক্ষায়।": "Awaiting verification by an admin.",
-  "এই QR স্ক্যান করে রক্তদাতার সত্যতা যাচাই করুন।":
-    "Scan this QR code to verify the donor.",
+  "এই QR স্ক্যান করে রক্তদাতার সত্যতা যাচাই করুন।": "Scan this QR code to verify the donor.",
 
   // ---- Volunteer ----
   "স্বেচ্ছাসেবী নিবন্ধন": "Volunteer registration",
@@ -254,10 +246,9 @@ export const PAGES: Record<string, string> = {
 
   // ---- Manifest / misc ----
   "শান্তিচক্র ব্লাড সোসাইটি": "Shantichakra Blood Society",
-  "শান্তিচক্র": "Shantichakra",
+  শান্তিচক্র: "Shantichakra",
   "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ": "Shantichakra Blood Society, Sunamganj",
-  "সুনামগঞ্জের স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক":
-    "Sunamganj's voluntary blood donation network",
+  "সুনামগঞ্জের স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক": "Sunamganj's voluntary blood donation network",
   "রক্ত দিন, জীবন বাঁচান": "Donate blood, save lives",
   "এমন এক সিলেট বিভাগ গড়ে তোলা, যেখানে কেউ রক্তের অভাবে চিকিৎসা থেকে বঞ্চিত হবে না।":
     "To build a Sylhet Division where nobody is denied treatment for want of blood.",
@@ -273,13 +264,11 @@ export const PAGES: Record<string, string> = {
     "My son needed B− blood in the middle of the night. Within 20 minutes of my call, volunteers reached the hospital with a donor. I will never forget that help — may God bless them.",
   "শিবির থেকে রক্ত গ্রুপ নির্ধারণ, জরুরি অনুরোধের সমন্বয় — সবকিছু এত সুশৃঙ্খলভাবে হয় যে স্বেচ্ছাসেবক হিসেবে যুক্ত হওয়ার পর থেকেই গর্ব বোধ করি। সিলেট বিভাগে এ রকম নির্ভরযোগ্য রক্তদান নেটওয়ার্ক বিরল।":
     "From blood group testing at camps to coordinating urgent requests, everything runs so smoothly that I have felt proud since the day I joined as a volunteer. Such a dependable blood network is rare in Sylhet Division.",
-  "ধর্ম-বর্ণ ভেদে প্রতিটি জীবনের পাশে।":
-    "Beside every life, regardless of religion or race.",
+  "ধর্ম-বর্ণ ভেদে প্রতিটি জীবনের পাশে।": "Beside every life, regardless of religion or race.",
   "জরুরি মুহূর্তে সবচেয়ে কম সময়ে দাতায় পৌঁছাই।":
     "We reach a donor in the shortest time in an emergency.",
   "দাতা-গ্রহীতার তথ্য সুরক্ষিত।": "Donor and recipient data stays secure.",
-  "কোনো আর্থিক লেনদেন নেই — পুরোপুরি স্বেচ্ছাসেবী।":
-    "No money changes hands — entirely voluntary.",
+  "কোনো আর্থিক লেনদেন নেই — পুরোপুরি স্বেচ্ছাসেবী।": "No money changes hands — entirely voluntary.",
 
   // ---- Home donation section / map ----
   "সিলেট বিভাগ জুড়ে নিবন্ধিত দাতাদের এক ছাদে — রোগীর প্রয়োজনে তাৎক্ষণিক যুক্ত করি।":
@@ -290,8 +279,7 @@ export const PAGES: Record<string, string> = {
     "Our voluntary donor network keeps expanding across the 4 districts and many upazilas of Sylhet Division.",
   "কোনো অর্থের লেনদেন নেই — পুরোটাই মানবিক, স্বেচ্ছাসেবী।":
     "No money is involved — it is entirely humanitarian and voluntary.",
-  "১০০% সম্পূর্ণ সক্রিয় (রক্ত সেবা চালু)":
-    "100% active (blood service running)",
+  "১০০% সম্পূর্ণ সক্রিয় (রক্ত সেবা চালু)": "100% active (blood service running)",
   "রাজধানী বিভাগ (পরবর্তী লক্ষ্য)": "Capital division (next target)",
   "চট্টগ্রাম বিভাগ (আসন্ন কভারেজ)": "Chattogram Division (coverage coming)",
   "রাজশাহী বিভাগ (আসন্ন কভারেজ)": "Rajshahi Division (coverage coming)",
@@ -312,8 +300,7 @@ export const PAGES: Record<string, string> = {
     "Universal donor — can give to anyone, especially in emergencies.",
   "সবচেয়ে সাধারণ গ্রুপ — জনসংখ্যার প্রায় ৩৭%।":
     "The most common group — about 37% of the population.",
-  "বিরল; A ও AB গ্রুপের রোগীদের কাজে লাগে।":
-    "Rare; useful for patients with group A and AB.",
+  "বিরল; A ও AB গ্রুপের রোগীদের কাজে লাগে।": "Rare; useful for patients with group A and AB.",
   "দ্বিতীয় সর্বাধিক সাধারণ গ্রুপ।": "The second most common group.",
   "বিরল; নিয়মিত মজুত রাখা প্রয়োজন।": "Rare; needs to be kept in stock regularly.",
   "দক্ষিণ এশিয়ায় বেশি প্রচলিত।": "More common in South Asia.",
@@ -322,8 +309,7 @@ export const PAGES: Record<string, string> = {
     "Universal recipient — can receive blood from every group.",
 
   // ---- Misc small strings ----
-  "টি জরুরি রক্তের অনুরোধ অপেক্ষমাণ — দেখুন →":
-    "urgent blood requests are waiting — view →",
+  "টি জরুরি রক্তের অনুরোধ অপেক্ষমাণ — দেখুন →": "urgent blood requests are waiting — view →",
   "সুনামগঞ্জে জরুরি রক্তের প্রয়োজন হলে কী করবেন":
     "What to do when you need blood urgently in Sunamganj",
 };

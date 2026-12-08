@@ -5,21 +5,31 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, BLOOD_GROUP_COLORS } from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
 // রক্তের গ্রুপ গ্রিড — অনুমোদিত public counts দেখায় এবং filtered donor search-এ যায়।
-export default function BloodGroupFinder({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
+export default function BloodGroupFinder({
+  lang,
+  compact = false,
+}: {
+  lang: Lang;
+  compact?: boolean;
+}) {
   const en = lang === "en";
   const [counts, setCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let cancelled = false;
+    const supabase = createClient();
     (async () => {
       try {
-        const supabase = createClient();
         const { data } = await supabase.rpc("get_blood_group_counts");
         if (!cancelled && Array.isArray(data)) {
           const map: Record<string, number> = {};
-          for (const row of data as { blood_group: string; donor_count: number | string }[]) {
+          for (const row of data as {
+            blood_group: string;
+            donor_count: number | string;
+          }[]) {
             map[row.blood_group] = Number(row.donor_count) || 0;
           }
           setCounts(map);
@@ -36,27 +46,36 @@ export default function BloodGroupFinder({ lang, compact = false }: { lang: Lang
   const numberFormat = en ? "en-US" : "bn-BD";
 
   return (
-    <div className={`grid ${compact ? "grid-cols-4 gap-2" : "grid-cols-4 gap-3 sm:grid-cols-8"}`}>
+    <div
+      className={`grid grid-cols-4 gap-2 ${compact ? "" : "sm:grid-cols-8"}`}
+    >
       {BLOOD_GROUPS.map((group) => (
         <Link
           key={group}
           href={`/donors?group=${encodeURIComponent(group)}`}
-          aria-label={en ? `Find ${group} blood donors` : `${group} রক্তদাতা খুঁজুন`}
-          className={`group flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-zinc-100 bg-white text-center transition-colors hover:border-brand-200 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-slate-800 ${compact ? "px-1.5 py-2" : "rounded-2xl p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow"}`}
+          aria-label={
+            en ? `Find ${group} blood donors` : `${group} রক্তদাতা খুঁজুন`
+          }
+          className="group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface text-center transition-all duration-200 hover:border-brand-300 hover:bg-surface-2 hover:shadow-xs active:scale-[0.98]"
         >
-          <span className={`flex items-center justify-center font-bold ring-1 transition-transform duration-300 group-hover:scale-105 ${BLOOD_GROUP_COLORS[group]} ${compact ? "h-9 w-9 rounded-lg text-sm" : "h-12 w-12 rounded-2xl text-base"}`}>
+          <span
+            className={`flex h-9 w-9 items-center justify-center rounded-xl text-ui-sm font-bold ring-1 transition-transform duration-200 group-hover:scale-105 ${BLOOD_GROUP_COLORS[group]}`}
+          >
             {group}
           </span>
-          {counts[group] !== undefined ? (
-            <span className={`${compact ? "text-[10px]" : "text-xs"} font-semibold text-ink/70 dark:text-slate-200`}>
-              {counts[group].toLocaleString(numberFormat)}{" "}
-              <span className="font-normal text-ink/45 dark:text-slate-400">{en ? "donors" : "জন"}</span>
-            </span>
-          ) : (
-            <span className={`${compact ? "text-[10px]" : "text-xs"} font-medium text-ink/50 dark:text-slate-400`}>
-              {en ? `Find ${group}` : `${group} খুঁজুন`}
-            </span>
-          )}
+          <span className="text-[11px] font-semibold leading-none text-ink-2">
+            {counts[group] !== undefined ? (
+              <>
+                {counts[group].toLocaleString(numberFormat)}
+                <span className="font-normal text-ink-3">
+                  {" "}
+                  {en ? "" : "জন"}
+                </span>
+              </>
+            ) : (
+              <span className="text-ink-3">{tr("Find", lang)}</span>
+            )}
+          </span>
         </Link>
       ))}
     </div>

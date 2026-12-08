@@ -17,7 +17,9 @@ export default function CookieBanner() {
   }, []);
 
   const accept = () => {
-    try { localStorage.setItem("cookie-ok", "1"); } catch {}
+    try {
+      localStorage.setItem("cookie-ok", "1");
+    } catch {}
     setShow(false);
   };
 
@@ -25,13 +27,21 @@ export default function CookieBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-20 z-30 animate-fade-up p-4 lg:bottom-0">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-zinc-200 bg-white/90 p-4 shadow-glow backdrop-blur-md sm:flex-row">
-        <p className="flex flex-1 items-center justify-center gap-2 text-center text-sm text-ink/70 sm:justify-start sm:text-left">
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-glow backdrop-blur-md sm:flex-row">
+        <p className="flex flex-1 items-center justify-center gap-2 text-center text-sm text-ink-2 sm:justify-start sm:text-left">
           <Cookie className="h-4 w-4 shrink-0 text-amber-500" />
-          <span>{tx("এই সাইট আপনার অভিজ্ঞতা উন্নত করতে কুকি ব্যবহার করে। চালিয়ে যাওয়া মানে আপনি এতে সম্মত।")}{" "}
-          <Link href="/privacy" className="font-medium text-brand-600 hover:underline">{tx("গোপনীয়তা নীতি পড়ুন")}</Link></span>
+          <span>
+            {tx(
+              "এই সাইট আপনার অভিজ্ঞতা উন্নত করতে কুকি ব্যবহার করে। চালিয়ে যাওয়া মানে আপনি এতে সম্মত।",
+            )}{" "}
+            <Link href="/privacy" className="font-medium text-brand-600 hover:underline">
+              {tx("গোপনীয়তা নীতি পড়ুন")}
+            </Link>
+          </span>
         </p>
-        <button onClick={accept} className="btn-primary shrink-0 !px-4 !py-2 text-xs">{tx("ঠিক আছে")}</button>
+        <button onClick={accept} className="btn-primary btn-sm shrink-0 text-xs">
+          {tx("ঠিক আছে")}
+        </button>
       </div>
     </div>
   );

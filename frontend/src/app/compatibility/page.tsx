@@ -3,6 +3,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import CompatibilityClient from "./CompatibilityClient";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "রক্ত সামঞ্জস্যতা — কাকে দিতে পারি? (Blood Compatibility)",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     title: "রক্ত সামঞ্জস্যতা | Shantichakra Blood Society Sunamganj",
     description:
       "Check which blood groups match, then jump straight to matching donors in Sunamganj and Sylhet.",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/compatibility",
+    url: absoluteUrl("/compatibility"),
     type: "website",
   },
 };
@@ -25,9 +26,12 @@ export default async function CompatibilityPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
-          { name: tx("রক্ত সামঞ্জস্যতা"), url: "https://shantichakrabloodsociety.rahatahmed.site/compatibility" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("সেবা"), url: absoluteUrl("/services") },
+          {
+            name: tx("রক্ত সামঞ্জস্যতা"),
+            url: absoluteUrl("/compatibility"),
+          },
         ]}
       />
       <CompatibilityClient />

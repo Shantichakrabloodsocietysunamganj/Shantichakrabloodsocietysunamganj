@@ -69,8 +69,18 @@ export const site = {
 
   // কমিটি (পরিবর্তনযোগ্য)
   founders: [
-    { name: "সালমান আহমেদ", role: "প্রতিষ্ঠাতা সদস্য", photo_url: "https://res.cloudinary.com/easd4c4k/image/upload/v1785333426/IMG_20260710_181427963_jzig7z.jpg" },
-    { name: "রাহাত আহমেদ", role: "সহ-প্রতিষ্ঠাতা ও সাধারণ সম্পাদক", photo_url: "https://res.cloudinary.com/easd4c4k/image/upload/v1785333427/IMG_20260520_122929449_lqtjjm.jpg" },
+    {
+      name: "সালমান আহমেদ",
+      role: "প্রতিষ্ঠাতা সদস্য",
+      photo_url:
+        "https://res.cloudinary.com/easd4c4k/image/upload/v1785333426/IMG_20260710_181427963_jzig7z.jpg",
+    },
+    {
+      name: "রাহাত আহমেদ",
+      role: "সহ-প্রতিষ্ঠাতা ও সাধারণ সম্পাদক",
+      photo_url:
+        "https://res.cloudinary.com/easd4c4k/image/upload/v1785333427/IMG_20260520_122929449_lqtjjm.jpg",
+    },
     { name: "জুবায়ের আহমেদ", role: "প্রতিষ্ঠাতা সদস্য", photo_url: null },
     { name: "আশরাফুল আলম", role: "প্রতিষ্ঠাতা সদস্য", photo_url: null },
     { name: "হিরণ", role: "প্রতিষ্ঠাতা সদস্য", photo_url: null },

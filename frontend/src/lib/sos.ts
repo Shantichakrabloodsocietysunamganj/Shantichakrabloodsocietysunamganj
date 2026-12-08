@@ -4,7 +4,7 @@
 // =============================================================
 
 import { site } from "@/data/site";
-import type { Lang } from "@/lib/i18n";
+import { tr, type Lang } from "@/lib/i18n";
 
 export type SosDraft = {
   patientName: string;
@@ -33,7 +33,11 @@ export function buildSosMessage(draft: SosDraft, lang: Lang = "bn"): string {
     push("Blood group", draft.bloodGroup);
     push("Units", draft.units);
     push("Hospital", draft.hospital);
-    const area = [draft.upazila, draft.district].map((x) => x.trim()).filter(Boolean).join(", ");
+    // ইংরেজি মেসেজে জেলা/উপজেলার নামও ইংরেজিতে — নইলে অর্ধেক বাংলা থাকে
+    const area = [draft.upazila, draft.district]
+      .map((x) => tr(x.trim(), "en"))
+      .filter(Boolean)
+      .join(", ");
     push("Area", area);
     push("Needed by", draft.neededDate);
     push("Contact", draft.contactPhone);
@@ -52,7 +56,11 @@ export function buildSosMessage(draft: SosDraft, lang: Lang = "bn"): string {
     push("রক্তের গ্রুপ", draft.bloodGroup);
     push("ইউনিট", draft.units);
     push("হাসপাতাল", draft.hospital);
-    const area = [draft.upazila, draft.district].map((x) => x.trim()).filter(Boolean).join(", ");
+    // ইংরেজি মেসেজে জেলা/উপজেলার নামও ইংরেজিতে — নইলে অর্ধেক বাংলা থাকে
+    const area = [draft.upazila, draft.district]
+      .map((x) => tr(x.trim(), "en"))
+      .filter(Boolean)
+      .join(", ");
     push("এলাকা", area);
     push("লাগবে", draft.neededDate);
     push("যোগাযোগ", draft.contactPhone);
@@ -81,8 +89,7 @@ export function facebookShareUrl(text: string, url = `${site.url}/request-blood`
   return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`;
 }
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** True if the string looks like a request UUID. */
 export function looksLikeRequestId(value: string): boolean {

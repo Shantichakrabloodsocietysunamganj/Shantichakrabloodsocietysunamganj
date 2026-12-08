@@ -1,12 +1,21 @@
 import type { MetadataRoute } from "next";
 
+import { absoluteUrl, SITE_URL } from "@/lib/site-url";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/dashboard", "/api/", "/login", "/register", "/forgot-password", "/notifications"],
+      disallow: [
+        "/admin",
+        "/dashboard",
+        "/api/",
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/notifications",
+      ],
     },
-    sitemap: "https://shantichakrabloodsociety.rahatahmed.site/sitemap.xml",
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

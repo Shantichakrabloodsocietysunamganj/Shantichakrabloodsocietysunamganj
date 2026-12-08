@@ -5,10 +5,15 @@ import { site } from "@/data/site";
 import { notFound } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { SITE_URL } from "@/lib/site-url";
 
 // Public reads use only the consent-scoped `public_donors` allow-list view.
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
   const { data: donor } = await supabase
@@ -20,14 +25,20 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!donor) return { title: "রক্তদাতা যাচাই | শান্তিচক্র ব্লাড সোসাইটি" };
 
   const title = "রক্তদাতা যাচাই | শান্তিচক্র ব্লাড সোসাইটি";
-  const description = "QR কোডের মাধ্যমে শান্তিচক্র ব্লাড সোসাইটির সম্মতিসাপেক্ষ পাবলিক তালিকার রক্তদাতা যাচাই করুন।";
+  const description =
+    "QR কোডের মাধ্যমে শান্তিচক্র ব্লাড সোসাইটির সম্মতিসাপেক্ষ পাবলিক তালিকার রক্তদাতা যাচাই করুন।";
 
   return {
     title,
     description,
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
     alternates: { canonical: `/donor/${id}` },
-    openGraph: { title, description, url: `https://shantichakrabloodsociety.rahatahmed.site/donor/${id}`, type: "profile" },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/donor/${id}`,
+      type: "profile",
+    },
     twitter: { card: "summary", title, description },
   };
 }
@@ -45,7 +56,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
 
   if (!donor) notFound();
 
-  const pageUrl = `https://shantichakrabloodsociety.rahatahmed.site/donor/${donor.id}`;
+  const pageUrl = `${SITE_URL}/donor/${donor.id}`;
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(pageUrl)}`;
 
   return (
@@ -61,7 +72,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
 
           <div className="p-6">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
-              <div className="rounded-2xl bg-white p-3 ring-1 ring-zinc-200">
+              <div className="rounded-2xl bg-surface p-3 ring-1 ring-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={qr} alt={tx("পাবলিক তালিকা যাচাই QR")} width={150} height={150} />
               </div>
@@ -70,19 +81,23 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
                 <div className="flex items-center gap-3">
                   <BloodGroupBadge group={donor.blood_group} size="lg" />
                   <div>
-                    <p className="text-xs text-ink/50">{tx("রক্তের গ্রুপ")}</p>
+                    <p className="text-xs text-ink-3">{tx("রক্তের গ্রুপ")}</p>
                     <p className="font-bold text-ink">{donor.blood_group}</p>
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs text-ink/50">{tx("এলাকা")}</p>
-                  <p className="font-medium text-ink">{donor.district}, {donor.upazila}</p>
+                  <p className="text-xs text-ink-3">{tx("এলাকা")}</p>
+                  <p className="font-medium text-ink">
+                    {donor.district}, {donor.upazila}
+                  </p>
                 </div>
               </div>
             </div>
 
-            <p className="mt-5 rounded-xl bg-canvas p-4 text-center text-sm text-ink/60">
-              {tx("এই পাতায় শুধু দাতার সম্মতিসাপেক্ষে প্রকাশ করা নাম, রক্তের গ্রুপ ও এলাকা দেখানো হয়েছে।")}
+            <p className="mt-5 rounded-xl bg-surface-2 p-4 text-center text-sm text-ink-2">
+              {tx(
+                "এই পাতায় শুধু দাতার সম্মতিসাপেক্ষে প্রকাশ করা নাম, রক্তের গ্রুপ ও এলাকা দেখানো হয়েছে।",
+              )}
             </p>
           </div>
         </div>

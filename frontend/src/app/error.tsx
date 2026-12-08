@@ -23,12 +23,16 @@ export default function Error({
       <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-ink">
         {tx("কিছু একটা সমস্যা হয়েছে")}
       </h1>
-      <p className="mt-2 max-w-md text-ink/60">
+      <p className="mt-2 max-w-md text-ink-2">
         {tx("দুঃখিত, পেজটি লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন অথবা হোমে ফিরে যান।")}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <button onClick={reset} className="btn-primary">{tx("আবার চেষ্টা করুন")}</button>
-        <Link href="/" className="btn-outline">{tx("হোমে যান")}</Link>
+        <button onClick={reset} className="btn-primary">
+          {tx("আবার চেষ্টা করুন")}
+        </button>
+        <Link href="/" className="btn-outline">
+          {tx("হোমে যান")}
+        </Link>
       </div>
     </div>
   );

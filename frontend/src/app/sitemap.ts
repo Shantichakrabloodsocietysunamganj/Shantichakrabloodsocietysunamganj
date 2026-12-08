@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { STATIC_BLOG_ARTICLES } from "@/data/blog-articles";
 
+import { absoluteUrl, SITE_URL } from "@/lib/site-url";
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://shantichakrabloodsociety.rahatahmed.site";
+  const base = SITE_URL;
   const routes = [
     "",
     "/donors",
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/match",
     "/privacy",
     "/terms",
+    "/transparency",
   ];
 
   const pageEntries = routes.map((r) => ({
@@ -48,4 +50,3 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [...pageEntries, ...blogEntries];
 }
-

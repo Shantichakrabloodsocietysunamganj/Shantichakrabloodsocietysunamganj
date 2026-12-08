@@ -3,6 +3,7 @@ import BecomeDonorClient from "./BecomeDonorClient";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "রক্তদাতা নিবন্ধন (Become a Blood Donor)",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     title: "রক্তদাতা নিবন্ধন (Become a Blood Donor) | Shantichakra Blood Society Sunamganj",
     description:
       "Register as a volunteer blood donor with Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছায় রক্তদাতা হিসেবে নিবন্ধন করে আমাদের জীবনরক্ষাকারী নেটওয়ার্কে যুক্ত হন।",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/become-donor",
+    url: absoluteUrl("/become-donor"),
     type: "website",
   },
 };
@@ -25,8 +26,11 @@ export default async function BecomeDonorPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("রক্তদাতা নিবন্ধন"), url: "https://shantichakrabloodsociety.rahatahmed.site/become-donor" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          {
+            name: tx("রক্তদাতা নিবন্ধন"),
+            url: absoluteUrl("/become-donor"),
+          },
         ]}
       />
       <BecomeDonorClient />

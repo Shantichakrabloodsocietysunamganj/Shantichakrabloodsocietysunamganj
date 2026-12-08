@@ -22,7 +22,7 @@ export default function Particles() {
       {P.map((p, i) => (
         <span
           key={i}
-          className="absolute rounded-full bg-white"
+          className="absolute rounded-full bg-surface"
           style={{
             left: p.l,
             top: p.t,
@@ -35,11 +35,11 @@ export default function Particles() {
         />
       ))}
       <style>{`
-        @keyframes particleFloat {
-          0%,100% { transform: translate3d(0,0,0); opacity: 0.12; }
-          50% { transform: translate3d(8px,-18px,0); opacity: 0.45; }
-        }
-      `}</style>
+ @keyframes particleFloat {
+ 0%,100% { transform: translate3d(0,0,0); opacity: 0.12; }
+ 50% { transform: translate3d(8px,-18px,0); opacity: 0.45; }
+ }
+ `}</style>
     </div>
   );
 }

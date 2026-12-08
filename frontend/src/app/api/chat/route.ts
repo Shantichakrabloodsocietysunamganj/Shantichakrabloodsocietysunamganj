@@ -160,17 +160,27 @@ async function fetchJson(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
-async function* geminiStream(history: ChatMessage[], key: string, model: string): AsyncGenerator<string, void, void> {
-  const contents = history.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
-  const res = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents,
-      generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
-    }),
-  });
+async function* geminiStream(
+  history: ChatMessage[],
+  key: string,
+  model: string,
+): AsyncGenerator<string, void, void> {
+  const contents = history.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+  const res = await fetchJson(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
+      }),
+    },
+  );
   if (!res.ok || !res.body) throw new Error(`gemini:${res.status}`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -188,7 +198,9 @@ async function* geminiStream(history: ChatMessage[], key: string, model: string)
       const json = dataLine.slice(5).trim();
       if (!json || json === "[DONE]") continue;
       try {
-        const obj = JSON.parse(json) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+        const obj = JSON.parse(json) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
         const text = obj?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
         if (text) yield text;
       } catch {
@@ -198,7 +210,10 @@ async function* geminiStream(history: ChatMessage[], key: string, model: string)
   }
 }
 
-async function* openaiStream(history: ChatMessage[], key: string): AsyncGenerator<string, void, void> {
+async function* openaiStream(
+  history: ChatMessage[],
+  key: string,
+): AsyncGenerator<string, void, void> {
   const res = await fetchJson("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -238,19 +253,32 @@ async function* openaiStream(history: ChatMessage[], key: string): AsyncGenerato
 }
 
 async function geminiOnce(history: ChatMessage[], key: string, model: string): Promise<string> {
-  const contents = history.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
-  const res = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents,
-      generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
-    }),
-  });
+  const contents = history.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+  const res = await fetchJson(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
+      }),
+    },
+  );
   if (!res.ok) throw new Error(`gemini:${res.status}`);
-  const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  return data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim() ?? "";
+  const data = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  return (
+    data?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text ?? "")
+      .join("")
+      .trim() ?? ""
+  );
 }
 
 async function openaiOnce(history: ChatMessage[], key: string): Promise<string> {

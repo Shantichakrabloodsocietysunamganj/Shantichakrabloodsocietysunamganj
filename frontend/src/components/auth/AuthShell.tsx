@@ -8,7 +8,7 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-canvas px-4 py-12">
+    <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-surface-2 px-4 py-12">
       {/* artistic background */}
       <div className="pointer-events-none absolute inset-0 bg-mesh-light" />
       <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-300/40 blur-3xl" />
@@ -21,7 +21,7 @@ export function AuthShell({
             </svg>
           </span>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">{title}</h1>
-          <p className="mt-1 text-sm text-ink/60">{subtitle}</p>
+          <p className="mt-1 text-sm text-ink-2">{subtitle}</p>
         </div>
         <div className="glass rounded-3xl p-6 sm:p-8">{children}</div>
       </div>
@@ -37,6 +37,8 @@ export function AuthError({ text }: { text: string }) {
 
 export function AuthSuccess({ text }: { text: string }) {
   return (
-    <div className="rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">✓ {text}</div>
+    <div className="rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">
+      ✓ {text}
+    </div>
   );
 }

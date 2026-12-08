@@ -1,8 +1,19 @@
 import Link from "next/link";
-import { ArrowRight, Droplet, Search, UserPlus } from "lucide-react";
+import {
+  ArrowRight,
+  Droplet,
+  Search,
+  ShieldCheck,
+  UserPlus,
+} from "lucide-react";
 import BloodGroupFinder from "./BloodGroupFinder";
 import { t, type Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
+/**
+ * Hero — এক মেসেজ, দুইটি প্রধান কাজ, একটাই ইনপুট (রক্তের গ্রুপ)।
+ * আগের ভার্সনে ৩টি CTA + আলাদা সার্চ কার্ড ছিল; এখন গ্রুপ বাছাই hero-এর ভেতরেই।
+ */
 export default function Hero({
   lang,
   heroBadge,
@@ -12,73 +23,86 @@ export default function Hero({
   heroBadge?: string;
   heroDesc?: string;
 }) {
-  return (
-    <section className="relative overflow-hidden border-b border-zinc-200/70 bg-[#f8fafc] dark:border-slate-800 dark:bg-slate-950">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-brand-100/70 blur-3xl dark:bg-brand-900/25" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 left-[28%] h-72 w-72 rounded-full bg-blood-50/70 blur-3xl dark:bg-blood-900/10" />
+  const en = lang === "en";
 
-      <div className="container-page relative grid items-center gap-9 py-10 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-16 xl:py-20">
-        <div className="max-w-2xl">
-          <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-brand-100 bg-white/90 px-3.5 py-2 text-xs font-bold leading-snug text-brand-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-brand-200 sm:text-sm">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-blood-600" />
-            <span>{heroBadge || t("home.hero.kicker", lang)}</span>
+  return (
+    <section className="relative overflow-hidden border-b border-line bg-app-hero">
+      <div className="container-page pb-10 pt-8 sm:pb-14 sm:pt-12">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-ui-xs font-semibold text-ink-2 shadow-xs">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blood-500 opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-blood-600" />
+            </span>
+            <span className="truncate">
+              {heroBadge || t("home.hero.kicker", lang)}
+            </span>
           </span>
 
-          <h1 className="mt-5 max-w-[17ch] font-display text-4xl font-extrabold leading-[1.22] tracking-tight text-slate-950 text-balance dark:text-white sm:mt-6 sm:text-5xl sm:leading-[1.2] xl:text-6xl">
+          <h1 className="mt-5 font-display text-hero font-extrabold tracking-tight text-ink text-balance sm:text-hero-lg">
             {t("home.hero.title", lang)}
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-4 max-w-2xl text-ui-base leading-relaxed text-ink-2 sm:text-ui-lg">
             {heroDesc || t("hero.desc", lang)}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href="/request-blood" className="btn-blood min-h-12 w-full !rounded-xl px-5 sm:w-auto">
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <Link
+              href="/request-blood"
+              className="btn-blood btn-lg w-full sm:w-auto"
+            >
               <Droplet className="h-4 w-4" aria-hidden="true" />
               {t("hero.needBlood", lang)}
             </Link>
-            <Link href="/donors" className="btn-outline min-h-12 w-full !rounded-xl px-5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">
+            <Link
+              href="/donors"
+              className="btn-outline btn-lg w-full sm:w-auto"
+            >
               <Search className="h-4 w-4" aria-hidden="true" />
               {t("hero.findDonors", lang)}
             </Link>
           </div>
 
-          <Link href="/become-donor" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-4 dark:text-brand-300">
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
-            {t("nav.becomeDonor", lang)}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-xs text-ink-3">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck
+                className="h-3.5 w-3.5 text-success-600"
+                aria-hidden="true"
+              />
+              {tr("Phone numbers stay private", lang)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <UserPlus
+                className="h-3.5 w-3.5 text-brand-600"
+                aria-hidden="true"
+              />
+              <Link
+                href="/become-donor"
+                className="font-semibold text-brand-600 hover:underline"
+              >
+                {t("nav.becomeDonor", lang)}
+              </Link>
+            </span>
+          </div>
         </div>
 
-        <div className="w-full lg:ml-auto lg:max-w-xl">
-          <div className="ui-surface-card rounded-3xl p-4 shadow-[0_20px_55px_-34px_rgba(15,23,42,0.35)] sm:p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
-                <Search className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold leading-snug text-slate-900 dark:text-white sm:text-xl">
-                  {t("home.hero.searchTitle", lang)}
-                </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  {t("home.hero.searchSub", lang)}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <BloodGroupFinder lang={lang} compact />
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-slate-700">
-              <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                {t("home.hero.searchNote", lang)}
+        {/* গ্রুপ বাছাই — নিবন্ধিত দাতার সংখ্যা সহ */}
+        <div className="mx-auto mt-8 max-w-3xl">
+          <div className="rounded-3xl border border-line bg-surface p-3 shadow-card sm:p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+              <p className="text-ui-sm font-semibold text-ink">
+                {t("home.hero.searchTitle", lang)}
               </p>
-              <Link href="/donors" className="inline-flex min-h-11 items-center gap-1 rounded-lg text-sm font-bold text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:text-brand-300">
+              <Link
+                href="/donors"
+                className="inline-flex items-center gap-1 text-ui-xs font-semibold text-brand-600 hover:underline"
+              >
                 {t("home.hero.directoryLink", lang)}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
+            <BloodGroupFinder lang={lang} />
           </div>
         </div>
       </div>

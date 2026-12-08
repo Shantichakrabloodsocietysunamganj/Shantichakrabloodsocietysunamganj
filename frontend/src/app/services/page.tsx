@@ -3,6 +3,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import ServicesClient from "./ServicesClient";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "সেবাসমূহ — রক্তদান, জরুরি সাহায্য ও টুলস (Services)",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     title: "সেবাসমূহ | Shantichakra Blood Society Sunamganj",
     description:
       "Emergency blood, donor search, compatibility, request tracking, SOS messages and donation guidance — every service in one place.",
-    url: "https://shantichakrabloodsociety.rahatahmed.site/services",
+    url: absoluteUrl("/services"),
     type: "website",
   },
 };
@@ -25,8 +26,8 @@ export default async function ServicesPage() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: tx("হোম"), url: "https://shantichakrabloodsociety.rahatahmed.site" },
-          { name: tx("সেবা"), url: "https://shantichakrabloodsociety.rahatahmed.site/services" },
+          { name: tx("হোম"), url: absoluteUrl("/") },
+          { name: tx("সেবা"), url: absoluteUrl("/services") },
         ]}
       />
       <ServicesClient />

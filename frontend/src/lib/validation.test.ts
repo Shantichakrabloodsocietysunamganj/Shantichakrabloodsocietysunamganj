@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  bdPhoneSchema,
-  newsletterSchema,
-  optionalBdPhoneSchema,
-  zodErrors,
-} from "./validation";
+import { bdPhoneSchema, newsletterSchema, optionalBdPhoneSchema, zodErrors } from "./validation";
 
 describe("Zod-backed shared form validation", () => {
   it("requires a phone value and retains the required message", () => {

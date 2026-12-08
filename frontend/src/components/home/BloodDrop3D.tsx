@@ -44,15 +44,26 @@ export default function BloodDrop3D({ size = 160 }: { size?: number }) {
           fill="url(#dropRim)"
         />
         {/* প্রধান হাইলাইট (specular) */}
-        <ellipse cx="36" cy="78" rx="11" ry="20" fill="url(#dropHi)" transform="rotate(-18 36 78)" />
+        <ellipse
+          cx="36"
+          cy="78"
+          rx="11"
+          ry="20"
+          fill="url(#dropHi)"
+          transform="rotate(-18 36 78)"
+        />
         {/* ছোট হাইলাইট */}
         <circle cx="42" cy="64" r="4" fill="#fff" opacity="0.6" />
         {/* নিচের ছায়ার গাঢ় অংশ */}
-        <path d="M50,128 A42,42 0 0 1 8,94 C8,80 22,96 40,110 C52,119 50,126 50,128 Z" fill="#630e0e" opacity="0.35" />
+        <path
+          d="M50,128 A42,42 0 0 1 8,94 C8,80 22,96 40,110 C52,119 50,126 50,128 Z"
+          fill="#630e0e"
+          opacity="0.35"
+        />
       </svg>
 
       {/* ছোট ছিটকানি (sparkle) */}
-      <span className="absolute right-2 top-6 h-1.5 w-1.5 rounded-full bg-white/80 animate-ping" />
+      <span className="absolute right-2 top-6 h-1.5 w-1.5 rounded-full bg-surface animate-ping" />
     </div>
   );
 }

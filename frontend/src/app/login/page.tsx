@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError } from "@/components/auth/AuthShell";
 import { useTr } from "@/lib/useLang";
@@ -11,6 +11,12 @@ export default function LoginPage() {
   const { t: tx } = useTr();
   const supabase = createClient();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  /* সুরক্ষিত পেজ থেকে পাঠানো হলে লগইনের পরে সেখানেই ফিরবে */
+  const next = (() => {
+    const raw = searchParams.get("next") ?? "";
+    return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  })();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,7 +32,7 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    router.push("/");
+    router.push(next);
     router.refresh();
   };
 
@@ -37,15 +43,23 @@ export default function LoginPage() {
         <div>
           <label className="label">{tx("ইমেইল")}</label>
           <input
-            type="email" required className="input" value={email}
-            onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
+            type="email"
+            required
+            className="input"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
           />
         </div>
         <div>
           <label className="label">{tx("পাসওয়ার্ড")}</label>
           <input
-            type="password" required className="input" value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+            type="password"
+            required
+            className="input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
           />
         </div>
         <button disabled={loading} className="btn-primary w-full">
@@ -54,13 +68,13 @@ export default function LoginPage() {
       </form>
 
       <div className="mt-5 space-y-2 text-center text-sm">
-        <p className="text-ink/60">
+        <p className="text-ink-2">
           {tx("পাসওয়ার্ড মনে নেই?")}{" "}
           <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">
             {tx("রিসেট করুন")}
           </Link>
         </p>
-        <p className="text-ink/60">
+        <p className="text-ink-2">
           {tx("নতুন এখানে?")}{" "}
           <Link href="/register" className="font-semibold text-brand-600 hover:underline">
             {tx("অ্যাকাউন্ট তৈরি করুন")}

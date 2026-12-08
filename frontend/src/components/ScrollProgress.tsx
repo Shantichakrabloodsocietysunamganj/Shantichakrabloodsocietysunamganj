@@ -21,9 +21,8 @@ export default function ScrollProgress() {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    const contentObserver = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(scheduleUpdate)
-      : null;
+    const contentObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleUpdate) : null;
 
     update();
     contentObserver?.observe(document.body);

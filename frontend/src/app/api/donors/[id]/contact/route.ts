@@ -28,10 +28,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // 42501 = অনুমোদিত সদস্য ছাড়া নম্বর দেখা যায় না (Phase 3 donor-phone lockdown)
   if (error || typeof phone !== "string" || phone.length === 0) {
     const status =
-      error?.code === "42900" ? 429
-      : error?.code === "P0002" ? 404
-      : error?.code === "42501" ? 401
-      : 400;
+      error?.code === "42900"
+        ? 429
+        : error?.code === "P0002"
+          ? 404
+          : error?.code === "42501"
+            ? 401
+            : 400;
     const message =
       status === 401
         ? "Donor phone numbers are visible to approved members only"

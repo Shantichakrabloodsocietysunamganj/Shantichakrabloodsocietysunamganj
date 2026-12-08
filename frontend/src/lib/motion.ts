@@ -1,6 +1,8 @@
 /** Shared motion helpers keep programmatic scrolling consistent and accessible. */
 export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 export function scrollToPageTop(): void {

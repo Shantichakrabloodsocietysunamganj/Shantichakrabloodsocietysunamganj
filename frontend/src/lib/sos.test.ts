@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  buildSosMessage,
-  looksLikeRequestId,
-  sanitizePublicSearch,
-  whatsappShareUrl,
-} from "./sos";
+import { buildSosMessage, looksLikeRequestId, sanitizePublicSearch, whatsappShareUrl } from "./sos";
 
 const draft = {
   patientName: "রহিম উদ্দিন",
@@ -39,10 +34,7 @@ describe("buildSosMessage", () => {
   });
 
   it("omits blank optional fields", () => {
-    const msg = buildSosMessage(
-      { ...draft, extra: "  ", contactPhone: "", neededDate: "" },
-      "bn",
-    );
+    const msg = buildSosMessage({ ...draft, extra: "  ", contactPhone: "", neededDate: "" }, "bn");
     expect(msg).not.toContain("যোগাযোগ:");
     expect(msg).not.toContain("লাগবে:");
     expect(msg).not.toMatch(/অপারেশন/);

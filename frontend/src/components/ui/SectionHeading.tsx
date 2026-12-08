@@ -1,26 +1,55 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
+
+/**
+ * SectionHeading — পেজের প্রতিটি সেকশনের একই রকম শিরোনাম।
+ * `align="left"` ডিফল্ট (app-style), চাইলে center.
+ * ডুপ্লিকেট `components/SectionHeading.tsx` মোছা হয়েছে।
+ */
 export default function SectionHeading({
   eyebrow,
   title,
   subtitle,
-  center = true,
+  center = false,
+  align,
+  action,
   className = "",
+  children,
 }: {
-  eyebrow?: string;
-  title: string;
-  subtitle?: string;
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  /** legacy prop — `align` থাকলে এটি উপেক্ষিত */
   center?: boolean;
+  align?: "left" | "center";
+  action?: { href: string; label: string };
   className?: string;
+  children?: ReactNode;
 }) {
+  const isCenter = (align ?? (center ? "center" : "left")) === "center";
+
   return (
-    <div className={`${center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"} ${className}`}>
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-      <h2 className="section-title mt-4">
-        {title}
-      </h2>
-      {center && (
-        <span className="mx-auto mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-brand-600 to-blood-500" />
+    <div
+      className={`${isCenter ? "mx-auto max-w-2xl text-center" : "flex flex-wrap items-end justify-between gap-3"} ${className}`}
+    >
+      <div className={isCenter ? "" : "max-w-2xl"}>
+        {eyebrow &&
+          (typeof eyebrow === "string" ? <span className="eyebrow">{eyebrow}</span> : eyebrow)}
+        <h2 className={`section-title ${eyebrow ? "mt-2.5" : ""}`}>{title}</h2>
+        {subtitle && (
+          <p className={`mt-1.5 text-ui-base text-ink-2 ${isCenter ? "mx-auto" : ""}`}>
+            {subtitle}
+          </p>
+        )}
+        {children}
+      </div>
+      {action && (
+        <Link href={action.href} className="btn-outline btn-sm shrink-0">
+          {action.label}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       )}
-      {subtitle && <p className="mt-4 text-base leading-relaxed text-ink/60">{subtitle}</p>}
     </div>
   );
 }

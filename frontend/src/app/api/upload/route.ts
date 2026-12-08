@@ -65,7 +65,10 @@ export async function POST(req: NextRequest) {
   try {
     const ip = getClientIp(req);
     if (rateLimited(ip)) {
-      return NextResponse.json({ error: msg("খুব বেশি আপলোড। একটু পরে আবার চেষ্টা করুন।") }, { status: 429 });
+      return NextResponse.json(
+        { error: msg("খুব বেশি আপলোড। একটু পরে আবার চেষ্টা করুন।") },
+        { status: 429 },
+      );
     }
 
     const form = await req.formData();
@@ -75,7 +78,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: msg("কোনো ফাইল পাওয়া যায়নি") }, { status: 400 });
     }
     if (file.size > MAX_SIZE) {
-      return NextResponse.json({ error: msg("ছবি ২০০ কিলোবাইটের মধ্যে হতে হবে (১০০KB-এর কাছাকাছি রাখুন)") }, { status: 400 });
+      return NextResponse.json(
+        { error: msg("ছবি ২০০ কিলোবাইটের মধ্যে হতে হবে (১০০KB-এর কাছাকাছি রাখুন)") },
+        { status: 400 },
+      );
     }
     if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
       return NextResponse.json({ error: msg("শুধুমাত্র ছবি আপলোড করুন") }, { status: 400 });

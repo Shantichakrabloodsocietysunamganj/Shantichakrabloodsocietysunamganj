@@ -15,7 +15,17 @@ export default function AdminSettingsPage() {
   const [authed, setAuthed] = useState(false);
 
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [form, setForm] = useState({ phone: "", email: "", address: "", facebook: "", whatsapp: "", hero_badge: "", hero_desc: "", mission: "", vision: "" });
+  const [form, setForm] = useState({
+    phone: "",
+    email: "",
+    address: "",
+    facebook: "",
+    whatsapp: "",
+    hero_badge: "",
+    hero_desc: "",
+    mission: "",
+    vision: "",
+  });
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -24,10 +34,22 @@ export default function AdminSettingsPage() {
   const [uploadingImg, setUploadingImg] = useState(false);
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/login"); return; }
-    const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (!isAdminRole(prof?.role)) { setReady(true); return; }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (!isAdminRole(prof?.role)) {
+      setReady(true);
+      return;
+    }
     setAuthed(true);
 
     const [s, g] = await Promise.all([
@@ -52,7 +74,9 @@ export default function AdminSettingsPage() {
     setReady(true);
   }, [supabase, router]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function uploadLogo(file: File) {
     setUploadingLogo(true);
@@ -90,7 +114,9 @@ export default function AdminSettingsPage() {
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const json = await res.json();
       if (res.ok) {
-        await supabase.from("gallery").insert({ image_url: json.url, title: file.name.split(".")[0] });
+        await supabase
+          .from("gallery")
+          .insert({ image_url: json.url, title: file.name.split(".")[0] });
       }
     }
     setUploadingImg(false);
@@ -102,49 +128,60 @@ export default function AdminSettingsPage() {
     load();
   }
 
-  if (!ready) return <div className="container-page py-20 text-center text-ink/50">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="container-page py-20 text-center">
+      <div className="py-16 text-center">
         <p className="text-3xl">🛡️</p>
         <p className="mt-2 font-medium text-ink">{tx("এই পেজ শুধু অ্যাডমিনদের জন্য।")}</p>
-        <Link href="/" className="btn-outline mt-4">{tx("হোমে ফিরুন")}</Link>
+        <Link href="/" className="btn-outline mt-4">
+          {tx("হোমে ফিরুন")}
+        </Link>
       </div>
     );
 
   return (
-    <div className="container-page py-10">
+    <div className="space-y-5">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">{tx("⚙️ ওয়েবসাইট সেটিংস")}</h1>
-          <p className="text-sm text-ink/60">{tx("এখান থেকে লোগো, যোগাযোগ ও গ্যালারি পরিবর্তন করুন।")}</p>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+            {tx("⚙️ ওয়েবসাইট সেটিংস")}
+          </h1>
+          <p className="text-sm text-ink-2">
+            {tx("এখান থেকে লোগো, যোগাযোগ ও গ্যালারি পরিবর্তন করুন।")}
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/admin" className="btn-outline">{tx("← ড্যাশবোর্ড")}</Link>
-        </div>
+        <div className="flex gap-2"></div>
       </header>
 
       {savedMsg && (
-        <div className="mb-6 rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">{tx("✓ সংরক্ষিত হয়েছে")}</div>
+        <div className="mb-6 rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">
+          {tx("✓ সংরক্ষিত হয়েছে")}
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Logo */}
         <section className="card p-6">
           <h2 className="font-semibold text-ink">{tx("🏷️ লোগো")}</h2>
-          <p className="mt-1 text-sm text-ink/60">{tx("সাইটের সব জায়গায় দেখাবে।")}</p>
+          <p className="mt-1 text-sm text-ink-2">{tx("সাইটের সব জায়গায় দেখাবে।")}</p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-canvas ring-1 ring-zinc-200">
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logoUrl} alt="logo" className="h-full w-full object-contain p-1" />
               ) : (
-                <span className="text-2xl text-ink/30">🖼️</span>
+                <span className="text-2xl text-ink-3">🖼️</span>
               )}
             </div>
             <label className="btn-outline cursor-pointer">
               {uploadingLogo ? tx("আপলোড হচ্ছে…") : tx("লোগো আপলোড করুন")}
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])} />
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])}
+              />
             </label>
           </div>
         </section>
@@ -152,14 +189,41 @@ export default function AdminSettingsPage() {
         {/* Contact info */}
         <section className="card p-6">
           <h2 className="font-semibold text-ink">{tx("📞 যোগাযোগের তথ্য")}</h2>
-          <p className="mt-1 text-sm text-ink/60">{tx("Footer-এ দেখাবে।")}</p>
+          <p className="mt-1 text-sm text-ink-2">{tx("Footer-এ দেখাবে।")}</p>
           <form onSubmit={saveInfo} className="mt-4 space-y-3">
-            <input className="input" placeholder={tx("ফোন")} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            <input className="input" placeholder={tx("ইমেইল")} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <input className="input" placeholder={tx("ঠিকানা")} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-            <input className="input" placeholder={tx("Facebook লিংক")} value={form.facebook} onChange={(e) => setForm({ ...form, facebook: e.target.value })} />
-            <input className="input" placeholder={tx("WhatsApp লিংক")} value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} />
-            <button disabled={saving} className="btn-primary w-full">{saving ? tx("সংরক্ষণ হচ্ছে…") : tx("সংরক্ষণ করুন")}</button>
+            <input
+              className="input"
+              placeholder={tx("ফোন")}
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+            <input
+              className="input"
+              placeholder={tx("ইমেইল")}
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+            <input
+              className="input"
+              placeholder={tx("ঠিকানা")}
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+            />
+            <input
+              className="input"
+              placeholder={tx("Facebook লিংক")}
+              value={form.facebook}
+              onChange={(e) => setForm({ ...form, facebook: e.target.value })}
+            />
+            <input
+              className="input"
+              placeholder={tx("WhatsApp লিংক")}
+              value={form.whatsapp}
+              onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+            />
+            <button disabled={saving} className="btn-primary w-full">
+              {saving ? tx("সংরক্ষণ হচ্ছে…") : tx("সংরক্ষণ করুন")}
+            </button>
           </form>
         </section>
       </div>
@@ -167,13 +231,47 @@ export default function AdminSettingsPage() {
       {/* Website Content */}
       <section className="card mt-6 p-6">
         <h2 className="font-semibold text-ink">{tx("📝 ওয়েবসাইট কন্টেন্ট")}</h2>
-        <p className="mt-1 text-sm text-ink/60">{tx("হিরো ব্যাজ, মিশন ও ভিশন টেক্সট পরিবর্তন করুন।")}</p>
+        <p className="mt-1 text-sm text-ink-2">
+          {tx("হিরো ব্যাজ, মিশন ও ভিশন টেক্সট পরিবর্তন করুন।")}
+        </p>
         <form onSubmit={saveInfo} className="mt-4 space-y-3">
-          <div><label className="label">{tx("হিরো ব্যাজ (badge)")}</label><input className="input" placeholder={tx("সিলেট বিভাগ জুড়ে...")} value={form.hero_badge} onChange={(e) => setForm({ ...form, hero_badge: e.target.value })} /></div>
-          <div><label className="label">{tx("হিরো বর্ণনা")}</label><textarea className="input min-h-20" placeholder={tx("জরুরি মুহূর্তে...")} value={form.hero_desc} onChange={(e) => setForm({ ...form, hero_desc: e.target.value })} /></div>
-          <div><label className="label">{tx("মিশন")}</label><textarea className="input min-h-20" value={form.mission} onChange={(e) => setForm({ ...form, mission: e.target.value })} /></div>
-          <div><label className="label">{tx("ভিশন")}</label><textarea className="input min-h-20" value={form.vision} onChange={(e) => setForm({ ...form, vision: e.target.value })} /></div>
-          <button disabled={saving} className="btn-primary">{saving ? tx("সংরক্ষণ হচ্ছে…") : tx("কন্টেন্ট সংরক্ষণ করুন")}</button>
+          <div>
+            <label className="label">{tx("হিরো ব্যাজ (badge)")}</label>
+            <input
+              className="input"
+              placeholder={tx("সিলেট বিভাগ জুড়ে...")}
+              value={form.hero_badge}
+              onChange={(e) => setForm({ ...form, hero_badge: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="label">{tx("হিরো বর্ণনা")}</label>
+            <textarea
+              className="input min-h-20"
+              placeholder={tx("জরুরি মুহূর্তে...")}
+              value={form.hero_desc}
+              onChange={(e) => setForm({ ...form, hero_desc: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="label">{tx("মিশন")}</label>
+            <textarea
+              className="input min-h-20"
+              value={form.mission}
+              onChange={(e) => setForm({ ...form, mission: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="label">{tx("ভিশন")}</label>
+            <textarea
+              className="input min-h-20"
+              value={form.vision}
+              onChange={(e) => setForm({ ...form, vision: e.target.value })}
+            />
+          </div>
+          <button disabled={saving} className="btn-primary">
+            {saving ? tx("সংরক্ষণ হচ্ছে…") : tx("কন্টেন্ট সংরক্ষণ করুন")}
+          </button>
         </form>
       </section>
 
@@ -182,27 +280,44 @@ export default function AdminSettingsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-ink">{tx("📸 গ্যালারি")}</h2>
-            <p className="mt-1 text-sm text-ink/60">{tx("রক্তদান শিবির, কর্মসূচি ও কার্যক্রমের ছবি।")}</p>
+            <p className="mt-1 text-sm text-ink-2">
+              {tx("রক্তদান শিবির, কর্মসূচি ও কার্যক্রমের ছবি।")}
+            </p>
           </div>
           <label className="btn-primary cursor-pointer">
             {uploadingImg ? tx("আপলোড হচ্ছে…") : tx("+ ছবি যোগ করুন")}
-            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => e.target.files && uploadGallery(e.target.files)} />
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => e.target.files && uploadGallery(e.target.files)}
+            />
           </label>
         </div>
 
         {gallery.length === 0 ? (
-          <p className="mt-6 text-center text-sm text-ink/50">{tx("এখনো কোনো ছবি নেই।")}</p>
+          <p className="mt-6 text-center text-sm text-ink-3">{tx("এখনো কোনো ছবি নেই।")}</p>
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {gallery.map((img) => (
-              <div key={img.id} className="group relative overflow-hidden rounded-xl ring-1 ring-zinc-200">
+              <div
+                key={img.id}
+                className="group relative overflow-hidden rounded-xl ring-1 ring-line"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.image_url} alt={img.title ?? ""} className="aspect-square w-full object-cover" />
+                <img
+                  src={img.image_url}
+                  alt={img.title ?? ""}
+                  className="aspect-square w-full object-cover"
+                />
                 <button
                   onClick={() => deleteImage(img.id)}
                   className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-lg bg-black/60 text-white opacity-0 transition group-hover:opacity-100"
                   aria-label={tx("মুছুন")}
-                >✕</button>
+                >
+                  ✕
+                </button>
               </div>
             ))}
           </div>

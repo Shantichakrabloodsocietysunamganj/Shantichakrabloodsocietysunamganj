@@ -10,14 +10,15 @@ export const ADMIN: Record<string, string> = {
   "জন দাতা মুছে ফেলবেন?": "donors — delete them?",
   "টি অনুরোধ মুছে ফেলবেন?": "requests — delete them?",
   "জনকে নোটিফিকেশন পাঠানো হয়েছে": "people were sent the notification",
-  "স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।": "— delete permanently? This cannot be undone.",
+  "স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।":
+    "— delete permanently? This cannot be undone.",
   "স্থায়ীভাবে মুছে ফেলবেন?": "— delete permanently?",
   "🛡️ অ্যাডমিন ড্যাশবোর্ড": "🛡️ Admin dashboard",
   "🔹 মডারেটর ড্যাশবোর্ড": "🔹 Moderator dashboard",
   "সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।": "Manage the whole society from one place.",
   "⚙️ সেটিংস": "⚙️ Settings",
   "📊 ওভারভিউ": "📊 Overview",
-  "মডারেটর": "Moderator",
+  মডারেটর: "Moderator",
   "যোগাযোগ বার্তা": "Contact messages",
   "যোগাযোগ বার্তা মুছেছেন": "deleted a contact message",
   "ওয়েবসাইট সেটিংস": "Website settings",
@@ -93,8 +94,7 @@ export const ADMIN: Record<string, string> = {
   "নতুন প্রশ্ন যোগ করুন": "Add a new question",
   "FAQ যোগ করেছেন": "added an FAQ",
   "FAQ মুছেছেন": "deleted an FAQ",
-  "এখনো কোনো FAQ নেই। উপরের ফর্ম থেকে যোগ করুন।":
-    "No FAQs yet. Add one using the form above.",
+  "এখনো কোনো FAQ নেই। উপরের ফর্ম থেকে যোগ করুন।": "No FAQs yet. Add one using the form above.",
 
   // CSV import
   "📥 CSV Import — দাতা": "📥 CSV import — donors",
@@ -142,8 +142,7 @@ export const ADMIN: Record<string, string> = {
     "Voluntary blood donation network — Sylhet Division...",
   "১৫০-১৬০ অক্ষর আদর্শ। Google সার্চে দেখায়।":
     "150–160 characters is ideal. Shown in Google search.",
-  "রক্তদান, blood donation, Sylhet, Sunamganj":
-    "blood donation, rokto dan, Sylhet, Sunamganj",
+  "রক্তদান, blood donation, Sylhet, Sunamganj": "blood donation, rokto dan, Sylhet, Sunamganj",
   "Facebook/WhatsApp শেয়ারে এই ছবি দেখায়। ১২০০×৬৩০ আদর্শ।":
     "This image appears when shared on Facebook/WhatsApp. 1200×630 is ideal.",
   "GA4 measurement ID। খালি রাখলে tracking বন্ধ থাকবে।":
@@ -164,14 +163,13 @@ export const ADMIN: Record<string, string> = {
   "Facebook লিংক": "Facebook link",
   "WhatsApp লিংক": "WhatsApp link",
   "📝 ওয়েবসাইট কন্টেন্ট": "📝 Website content",
-  "হিরো ব্যাজ, মিশন ও ভিশন টেক্সট পরিবর্তন করুন।":
-    "Edit the hero badge, mission and vision text.",
+  "হিরো ব্যাজ, মিশন ও ভিশন টেক্সট পরিবর্তন করুন।": "Edit the hero badge, mission and vision text.",
   "হিরো ব্যাজ (badge)": "Hero badge",
   "সিলেট বিভাগ জুড়ে...": "Across Sylhet Division...",
   "হিরো বর্ণনা": "Hero description",
   "জরুরি মুহূর্তে...": "In an emergency...",
-  "মিশন": "Mission",
-  "ভিশন": "Vision",
+  মিশন: "Mission",
+  ভিশন: "Vision",
   "কন্টেন্ট সংরক্ষণ করুন": "Save content",
   "📸 গ্যালারি": "📸 Gallery",
   "রক্তদান শিবির, কর্মসূচি ও কার্যক্রমের ছবি।":
@@ -197,15 +195,13 @@ export const ADMIN: Record<string, string> = {
   "অনুরোধ স্থায়ীভাবে মুছেছেন": "permanently deleted a request",
 
   // Users / volunteers
-  "সব নিবন্ধিত ইউজার ও তাদের role পরিচালনা করুন।":
-    "Manage every registered user and their role.",
+  "সব নিবন্ধিত ইউজার ও তাদের role পরিচালনা করুন।": "Manage every registered user and their role.",
   "কোনো নিবন্ধিত ইউজার নেই।": "There are no registered users.",
   "🙋 স্বেচ্ছাসেবক ব্যবস্থাপনা": "🙋 Volunteer management",
   "কোনো স্বেচ্ছাসেবক নেই।": "No volunteers yet.",
 
   // Uploads API
-  "খুব বেশি আপলোড। একটু পরে আবার চেষ্টা করুন।":
-    "Too many uploads. Please try again shortly.",
+  "খুব বেশি আপলোড। একটু পরে আবার চেষ্টা করুন।": "Too many uploads. Please try again shortly.",
   "কোনো ফাইল পাওয়া যায়নি": "No file was received",
   "ছবি ২০০ কিলোবাইটের মধ্যে হতে হবে (১০০KB-এর কাছাকাছি রাখুন)":
     "Images must be under 200 KB (aim for around 100 KB)",
@@ -260,7 +256,7 @@ export const ADMIN: Record<string, string> = {
   "নব্য রক্তযোদ্ধা": "New Blood Warrior",
 
   // Notifications page
-  "বিজ্ঞপ্তি": "Notifications",
+  বিজ্ঞপ্তি: "Notifications",
   "আপনার সাম্প্রতিক নোটিফিকেশন।": "Your recent notifications.",
   "সব পঠিত হিসেবে চিহ্নিত করুন": "Mark all as read",
 

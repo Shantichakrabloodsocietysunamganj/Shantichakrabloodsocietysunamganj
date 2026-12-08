@@ -4,8 +4,8 @@ import { t as tKey, type Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
 
 // =============================================================
-//  DuesCalendar — বছরের ১২ মাসের চাঁদা গ্রিড
-//  সদস্য নিজের হিসাব দেখেন; ক্যাশিয়ার ক্লিক করে মার্ক/আনমার্ক করেন।
+// DuesCalendar — বছরের ১২ মাসের চাঁদা গ্রিড
+// সদস্য নিজের হিসাব দেখেন; ক্যাশিয়ার ক্লিক করে মার্ক/আনমার্ক করেন।
 // =============================================================
 
 export type DuesMonth = {
@@ -61,7 +61,7 @@ export default function DuesCalendar({
               <button
                 type="button"
                 onClick={() => onYearChange(year - 1)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-ink/60 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/10"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand-600"
                 aria-label={en ? "Previous year" : "আগের বছর"}
               >
                 ‹
@@ -73,7 +73,7 @@ export default function DuesCalendar({
                 type="button"
                 onClick={() => onYearChange(year + 1)}
                 disabled={year >= currentYear + 1}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-ink/60 transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-40 dark:border-white/10"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-40"
                 aria-label={en ? "Next year" : "পরের বছর"}
               >
                 ›
@@ -87,7 +87,7 @@ export default function DuesCalendar({
           <span className="rounded-full bg-success-50 px-2.5 py-1 font-semibold text-success-700">
             ✓ {num(paidCount, lang)}/{num(12, lang)} {en ? "months" : "মাস"}
           </span>
-          <span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700">
+          <span className="rounded-full bg-tint px-2.5 py-1 font-semibold text-brand-700">
             ৳{num(totalAmount, lang)}
           </span>
         </div>
@@ -117,15 +117,15 @@ export default function DuesCalendar({
                 paid
                   ? "border-success-200 bg-success-50 dark:border-success-500/30 dark:bg-success-500/10"
                   : future
-                    ? "border-dashed border-zinc-200 bg-zinc-50/50 opacity-60 dark:border-white/10 dark:bg-white/5"
-                    : "border-zinc-200 bg-white dark:border-white/10 dark:bg-slate-900"
+                    ? "border-dashed border-line bg-surface-2 opacity-60 dark:bg-surface"
+                    : "border-line bg-surface "
               } ${interactive ? "hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-soft" : ""} ${
                 busy ? "animate-pulse opacity-70" : ""
               }`}
             >
               <span
                 className={`text-xs font-bold ${
-                  paid ? "text-success-700 dark:text-success-500" : "text-ink/60"
+                  paid ? "text-success-700 dark:text-success-500" : "text-ink-2"
                 }`}
               >
                 {en ? m.full.slice(0, 3) : m.short}
@@ -141,11 +141,21 @@ export default function DuesCalendar({
                 </>
               ) : (
                 <>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-zinc-300 text-xs text-ink/35 dark:border-white/20">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-line-strong text-xs text-ink-3">
                     {interactive && !future ? "+" : "—"}
                   </span>
-                  <span className="text-[11px] text-ink/40">
-                    {future ? (en ? "upcoming" : "আসছে") : interactive ? (en ? "mark paid" : "মার্ক করুন") : (en ? "unpaid" : "বকেয়া")}
+                  <span className="text-[11px] text-ink-3">
+                    {future
+                      ? en
+                        ? "upcoming"
+                        : "আসছে"
+                      : interactive
+                        ? en
+                          ? "mark paid"
+                          : "মার্ক করুন"
+                        : en
+                          ? "unpaid"
+                          : "বকেয়া"}
                   </span>
                 </>
               )}
@@ -154,7 +164,7 @@ export default function DuesCalendar({
         })}
       </div>
 
-      <p className="mt-4 text-xs text-ink/50">
+      <p className="mt-4 text-xs text-ink-3">
         {en
           ? "Green months are paid. Tap a month to toggle (cashier only)."
           : "সবুজ মাসে চাঁদা দেওয়া হয়েছে। ক্যাশিয়ার ক্লিক করে মার্ক/আনমার্ক করতে পারেন।"}

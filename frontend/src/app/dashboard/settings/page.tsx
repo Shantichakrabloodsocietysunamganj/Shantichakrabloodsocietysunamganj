@@ -7,9 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 
 // =============================================================
-//  নিরাপত্তা সেটিংস — ২-স্তরের যাচাই (২FA, TOTP)
-//  Google Authenticator / Microsoft Authenticator-এর মতো
-//  অ্যাপে QR স্ক্যান বা ম্যানুয়াল কী যোগ করে চালু করুন
+// নিরাপত্তা সেটিংস — ২-স্তরের যাচাই (২FA, TOTP)
+// Google Authenticator / Microsoft Authenticator-এর মতো
+// অ্যাপে QR স্ক্যান বা ম্যানুয়াল কী যোগ করে চালু করুন
 // =============================================================
 
 type TotpFactor = {
@@ -121,15 +121,13 @@ export default function SecuritySettingsPage() {
           <ShieldCheck className="h-6 w-6 text-brand-600" />
           {t("নিরাপত্তা সেটিংস")}
         </h1>
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink-2">
           {t("অ্যাকাউন্টের নিরাপত্তা বাড়ান — ২-স্তরের যাচাই (২FA) চালু করুন।")}
         </p>
       </div>
 
       {status && (
-        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-          {status}
-        </p>
+        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700">{status}</p>
       )}
 
       {/* ২FA স্ট্যাটাস */}
@@ -140,16 +138,14 @@ export default function SecuritySettingsPage() {
               className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
                 verified
                   ? "bg-success-50 text-success-600 dark:bg-success-500/15"
-                  : "bg-zinc-100 text-ink/50 dark:bg-white/10"
+                  : "bg-surface-2 text-ink-3 dark:bg-surface"
               }`}
             >
               <KeyRound className="h-5 w-5" />
             </span>
             <div>
-              <p className="font-semibold text-ink">
-                {t("২-স্তরের যাচাই (২FA)")}
-              </p>
-              <p className="text-xs text-ink/50">
+              <p className="font-semibold text-ink">{t("২-স্তরের যাচাই (২FA)")}</p>
+              <p className="text-xs text-ink-3">
                 {verified
                   ? t("চালু আছে ✅ — লগইনের সময় অ্যাপ থেকে কোড লাগবে।")
                   : t("বন্ধ আছে — সুপারিশ: চালু রাখুন।")}
@@ -157,13 +153,13 @@ export default function SecuritySettingsPage() {
             </div>
           </div>
           {verified ? (
-            <button onClick={unenroll} disabled={busy} className="btn-ghost !px-4 !py-2 text-blood-600">
+            <button onClick={unenroll} disabled={busy} className="btn-ghost btn-sm text-blood-600">
               <Trash2 className="h-4 w-4" />
               {t("২FA বন্ধ করুন")}
             </button>
           ) : (
             !pendingId && (
-              <button onClick={enroll} disabled={busy} className="btn-primary !px-5">
+              <button onClick={enroll} disabled={busy} className="btn-primary btn-sm">
                 <Smartphone className="h-4 w-4" />
                 {busy ? t("চলছে…") : t("২FA চালু করুন")}
               </button>
@@ -173,8 +169,8 @@ export default function SecuritySettingsPage() {
 
         {/* এনরোলমেন্ট: QR + কোড যাচাই */}
         {pendingId && (
-          <div className="space-y-4 rounded-2xl bg-zinc-50 p-5 dark:bg-white/5">
-            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink/70">
+          <div className="space-y-4 rounded-2xl bg-surface-2 p-5 dark:bg-surface">
+            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-2">
               <li>{t("Google Authenticator বা Microsoft Authenticator অ্যাপ খুলুন।")}</li>
               <li>{t("QR কোড স্ক্যান করুন — অথবা নিচের কী-টি হাতে লিখে যোগ করুন।")}</li>
               <li>{t("অ্যাপে যে ৬-সংখ্যার কোড দেখাবে, সেটি নিচে লিখে নিশ্চিত করুন।")}</li>
@@ -186,13 +182,13 @@ export default function SecuritySettingsPage() {
                 <img
                   src={qrCode}
                   alt="২FA QR কোড"
-                  className="h-40 w-40 rounded-2xl border border-zinc-200 bg-white p-2 dark:border-white/10"
+                  className="h-40 w-40 rounded-2xl border border-line bg-surface p-2"
                 />
               )}
               {secret && (
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-ink/60">{t("ম্যানুয়াল কী")}</p>
-                  <code className="mt-1 block break-all rounded-xl bg-white px-3 py-2 text-xs text-ink dark:bg-white/10">
+                  <p className="text-xs font-semibold text-ink-2">{t("ম্যানুয়াল কী")}</p>
+                  <code className="mt-1 block break-all rounded-xl bg-surface px-3 py-2 text-xs text-ink dark:bg-surface">
                     {secret}
                   </code>
                 </div>
@@ -231,7 +227,7 @@ export default function SecuritySettingsPage() {
       {/* লগইন পদ্ধতি */}
       <div className="card space-y-3 p-6">
         <h2 className="font-semibold text-ink">{t("লগইন পদ্ধতি")}</h2>
-        <ul className="space-y-2 text-sm text-ink/70">
+        <ul className="space-y-2 text-sm text-ink-2">
           <li className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-success-500" />
             {t("ইমেইল + পাসওয়ার্ড")}
@@ -241,7 +237,7 @@ export default function SecuritySettingsPage() {
             {t("মোবাইল OTP (SMS)")}
           </li>
         </ul>
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-ink-3">
           {t(
             "পাসওয়ার্ড রিসেট করতে লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” ব্যবহার করুন। যেকোনো সমস্যায় সংগঠনের পদাধিকারীদের সাথে যোগাযোগ করুন।",
           )}

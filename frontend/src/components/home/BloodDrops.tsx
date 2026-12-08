@@ -22,28 +22,28 @@ function dropSvg(size: number, uid: string, label: string): string {
   const h = size * 1.4;
   const fontSize = label.length > 2 ? 26 : 32;
   return `<svg width="${w}" height="${h}" viewBox="0 0 100 140" fill="none" aria-hidden="true" style="filter:drop-shadow(0 ${Math.max(2, size * 0.12)}px ${Math.max(4, size * 0.28)}px rgba(132,21,21,0.55))">
-  <defs>
-    <radialGradient id="bd3d-${uid}" cx="38%" cy="32%" r="75%">
-      <stop offset="0%" stop-color="#ff6b6b"/>
-      <stop offset="35%" stop-color="#ef4444"/>
-      <stop offset="75%" stop-color="#d62828"/>
-      <stop offset="100%" stop-color="#841515"/>
-    </radialGradient>
-    <radialGradient id="bdhi-${uid}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="bdrim-${uid}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <path d="M50,4 C50,4 92,58 92,94 A42,42 0 1 1 8,94 C8,58 50,4 50,4 Z" fill="url(#bd3d-${uid})" stroke="#a61e1e" stroke-width="1"/>
-  <path d="M50,10 C50,10 86,58 86,90 A38,38 0 0 1 70,58 C60,42 52,22 50,10 Z" fill="url(#bdrim-${uid})"/>
-  <ellipse cx="36" cy="78" rx="11" ry="20" fill="url(#bdhi-${uid})" transform="rotate(-18 36 78)"/>
-  <circle cx="42" cy="64" r="4" fill="#fff" opacity="0.65"/>
-  <path d="M50,128 A42,42 0 0 1 8,94 C8,80 22,96 40,110 C52,119 50,126 50,128 Z" fill="#630e0e" opacity="0.35"/>
-  <text x="50" y="106" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#ffffff" fill-opacity="0.92" stroke="#6d0f0f" stroke-opacity="0.5" stroke-width="3" paint-order="stroke" style="pointer-events:none">${label}</text>
+ <defs>
+ <radialGradient id="bd3d-${uid}" cx="38%" cy="32%" r="75%">
+ <stop offset="0%" stop-color="#ff6b6b"/>
+ <stop offset="35%" stop-color="#ef4444"/>
+ <stop offset="75%" stop-color="#d62828"/>
+ <stop offset="100%" stop-color="#841515"/>
+ </radialGradient>
+ <radialGradient id="bdhi-${uid}" cx="50%" cy="50%" r="50%">
+ <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+ <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="bdrim-${uid}" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
+ <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+ </linearGradient>
+ </defs>
+ <path d="M50,4 C50,4 92,58 92,94 A42,42 0 1 1 8,94 C8,58 50,4 50,4 Z" fill="url(#bd3d-${uid})" stroke="#a61e1e" stroke-width="1"/>
+ <path d="M50,10 C50,10 86,58 86,90 A38,38 0 0 1 70,58 C60,42 52,22 50,10 Z" fill="url(#bdrim-${uid})"/>
+ <ellipse cx="36" cy="78" rx="11" ry="20" fill="url(#bdhi-${uid})" transform="rotate(-18 36 78)"/>
+ <circle cx="42" cy="64" r="4" fill="#fff" opacity="0.65"/>
+ <path d="M50,128 A42,42 0 0 1 8,94 C8,80 22,96 40,110 C52,119 50,126 50,128 Z" fill="#630e0e" opacity="0.35"/>
+ <text x="50" y="106" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#ffffff" fill-opacity="0.92" stroke="#6d0f0f" stroke-opacity="0.5" stroke-width="3" paint-order="stroke" style="pointer-events:none">${label}</text>
 </svg>`;
 }
 
@@ -73,9 +73,8 @@ export default function BloodDrops() {
       width = container.clientWidth;
       height = container.clientHeight;
     };
-    const resizeObserver = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(updateBounds)
-      : null;
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateBounds) : null;
     resizeObserver?.observe(container);
 
     const reset = (drop: Drop, visible = false) => {
@@ -145,12 +144,7 @@ export default function BloodDrops() {
         drop.y += drop.vy * delta;
         drop.rot = (drop.rot + drop.vx * 0.35 * delta) * rotationDrag;
 
-        if (
-          drop.y > height + 30 ||
-          drop.y < -60 ||
-          drop.x > width + 30 ||
-          drop.x < -30
-        ) {
+        if (drop.y > height + 30 || drop.y < -60 || drop.x > width + 30 || drop.x < -30) {
           reset(drop);
           drop.y = -20;
           drop.x = Math.random() * Math.max(width - drop.size, 1);
@@ -177,16 +171,22 @@ export default function BloodDrops() {
       lastTime = 0;
     };
 
-    const viewObserver = "IntersectionObserver" in window
-      ? new IntersectionObserver(([entry]) => {
-          inView = entry.isIntersecting;
-          if (inView) start(); else stop();
-        }, { rootMargin: "100px" })
-      : null;
+    const viewObserver =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.isIntersecting;
+              if (inView) start();
+              else stop();
+            },
+            { rootMargin: "100px" },
+          )
+        : null;
     viewObserver?.observe(container);
 
     const onVisibilityChange = () => {
-      if (document.hidden) stop(); else start();
+      if (document.hidden) stop();
+      else start();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     start();
@@ -210,7 +210,8 @@ export default function BloodDrops() {
     };
     const requestOrientation = () => {
       if (orientationEvent && typeof orientationEvent.requestPermission === "function") {
-        orientationEvent.requestPermission()
+        orientationEvent
+          .requestPermission()
           .then((permission: string) => permission === "granted" && attachOrientation())
           .catch(() => {});
       } else {

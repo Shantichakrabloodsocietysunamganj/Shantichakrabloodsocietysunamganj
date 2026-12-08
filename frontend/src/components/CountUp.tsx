@@ -28,7 +28,9 @@ export default function CountUp({
     let frame = 0;
     let started = false;
     const format = (value: number) => `${value.toLocaleString(locale)}${suffix}`;
-    const finish = () => { el.textContent = format(end); };
+    const finish = () => {
+      el.textContent = format(end);
+    };
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
@@ -74,7 +76,8 @@ export default function CountUp({
 
   return (
     <span ref={ref} className={className}>
-      {end.toLocaleString(locale)}{suffix}
+      {end.toLocaleString(locale)}
+      {suffix}
     </span>
   );
 }
