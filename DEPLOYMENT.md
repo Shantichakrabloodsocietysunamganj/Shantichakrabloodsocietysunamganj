@@ -13,13 +13,15 @@
 ```bash
 cd frontend
 npm ci
-./node_modules/.bin/tsc --noEmit        # টাইপ চেক
-./node_modules/.bin/vitest run          # ৮৭টি টেস্ট
+node --version                      # Node 20+
+./node_modules/.bin/tsc --noEmit    # টাইপ চেক
+./node_modules/.bin/vitest run      # ৮৭টি টেস্ট
 rm -rf .next && ./node_modules/.bin/next build   # ৭১টি স্ট্যাটিক পেজ
 ```
 
+> অথবা একসাথে: `npm run vercel-build` — এটাই Vercel চালায়, তাই টেস্ট ফেল করলে deploy-ই হবে না।
 > `next build` চালানোর আগে dev server বন্ধ রাখুন (`rm -rf .next` করলে চলমান dev server-এর cache নষ্ট হয়)।
-> একই যাচাই GitHub Actions-এও চলে (`.github/workflows/ci.yml`), তাই PR-এ লাল হলে merge করবেন না।
+> workflow ফাইল এখনো সক্রিয় নয় — কারণ ও চালু করার ধাপ: [`docs/ci/README.md`](docs/ci/README.md)।
 
 ## ২. প্রয়োজনীয় environment variable (Vercel → Project → Settings → Environment Variables)
 

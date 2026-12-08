@@ -32,7 +32,25 @@ const FILE_FOR: Record<string, string> = {
 // মাইগ্রেশনের আগের শেষ কমিট (self-hosted fonts).
 const BASE = "f0dbae0";
 
-describe("ternary → tr() migration", () => {
+/**
+ * Git ইতিহাস পাওয়া যাচ্ছে কি না।
+ *
+ * CI-তে checkout স্বাভাবিকভাবে shallow (depth=1) হয়, ফলে `git show f0dbae0`
+ * ব্যর্থ হয়। আগে সেটা হতো "silent skip": checked == 0 → গার্ডটা লাল হতো,
+ * অথবা unchecked পাশ করত। এখন shallow হলে টেস্ট स्पষ্টভাবে skip হয় —
+ * আর `full-history` job-এ shallow: false দেওয়া আছে বলে আসল যাচাই ওখানেই চলে।
+ */
+function hasMigrationBase(): boolean {
+  // `git` নিজেই উপরের ফোল্ডারে রিপো খুঁজে নেয়, তাই ".git" নিজে খোঁজার দরকার নেই।
+  try {
+    execSync(`git cat-file -e ${BASE}^{commit}`, { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
   it("keeps every Bangla string byte-identical", () => {
     const files = execSync("git ls-tree -r --name-only " + BASE, {
       encoding: "utf8",
@@ -67,7 +85,9 @@ describe("ternary → tr() migration", () => {
       }
     }
 
-    expect(checked).toBeGreaterThan(350);
+    // shallow clone-এ পুরনো ফাইল পড়া যায় না; milestone সংখ্যার দিকে তাকিয়ে
+    // নীরবে পাশ করানো এই গার্ডের সবচেয়ে বড় ঝুঁকি ছিল।
+    expect(checked, "মাইগ্রেশন-উৎস পাওয়া যায়নি — ইতিহাসহীন checkout?").toBeGreaterThan(350);
     expect(drift).toEqual([]);
   });
 });
