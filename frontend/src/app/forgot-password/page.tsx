@@ -42,8 +42,9 @@ export default function ForgotPasswordPage() {
         <form onSubmit={submit} className="space-y-4">
           {error && <AuthError text={error} />}
           <div>
-            <label className="label">{tx("ইমেইল")}</label>
+            <label htmlFor="reset-email" className="label">{tx("ইমেইল")}</label>
             <input
+              id="reset-email"
               type="email"
               required
               className="input"

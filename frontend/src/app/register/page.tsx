@@ -56,8 +56,9 @@ export default function RegisterPage() {
         {info && <AuthSuccess text={info} />}
 
         <div>
-          <label className="label">{tx("পুরো নাম")}</label>
+          <label htmlFor="reg-name" className="label">{tx("পুরো নাম")}</label>
           <input
+            id="reg-name"
             required
             className="input"
             value={fullName}
@@ -66,8 +67,9 @@ export default function RegisterPage() {
           />
         </div>
         <div>
-          <label className="label">{tx("মোবাইল নম্বর")}</label>
+          <label htmlFor="reg-phone" className="label">{tx("মোবাইল নম্বর")}</label>
           <input
+            id="reg-phone"
             required
             className="input"
             value={phone}
@@ -76,8 +78,9 @@ export default function RegisterPage() {
           />
         </div>
         <div>
-          <label className="label">{tx("ইমেইল")}</label>
+          <label htmlFor="reg-email" className="label">{tx("ইমেইল")}</label>
           <input
+            id="reg-email"
             type="email"
             required
             className="input"
@@ -87,8 +90,9 @@ export default function RegisterPage() {
           />
         </div>
         <div>
-          <label className="label">{tx("পাসওয়ার্ড")}</label>
+          <label htmlFor="reg-password" className="label">{tx("পাসওয়ার্ড")}</label>
           <input
+            id="reg-password"
             type="password"
             required
             className="input"

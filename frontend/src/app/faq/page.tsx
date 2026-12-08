@@ -39,7 +39,7 @@ export default async function FaqPage() {
         </p>
       </div>
       <div className="mt-10">
-        <Faq />
+        <Faq headingLevel="h2" />
       </div>
       <div className="mx-auto mt-10 max-w-2xl rounded-2xl bg-tint p-6 text-center">
         <p className="font-semibold text-ink">{tx("আরও প্রশ্ন আছে?")}</p>

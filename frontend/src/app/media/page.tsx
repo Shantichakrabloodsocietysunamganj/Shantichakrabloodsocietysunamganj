@@ -97,6 +97,7 @@ export default async function MediaPage() {
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("Media")}
         title={tx("Media Coverage")}
         subtitle={tx("Where the press has covered our work.")}
@@ -132,9 +133,9 @@ export default async function MediaPage() {
                 <p className="text-xs text-ink-3">
                   {fmt(m.published_date, en)}
                 </p>
-                <h3 className="mt-1 font-display font-bold leading-snug text-ink">
+                <h2 className="mt-1 font-display font-bold leading-snug text-ink">
                   {tx(m.title)}
-                </h3>
+                </h2>
                 {m.summary && (
                   <p className="mt-2 line-clamp-2 text-sm text-ink-3">
                     {tx(m.summary)}

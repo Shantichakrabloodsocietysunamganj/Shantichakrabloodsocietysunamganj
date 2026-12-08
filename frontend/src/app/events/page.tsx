@@ -60,6 +60,7 @@ export default async function EventsPage() {
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("Events")}
         title={tx("Events & Programs")}
         subtitle={tx(

@@ -41,8 +41,9 @@ export default function LoginPage() {
       <form onSubmit={submit} className="space-y-4">
         {error && <AuthError text={error} />}
         <div>
-          <label className="label">{tx("ইমেইল")}</label>
+          <label htmlFor="login-email" className="label">{tx("ইমেইল")}</label>
           <input
+            id="login-email"
             type="email"
             required
             className="input"
@@ -52,8 +53,9 @@ export default function LoginPage() {
           />
         </div>
         <div>
-          <label className="label">{tx("পাসওয়ার্ড")}</label>
+          <label htmlFor="login-password" className="label">{tx("পাসওয়ার্ড")}</label>
           <input
+            id="login-password"
             type="password"
             required
             className="input"

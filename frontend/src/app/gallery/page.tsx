@@ -49,6 +49,7 @@ export default async function GalleryPage() {
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("গ্যালারি")}
         title={tx("আমাদের মুহূর্তগুলো")}
         subtitle={tx("রক্তদান শিবির, কর্মসূচি ও সমিতির কার্যক্রমের ছবি।")}

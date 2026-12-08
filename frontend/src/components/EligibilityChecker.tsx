@@ -265,8 +265,9 @@ export default function EligibilityChecker() {
           <SectionLabel num={tx("১")} title={tx("মৌলিক তথ্য")} />
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="label">{tx("আপনার বয়স (বছর) *")}</label>
+              <label htmlFor="elig-age" className="label">{tx("আপনার বয়স (বছর) *")}</label>
               <input
+              id="elig-age"
                 type="number"
                 min={10}
                 max={100}
@@ -277,8 +278,9 @@ export default function EligibilityChecker() {
               />
             </div>
             <div>
-              <label className="label">{tx("ওজন (কেজি) *")}</label>
+              <label htmlFor="elig-weight" className="label">{tx("ওজন (কেজি) *")}</label>
               <input
+              id="elig-weight"
                 type="number"
                 min={20}
                 max={250}
@@ -333,8 +335,9 @@ export default function EligibilityChecker() {
           </div>
           {donatedBefore === "yes" && (
             <div className="mt-4 max-w-xs">
-              <label className="label">{tx("সর্বশেষ রক্তদানের তারিখ *")}</label>
+              <label htmlFor="elig-last" className="label">{tx("সর্বশেষ রক্তদানের তারিখ *")}</label>
               <input
+              id="elig-last"
                 type="date"
                 className="input"
                 value={lastDate}
@@ -398,14 +401,15 @@ export default function EligibilityChecker() {
   );
 }
 
+/** ধাপের শিরোনাম — পেজের h1-এর সন্তান, তাই h2 (h3 হলে স্তর লাফ দিত)। */
 function SectionLabel({ num, title }: { num: string; title: string }) {
   return (
-    <h3 className="flex items-center gap-2.5 font-display font-bold text-ink">
+    <h2 className="flex items-center gap-2.5 font-display font-bold text-ink">
       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-sm text-white">
         {num}
       </span>
       {title}
-    </h3>
+    </h2>
   );
 }
 

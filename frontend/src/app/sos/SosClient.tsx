@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import CopyButton from "@/components/CopyButton";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
@@ -71,7 +71,7 @@ export default function SosClient() {
           className="card space-y-4 p-6"
           onSubmit={(e) => e.preventDefault()}
         >
-          <Field label={tx("Patient name")}>
+          <Field name="patientName" label={tx("Patient name")}>
             <input
               className="input"
               value={form.patientName}
@@ -79,7 +79,7 @@ export default function SosClient() {
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={tx("Blood group")}>
+            <Field name="bloodGroup" label={tx("Blood group")}>
               <select
                 className="input"
                 value={form.bloodGroup}
@@ -93,7 +93,7 @@ export default function SosClient() {
                 ))}
               </select>
             </Field>
-            <Field label={tx("Units")}>
+            <Field name="units" label={tx("Units")}>
               <input
                 type="number"
                 min={1}
@@ -104,7 +104,7 @@ export default function SosClient() {
               />
             </Field>
           </div>
-          <Field label={tx("Hospital")}>
+          <Field name="hospital" label={tx("Hospital")}>
             <input
               className="input"
               value={form.hospital}
@@ -112,7 +112,7 @@ export default function SosClient() {
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={tx("District")}>
+            <Field name="district" label={tx("District")}>
               <select
                 className="input"
                 value={form.district}
@@ -128,7 +128,7 @@ export default function SosClient() {
                 ))}
               </select>
             </Field>
-            <Field label={tx("Upazila")}>
+            <Field name="upazila" label={tx("Upazila")}>
               <select
                 className="input"
                 value={form.upazila}
@@ -144,7 +144,7 @@ export default function SosClient() {
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={tx("Needed by")}>
+            <Field name="neededBy" label={tx("Needed by")}>
               <input
                 type="date"
                 className="input"
@@ -152,7 +152,7 @@ export default function SosClient() {
                 onChange={(e) => set("neededDate", e.target.value)}
               />
             </Field>
-            <Field label={tx("Contact mobile (optional)")}>
+            <Field name="contact" label={tx("Contact mobile (optional)")}>
               <input
                 className="input"
                 value={form.contactPhone}
@@ -161,7 +161,7 @@ export default function SosClient() {
               />
             </Field>
           </div>
-          <Field label={tx("অতিরিক্ত কথা (ঐচ্ছিক)")}>
+          <Field name="note" label={tx("অতিরিক্ত কথা (ঐচ্ছিক)")}>
             <textarea
               className="input min-h-20"
               value={form.extra}
@@ -220,16 +220,27 @@ export default function SosClient() {
 }
 
 function Field({
+  name,
   label,
   children,
 }: {
+  name: string;
   label: string;
   children: React.ReactNode;
 }) {
+  const controlId = `sos-${name}`;
+  const control = React.isValidElement(children)
+    ? React.cloneElement(
+        children as React.ReactElement<Record<string, unknown>>,
+        { id: controlId, name },
+      )
+    : children;
   return (
     <div>
-      <label className="label">{label}</label>
-      {children}
+      <label htmlFor={controlId} className="label">
+        {label}
+      </label>
+      {control}
     </div>
   );
 }

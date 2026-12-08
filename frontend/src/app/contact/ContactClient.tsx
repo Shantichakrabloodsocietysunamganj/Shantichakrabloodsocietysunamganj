@@ -103,8 +103,9 @@ export default function ContactPage() {
               )}
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="label">{tx("Name *")}</label>
+                  <label htmlFor="contact-name" className="label">{tx("Name *")}</label>
                   <input
+                  id="contact-name"
                     className="input"
                     value={form.name}
                     onChange={(e) => set("name", e.target.value)}
@@ -116,24 +117,27 @@ export default function ContactPage() {
                   )}
                 </div>
                 <div>
-                  <label className="label">{tx("Phone")}</label>
+                  <label htmlFor="contact-phone" className="label">{tx("Phone")}</label>
                   <input
+                  id="contact-phone"
                     className="input"
                     value={form.phone}
                     onChange={(e) => set("phone", e.target.value)}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="label">{tx("Email")}</label>
+                  <label htmlFor="contact-email" className="label">{tx("Email")}</label>
                   <input
+                  id="contact-email"
                     className="input"
                     value={form.email}
                     onChange={(e) => set("email", e.target.value)}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="label">{tx("Message *")}</label>
+                  <label htmlFor="contact-message" className="label">{tx("Message *")}</label>
                   <textarea
+                  id="contact-message"
                     className="input min-h-28"
                     value={form.message}
                     onChange={(e) => set("message", e.target.value)}

@@ -85,6 +85,7 @@ export default async function EmergencyPage() {
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("জরুরি ডিরেক্টরি")}
         title={tx("জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক")}
         subtitle={tx(

@@ -32,6 +32,7 @@ export default async function EligibilityPage() {
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("যোগ্যতা যাচাই")}
         title={tx("আমি কি এখন রক্ত দিতে পারব?")}
         subtitle={tx("কয়েকটি সহজ প্রশ্নের উত্তর দিয়ে মুহূর্তেই জেনে নিন — কোনো তথ্য সেভ হয় না।")}

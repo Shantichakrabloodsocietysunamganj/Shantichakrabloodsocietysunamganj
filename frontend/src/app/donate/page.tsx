@@ -99,6 +99,7 @@ export default async function DonatePage() {
         ]}
       />
       <SectionHeading
+        as="h1"
         eyebrow={tx("সহযোগিতা")}
         title={tx("আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ")}
         subtitle={tx(

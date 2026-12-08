@@ -87,8 +87,9 @@ export default function VolunteerPage() {
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="label">{tx("পুরো নাম *")}</label>
+              <label htmlFor="vol-name" className="label">{tx("পুরো নাম *")}</label>
               <input
+              id="vol-name"
                 required
                 className="input"
                 value={form.full_name}
@@ -96,8 +97,9 @@ export default function VolunteerPage() {
               />
             </div>
             <div>
-              <label className="label">{tx("মোবাইল *")}</label>
+              <label htmlFor="vol-phone" className="label">{tx("মোবাইল *")}</label>
               <input
+              id="vol-phone"
                 required
                 className="input"
                 value={form.phone}
@@ -106,16 +108,18 @@ export default function VolunteerPage() {
               />
             </div>
             <div>
-              <label className="label">{tx("ইমেইল")}</label>
+              <label htmlFor="vol-email" className="label">{tx("ইমেইল")}</label>
               <input
+              id="vol-email"
                 className="input"
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
               />
             </div>
             <div>
-              <label className="label">{tx("উপজেলা")}</label>
+              <label htmlFor="vol-upazila" className="label">{tx("উপজেলা")}</label>
               <select
+                id="vol-upazila"
                 className="input"
                 value={form.upazila}
                 onChange={(e) => set("upazila", e.target.value)}
@@ -130,8 +134,9 @@ export default function VolunteerPage() {
             </div>
           </div>
           <div>
-            <label className="label">{tx("আপনি কীভাবে সাহায্য করতে চান?")}</label>
+            <label htmlFor="vol-skill" className="label">{tx("আপনি কীভাবে সাহায্য করতে চান?")}</label>
             <input
+              id="vol-skill"
               className="input"
               value={form.role}
               onChange={(e) => set("role", e.target.value)}
