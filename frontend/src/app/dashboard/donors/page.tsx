@@ -15,6 +15,7 @@ import {
   Droplet,
 } from "lucide-react";
 import DonorList, { type DonorRow } from "./DonorList";
+import DonorFormCard, { type DonorForm } from "./DonorFormCard";
 import { createClient } from "@/lib/supabase/client";
 import { isPartnerRole, isStaffRole } from "@/lib/roles";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
@@ -29,22 +30,6 @@ import { LockKeyhole } from "lucide-react";
 // সহযোগী সংগঠন: শুধু নিজের সংগঠনের ডোনার (DB RLS দ্বারা বাধ্যতামূলক)
 // + সহযোগী সংগঠন নিজের সংগঠনের নাম/লোগো সম্পাদনা করতে পারেন
 // =============================================================
-
-type DonorForm = {
-  id: string | null;
-  full_name: string;
-  phone: string;
-  blood_group: string;
-  gender: string;
-  age: string;
-  district: string;
-  upazila: string;
-  area: string;
-  last_donation_date: string;
-  is_available: boolean;
-  is_verified: boolean;
-  notes: string;
-};
 
 const EMPTY_FORM: DonorForm = {
   id: null,
@@ -421,163 +406,14 @@ export default function DonorsManagePage() {
 
       {/* যোগ/সম্পাদনা ফর্ম */}
       {showForm && (
-        <form onSubmit={submit} className="card space-y-4 p-5">
-          <h2 className="font-semibold text-ink">
-            {form.id ? t("ডোনার তথ্য সম্পাদনা") : t("নতুন ডোনার যোগ করুন")}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <label className="label">{t("পূর্ণ নাম")} *</label>
-              <input
-                className="input py-2"
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                required
-              />
-            </div>
-            <div>
-              <label className="label">
-                {t("মোবাইল নম্বর")}
-                {form.id ? "" : " *"}
-              </label>
-              <input
-                className="input py-2"
-                type="tel"
-                inputMode="tel"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder={form.id ? t("বদলাবেন না হলে ফাঁকা রাখুন") : "01XXXXXXXXX"}
-                required={!form.id}
-              />
-              {form.id && (
-                <p className="mt-1 text-xs text-ink-3">
-                  {t("ফাঁকা রাখলে বর্তমান নম্বর অপরিবর্তিত থাকবে।")}
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="label">{t("রক্তের গ্রুপ")} *</label>
-              <select
-                className="input py-2"
-                value={form.blood_group}
-                onChange={(e) => setForm({ ...form, blood_group: e.target.value })}
-                required
-              >
-                <option value="">{t("নির্বাচন করুন")}</option>
-                {BLOOD_GROUPS.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label">{t("লিঙ্গ")}</label>
-              <select
-                className="input py-2"
-                value={form.gender}
-                onChange={(e) => setForm({ ...form, gender: e.target.value })}
-              >
-                <option value="">{t("নির্বাচন করুন")}</option>
-                {GENDERS.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label">{t("বয়স")}</label>
-              <input
-                className="input py-2"
-                type="number"
-                min={18}
-                max={65}
-                value={form.age}
-                onChange={(e) => setForm({ ...form, age: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="label">{t("শেষ রক্তদানের তারিখ")}</label>
-              <input
-                className="input py-2"
-                type="date"
-                value={form.last_donation_date}
-                onChange={(e) => setForm({ ...form, last_donation_date: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="label">{t("জেলা")} *</label>
-              <select
-                className="input py-2"
-                value={form.district}
-                onChange={(e) => setForm({ ...form, district: e.target.value, upazila: "" })}
-              >
-                {DISTRICTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label">{t("উপজেলা")} *</label>
-              <select
-                className="input py-2"
-                value={form.upazila}
-                onChange={(e) => setForm({ ...form, upazila: e.target.value })}
-                required
-              >
-                <option value="">{t("নির্বাচন করুন")}</option>
-                {upazilasOf(form.district).map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label">{t("এলাকা/ইউনিয়ন")}</label>
-              <input
-                className="input py-2"
-                value={form.area}
-                onChange={(e) => setForm({ ...form, area: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="label">{t("নোট")}</label>
-              <input
-                className="input py-2"
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              />
-            </div>
-            <label className="flex items-center gap-2 pt-6 text-sm font-medium text-ink-2">
-              <input
-                type="checkbox"
-                checked={form.is_available}
-                onChange={(e) => setForm({ ...form, is_available: e.target.checked })}
-                className="h-4 w-4 accent-blood-600"
-              />
-              {t("রক্তদানের জন্য উপলব্ধ")}
-            </label>
-            {staff && (
-              <label className="flex items-center gap-2 pt-6 text-sm font-medium text-ink-2">
-                <input
-                  type="checkbox"
-                  checked={form.is_verified}
-                  onChange={(e) => setForm({ ...form, is_verified: e.target.checked })}
-                  className="h-4 w-4 accent-brand-600"
-                />
-                {t("যাচাইকৃত ডোনার")}
-              </label>
-            )}
-          </div>
-          <button disabled={saving} className="btn-primary">
-            <Check className="h-4 w-4" />
-            {saving ? t("সংরক্ষণ হচ্ছে…") : form.id ? t("আপডেট করুন") : t("যোগ করুন")}
-          </button>
-        </form>
+        <DonorFormCard
+          form={form}
+          setForm={setForm}
+          staff={staff}
+          saving={saving}
+          t={t}
+          onSubmit={submit}
+        />
       )}
 
       {/* ফিল্টার */}
