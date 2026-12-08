@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GalleryGrid from "@/components/GalleryGrid";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -42,10 +42,10 @@ export default async function GalleryPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("গ্যালারি"), url: absoluteUrl("/gallery") },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("গ্যালারি"), href: "/gallery" },
         ]}
       />
       <SectionHeading

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import GuideClient from "./GuideClient";
@@ -24,14 +24,11 @@ export default async function GuidePage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("সেবা"), url: absoluteUrl("/services") },
-          {
-            name: tx("রক্তদান গাইড"),
-            url: absoluteUrl("/guide"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("সেবা"), href: "/services" },
+          { name: tx("রক্তদান গাইড"), href: "/guide" },
         ]}
       />
       <GuideClient />

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
 import { getLang } from "@/lib/i18n-server";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 import { Newspaper } from "lucide-react";
@@ -90,13 +90,10 @@ export default async function MediaPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("মিডিয়া কভারেজ"),
-            url: absoluteUrl("/media"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("মিডিয়া কভারেজ"), href: "/media" },
         ]}
       />
       <SectionHeading

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
 import { getLang } from "@/lib/i18n-server";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr, type Lang } from "@/lib/i18n";
 import { fmtDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
@@ -53,13 +53,10 @@ export default async function EventsPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("রক্তদান কর্মসূচি ও ক্যাম্প"),
-            url: absoluteUrl("/events"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("রক্তদান কর্মসূচি ও ক্যাম্প"), href: "/events" },
         ]}
       />
       <SectionHeading

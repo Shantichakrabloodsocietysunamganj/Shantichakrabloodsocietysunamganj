@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import SosClient from "./SosClient";
@@ -23,14 +23,11 @@ export default async function SosPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("সেবা"), url: absoluteUrl("/services") },
-          {
-            name: tx("SOS শেয়ার মেসেজ"),
-            url: absoluteUrl("/sos"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("সেবা"), href: "/services" },
+          { name: tx("SOS শেয়ার মেসেজ"), href: "/sos" },
         ]}
       />
       <SosClient />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import MatchClient from "./MatchClient";
@@ -23,14 +23,11 @@ export default async function MatchPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("সেবা"), url: absoluteUrl("/services") },
-          {
-            name: tx("দ্রুত সহায়তা"),
-            url: absoluteUrl("/match"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("সেবা"), href: "/services" },
+          { name: tx("দ্রুত সহায়তা"), href: "/match" },
         ]}
       />
       <MatchClient />

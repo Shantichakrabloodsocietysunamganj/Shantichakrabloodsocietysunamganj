@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { STATIC_BLOG_ARTICLES } from "@/data/blog-articles";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
@@ -97,11 +97,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="container-page py-10">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("ব্লগ ও খবর"), url: absoluteUrl("/blog") },
-          { name: p.title, url: `${SITE_URL}/blog/${slug}` },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("ব্লগ ও খবর"), href: "/blog" },
         ]}
       />
       <script

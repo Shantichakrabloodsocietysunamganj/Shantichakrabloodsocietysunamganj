@@ -15,7 +15,7 @@ import CountUp from "@/components/CountUp";
 import DonutChart from "@/components/DonutChart";
 import { site } from "@/data/site";
 import { getLang } from "@/lib/i18n-server";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 
@@ -120,13 +120,10 @@ export default async function ImpactPage() {
 
   return (
     <div className="container-page py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("আমাদের অর্জন"),
-            url: absoluteUrl("/impact"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("আমাদের অর্জন"), href: "/impact" },
         ]}
       />
       <SectionHeading

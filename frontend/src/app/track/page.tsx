@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import TrackClient from "./TrackClient";
@@ -24,14 +24,11 @@ export default async function TrackPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          { name: tx("সেবা"), url: absoluteUrl("/services") },
-          {
-            name: tx("অনুরোধ ট্র্যাক করুন"),
-            url: absoluteUrl("/track"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("সেবা"), href: "/services" },
+          { name: tx("অনুরোধ ট্র্যাক করুন"), href: "/track" },
         ]}
       />
       <TrackClient />

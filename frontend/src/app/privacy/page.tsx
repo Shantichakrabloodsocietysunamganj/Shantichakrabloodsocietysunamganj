@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
-import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -25,13 +25,10 @@ export default async function PrivacyPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <div className="container-page max-w-3xl py-12">
-      <BreadcrumbJsonLd
+      <Breadcrumbs
         items={[
-          { name: tx("হোম"), url: absoluteUrl("/") },
-          {
-            name: tx("গোপনীয়তা নীতি"),
-            url: absoluteUrl("/privacy"),
-          },
+          { name: tx("হোম"), href: "/" },
+          { name: tx("গোপনীয়তা নীতি"), href: "/privacy" },
         ]}
       />
       <span className="eyebrow">Privacy</span>
