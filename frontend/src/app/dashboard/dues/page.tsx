@@ -238,7 +238,7 @@ export default function DuesPage() {
     const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}${estimateNote}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
     try {
       await navigator.clipboard.writeText(text);
-      setStatus(`{t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।")}`);
+      setStatus(t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।"));
     } catch {
       setStatus(t("কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।"));
     }

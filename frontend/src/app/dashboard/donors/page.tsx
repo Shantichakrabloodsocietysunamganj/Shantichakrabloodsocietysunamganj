@@ -271,7 +271,7 @@ export default function DonorsManagePage() {
         if (phoneError) {
           setSaving(false);
           setStatus(
-            `{t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${phoneError.message}`,
+            `${t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${phoneError.message}`,
           );
           await load();
           return;
@@ -299,7 +299,7 @@ export default function DonorsManagePage() {
           .eq("id", created.id);
         if (verifyError) {
           setSaving(false);
-          setStatus(`{t("ডোনার যোগ হয়েছে, কিন্তু যাচাইয়ের অবস্থা বদলানো যায়নি।")}`);
+          setStatus(t("ডোনার যোগ হয়েছে, কিন্তু যাচাইয়ের অবস্থা বদলানো যায়নি।"));
           await load();
           return;
         }

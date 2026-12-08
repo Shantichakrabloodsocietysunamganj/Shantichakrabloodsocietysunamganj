@@ -118,7 +118,7 @@ export default function MembersPage() {
     setBusyId(null);
     if (error) setStatus(`{error.message}`);
     else {
-      setStatus(`{t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
+      setStatus(`${t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
       await load();
     }
   };
@@ -136,7 +136,7 @@ export default function MembersPage() {
     if (error) setStatus(`{error.message}`);
     else {
       setStatus(
-        `{t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
+        `${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
       );
       setPartnerAssignment(null);
       await load();
