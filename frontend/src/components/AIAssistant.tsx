@@ -16,6 +16,7 @@ import { chunkForTTS, cleanForSpeech } from "@/components/ai/speech";
 import { localReply } from "@/lib/reply";
 import { useVoiceEngine } from "@/components/ai/useVoiceEngine";
 import QuickReplies from "@/components/ai/QuickReplies";
+import VoicePanel from "@/components/ai/VoicePanel";
 
 export default function AIAssistant() {
   const router = useRouter();
@@ -507,62 +508,13 @@ export default function AIAssistant() {
 
           {/* Voice picker panel (English mode only — Bangla uses Google TTS) */}
           {voicePanelOpen && (
-            <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-brand-50/60 px-3 py-2 text-xs">
-              <div className="mb-1.5 flex items-center justify-between">
-                <p className="font-bold text-brand-800">
-                  {tr("Voice", lang)}
-                </p>
-                <p className="text-xs text-ink-3">
-                  {tr("Bangla: Google female voice", lang)}
-                </p>
-              </div>
-              {en ? (
-                englishVoices.length === 0 ? (
-                  <p className="py-2 text-center text-ink-3">
-                    {tr("No voices loaded yet…", lang)}
-                  </p>
-                ) : (
-                  <div className="space-y-0.5">
-                    {englishVoices.slice(0, 12).map((v) => {
-                      const isPinned =
-                        pinnedVoice === v.voiceURI || pinnedVoice === v.name;
-                      return (
-                        <button
-                          key={v.voiceURI}
-                          onClick={() => pinVoice(v.voiceURI)}
-                          className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition ${isPinned ? "bg-brand-200 text-brand-900" : "hover:bg-surface text-ink-2"}`}
-                        >
-                          <span className="truncate">
-                            {isPinned ? "✓ " : ""}
-                            {v.name}
-                          </span>
-                          <span className="ml-2 shrink-0 text-xs text-ink-3">
-                            {v.lang}
-                          </span>
-                        </button>
-                      );
-                    })}
-                    {englishVoices.length > 12 && (
-                      <p className="pt-1 text-center text-xs text-ink-3">
-                        +{englishVoices.length - 12} more…
-                      </p>
-                    )}
-                    {pinnedVoice && (
-                      <button
-                        onClick={() => pinVoice(pinnedVoice)}
-                        className="mt-1 w-full rounded-md bg-surface-3 py-1 text-center text-xs text-ink-2 hover:bg-zinc-300"
-                      >
-                        {tr("↺ Reset to auto", lang)}
-                      </button>
-                    )}
-                  </div>
-                )
-              ) : (
-                <p className="py-1.5 text-center text-ink-3">
-                  {tr("Voice selection works in English mode.", lang)}
-                </p>
-              )}
-            </div>
+            <VoicePanel
+              en={en}
+              lang={lang}
+              voices={englishVoices}
+              pinned={pinnedVoice}
+              onPin={pinVoice}
+            />
           )}
 
           {/* Messages */}
