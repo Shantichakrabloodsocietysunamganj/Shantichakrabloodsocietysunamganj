@@ -5,231 +5,15 @@ import { useRouter } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 import { Sparkles } from "lucide-react";
-import { site } from "@/data/site";
-import { numLocaleOf } from "@/lib/format";
-
-type Msg = {
-  from: "bot" | "user";
-  text: string;
-  cta?: { label: string; href: string };
-  time: number;
-};
-type Entry = {
-  keys: string[];
-  bn: string;
-  en: string;
-  cta?: { bn: string; en: string; href: string };
-  followUp?: string[];
-};
-
-const SHORTCUTS: Record<string, string> = {
-  "/donors": "/donors",
-  "/donor": "/donors",
-  "/request": "/request-blood",
-  "/blood": "/request-blood",
-  "/donate": "/donate",
-  "/support": "/donate",
-  "/contact": "/contact",
-  "/call": "/contact",
-  "/impact": "/impact",
-  "/stats": "/impact",
-  "/about": "/about",
-  "/media": "/media",
-  "/events": "/events",
-  "/blog": "/blog",
-  "/volunteer": "/volunteer",
-  "/services": "/services",
-  "/seba": "/services",
-  "/compat": "/compatibility",
-  "/compatibility": "/compatibility",
-  "/guide": "/guide",
-  "/track": "/track",
-  "/sos": "/sos",
-  "/match": "/match",
-  "/help": "/match",
-};
-
-const FOLLOWUPS: Record<string, string[]> = {
-  request: ["দাতা খুঁজুন", "যোগাযোগ", "রক্তদাতা হব"],
-  donor: ["রক্তদাতা হব", "যোগাযোগ", "আমাদের অর্জন"],
-  become: ["যোগাযোগ", "দাতা খুঁজুন", "আমাদের অর্জন"],
-  contact: ["রক্তদাতা হব", "দাতা খুঁজুন", "রক্ত লাগবে"],
-  about: ["আমাদের অর্জন", "শান্তির ভয়েস", "মিডিয়া", "কর্মসূচি"],
-  donate: ["যোগাযোগ", "স্বেচ্ছাসেবক", "আমাদের অর্জন"],
-  default: [
-    "রক্ত লাগবে",
-    "দাতা খুঁজুন",
-    "রক্তদাতা হব",
-    "শান্তির ভয়েস",
-    "যোগাযোগ",
-    "আমাদের অর্জন",
-  ],
-};
-
-const KB: Entry[] = [
-  {
-    keys: [
-      "ভয়েস",
-      "voice",
-      "কথা বলো",
-      "শব্দ",
-      "মহিলা ভয়েস",
-      "নবনীতা",
-      "তনিশা",
-      "উচ্চারণ",
-      "audio",
-      "শুনব",
-      "মেয়েদের ভয়েস",
-      "শান্তির ভয়েস",
-      "shanti's voice",
-    ],
-    bn: "আমার ভয়েস শুনতে যেকোনো মেসেজের নিচে 'শুনুন' বাটনে চাপ দিন। আমি বাংলাদেশি উচ্চারণে (bn-BD) Microsoft নবনীতা / তনিশা টাইপ সেরা মহিলা ভয়েসে কথা বলি!",
-    en: "To listen to my voice, click the 'Listen' button under any message. I speak in a natural female Bangladeshi Bengali voice!",
-    followUp: ["about"],
-  },
-  {
-    keys: [
-      "রক্ত লাগ",
-      "রকত লাগ",
-      "জরুরি",
-      "রক্ত দরকার",
-      "blood",
-      "need",
-      "emergency",
-      "urgent",
-      "প্রয়োজন",
-      "মুমূর্ষু",
-    ],
-    bn: `জরুরি রক্ত? দ্রুত করুন:\n১) কল: ${site.phone}\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।`,
-    en: `Urgent blood?\n1) Call: ${site.phone}\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.`,
-    cta: {
-      bn: "রক্তের অনুরোধ →",
-      en: "Request blood →",
-      href: "/request-blood",
-    },
-    followUp: ["request"],
-  },
-  {
-    keys: ["দাতা খুঁজ", "দাতা লাগ", "সার্চ", "find donor", "search", "where"],
-    bn: "গ্রুপ + জেলা + উপজেলা দিয়ে প্রস্তুত দাতা খুঁজুন। সরাসরি কল/WhatsApp করা যায়। দাতা কার্ডে ৯০-দিন eligibility স্বয়ংক্রিয়ভাবে দেখায়।",
-    en: "Search donors by group + district + upazila. Call or WhatsApp directly. 90-day eligibility auto-calculated.",
-    cta: { bn: "দাতা খুঁজুন →", en: "Find donors →", href: "/donors" },
-    followUp: ["donor"],
-  },
-  {
-    keys: [
-      "দাতা হব",
-      "রেজিস্ট্রি",
-      "যুক্ত হব",
-      "নিবন্ধন",
-      "register",
-      "become",
-      "join",
-    ],
-    bn: "/become-donor ফর্মে নাম, মোবাইল, গ্রুপ ও এলাকা দিন। সম্পূর্ণ ফ্রি। সরাসরি live হবেন (admin approval লাগে না)। ৯০ দিন পর স্বয়ংক্রিয় 'প্রস্তুত'।",
-    en: "Fill /become-donor form — name, phone, group, area. Free. Live immediately. Auto-eligible after 90 days.",
-    cta: {
-      bn: "রক্তদাতা হোন →",
-      en: "Become a donor →",
-      href: "/become-donor",
-    },
-    followUp: ["become"],
-  },
-  {
-    keys: [
-      "যোগাযোগ",
-      "ফোন",
-      "নম্বর",
-      "মেইল",
-      "contact",
-      "phone",
-      "email",
-      "call",
-    ],
-    bn: `${site.phone}\n${site.email}\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ`,
-    en: `Phone: ${site.phone}\nEmail: ${site.email}`,
-    cta: { bn: "যোগাযোগ →", en: "Contact →", href: "/contact" },
-    followUp: ["contact"],
-  },
-  {
-    keys: [
-      "টাকা",
-      "দান",
-      "ডোনেশন",
-      "সাহায্য করব",
-      "donate",
-      "support",
-      "contribute",
-    ],
-    bn: "আমাদের মিশনে সহযোগিতা করুন! হোমপেজের 'সহযোগিতা করুন' সেকশনে বিস্তারিত আছে — সেখানে সরাসরি কল/WhatsApp করে স্বেচ্ছাসেবকদের কাছ থেকে সহায়তার মাধ্যম জেনে নিতে পারবেন।",
-    en: "Support our mission! Check the 'Support Us' section on the homepage — call or WhatsApp us and our volunteers will guide you.",
-    followUp: ["donate"],
-  },
-  {
-    keys: [
-      "কী",
-      "কি এটা",
-      "কে",
-      "সংগঠন",
-      "about",
-      "shantichakra",
-      "পরিচয়",
-      "what",
-    ],
-    bn: "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ — ২০২৪ সালে প্রতিষ্ঠিত স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক। সিলেটের ৪ জেলায় সক্রিয়। সম্পূর্ণ ফ্রি, ২৪/৭।",
-    en: "Shantichakra Blood Society, Sunamganj — voluntary blood network since 2024. Active in 4 Sylhet districts. 100% free, 24/7.",
-    cta: { bn: "সম্পর্কে →", en: "About →", href: "/about" },
-    followUp: ["about"],
-  },
-  {
-    keys: ["উন্নতি", "অর্জন", "পরিসংখ্যান", "impact", "stats", "কত জন"],
-    bn: "/impact পেজে দেখুন — মোট দাতা, সাহায্যপ্রাপ্ত রোগী, রক্ত ইউনিট, স্বেচ্ছাসেবক। সম্পূর্ণ স্বচ্ছ।",
-    en: "Check /impact — donors, patients helped, blood units, volunteers.",
-    cta: { bn: "অর্জন →", en: "Impact →", href: "/impact" },
-  },
-  {
-    keys: ["ফ্রি", "খরচ", "মূল্য", "price", "cost", "free"],
-    bn: "সম্পূর্ণ ফ্রি ও স্বেচ্ছাসেবী। কোনো টাকা লাগে না।",
-    en: "100% free and voluntary.",
-  },
-  {
-    keys: ["সামঞ্জস্য", "compatibility", "কাকে দিতে", "কার কাছ", "মিল"],
-    bn: "আপনার গ্রুপ কাকে দিতে পারে আর কার কাছ থেকে নিতে পারে — /compatibility-এ মুহূর্তে দেখুন, তারপর মিলিয়ে দাতা খুঁজুন।",
-    en: "See who you can donate to or receive from on /compatibility, then jump to matching donors.",
-    cta: { bn: "সামঞ্জস্যতা →", en: "Compatibility →", href: "/compatibility" },
-  },
-  {
-    keys: ["ট্র্যাক", "track", "স্ট্যাটাস", "অনুরোধ কোথায়"],
-    bn: "রোগীর নাম, হাসপাতাল বা আইডি দিয়ে /track-এ অনুরোধের স্ট্যাটাস দেখুন। ফোন নম্বর দিয়ে খোঁজা যায় না।",
-    en: "Check a request’s status on /track by patient name, hospital or ID. Phone numbers are not searchable.",
-    cta: { bn: "ট্র্যাক করুন →", en: "Track →", href: "/track" },
-  },
-  {
-    keys: ["sos", "শেয়ার", "whatsapp মেসেজ", "বার্তা তৈরি"],
-    bn: "/sos-এ জরুরি বার্তা তৈরি করে WhatsApp, SMS বা Facebook-এ এক ক্লিকে পাঠান।",
-    en: "Build an emergency message on /sos and send it on WhatsApp, SMS or Facebook in one tap.",
-    cta: { bn: "SOS শেয়ার →", en: "SOS share →", href: "/sos" },
-  },
-  {
-    keys: ["গাইড", "কী খাব", "চেকলিস্ট", "আগে পরে", "guide"],
-    bn: "দানের আগে-পরে কী খাবেন, কী এড়াবেন — /guide-এ চেকলিস্ট ও পরবর্তী তারিখ ক্যালকুলেটর আছে।",
-    en: "What to eat and avoid, a checklist and next-date calculator — all on /guide.",
-    cta: { bn: "গাইড →", en: "Guide →", href: "/guide" },
-  },
-  {
-    keys: ["সেবা", "কী কী আছে", "services", "টুল"],
-    bn: "সব সেবা এক জায়গায়: /services। কী লাগবে জানি না? /match উইজার্ডে ৩টি প্রশ্ন দিয়ে শুরু করুন। Ctrl+K দিয়েও খুঁজতে পারবেন।",
-    en: "Every service is on /services. Not sure? Start the /match wizard. You can also press Ctrl+K to search.",
-    cta: { bn: "সব সেবা →", en: "All services →", href: "/services" },
-  },
-];
-
-function fmtTime(ts: number) {
-  return new Date(ts).toLocaleTimeString("bn-BD", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { localeOf } from "@/lib/format";
+import {
+  FOLLOWUPS,
+  KB,
+  SHORTCUTS,
+  type Msg,
+} from "@/components/ai/knowledge";
+import { chunkForTTS, cleanForSpeech } from "@/components/ai/speech";
+import { localReply } from "@/lib/reply";
 
 export default function AIAssistant() {
   const router = useRouter();
@@ -299,55 +83,6 @@ export default function AIAssistant() {
       audioRefs.current = [];
     }
   }, [open]);
-
-  // Strip emoji + symbols so TTS doesn't read them aloud; tidy spacing
-  const cleanForSpeech = (text: string): string =>
-    text
-      // Astral-plane chars (all emoji/pictographs) via UTF-16 surrogate pairs
-      .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, "")
-      // BMP symbol ranges: arrows, dingbats, variation selectors
-      .replace(/[\u2600-\u27BF\u2190-\u21FF\u2B00-\u2BFF\uFE00-\uFE0F]/g, "")
-      .replace(/[→←↑↓]/g, "")
-      .replace(/^[\s,.;:!?।]+/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-  // Split Bangla text into sentence-sized chunks for natural TTS pacing.
-  // Splits at danda (।), period, question/exclamation marks, then commas
-  // if still too long. Whitespace is collapsed within a sentence.
-  const chunkForTTS = (text: string, maxLen = 180): string[] => {
-    if (!text) return [];
-    // Normalize line breaks to single space
-    const normalized = text.replace(/\s+/g, " ").trim();
-    if (normalized.length <= maxLen) return [normalized];
-
-    const out: string[] = [];
-    let buf = "";
-
-    const flush = () => {
-      const t = buf.trim();
-      if (t) out.push(t);
-      buf = "";
-    };
-
-    // Walk character-by-character so we can split at Bangla danda (।) properly
-    for (let i = 0; i < normalized.length; i++) {
-      const ch = normalized[i];
-      buf += ch;
-      const isSentenceEnd =
-        ch === "।" || ch === "." || ch === "?" || ch === "!" || ch === "\n";
-      const isClauseEnd = ch === "," || ch === ";" || ch === ":" || ch === "—";
-      if (buf.length >= maxLen && (isSentenceEnd || isClauseEnd)) {
-        flush();
-      } else if (buf.length >= maxLen && i === normalized.length - 1) {
-        flush();
-      } else if (isSentenceEnd) {
-        flush();
-      }
-    }
-    if (buf.trim()) out.push(buf.trim());
-    return out;
-  };
 
   // Detect whether a voice is female by name heuristic
   const isFemaleName = (name: string): boolean =>
@@ -553,63 +288,6 @@ export default function AIAssistant() {
     }
   };
 
-  /**
-   * Offline answer from the shipped knowledge base. Used when the server has
-   * no AI provider configured (or the network fails) — the assistant keeps
-   * working, it simply stops being generative.
-   */
-  const localReply = (q: string): Msg => {
-    const t = q.toLowerCase();
-    if (
-      /^(hi|hello|hey|hii|hy|salam|salaam|assalam|namaskar|নমস্কার|হাই|সালাম|হ্যালো|হেলো|কেমন আছ)/.test(
-        t,
-      )
-    )
-      return {
-        from: "bot",
-        text: tr(
-          "Walaikum Assalam! How can I help? Need blood, find a donor, or become one?",
-          lang,
-        ),
-        time: Date.now(),
-      };
-    if (/(ধন্যবাদ|থ্যাংকস|thank|thnx|tnx|thanks)/.test(t))
-      return {
-        from: "bot",
-        text: tr("You're welcome! Donate blood, save lives.", lang),
-        time: Date.now(),
-      };
-    let best: { score: number; entry: Entry } | null = null;
-    for (const entry of KB) {
-      const score = entry.keys.reduce(
-        (s, k) => (t.includes(k.toLowerCase()) ? s + 1 : s),
-        0,
-      );
-      if (score > 0 && (!best || score > best.score)) best = { score, entry };
-    }
-    const e = best?.entry;
-    const msg: Msg = e
-      ? {
-          from: "bot",
-          text: en ? e.en : e.bn,
-          cta: e.cta
-            ? { label: en ? e.cta.en : e.cta.bn, href: e.cta.href }
-            : undefined,
-          time: Date.now(),
-        }
-      : {
-          from: "bot",
-          text: tr(
-            "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!",
-            lang,
-          ),
-          time: Date.now(),
-        };
-    if (e?.followUp?.[0])
-      setFollowUp(FOLLOWUPS[e.followUp[0]] ?? FOLLOWUPS.default);
-    else setFollowUp(FOLLOWUPS.default);
-    return msg;
-  };
 
   const send = async (text: string) => {
     const q = text.trim();
@@ -748,14 +426,14 @@ export default function AIAssistant() {
         const data = await res.json();
         if (res.ok && data.reply) answer = data.reply;
         else {
-          const fb = localReply(q);
-          answer = fb.text;
-          cta = fb.cta;
+          const fb = localReply(q, lang);
+          answer = fb.msg.text;
+          cta = fb.msg.cta;
         }
       } catch {
-        const fb = localReply(q);
-        answer = fb.text;
-        cta = fb.cta;
+        const fb = localReply(q, lang);
+        answer = fb.msg.text;
+        cta = fb.msg.cta;
       }
       setTyping(false);
       setMsgs((cur) => {
@@ -790,7 +468,7 @@ export default function AIAssistant() {
       return;
     }
     const recog = new SR();
-    recog.lang = numLocaleOf(lang);
+    recog.lang = lang === "en" ? "en-US" : "bn-BD";
     recog.interimResults = false;
     recog.onstart = () => setListening(true);
     recog.onend = () => setListening(false);
@@ -1144,7 +822,7 @@ export default function AIAssistant() {
                   )}
                 </div>
                 <span className="mt-0.5 px-1 text-xs text-ink-3">
-                  {fmtTime(m.time)}
+                  {new Date(m.time).toLocaleTimeString(localeOf(lang), { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
             ))}
