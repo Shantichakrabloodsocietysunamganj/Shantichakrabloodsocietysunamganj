@@ -263,12 +263,11 @@ function DonorsContent() {
               id="donor-groups-heading"
               className="text-sm font-bold text-ink"
             >
-              {lang === "en" ? "Choose a blood group" : "রক্তের গ্রুপ বেছে নিন"}
+              {tx("Choose a blood group")}
             </h2>
             <span className="rounded-full bg-tint px-3 py-1 text-xs font-semibold text-brand-700">
-              {lang === "en" ? "All groups" : "সব গ্রুপ"}:{" "}
-              {totalDonors.toLocaleString(locale)}{" "}
-              {lang === "en" ? "donors" : "জন"}
+              {tx("All registered donors")}:{" "}
+              {totalDonors.toLocaleString(locale)}
             </span>
           </div>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3">
@@ -415,9 +414,9 @@ function DonorsContent() {
               ? lang === "en"
                 ? "Searching donors…"
                 : "রক্তদাতা খোঁজা হচ্ছে…"
-              : lang === "en"
-                ? `${resultCount.toLocaleString(locale)} donor${resultCount === 1 ? "" : "s"} found`
-                : `${resultCount.toLocaleString(locale)} জন দাতা পাওয়া গেছে`}
+              : `${resultCount.toLocaleString(locale)} ${tx(
+                  resultCount === 1 ? "donor found" : "donors found",
+                )}`}
           </p>
           {hasFilter && (
             <button
@@ -511,21 +510,15 @@ function DonorsContent() {
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
               {hasFilter
-                ? lang === "en"
-                  ? "No donors match these filters"
-                  : "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি"
-                : lang === "en"
-                  ? "No public donor listings yet"
-                  : "এখনো কোনো প্রকাশ্য দাতা তালিকাভুক্ত হননি"}
+                ? tx("No donors match these filters")
+                : tx("No public donor listings yet")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
               {hasFilter
-                ? lang === "en"
-                  ? "Try changing a blood group or location."
-                  : "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।"
-                : lang === "en"
-                  ? "You can help by joining the donor network."
-                  : "রক্তদাতা হিসেবে যুক্ত হয়ে আপনিও সাহায্য করতে পারেন।"}
+                ? tx("Try changing a blood group or location.")
+                : tx(
+                    "Registered donors appear here only after they agree to be listed publicly. Until then they still count in the blood-group totals above, and our team can reach them for a request.",
+                  )}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {hasFilter && (
