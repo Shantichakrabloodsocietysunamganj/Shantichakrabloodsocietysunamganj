@@ -56,7 +56,7 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
             )}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/20 group-hover:opacity-100">
               <span className="rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-ink">
-                {tx("🔍 দেখুন")}
+                {tx("দেখুন")}
               </span>
             </div>
           </figure>

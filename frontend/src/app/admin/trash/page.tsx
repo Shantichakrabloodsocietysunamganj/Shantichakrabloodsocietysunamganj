@@ -124,7 +124,7 @@ export default function AdminTrashPage() {
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("🗑️ ট্র্যাশ — মুছে ফেলা আইটেম")}
+            {tx("ট্র্যাশ — মুছে ফেলা আইটেম")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("soft-delete করা আইটেম এখানে — restore বা স্থায়ীভাবে মুছুন।")}
@@ -137,14 +137,14 @@ export default function AdminTrashPage() {
           onClick={() => setTab("donors")}
           className={`rounded-xl px-4 py-2 text-sm font-medium transition ${tab === "donors" ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line"}`}
         >
-          {tx("🩸 দাতা (")}
+          {tx("দাতা (")}
           {donors.length})
         </button>
         <button
           onClick={() => setTab("requests")}
           className={`rounded-xl px-4 py-2 text-sm font-medium transition ${tab === "requests" ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line"}`}
         >
-          {tx("📋 অনুরোধ (")}
+          {tx("অনুরোধ (")}
           {requests.length})
         </button>
       </nav>

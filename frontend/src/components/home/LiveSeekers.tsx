@@ -76,7 +76,7 @@ export default function LiveSeekers({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-80" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-surface" />
             </span>
-            🩸 +{newCount.toLocaleString(en ? "en-US" : "bn-BD")}{" "}
+            +{newCount.toLocaleString(en ? "en-US" : "bn-BD")}{" "}
             {en
               ? newCount === 1
                 ? "new blood request just arrived"

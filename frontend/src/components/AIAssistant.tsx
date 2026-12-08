@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
+import { Sparkles } from "lucide-react";
 
 type Msg = {
   from: "bot" | "user";
@@ -47,19 +48,19 @@ const SHORTCUTS: Record<string, string> = {
 };
 
 const FOLLOWUPS: Record<string, string[]> = {
-  request: ["🔎 দাতা খুঁজুন", "📞 যোগাযোগ", "🩸 রক্তদাতা হব"],
-  donor: ["🩸 রক্তদাতা হব", "📞 যোগাযোগ", "📊 আমাদের অর্জন"],
-  become: ["📞 যোগাযোগ", "🔎 দাতা খুঁজুন", "📊 আমাদের অর্জন"],
-  contact: ["🩸 রক্তদাতা হব", "🔎 দাতা খুঁজুন", "🚨 রক্ত লাগবে"],
-  about: ["📊 আমাদের অর্জন", "🔊 শান্তির ভয়েস", "📰 মিডিয়া", "📅 কর্মসূচি"],
-  donate: ["📞 যোগাযোগ", "🙋 স্বেচ্ছাসেবক", "📊 আমাদের অর্জন"],
+  request: ["দাতা খুঁজুন", "যোগাযোগ", "রক্তদাতা হব"],
+  donor: ["রক্তদাতা হব", "যোগাযোগ", "আমাদের অর্জন"],
+  become: ["যোগাযোগ", "দাতা খুঁজুন", "আমাদের অর্জন"],
+  contact: ["রক্তদাতা হব", "দাতা খুঁজুন", "রক্ত লাগবে"],
+  about: ["আমাদের অর্জন", "🔊 শান্তির ভয়েস", "📰 মিডিয়া", "কর্মসূচি"],
+  donate: ["যোগাযোগ", "স্বেচ্ছাসেবক", "আমাদের অর্জন"],
   default: [
-    "🩸 রক্ত লাগবে",
-    "🔎 দাতা খুঁজুন",
-    "🩸 রক্তদাতা হব",
+    "রক্ত লাগবে",
+    "দাতা খুঁজুন",
+    "রক্তদাতা হব",
     "🔊 শান্তির ভয়েস",
-    "📞 যোগাযোগ",
-    "📊 আমাদের অর্জন",
+    "যোগাযোগ",
+    "আমাদের অর্জন",
   ],
 };
 
@@ -97,8 +98,8 @@ const KB: Entry[] = [
       "প্রয়োজন",
       "মুমূর্ষু",
     ],
-    bn: "🚨 জরুরি রক্ত? দ্রুত করুন:\n১) কল: 01626224878\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।",
-    en: "🚨 Urgent blood?\n1) Call: 01626224878\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.",
+    bn: "জরুরি রক্ত? দ্রুত করুন:\n১) কল: 01626224878\n২) /request-blood-এ অনুরোধ পোস্ট করুন\n৩) /donors-এ দাতা খুঁজে কল করুন\n২৪/৭ আমরা পাশে আছি।",
+    en: "Urgent blood?\n1) Call: 01626224878\n2) Post on /request-blood\n3) Search /donors and call\nWe are here 24/7.",
     cta: {
       bn: "রক্তের অনুরোধ →",
       en: "Request blood →",
@@ -143,7 +144,7 @@ const KB: Entry[] = [
       "email",
       "call",
     ],
-    bn: "📞 01626224878\n✉️ shantichakrabloodsociety@gmail.com\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ",
+    bn: "01626224878\nshantichakrabloodsociety@gmail.com\nসভাপতি: আবু সালেহ | সাঃসঃ: রাহাত আহমেদ",
     en: "Phone: 01626224878\nEmail: shantichakrabloodsociety@gmail.com",
     cta: { bn: "যোগাযোগ →", en: "Contact →", href: "/contact" },
     followUp: ["contact"],
@@ -250,7 +251,7 @@ export default function AIAssistant() {
   const greet: Msg = {
     from: "bot",
     text: tr(
-      "Assalamu Alaikum! 👋 I'm Shanti 🤖, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts.",
+      "Assalamu Alaikum! I'm Shanti, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts.",
       lang,
     ),
     time: Date.now(),
@@ -568,7 +569,7 @@ export default function AIAssistant() {
     if (/(ধন্যবাদ|থ্যাংকস|thank|thnx|tnx|thanks)/.test(t))
       return {
         from: "bot",
-        text: tr("You're welcome! 🤍 Donate blood, save lives.", lang),
+        text: tr("You're welcome! Donate blood, save lives.", lang),
         time: Date.now(),
       };
     let best: { score: number; entry: Entry } | null = null;
@@ -903,20 +904,20 @@ export default function AIAssistant() {
   };
   const SUGGESTIONS = en
     ? [
-        "🩸 Need blood",
-        "🔎 Find donor",
+        "Need blood",
+        "Find donor",
         "➕ Become donor",
         "🔊 Shanti's Voice",
-        "📞 Contact",
-        "📊 Impact",
+        "Contact",
+        "Impact",
       ]
     : [
-        "🩸 রক্ত লাগবে",
-        "🔎 দাতা খুঁজুন",
+        "রক্ত লাগবে",
+        "দাতা খুঁজুন",
         "➕ রক্তদাতা হব",
         "🔊 শান্তির ভয়েস",
-        "📞 যোগাযোগ",
-        "📊 অর্জন",
+        "যোগাযোগ",
+        "অর্জন",
       ];
 
   return (
@@ -924,21 +925,15 @@ export default function AIAssistant() {
       {/* Floating AI button — z-40 keeps it below the navbar/mobile menu (z-50)
  so the opened menu panel is never covered by the button. */}
       <div className="group fixed bottom-24 right-6 z-40 flex items-center lg:bottom-6">
-        <span className="pointer-events-none mr-2 max-w-[15rem] whitespace-normal rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-violet-700 opacity-0 shadow-glow transition-opacity duration-200 group-hover:opacity-100 dark:text-violet-300">
+        <span className="pointer-events-none mr-2 max-w-[15rem] whitespace-normal rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 opacity-0 shadow-float transition-opacity duration-200 group-hover:opacity-100">
           {tr("Shanti AI — ask about blood, donors & emergencies", lang)}
         </span>
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label={tr("Shanti", lang)}
-          className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-brand-600 text-white shadow-[0_14px_34px_-8px_rgba(124,58,237,0.6)] transition-transform hover:scale-105"
+          className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-800 text-white shadow-float transition-colors hover:bg-brand-700"
         >
-          <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-fuchsia-300 opacity-70" />
-            <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-fuchsia-400 ring-2 ring-violet-700" />
-          </span>
-          <span className="absolute -left-1.5 -top-1.5 rounded-md bg-surface px-1 text-[8px] font-extrabold tracking-wide text-fuchsia-600 shadow-sm">
-            AI
-          </span>
+          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-success-500 ring-2 ring-white dark:ring-slate-900" />
           {open ? (
             <svg
               className="h-6 w-6"
@@ -961,10 +956,10 @@ export default function AIAssistant() {
       {open && (
         <div className="fixed bottom-24 right-4 z-[55] flex h-[30rem] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl sm:right-6">
           {/* Header */}
-          <div className="flex items-center justify-between bg-gradient-to-r from-violet-700 via-fuchsia-700 to-brand-700 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-brand-800 px-4 py-3 text-white">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface">
-                🤖
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-brand-700">
+                <Sparkles className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
               </span>
               <div>
                 <p className="text-sm font-bold leading-tight">
@@ -1036,7 +1031,7 @@ export default function AIAssistant() {
             <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-violet-50/60 px-3 py-2 text-xs">
               <div className="mb-1.5 flex items-center justify-between">
                 <p className="font-bold text-violet-800">
-                  {tr("🔊 Voice", lang)}
+                  {tr("Voice", lang)}
                 </p>
                 <p className="text-[10px] text-ink-3">
                   {tr("Bangla: Google female voice", lang)}
@@ -1145,7 +1140,7 @@ export default function AIAssistant() {
                           {tr("Stop", lang)}
                         </>
                       ) : (
-                        "🔊 " + tr("Listen", lang)
+                        tr("Listen", lang)
                       )}
                     </button>
                   )}

@@ -101,7 +101,7 @@ export default function AdminReportsPage() {
     <div className="space-y-5">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("📊 রিপোর্ট")}
+          {tx("রিপোর্ট")}
         </h1>
         <div className="flex flex-wrap gap-2">
           <button
@@ -120,7 +120,7 @@ export default function AdminReportsPage() {
             onClick={() => window.print()}
             className="btn-primary btn-sm text-xs"
           >
-            {tx("🖨️ PDF হিসেবে সেভ করুন")}
+            {tx("PDF হিসেবে সেভ করুন")}
           </button>
         </div>
       </header>

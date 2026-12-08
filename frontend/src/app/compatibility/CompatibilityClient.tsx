@@ -63,7 +63,7 @@ export default function CompatibilityClient() {
 
         {group === "O-" && (
           <div className="mx-5 mt-5 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
-            ⭐ {tx("সর্বজনীন দাতা")} —{" "}
+            {tx("সর্বজনীন দাতা")} —{" "}
             {tx(
               "O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।",
             )}
@@ -71,7 +71,7 @@ export default function CompatibilityClient() {
         )}
         {group === "AB+" && (
           <div className="mx-5 mt-5 rounded-xl bg-tint p-3 text-sm font-semibold text-brand-800 ring-1 ring-brand-200">
-            ⭐ {tx("সর্বজনীন গ্রহীতা")} —{" "}
+            {tx("সর্বজনীন গ্রহীতা")} —{" "}
             {tx("AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।")}
           </div>
         )}
@@ -182,7 +182,7 @@ export default function CompatibilityClient() {
         </p>
         <p className="mt-3 text-xs">
           {tx(
-            "⚠️ এটি শিক্ষামূলক তথ্য — রক্ত সঞ্চালনের আগে অবশ্যই ক্রস-ম্যাচ করতে হবে।",
+            "এটি শিক্ষামূলক তথ্য — রক্ত সঞ্চালনের আগে অবশ্যই ক্রস-ম্যাচ করতে হবে।",
           )}
         </p>
       </div>

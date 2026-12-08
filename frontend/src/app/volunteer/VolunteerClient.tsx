@@ -55,7 +55,7 @@ export default function VolunteerPage() {
             ✓
           </div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("ধন্যবাদ! 🙌")}
+            {tx("ধন্যবাদ")}
           </h1>
           <p className="mt-2 text-ink-2">
             {tx("আপনার স্বেচ্ছাসেবক আবেদন গৃহীত হয়েছে। অ্যাডমিন অনুমোদন করলে যোগাযোগ করা হবে।")}
@@ -82,7 +82,7 @@ export default function VolunteerPage() {
         <form onSubmit={submit} className="mt-8 card p-6 sm:p-8 space-y-4">
           {Object.keys(errors).length > 0 && (
             <div className="rounded-xl bg-blood-50 p-3 text-sm font-medium text-blood-700">
-              ⚠️ {tx("অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।")}
+              {tx("অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।")}
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">

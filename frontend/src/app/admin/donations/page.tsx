@@ -117,7 +117,7 @@ export default function AdminDonationsPage() {
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("🩸 রক্তদানের রেকর্ড")}
+          {tx("রক্তদানের রেকর্ড")}
         </h1>
       </header>
 

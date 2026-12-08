@@ -69,7 +69,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const urgent = diffH < 24 && diffH > -24;
 
   // Share text keeps only public-safe fields — never phone or medical details.
-  const shareText = `${tx("🩸 *জরুরি রক্তের অনুরোধ*")}\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n— ${tx(site.name)}`;
+  const shareText = `${tx("*জরুরি রক্তের অনুরোধ*")}\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n— ${tx(site.name)}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   const steps = [
@@ -98,7 +98,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-surface" />
                 </span>
               )}
-              {urgent ? tx("🚨 জরুরি") : tx("রক্তের অনুরোধ")}
+              {urgent ? tx("জরুরি") : tx("রক্তের অনুরোধ")}
             </span>
             <StatusPill status={status} lang={lang} />
           </div>
@@ -169,7 +169,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             {/* CTAs — contact always goes through the rate-limited endpoint */}
             <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
               <a href={`/api/requests/${id}/contact?channel=call`} className="btn-primary">
-                {tx("📞 কল করুন")}
+                {tx("কল করুন")}
               </a>
               <a
                 href={`/api/requests/${id}/contact?channel=whatsapp`}
@@ -177,7 +177,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 rel="noreferrer"
                 className="btn bg-[#25D366] text-white hover:opacity-90"
               >
-                {tx("💬 WhatsApp")}
+                {tx("WhatsApp")}
               </a>
               <a
                 href={waUrl}
@@ -185,7 +185,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 rel="noreferrer"
                 className="btn bg-[#0084FF] text-white hover:opacity-90"
               >
-                {tx("📘 Facebook শেয়ার")}
+                {tx("Facebook শেয়ার")}
               </a>
             </div>
           </div>

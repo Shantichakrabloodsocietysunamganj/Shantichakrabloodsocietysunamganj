@@ -13,6 +13,7 @@ import {
   type ServiceItem,
 } from "@/data/services";
 import { useTr } from "@/lib/useLang";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 
 type Filter = "all" | ServiceCategory;
 
@@ -78,7 +79,7 @@ export default function ServicesClient() {
           href="/match"
           className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-700 to-blood-600 px-5 py-3 text-sm font-semibold text-white shadow-glow"
         >
-          🧭 {tx("কী লাগবে জানি না?")}{" "}
+          {tx("কী লাগবে জানি না?")}{" "}
           <span className="opacity-80">{tx("৩টি প্রশ্নে সঠিক সেবায় পৌঁছে যান।")}</span>
         </Link>
       </div>
@@ -153,8 +154,8 @@ function ServiceCard({ item, lang }: { item: ServiceItem; lang: "bn" | "en" }) {
   return (
     <Link href={item.href} className="card-hover group flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tint text-xl">
-          {item.icon}
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tint text-brand-600">
+          <ServiceIcon name={item.icon} className="h-5 w-5" />
         </span>
         {badge && (
           <span className="rounded-full bg-blood-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blood-600 ring-1 ring-blood-200">

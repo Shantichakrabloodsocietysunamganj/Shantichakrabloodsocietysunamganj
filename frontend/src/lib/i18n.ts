@@ -5,6 +5,7 @@
 
 import { toBangla, toEnglish } from "./i18n-dict";
 import { COPY_OVERRIDES } from "./i18n-dict/copy";
+import { stripEmoji } from "@/lib/copy-clean";
 
 export type Lang = "bn" | "en";
 
@@ -266,10 +267,10 @@ export function useLangClient(): Lang {
 export function tr(text: string, lang: Lang): string {
   if (lang === "en") {
     // পুরনো বাংলা-কি কল, নয়তো ইতিমধ্যে ইংরেজি — দুটোই ঠিক থাকবে।
-    return toEnglish(text) ?? text;
+    return stripEmoji(toEnglish(text) ?? text);
   }
   // বাংলা পেজ: পুরনো বাংলা লেখা অপরিবর্তিত, নতুন ইংরেজি-কি লেখা বাংলায়।
-  return toBangla(text) ?? text;
+  return stripEmoji(toBangla(text) ?? text);
 }
 
 /**
@@ -277,9 +278,9 @@ export function tr(text: string, lang: Lang): string {
  * (`copy.ts`-এর `COPY_OVERRIDES`) সেটি আগে দেখে, নাহলে সাধারণ `tr()`।
  */
 export function trFor(file: string, text: string, lang: Lang): string {
-  if (lang === "en") return toEnglish(text) ?? text;
+  if (lang === "en") return stripEmoji(toEnglish(text) ?? text);
   const local = COPY_OVERRIDES[file]?.[text];
-  return local ?? toBangla(text) ?? text;
+  return stripEmoji(local ?? toBangla(text) ?? text);
 }
 
 /** Pick between a Bangla and an English value. */

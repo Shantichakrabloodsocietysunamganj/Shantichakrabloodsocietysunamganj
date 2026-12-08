@@ -71,7 +71,7 @@ export default function AdminVolunteersPage() {
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("🙋 স্বেচ্ছাসেবক ব্যবস্থাপনা")}
+          {tx("স্বেচ্ছাসেবক ব্যবস্থাপনা")}
         </h1>
       </header>
 

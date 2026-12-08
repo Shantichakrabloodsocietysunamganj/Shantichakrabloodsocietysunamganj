@@ -210,14 +210,14 @@ export default function EligibilityChecker() {
 
     const title =
       status === "eligible"
-        ? tx("🎉 অভিনন্দন! আপনি রক্তদানের যোগ্য")
+        ? tx("অভিনন্দন! আপনি রক্তদানের যোগ্য")
         : status === "wait"
           ? eligibleFrom
             ? tx("⏳ একটু অপেক্ষা করুন — তারিখ ঠিক আছে")
             : tx("⏳ এই মুহূর্তে একটু অপেক্ষা করুন")
           : status === "doctor"
-            ? tx("👨‍⚕️ আগে চিকিৎসকের পরামর্শ নিন")
-            : tx("💛 এখন সম্ভব নয়, তবে আপনার ইচ্ছাটাই অনুপ্রেরণা");
+            ? tx("‍⚕️ আগে চিকিৎসকের পরামর্শ নিন")
+            : tx("এখন সম্ভব নয়, তবে আপনার ইচ্ছাটাই অনুপ্রেরণা");
 
     setVerdict({
       status,
@@ -308,7 +308,7 @@ export default function EligibilityChecker() {
           {verdict.status === "eligible" && (
             <div className="mx-auto mt-6 max-w-md rounded-xl bg-surface p-4 text-left text-sm leading-relaxed text-ink ring-1 ring-black/5">
               <p className="font-semibold">
-                {tx("🩸 রক্তদানের আগে মনে রাখুন:")}
+                {tx("রক্তদানের আগে মনে রাখুন:")}
               </p>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink">
                 <li>{tx("আগের রাতে পর্যাপ্ত ঘুম ও হালকা বেলা খাবার খান")}</li>
@@ -346,7 +346,7 @@ export default function EligibilityChecker() {
 
         <p className="mt-5 text-center text-xs leading-relaxed text-ink-3">
           {tx(
-            "⚠️ এই যাচাই সাধারণ নির্দেশিকার ভিত্তিতে তৈরি — চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের চিকিৎসক/টেকনিশিয়ান নেবেন।",
+            "এই যাচাই সাধারণ নির্দেশিকার ভিত্তিতে তৈরি — চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের চিকিৎসক/টেকনিশিয়ান নেবেন।",
           )}
         </p>
       </div>
@@ -419,7 +419,7 @@ export default function EligibilityChecker() {
                 setLastDate("");
               }}
             >
-              {tx("না, এটাই প্রথম 😊")}
+              {tx("এটাই প্রথম")}
             </ChoiceBtn>
             <ChoiceBtn
               active={donatedBefore === "yes"}
@@ -481,14 +481,14 @@ export default function EligibilityChecker() {
           className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
         >
           {formComplete
-            ? tx("🔍 ফলাফল দেখুন")
-            : tx("👆 সবগুলো প্রশ্নের উত্তর দিন")}
+            ? tx("ফলাফল দেখুন")
+            : tx("সবগুলো প্রশ্নের উত্তর দিন")}
         </button>
       </div>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-3">
         {tx(
-          "🔒 আপনার কোনো তথ্য সার্ভারে পাঠানো হয় না — হিসাবটা আপনার ব্রাউজারেই হয়।",
+          "আপনার কোনো তথ্য সার্ভারে পাঠানো হয় না — হিসাবটা আপনার ব্রাউজারেই হয়।",
         )}
       </p>
     </div>

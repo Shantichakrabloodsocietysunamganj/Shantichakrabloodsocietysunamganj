@@ -10,7 +10,7 @@ import { maskName } from "@/lib/sanitize";
 export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
   const { t: tx } = useTr();
   const text =
-    tx("🩸 *জরুরি রক্তের অনুরোধ*") +
+    tx("*জরুরি রক্তের অনুরোধ*") +
     "\n\n" +
     `${tx("রোগী")}: ${maskName(req.patient_name)}\n` +
     `${tx("গ্রুপ")}: ${req.blood_group}\n` +

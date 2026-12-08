@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Droplet } from "lucide-react";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
@@ -14,8 +15,8 @@ export default async function NotFound() {
             {tx("৪০৪")}
           </span>
         </p>
-        <div className="mx-auto -mt-2 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-600 to-blood-700 text-3xl text-white shadow-glow">
-          🩸
+        <div className="mx-auto -mt-2 flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-800 text-white shadow-card">
+          <Droplet className="h-7 w-7" strokeWidth={1.6} aria-hidden="true" />
         </div>
         <h1 className="mt-6 font-display text-2xl font-extrabold tracking-tight text-ink">
           {tx("পেজ পাওয়া যায়নি")}

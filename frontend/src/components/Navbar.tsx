@@ -23,6 +23,7 @@ import { SERVICE_CATEGORIES, SERVICES, serviceTitle } from "@/data/services";
 import { site } from "@/data/site";
 import { t, type Lang } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 
 /* App-style navigation: ৪টি মূল গন্তব্য + একটাই "সেবা" hub।
  আগে ৮টি টপ-লেভেল লিংক + মেগা-মেনু ছিল — মোবাইলে খুব লম্বা হচ্ছিল। */
@@ -256,12 +257,10 @@ export default function Navbar({
                                 onClick={() => setServicesOpen(false)}
                                 className="flex min-h-9 items-center gap-2 rounded-lg px-2 text-ui-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
                               >
-                                <span
-                                  className="text-base leading-none"
-                                  aria-hidden="true"
-                                >
-                                  {s.icon}
-                                </span>
+                                <ServiceIcon
+                                  name={s.icon}
+                                  className="h-4 w-4 shrink-0 text-ink-3"
+                                />
                                 <span className="truncate">
                                   {serviceTitle(s, currentLang)}
                                 </span>
@@ -441,12 +440,10 @@ export default function Navbar({
                           }
                           className={`row row-tap min-h-12 ${isCurrent(item.href) ? "bg-surface-2" : ""}`}
                         >
-                          <span
-                            className="text-lg leading-none"
-                            aria-hidden="true"
-                          >
-                            {item.icon}
-                          </span>
+                          <ServiceIcon
+                            name={item.icon}
+                            className="h-5 w-5 shrink-0 text-ink-3"
+                          />
                           <span className="min-w-0 flex-1 truncate text-ui-base font-semibold text-ink">
                             {serviceTitle(item, currentLang)}
                           </span>

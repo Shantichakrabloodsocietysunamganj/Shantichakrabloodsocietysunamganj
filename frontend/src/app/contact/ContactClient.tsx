@@ -6,6 +6,7 @@ import { site } from "@/data/site";
 import { t, tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 import { contactSchema, zodErrors } from "@/lib/validation";
+import ServiceIcon from "@/components/ui/ServiceIcon";
 
 export default function ContactPage() {
   const supabase = createClient();
@@ -65,16 +66,16 @@ export default function ContactPage() {
 
       <div className="mx-auto mt-10 grid max-w-4xl gap-8 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-2">
-          <InfoCard icon="📞" title={tx("Phone")} value={site.phone} />
-          <InfoCard icon="✉️" title={tx("Email")} value={site.email} />
-          <InfoCard icon="📍" title={tx("Address")} value={tx(site.address)} />
+          <InfoCard icon="Phone" title={tx("Phone")} value={site.phone} />
+          <InfoCard icon="Mail" title={tx("Email")} value={site.email} />
+          <InfoCard icon="MapPin" title={tx("Address")} value={tx(site.address)} />
           <a
             href={site.facebook}
             target="_blank"
             rel="noreferrer"
             className="card flex items-center gap-4 p-5 transition hover:border-brand-200 hover:bg-tint"
           >
-            <span className="text-2xl">📘</span>
+            <ServiceIcon name="Share2" className="h-5 w-5 text-brand-600" />
             <div>
               <p className="font-medium text-ink">Facebook</p>
               <p className="text-sm text-brand-600">{tx("Visit our page →")}</p>
@@ -165,7 +166,7 @@ function InfoCard({
 }) {
   return (
     <div className="card flex items-start gap-4 p-5">
-      <span className="text-2xl">{icon}</span>
+      <ServiceIcon name={icon} className="h-5 w-5 text-brand-600" />
       <div>
         <p className="text-sm font-medium text-ink-3">{title}</p>
         <p className="font-semibold text-ink">{value}</p>
