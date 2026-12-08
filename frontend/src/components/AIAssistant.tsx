@@ -15,6 +15,7 @@ import {
 import { chunkForTTS, cleanForSpeech } from "@/components/ai/speech";
 import { localReply } from "@/lib/reply";
 import { useVoiceEngine } from "@/components/ai/useVoiceEngine";
+import QuickReplies from "@/components/ai/QuickReplies";
 
 export default function AIAssistant() {
   const router = useRouter();
@@ -644,17 +645,11 @@ export default function AIAssistant() {
           </div>
 
           {/* Follow-up suggestions */}
-          <div className="flex flex-wrap gap-1.5 border-t border-line bg-surface px-2.5 pt-2">
-            {(msgs.length <= 1 ? SUGGESTIONS : followUp).map((s) => (
-              <button
-                key={s}
-                onClick={() => send(s.replace(/^[^\s]+\s/, ""))}
-                className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
-              >
-                {tr(s, lang)}
-              </button>
-            ))}
-          </div>
+          <QuickReplies
+            items={msgs.length <= 1 ? SUGGESTIONS : followUp}
+            lang={lang}
+            onPick={(reply) => send(reply.replace(/^[^\s]+\s/, ""))}
+          />
 
           {/* Input */}
           <div className="border-t border-line bg-surface p-2.5">
