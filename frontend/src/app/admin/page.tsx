@@ -26,6 +26,7 @@ import {
   DonorActions,
   AdminModuleGrid,
 } from "@/components/admin/OverviewParts";
+import ContactInbox from "@/components/admin/ContactInbox";
 
 type DonorListRow = Pick<
   Donor,
@@ -575,31 +576,7 @@ export default function AdminPage() {
       )}
 
       {tab === "contacts" && (
-        <div className="space-y-3">
-          {contacts.length === 0 ? (
-            <Empty text={tx("কোনো বার্তা নেই।")} />
-          ) : (
-            contacts.map((c) => (
-              <div key={c.id} className="card p-5">
-                <div className="flex justify-between gap-3">
-                  <div>
-                    <p className="font-semibold text-ink">{c.name}</p>
-                    <p className="text-xs text-ink-3">
-                      {c.email} • {c.phone}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => deleteContact(c.id)}
-                    className="btn-ghost btn-sm text-xs text-blood-600"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <p className="mt-2 text-sm text-ink-2">{c.message}</p>
-              </div>
-            ))
-          )}
-        </div>
+        <ContactInbox contacts={contacts} onDelete={deleteContact} tx={tx} />
       )}
     </div>
   );
