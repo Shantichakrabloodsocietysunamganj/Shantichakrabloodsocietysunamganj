@@ -1,8 +1,8 @@
 name: CI
 
-# The project has always been built on Vercel, which type-checks but does not
-# run the test suite or lint. This adds the two missing gates so a broken
-# dictionary entry or a stray console.log fails the PR instead of production.
+# Vercel already runs `vercel-build` (tsc + vitest + next build) on every
+# deploy. This workflow adds what Vercel does not do: lint, and a check that
+# runs on pull requests before a deploy is even created.
 
 on:
   push:
@@ -22,6 +22,10 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          # migration.test.ts compares today's copy against the pre-migration
+          # commit, so the shallow default would skip the guard entirely.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
