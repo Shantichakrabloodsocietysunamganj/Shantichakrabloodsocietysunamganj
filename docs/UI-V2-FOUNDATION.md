@@ -158,7 +158,7 @@ Tailwind-এ এগুলো এভাবে পাওয়া যায়:
 
 **যাচাই:** `tsc` ✅ · ৭৮/৭৮ টেস্ট ✅ · build ✅ (`ƒ /transparency`) · `/transparency`, `/transparency?year=2025`, `/sitemap.xml` → 200 ✅। স্যান্ডবক্স থেকে Supabase হোস্টে নেটওয়ার্ক নেই, তাই লাইভ ডেটার বদলে পেজের fallback (EmptyState) state যাচাই হয়েছে — প্রোডাকশনে ডেটা আসবে।
 
-**এখনো বাকি:** ~৩২০টি ইনলাইন `en ? … : …` কপি → `t()` অভিধানে; ফন্ট self-host করা; Vercel-এ `NEXT_PUBLIC_SITE_URL` সেট করা।
+**সম্পন্ন হয়েছে পরে:** ইনলাইন টার্নারি → `tr()` (ধাপ ৫), ফন্ট self-host (ধাপ ৪), এবং Vercel-এ `NEXT_PUBLIC_SITE_URL` সেট (production · preview · development)।
 
 ---
 
