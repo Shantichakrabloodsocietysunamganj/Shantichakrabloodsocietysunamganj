@@ -17,6 +17,8 @@ import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyC
 import { isFinanceRole } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { usePrompt } from "@/components/ui/ConfirmDialog";
+import { LockKeyhole } from "lucide-react";
 
 // =============================================================
 // নিরাপদ আর্থিক লেজার — সবার জন্য শুধু public-safe projection;
@@ -53,6 +55,7 @@ const INCOME_CATEGORIES = ["চাঁদা", "দান", "সদস্য ফ�
 
 export default function FinancePage() {
   const { lang, t } = useTr();
+  const askReason = usePrompt();
   const supabase = createClient();
   const router = useRouter();
 
@@ -251,7 +254,7 @@ export default function FinancePage() {
     if (error) {
       setStatus(error.message);
     } else {
-      setStatus(t("✅ ভাউচার সংরক্ষিত হয়েছে — মোট হিসাব আপডেট হয়েছে।"));
+      setStatus(t("ভাউচার সংরক্ষিত হয়েছে — মোট হিসাব আপডেট হয়েছে।"));
       setForm({ ...form, amount: "", description: "", public_note: "" });
       await load();
     }
@@ -259,12 +262,20 @@ export default function FinancePage() {
 
   const voidTransaction = async (id: string) => {
     if (!canEdit) return;
-    const reason = window.prompt(t("লেনদেন বাতিলের কারণ লিখুন (কমপক্ষে ৮ অক্ষর):"));
+    const reason = await askReason({
+      title: t("লেনদেন বাতিল করবেন?"),
+      description: t("বিপরীত এন্ট্রি তৈরি হবে; কারণটি অডিটের জন্য সংরক্ষিত থাকবে।"),
+      confirmLabel: t("বাতিল করুন"),
+      tone: "danger",
+          prompt: {
+            label: t("বাতিলের কারণ"),
+            placeholder: t("কমপক্ষে ৮ অক্ষর"),
+            minLength: 8,
+            maxLength: 500,
+            multiline: true,
+          },
+        });
     if (!reason) return;
-    if (reason.trim().length < 8 || reason.trim().length > 500) {
-      setStatus(t("বাতিলের কারণ ৮–৫০০ অক্ষরের মধ্যে হতে হবে।"));
-      return;
-    }
     setStatus(null);
     const { error } = await supabase.rpc("void_finance_transaction", {
       p_transaction_id: id,
@@ -304,7 +315,7 @@ export default function FinancePage() {
         <label className="flex items-center gap-2 text-sm font-medium text-ink-2">
           {t("বছর")}
           <select
-            className="input !w-28 !py-1.5"
+            className="input w-28 py-1.5"
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
           >
@@ -472,7 +483,7 @@ export default function FinancePage() {
                   onChange={(e) => setForm({ ...form, public_note: e.target.value })}
                   placeholder={t("কোনো ব্যক্তিগত নাম, ফোন বা সংবেদনশীল তথ্য দেবেন না।")}
                 />
-                <p className="mt-1 text-right text-[11px] text-ink-3">
+                <p className="mt-1 text-right text-xs text-ink-3">
                   {form.public_note.length}/240
                 </p>
               </div>
@@ -489,7 +500,7 @@ export default function FinancePage() {
           </form>
         ) : (
           <div className="card h-fit p-5 text-sm text-ink-2">
-            <p>🔒 {t("ভাউচার এন্ট্রি শুধু ক্যাশিয়ার ও পদাধিকারীরাই করতে পারেন।")}</p>
+            <p className="flex items-center gap-2"><LockKeyhole className="h-4 w-4 shrink-0" aria-hidden />{t("ভাউচার এন্ট্রি শুধু ক্যাশিয়ার ও পদাধিকারীরাই করতে পারেন।")}</p>
           </div>
         )}
 
@@ -531,7 +542,7 @@ export default function FinancePage() {
                     {x.category}
                     {x.description ? ` · ${x.description}` : ""}
                   </p>
-                  <p className="text-[11px] text-ink-3">
+                  <p className="text-xs text-ink-3">
                     {x.voucher_no ?? "—"} · {x.txn_date}
                     {x.is_reversal
                       ? ` · ${t("বাতিলের বিপরীত এন্ট্রি")}`
@@ -592,7 +603,7 @@ function SummaryCard({
       </span>
       <div>
         <p className="text-xs text-ink-3">{label}</p>
-        <p className="font-display text-xl font-extrabold text-ink">{value}</p>
+        <p className="font-display text-xl font-bold text-ink">{value}</p>
       </div>
     </div>
   );

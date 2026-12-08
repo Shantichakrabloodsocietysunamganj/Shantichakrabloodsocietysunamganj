@@ -43,7 +43,7 @@ function FacilityCard({ f, lang }: { f: Facility; lang: Lang }) {
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold leading-snug text-ink">{tx(f.name)}</h3>
         {f.bloodBank && (
-          <span className="shrink-0 rounded-full bg-blood-50 px-2.5 py-1 text-[11px] font-semibold text-blood-600 ring-1 ring-blood-200">
+          <span className="shrink-0 rounded-full bg-blood-50 px-2.5 py-1 text-xs font-semibold text-blood-600 ring-1 ring-blood-200">
             {tx("ব্লাড ব্যাংক")}
           </span>
         )}
@@ -124,7 +124,7 @@ export default async function EmergencyPage() {
             <Reveal key={h.number} delay={i * 70}>
               <a
                 href={`tel:${h.number}`}
-                className="card group flex h-full flex-col items-center p-6 text-center transition hover:-translate-y-1 hover:shadow-lg"
+                className="card group flex h-full flex-col items-center p-6 text-center transition hover:border-line-strong hover:shadow-card-hover"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
                 <ServiceIcon name={h.icon} className="h-5 w-5" />
@@ -193,7 +193,7 @@ export default async function EmergencyPage() {
 
       {/* রক্ত লাগলে CTA */}
       <Reveal className="mt-14">
-        <div className="rounded-3xl bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-10 text-center text-white">
+        <div className="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-10 text-center text-white">
           <h2 className="font-display text-2xl font-bold">{tx("জরুরি রক্ত প্রয়োজন?")}</h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">
             {tx(
@@ -201,12 +201,12 @@ export default async function EmergencyPage() {
             )}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href="/request-blood" className="btn-primary !bg-surface !text-brand-700">
+            <Link href="/request-blood" className="btn-primary bg-surface text-brand-700">
               {tx("রক্তের অনুরোধ করুন")}
             </Link>
             <Link
               href="/donors"
-              className="btn-outline !border-white/40 !text-white hover:!bg-surface"
+              className="btn-outline border-white/40 text-white hover:!bg-surface"
             >
               {tx("রক্তদাতা খুঁজুন")}
             </Link>

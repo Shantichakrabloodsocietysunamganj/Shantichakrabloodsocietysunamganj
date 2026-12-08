@@ -57,7 +57,7 @@ export function FilterChip({
       {children}
       {typeof count === "number" && (
         <span
-          className={`rounded-full px-1.5 text-[10px] font-bold leading-4 ${
+          className={`rounded-full px-1.5 text-xs font-bold leading-4 ${
             active ? "bg-surface" : "bg-surface-3 text-ink-2"
           }`}
         >

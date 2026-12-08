@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import ServiceBadge from "@/components/ui/ServiceBadge";
 
 export default function ServicesPreview({ lang }: { lang: Lang }) {
   const tx = (s: string) => tr(s, lang);
@@ -45,17 +46,13 @@ export default function ServicesPreview({ lang }: { lang: Lang }) {
             <Link
               key={s.id}
               href={s.href}
-              className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
+              className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-brand-600">
                   <ServiceIcon name={s.icon} className="h-5 w-5" />
                 </span>
-                {badge && (
-                  <span className="rounded-full bg-blood-50 px-2 py-0.5 text-[10px] font-bold uppercase text-blood-600">
-                    {badge}
-                  </span>
-                )}
+                {badge && <ServiceBadge label={badge} />}
               </div>
               <h3 className="mt-3 font-display text-ui-base font-bold text-ink">
                 {serviceTitle(s, lang)}

@@ -175,10 +175,10 @@ export default function BecomeDonorPage() {
     return (
       <div className="container-page py-10 sm:py-16">
         <section
-          className="border border-line bg-surface shadow-xs mx-auto max-w-xl rounded-3xl p-6 text-center shadow-sm sm:p-10"
+          className="border border-line bg-surface shadow-xs mx-auto max-w-xl rounded-2xl p-6 text-center shadow-sm sm:p-10"
           aria-live="polite"
         >
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 /30">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success-700 /30">
             <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
           </span>
           <p className="eyebrow mx-auto mt-5">{tx("Registration received")}</p>
@@ -211,13 +211,13 @@ export default function BecomeDonorPage() {
   return (
     <div className="container-page py-7 sm:py-12">
       <div className="mx-auto max-w-4xl">
-        <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 p-5 text-white shadow-card sm:p-8">
+        <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 p-5 text-white shadow-card sm:p-8">
           <span
             className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-surface blur-3xl"
             aria-hidden="true"
           />
           <div className="relative flex items-start gap-4 sm:gap-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface text-white ring-1 ring-white/20 sm:h-14 sm:w-14">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface text-white ring-1 ring-white/20 sm:h-14 sm:w-14">
               <HeartHandshake
                 className="h-6 w-6 sm:h-7 sm:w-7"
                 aria-hidden="true"
@@ -266,7 +266,7 @@ export default function BecomeDonorPage() {
           )}
 
           <section
-            className="border border-line bg-surface shadow-xs rounded-3xl p-4 shadow-sm sm:p-7"
+            className="border border-line bg-surface shadow-xs rounded-2xl p-4 shadow-sm sm:p-7"
             aria-labelledby="donor-form-heading"
           >
             <div className="mb-5 flex items-start gap-3 border-b border-line pb-4">
@@ -439,7 +439,7 @@ export default function BecomeDonorPage() {
           </section>
 
           <section
-            className="border border-line bg-surface shadow-xs rounded-3xl p-4 shadow-sm sm:p-7"
+            className="border border-line bg-surface shadow-xs rounded-2xl p-4 shadow-sm sm:p-7"
             aria-labelledby="donor-location-heading"
           >
             <div className="mb-5 flex items-start gap-3 border-b border-line pb-4">
@@ -516,7 +516,7 @@ export default function BecomeDonorPage() {
           </section>
 
           <section
-            className="border border-line bg-surface shadow-xs rounded-3xl p-4 shadow-sm sm:p-7"
+            className="border border-line bg-surface shadow-xs rounded-2xl p-4 shadow-sm sm:p-7"
             aria-labelledby="donor-availability-heading"
           >
             <div className="mb-5 flex items-start gap-3 border-b border-line pb-4">
@@ -559,7 +559,7 @@ export default function BecomeDonorPage() {
                   const eligibility = getEligibility(form.last_donation_date);
                   return (
                     <p
-                      className={`mt-2 text-sm font-medium ${eligibility.eligible ? "text-emerald-700 " : "text-amber-700 dark:text-amber-300"}`}
+                      className={`mt-2 text-sm font-medium ${eligibility.eligible ? "text-success-700 " : "text-amber-700 dark:text-amber-300"}`}
                     >
                       {eligibility.eligible
                         ? tx("✓ You may be eligible to donate now.")
@@ -573,14 +573,14 @@ export default function BecomeDonorPage() {
 
             <label
               htmlFor="donor-available"
-              className="mt-5 flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-900/50 /20"
+              className="mt-5 flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border border-success-200 bg-success-50 p-4 text-success-900 dark:border-success-900/50 /20"
             >
               <input
                 id="donor-available"
                 type="checkbox"
                 checked={form.is_available}
                 onChange={(event) => set("is_available", event.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-emerald-600 focus:ring-emerald-500"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-success-600 focus:ring-success-500"
               />
               <span className="text-sm font-semibold leading-6">
                 {tx("I am currently available to donate blood.")}
@@ -605,11 +605,11 @@ export default function BecomeDonorPage() {
           </section>
 
           <section
-            className="border border-line bg-surface shadow-xs rounded-3xl p-4 shadow-sm sm:p-7"
+            className="border border-line bg-surface shadow-xs rounded-2xl p-4 shadow-sm sm:p-7"
             aria-labelledby="donor-privacy-heading"
           >
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 /30">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-50 text-success-700 /30">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">

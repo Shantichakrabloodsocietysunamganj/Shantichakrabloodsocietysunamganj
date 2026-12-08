@@ -10,11 +10,13 @@ import BottomNav from "@/components/BottomNav";
 import CookieBanner from "@/components/CookieBanner";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import { ToastProvider } from "@/components/Toast";
+import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 import LanguageProvider from "@/components/LanguageProvider";
 import DeferredGlobalTools from "@/components/DeferredGlobalTools";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { getLang } from "@/lib/i18n-server";
+import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -121,7 +123,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     name: "Shantichakra Blood Society Sunamganj",
     alternateName: "শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ",
     url: SITE_URL,
-    inLanguage: lang === "en" ? "en" : "bn",
+    inLanguage: lang,
     description:
       "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) — রক্তদান ও জরুরি রক্তসেবা",
     potentialAction: {
@@ -173,24 +175,26 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="font-sans antialiased">
         <LanguageProvider lang={lang}>
           <ToastProvider>
-            <a
-              href="#main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white"
-            >
-              {lang === "en" ? "Skip to content" : "মূল বিষয়বস্তুতে যান"}
-            </a>
-            <ScrollProgress />
-            <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
-            <EmergencyBanner />
-            <main id="main" className="min-h-[60vh] min-w-0 overflow-x-clip">
-              {children}
-            </main>
-            <Footer settings={settings} lang={lang} />
-            <BackToTop />
-            <FloatingActions />
-            <BottomNav profile={profile} />
-            <DeferredGlobalTools />
-            <CookieBanner />
+            <ConfirmProvider>
+              <a
+                href="#main"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-toast focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white"
+              >
+                {tr("মূল বিষয়বস্তুতে যান", lang)}
+              </a>
+              <ScrollProgress />
+              <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
+              <EmergencyBanner />
+              <main id="main" className="min-h-[60vh] min-w-0 overflow-x-clip">
+                {children}
+              </main>
+              <Footer settings={settings} lang={lang} />
+              <BackToTop />
+              <FloatingActions />
+              <BottomNav profile={profile} />
+              <DeferredGlobalTools />
+              <CookieBanner />
+            </ConfirmProvider>
           </ToastProvider>
         </LanguageProvider>
       </body>

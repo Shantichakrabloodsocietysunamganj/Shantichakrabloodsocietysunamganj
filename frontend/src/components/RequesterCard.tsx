@@ -32,10 +32,10 @@ export default function RequesterCard({
 
   return (
     <article
-      className={`group relative flex h-full flex-col rounded-3xl border border-line bg-surface p-4 shadow-xs transition-shadow hover:shadow-card sm:p-5 ${critical ? "border-l-4 border-l-blood-500" : ""} ${fresh ? "animate-pop ring-2 ring-blood-500/60" : ""}`}
+      className={`group relative flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-shadow hover:shadow-card sm:p-5 ${critical ? "border-l-4 border-l-blood-500" : ""} ${fresh ? "animate-pop ring-2 ring-blood-500/60" : ""}`}
     >
       {fresh && (
-        <span className="absolute -top-2.5 left-4 z-10 inline-flex min-h-6 items-center gap-1 rounded-full bg-blood-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
+        <span className="absolute -top-2.5 left-4 z-10 inline-flex min-h-6 items-center gap-1 rounded-full bg-blood-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
           <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-80" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-surface" />
@@ -47,7 +47,7 @@ export default function RequesterCard({
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           <div
-            className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blood-500 to-blood-700 font-display text-lg font-extrabold text-white shadow-sm"
+            className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blood-500 to-blood-700 font-display text-lg font-bold text-white shadow-sm"
             aria-hidden="true"
           >
             {initialsOf(patientName)}

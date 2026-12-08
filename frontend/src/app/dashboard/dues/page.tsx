@@ -17,6 +17,9 @@ import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalenda
 import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { usePrompt } from "@/components/ui/ConfirmDialog";
+import { Pointer } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
 // =============================================================
 // চাঁদা মডিউল
@@ -45,6 +48,7 @@ type DuesRow = {
 
 export default function DuesPage() {
   const { lang, t } = useTr();
+  const askReason = usePrompt();
   const supabase = createClient();
   const router = useRouter();
 
@@ -234,7 +238,7 @@ export default function DuesPage() {
     const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}${estimateNote}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
     try {
       await navigator.clipboard.writeText(text);
-      setStatus(`📋 ${t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।")}`);
+      setStatus(`{t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।")}`);
     } catch {
       setStatus(t("কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।"));
     }
@@ -248,12 +252,20 @@ export default function DuesPage() {
     const existing = memberDues[month];
     try {
       if (existing) {
-        const reason = window.prompt(t("চাঁদা বাতিলের কারণ লিখুন (কমপক্ষে ৮ অক্ষর):"));
+        const reason = await askReason({
+          title: t("চাঁদা বাতিল করবেন?"),
+          description: t("লেজারে বিপরীত এন্ট্রি তৈরি হবে; কারণটি অডিটের জন্য সংরক্ষিত থাকবে।"),
+          confirmLabel: t("বাতিল করুন"),
+          tone: "danger",
+          prompt: {
+            label: t("বাতিলের কারণ"),
+            placeholder: t("কমপক্ষে ৮ অক্ষর"),
+            minLength: 8,
+            maxLength: 500,
+            multiline: true,
+          },
+        });
         if (!reason) return;
-        if (reason.trim().length < 8 || reason.trim().length > 500) {
-          setStatus(t("বাতিলের কারণ ৮–৫০০ অক্ষরের মধ্যে হতে হবে।"));
-          return;
-        }
         const { error } = await supabase.rpc("void_dues_payment", {
           p_dues_payment_id: existing.id,
           p_reason: reason.trim(),
@@ -350,7 +362,7 @@ export default function DuesPage() {
           <div>
             <label className="label">{t("নতুন মাসিক হার")}</label>
             <input
-              className="input !w-36"
+              className="input w-36"
               type="number"
               min={0}
               max={100000}
@@ -362,7 +374,7 @@ export default function DuesPage() {
           <div>
             <label className="label">{t("কার্যকর মাস")}</label>
             <input
-              className="input !w-44"
+              className="input w-44"
               type="month"
               min={`${thisYear}-${String(thisMonth).padStart(2, "0")}`}
               value={effectiveMonth}
@@ -424,7 +436,7 @@ export default function DuesPage() {
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-brand-600" />
-            <h2 className="font-display text-lg font-extrabold text-ink">
+            <h2 className="font-display text-lg font-bold text-ink">
               {t("সদস্যদের চাঁদা মার্কিং")}
             </h2>
             <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-brand-700">
@@ -439,7 +451,7 @@ export default function DuesPage() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
                   <input
-                    className="input !py-2 pl-9"
+                    className="input py-2 pl-9"
                     placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -467,12 +479,12 @@ export default function DuesPage() {
                           <span className="block truncate text-sm font-semibold text-ink">
                             {m.full_name ?? t("সদস্য")}
                           </span>
-                          <span className="block text-[11px] text-ink-3">
+                          <span className="block text-xs text-ink-3">
                             {m.member_no ?? "—"} · {roleLabelBn(m.role)}
                           </span>
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                             paidCount >= 12
                               ? "bg-success-50 text-success-700"
                               : "bg-surface-2 text-ink-3 dark:bg-surface"
@@ -494,7 +506,7 @@ export default function DuesPage() {
             {selectedMember ? (
               <div className="space-y-3">
                 <div className="card flex items-center gap-3 p-4">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
                     {(selectedMember.full_name ?? "?").trim().charAt(0).toUpperCase()}
                   </span>
                   <div>
@@ -518,7 +530,7 @@ export default function DuesPage() {
               </div>
             ) : (
               <div className="card flex h-full min-h-[16rem] flex-col items-center justify-center p-10 text-center">
-                <span className="text-4xl">👆</span>
+                <Pointer className="mx-auto h-10 w-10 text-ink-3" aria-hidden />
                 <p className="mt-3 font-medium text-ink">{t("বাম পাশ থেকে একজন সদস্য বেছে নিন")}</p>
                 <p className="mt-1 text-sm text-ink-3">
                   {t("তারপর মাসে ক্লিক করে চাঁদা মার্ক করুন।")}
@@ -534,7 +546,7 @@ export default function DuesPage() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-blood-600" />
-            <h2 className="font-display text-lg font-extrabold text-ink">
+            <h2 className="font-display text-lg font-bold text-ink">
               {t("বকেয়া তালিকা ও রিমাইন্ডার")}
             </h2>
             <span className="rounded-full bg-blood-50 px-2.5 py-0.5 text-xs font-semibold text-blood-700">
@@ -553,18 +565,18 @@ export default function DuesPage() {
                   <p className="truncate text-sm font-semibold text-ink">
                     {r.member.full_name ?? t("সদস্য")}
                   </p>
-                  <p className="text-[11px] text-ink-3">
+                  <p className="text-xs text-ink-3">
                     {r.member.member_no ?? "—"} · {t("পরিশোধিত")} {num(r.paidCount, lang)}/
                     {num(year === thisYear ? thisMonth : 12, lang)} {t("মাস")}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold text-blood-600">৳{num(r.dueAmount, lang)}</p>
-                  <p className="text-[11px] text-ink-3">
+                  <p className="text-xs text-ink-3">
                     {num(r.dueCount, lang)} {t("মাসের বকেয়া")}
                   </p>
                   {r.unknownRateCount > 0 && (
-                    <p className="text-[10px] font-medium text-amber-700">
+                    <p className="text-xs font-medium text-amber-700">
                       {num(r.unknownRateCount, lang)} {t("মাসের পুরোনো হার অজানা — আনুমানিক")}
                     </p>
                   )}
@@ -588,7 +600,8 @@ export default function DuesPage() {
             ))}
             {arrears.length === 0 && (
               <p className="p-8 text-center text-sm text-ink-3">
-                🎉 {t("কোনো বকেয়া নেই — সবাই চাঁদা দিয়েছেন!")}
+                <CircleCheck className="mx-auto mb-1 h-5 w-5 text-success-600" aria-hidden />
+                {t("কোনো বকেয়া নেই — সবাই চাঁদা দিয়েছেন!")}
               </p>
             )}
           </div>
@@ -627,7 +640,7 @@ function SummaryCard({
       </span>
       <div>
         <p className="text-xs text-ink-3">{label}</p>
-        <p className="font-display text-xl font-extrabold text-ink">{value}</p>
+        <p className="font-display text-xl font-bold text-ink">{value}</p>
       </div>
     </div>
   );

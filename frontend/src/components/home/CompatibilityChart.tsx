@@ -16,7 +16,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
   const info = BLOOD_COMPATIBILITY[group];
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       <div className="border-b border-line p-4 sm:p-5">
         <h3 className="font-display text-ui-lg font-bold text-ink">
           {tr("Check compatibility", lang)}
@@ -34,7 +34,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
             aria-pressed={group === g}
             className={`min-h-11 rounded-xl text-ui-sm font-bold transition-all ${
               group === g
-                ? "bg-brand-600 text-white shadow-glow"
+                ? "bg-brand-600 text-white shadow-card"
                 : "bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink"
             }`}
           >

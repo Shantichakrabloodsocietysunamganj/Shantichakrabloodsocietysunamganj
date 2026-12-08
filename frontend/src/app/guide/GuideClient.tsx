@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ELIGIBLE_DAYS, getEligibility } from "@/lib/donation";
 import { fmtDateOnly } from "@/lib/date";
-import { num } from "@/lib/format";
+import { num, localeOf } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
 type Phase = "before" | "during" | "after";
@@ -315,7 +315,7 @@ export default function GuideClient() {
                     {tx("পরবর্তী যোগ্য তারিখ")}
                   </p>
                   <p className="mt-1 font-display text-2xl font-extrabold text-brand-700">
-                    {fmtDateOnly(elig.nextEligibleDate, en ? "en-GB" : "bn-BD")}
+                    {fmtDateOnly(elig.nextEligibleDate, localeOf(lang))}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-blood-600">
                     {num(elig.daysRemaining, lang)} {tx("দিন বাকি")}

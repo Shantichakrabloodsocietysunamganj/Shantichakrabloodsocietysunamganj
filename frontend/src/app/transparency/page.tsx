@@ -15,6 +15,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatTile from "@/components/ui/StatTile";
 import EmptyState from "@/components/ui/EmptyState";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { localeOf, numLocaleOf } from "@/lib/format";
 
 /**
  * /transparency — পাবলিক ফাইন্যান্স লেজার।
@@ -88,7 +89,7 @@ const MONTHS_EN = [
 
 function money(value: number | string, lang: Lang) {
   const n = Number(value) || 0;
-  return `৳${n.toLocaleString(lang === "en" ? "en-US" : "bn-BD", { maximumFractionDigits: 0 })}`;
+  return `৳${n.toLocaleString(numLocaleOf(lang), { maximumFractionDigits: 0 })}`;
 }
 
 export default async function TransparencyPage({
@@ -160,7 +161,7 @@ export default async function TransparencyPage({
                 aria-current={y === year ? "page" : undefined}
                 className={`chip ${y === year ? "chip-active" : "hover:bg-surface-2"}`}
               >
-                {y.toLocaleString(en ? "en-US" : "bn-BD")}
+                {y.toLocaleString(numLocaleOf(lang))}
               </Link>
             ))}
             <Link href="/donate" className="btn-primary btn-sm">
@@ -202,7 +203,7 @@ export default async function TransparencyPage({
         {/* ---- মাসভিত্তিক তুলনা ---- */}
         <section
           aria-labelledby="monthly-heading"
-          className="rounded-3xl border border-line bg-surface p-4 shadow-xs sm:p-5"
+          className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5"
         >
           <h2
             id="monthly-heading"
@@ -243,7 +244,7 @@ export default async function TransparencyPage({
                       title={`${tx("Expense")}: ${money(exp, lang)}`}
                     />
                   </div>
-                  <span className="text-[9px] font-medium text-ink-3">
+                  <span className="text-xs font-medium text-ink-3">
                     {(en ? MONTHS_EN : MONTHS_BN)[i]}
                   </span>
                 </div>
@@ -334,14 +335,14 @@ export default async function TransparencyPage({
                             ? tx("Income")
                             : tx("Expense")}
                         {e.is_reversal && (
-                          <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-ink-2">
+                          <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs font-bold text-ink-2">
                             {tx("reversal")}
                           </span>
                         )}
                       </p>
                       <p className="truncate text-ui-xs text-ink-3">
                         {new Date(e.txn_date).toLocaleDateString(
-                          en ? "en-GB" : "bn-BD",
+                          localeOf(lang),
                           {
                             day: "numeric",
                             month: "short",

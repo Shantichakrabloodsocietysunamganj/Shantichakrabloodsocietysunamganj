@@ -105,10 +105,10 @@ export default function LiveRequestAlert() {
   if (!item) return null;
 
   return (
-    <div className="fixed bottom-24 right-4 z-[48] w-[min(20rem,calc(100vw-2rem))] animate-panel-in sm:right-24 lg:bottom-6">
+    <div className="fixed right-4 top-24 z-banner w-[min(20rem,calc(100vw-2rem))] animate-panel-in">
       <div className="overflow-hidden rounded-2xl border border-blood-200 bg-surface shadow-2xl dark:border-blood-500/30">
         <div className="flex items-center justify-between bg-gradient-to-r from-blood-600 to-blood-500 px-4 py-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-surface" />
@@ -125,7 +125,7 @@ export default function LiveRequestAlert() {
         </div>
 
         <div className="flex items-start gap-3 p-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blood-50 font-display text-sm font-extrabold text-blood-600">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blood-50 font-display text-sm font-bold text-blood-600">
             {item.blood_group}
           </span>
           <div className="min-w-0 flex-1">

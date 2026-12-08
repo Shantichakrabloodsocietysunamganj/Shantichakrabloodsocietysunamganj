@@ -18,9 +18,9 @@ export default function DonorCard({
   const initials = donor.full_name.trim().charAt(0).toUpperCase();
 
   return (
-    <article className="flex h-full flex-col rounded-3xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card">
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint font-display text-ui-base font-bold text-brand-700 ring-1 ring-brand-100">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint font-display text-ui-base font-bold text-brand-700 ring-1 ring-brand-100">
           {initials || "?"}
         </div>
         <div className="min-w-0 flex-1">

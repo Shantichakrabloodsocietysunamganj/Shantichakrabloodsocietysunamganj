@@ -2,6 +2,7 @@
 
 import { useLang } from "@/lib/useLang";
 import { tr } from "@/lib/i18n";
+import { localeOf } from "@/lib/format";
 
 // লাইভ সংযোগের ছোট ইন্ডিকেটর — সবুজ পালস = রিয়েল-টাইম চালু
 export default function LiveBadge({
@@ -17,7 +18,7 @@ export default function LiveBadge({
 }) {
   const lang = useLang();
   const time = lastUpdated
-    ? new Date(lastUpdated).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
+    ? new Date(lastUpdated).toLocaleTimeString(localeOf(lang), {
         hour: "2-digit",
         minute: "2-digit",
       })
@@ -25,7 +26,7 @@ export default function LiveBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
         live ? "bg-success-50 text-success-700" : "bg-surface-2 text-ink-3"
       } ${className}`}
       title={time ? (en ? `Updated ${time}` : `আপডেট: ${time}`) : undefined}

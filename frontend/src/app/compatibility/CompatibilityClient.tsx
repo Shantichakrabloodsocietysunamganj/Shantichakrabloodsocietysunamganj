@@ -51,7 +51,7 @@ export default function CompatibilityClient() {
                 onClick={() => setGroup(g)}
                 className={`h-12 min-w-12 rounded-xl px-3 text-sm font-bold transition ${
                   group === g
-                    ? "bg-brand-600 text-white shadow-glow"
+                    ? "bg-brand-600 text-white shadow-card"
                     : "bg-surface-2 text-ink hover:bg-brand-100 hover:text-brand-700 "
                 }`}
               >

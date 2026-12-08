@@ -7,6 +7,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
+import { localeOf } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog)",
@@ -82,7 +83,7 @@ export default async function BlogPage() {
               <div className="p-5">
                 <p className="text-xs text-ink-3">
                   {new Date(p.created_at).toLocaleDateString(
-                    lang === "en" ? "en-GB" : "bn-BD",
+                    localeOf(lang),
                     {
                       day: "numeric",
                       month: "long",

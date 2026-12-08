@@ -14,6 +14,7 @@ import type { Donor, BloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
 import type { Lang } from "@/lib/i18n";
 import { isValidBdPhone, toBdE164 } from "@/lib/phone";
+import { Droplet, Heart } from "lucide-react";
 
 // রক্তদানের সংখ্যা অনুযায়ী ব্যাজ
 /**
@@ -152,7 +153,7 @@ export default function DashboardPage() {
         <aside className="space-y-3">
           <div className="card p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold text-white">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-lg font-bold text-white">
                 {(profile?.full_name ?? "?").charAt(0)}
               </span>
               <div>
@@ -163,7 +164,7 @@ export default function DashboardPage() {
                 {(() => {
                   const b = badgeOf(donations.length, lang);
                   return b ? (
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200">
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200">
                       <ServiceIcon name={b.icon} className="h-3.5 w-3.5" />
                       {tx(b.name)}
                     </span>
@@ -250,8 +251,8 @@ function NoDonor() {
   const { t: tx } = useTr();
   return (
     <div className="card p-10 text-center">
-      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-2xl">
-        🩸
+      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-blood-600">
+        <Droplet className="h-6 w-6" aria-hidden />
       </div>
       <p className="font-medium text-ink">{tx("আপনি এখনো রক্তদাতা হিসেবে নিবন্ধন করেননি")}</p>
       <p className="mt-1 text-sm text-ink-2">
@@ -667,7 +668,9 @@ function MyDonations({ donations, hasDonor }: { donations: any[]; hasDonor: bool
   if (donations.length === 0)
     return (
       <div className="card p-10 text-center text-ink-2">
-        <p className="text-3xl">🩸</p>
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blood-50 text-blood-600">
+          <Droplet className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" />
+        </span>
         <p className="mt-2 font-medium text-ink">{tx("এখনো আপনার কোনো রক্তদানের রেকর্ড নেই")}</p>
         <p className="mt-1 text-sm">
           {tx("রক্তদানের পর অ্যাডমিন এটি রেকর্ড করলে এখানে দেখা যাবে।")}
@@ -680,13 +683,13 @@ function MyDonations({ donations, hasDonor }: { donations: any[]; hasDonor: bool
       <div className="mb-4 card flex items-center justify-between p-5">
         <div>
           <p className="text-xs text-ink-3">{tx("মোট রক্তদান")}</p>
-          <p className="text-2xl font-extrabold text-brand-600">
+          <p className="text-2xl font-bold text-brand-600">
             {total} {tx("ইউনিট")}
           </p>
         </div>
         <div className="text-right">
           <p className="text-xs text-ink-3">{tx("মোট বার")}</p>
-          <p className="text-2xl font-extrabold text-ink">{donations.length}</p>
+          <p className="text-2xl font-bold text-ink">{donations.length}</p>
         </div>
       </div>
       <div className="space-y-3">
@@ -701,7 +704,7 @@ function MyDonations({ donations, hasDonor }: { donations: any[]; hasDonor: bool
                 {d.note && ` • ${d.note}`}
               </p>
             </div>
-            <span className="text-2xl">❤️</span>
+            <Heart className="h-5 w-5 text-blood-600" aria-hidden />
           </div>
         ))}
       </div>

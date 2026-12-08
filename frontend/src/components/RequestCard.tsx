@@ -146,7 +146,7 @@ export default function RequestCard({
                     aria-hidden="true"
                   />
                   <span
-                    className={`text-[10px] font-medium ${done ? "text-brand-600 " : "text-ink-3"}`}
+                    className={`text-xs font-medium ${done ? "text-brand-600 " : "text-ink-3"}`}
                   >
                     {step.label}
                   </span>

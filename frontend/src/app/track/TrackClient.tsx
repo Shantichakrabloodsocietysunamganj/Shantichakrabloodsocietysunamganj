@@ -10,6 +10,8 @@ import { shortDate } from "@/lib/format";
 import { maskName } from "@/lib/sanitize";
 import type { PublicBloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
+import { Radar } from "lucide-react";
+import { tr } from "@/lib/i18n";
 
 const PUBLIC_COLS =
   "id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at";
@@ -121,7 +123,7 @@ export default function TrackClient() {
         )}
         {searched && !loading && results.length === 0 && !error && (
           <div className="card p-10 text-center">
-            <p className="text-3xl">📡</p>
+            <Radar className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
             <p className="mt-3 font-semibold text-ink">
               {tx("কোনো অনুরোধ পাওয়া যায়নি")}
             </p>
@@ -177,13 +179,13 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold text-ink">{maskName(r.patient_name)}</p>
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${tone}`}
+            className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${tone}`}
           >
             {label}
           </span>
         </div>
         <p className="mt-0.5 truncate text-sm text-ink-3">
-          {r.units_needed} {lang === "en" ? "units" : "ইউনিট"} • {r.hospital} •{" "}
+          {r.units_needed} {tr("ইউনিট", lang)} • {r.hospital} •{" "}
           {r.upazila}
         </p>
         <p className="mt-0.5 text-xs text-ink-3">
@@ -191,7 +193,7 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
         </p>
       </div>
       <span className="shrink-0 text-sm font-semibold text-brand-600">
-        {lang === "en" ? "View" : "দেখুন"} →
+        {tr("দেখুন", lang)} →
       </span>
     </Link>
   );

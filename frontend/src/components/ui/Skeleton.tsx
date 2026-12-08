@@ -5,9 +5,9 @@ export function Skeleton({ className = "" }: { className?: string }) {
 /** একটি কার্ডের আকৃতি (তালিকা/গ্রিডে পুনঃব্যবহারযোগ্য) */
 export function CardSkeleton() {
   return (
-    <div className="rounded-3xl border border-line bg-surface p-4 shadow-xs">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-xs">
       <div className="flex items-center gap-3">
-        <Skeleton className="h-12 w-12 rounded-2xl" />
+        <Skeleton className="h-12 w-12 rounded-xl" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-3.5 w-2/3" />
           <Skeleton className="h-3 w-1/3" />

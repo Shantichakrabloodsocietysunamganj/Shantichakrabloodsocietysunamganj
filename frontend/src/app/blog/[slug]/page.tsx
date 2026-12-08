@@ -7,6 +7,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
+import { localeOf } from "@/lib/format";
 
 export async function generateMetadata({
   params,
@@ -122,7 +123,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           )}
           <div className="p-6 sm:p-10">
             <p className="text-xs text-ink-3">
-              {new Date(p.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "bn-BD", {
+              {new Date(p.created_at).toLocaleDateString(localeOf(lang), {
                 day: "numeric",
                 month: "long",
                 year: "numeric",

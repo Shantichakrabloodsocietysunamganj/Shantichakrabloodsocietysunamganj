@@ -87,14 +87,14 @@ export default function Footer({
                 <img
                   src={settings.logo_url || "/images/logo.png"}
                   alt=""
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </span>
               <div>
-                <div className="font-display text-ui-base font-extrabold tracking-tight text-ink">
+                <div className="font-display text-ui-base font-bold tracking-tight text-ink">
                   {site.shortName}
                 </div>
-                <div className="text-[11px] font-medium text-ink-3">
+                <div className="text-xs font-medium text-ink-3">
                   Shantichakra Blood Society Sunamganj
                 </div>
               </div>

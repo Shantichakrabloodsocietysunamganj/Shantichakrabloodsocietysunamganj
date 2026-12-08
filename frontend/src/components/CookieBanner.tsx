@@ -26,8 +26,8 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-30 animate-fade-up p-4 lg:bottom-0">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-glow backdrop-blur-md sm:flex-row">
+    <div className="fixed inset-x-0 bottom-20 z-banner animate-fade-up p-4 lg:bottom-0">
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-float backdrop-blur-md sm:flex-row">
         <p className="flex flex-1 items-center justify-center gap-2 text-center text-sm text-ink-2 sm:justify-start sm:text-left">
           <Cookie className="h-4 w-4 shrink-0 text-amber-500" />
           <span>

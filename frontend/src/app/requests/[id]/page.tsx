@@ -154,7 +154,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                       {done ? "✓" : i + 1}
                     </span>
                     <span
-                      className={`text-[11px] font-medium ${done ? "text-brand-600" : "text-ink-3"}`}
+                      className={`text-xs font-medium ${done ? "text-brand-600" : "text-ink-3"}`}
                     >
                       {s.label}
                     </span>

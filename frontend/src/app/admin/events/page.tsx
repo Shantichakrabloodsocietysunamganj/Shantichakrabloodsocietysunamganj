@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { shortDate } from "@/lib/format";
+import AdminGate from "@/components/admin/AdminGate";
+import { MapPin } from "lucide-react";
 
 export default function AdminEventsPage() {
   const { t: tx, lang } = useTr();
@@ -80,15 +82,7 @@ export default function AdminEventsPage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -150,7 +144,7 @@ export default function AdminEventsPage() {
                 </p>
                 <h3 className="font-semibold text-ink">{e.title}</h3>
                 {e.location && (
-                  <p className="text-xs text-ink-2">📍 {e.location}</p>
+                  <p className="flex items-center gap-1 text-xs text-ink-2"><MapPin className="h-3 w-3 shrink-0" aria-hidden />{e.location}</p>
                 )}
               </div>
               <button

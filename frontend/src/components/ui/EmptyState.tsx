@@ -39,7 +39,7 @@ export default function EmptyState({
 
   return (
     <div
-      className={`rounded-3xl border border-line bg-surface px-6 py-10 text-center shadow-xs ${className}`}
+      className={`rounded-2xl border border-line bg-surface px-6 py-10 text-center shadow-xs ${className}`}
     >
       {icon && (
         <div

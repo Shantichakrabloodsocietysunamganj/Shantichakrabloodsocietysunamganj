@@ -8,7 +8,7 @@ export default function LocalBusinessJsonLd() {
     name: "Shantichakra Blood Society Sunamganj",
     alternateName: "শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ",
     url: site.url,
-    logo: `${site.url}/images/logo.png`,
+    logo: { "@type": "ImageObject", url: `${site.url}/images/logo.png`, width: 512, height: 512 },
     image: `${site.url}/images/logo.png`,
     description:
       "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ একটি স্বেচ্ছাসেবী ও অলাভজনক রক্তদান সংগঠন। রক্তদাতা খুঁজুন, রক্তদাতা হিসেবে নিবন্ধন করুন এবং জরুরি রক্তসেবায় যুক্ত হন।",

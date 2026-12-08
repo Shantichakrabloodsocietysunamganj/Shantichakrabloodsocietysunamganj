@@ -30,7 +30,7 @@ import { t, tr, type Lang, trFor } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { getSettings } from "@/lib/settings";
 import type { PublicDonor } from "@/lib/types";
-import { shortDate } from "@/lib/format";
+import { shortDate, numLocaleOf } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -150,7 +150,7 @@ export default async function Home() {
     "@type": "WebPage",
     name: "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
     url: absoluteUrl("/"),
-    inLanguage: en ? "en" : "bn",
+    inLanguage: lang,
     isPartOf: {
       "@type": "WebSite",
       url: absoluteUrl("/"),
@@ -184,13 +184,13 @@ export default async function Home() {
           <StatTile
             icon={<Droplets className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.donors", lang)}
-            value={donorCount.toLocaleString(en ? "en-US" : "bn-BD")}
+            value={donorCount.toLocaleString(numLocaleOf(lang))}
             hint={tx("Registered donors")}
           />
           <StatTile
             icon={<Siren className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.requests", lang)}
-            value={openRequestCount.toLocaleString(en ? "en-US" : "bn-BD")}
+            value={openRequestCount.toLocaleString(numLocaleOf(lang))}
             hint={tx("Live requests")}
             tone="blood"
             href="/requests"
@@ -198,7 +198,7 @@ export default async function Home() {
           <StatTile
             icon={<Users className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.lives", lang)}
-            value={livesHelped.toLocaleString(en ? "en-US" : "bn-BD")}
+            value={livesHelped.toLocaleString(numLocaleOf(lang))}
             hint={tx("Patients helped")}
             tone="success"
             href="/impact"
@@ -206,7 +206,7 @@ export default async function Home() {
           <StatTile
             icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.upazilas", lang)}
-            value={site.stats.upazilas.toLocaleString(en ? "en-US" : "bn-BD")}
+            value={site.stats.upazilas.toLocaleString(numLocaleOf(lang))}
             hint={tx("Sunamganj upazilas")}
           />
         </div>
@@ -223,9 +223,9 @@ export default async function Home() {
         <div className="grid gap-3 lg:grid-cols-2">
           <Link
             href="/request-blood"
-            className="group relative overflow-hidden rounded-3xl bg-blood-gradient p-5 text-white shadow-card transition-transform duration-200 hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-2xl bg-blood-gradient p-5 text-white shadow-card transition-transform duration-200 hover:shadow-card-hover"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface">
               <Siren className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 font-display text-title font-extrabold">
@@ -247,9 +247,9 @@ export default async function Home() {
 
           <Link
             href="/become-donor"
-            className="group relative overflow-hidden rounded-3xl border border-line bg-surface p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card"
+            className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tint text-brand-600">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
               <UserPlus className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 font-display text-title font-extrabold text-ink">
@@ -409,7 +409,7 @@ export default async function Home() {
               (s: any, i: number) => (
                 <figure
                   key={s.id ?? i}
-                  className="rounded-3xl border border-line bg-surface-2 p-5"
+                  className="rounded-2xl border border-line bg-surface-2 p-5"
                 >
                   <div
                     className="mb-2 text-warning-500"
@@ -459,7 +459,7 @@ export default async function Home() {
 
       {/* ---- শেষ CTA ---- */}
       <section className="container-page pb-6">
-        <div className="relative overflow-hidden rounded-3xl bg-brand-gradient px-5 py-9 text-center text-white sm:px-12 sm:py-12">
+        <div className="relative overflow-hidden rounded-2xl bg-brand-gradient px-5 py-9 text-center text-white sm:px-12 sm:py-12">
           <h2 className="font-display text-title font-extrabold sm:text-title-lg">
             {t("home.cta.title", lang)}
           </h2>
@@ -490,7 +490,7 @@ export default async function Home() {
 function EventCard({ event, lang }: { event: any; lang: string }) {
   const tx = (v: string) => tr(v, lang as Lang);
   return (
-    <article className="overflow-hidden rounded-3xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card">
+    <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card">
       {event.cover_url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -528,6 +528,7 @@ function EventCard({ event, lang }: { event: any; lang: string }) {
 }
 
 async function PartnerStrip({ lang }: { lang: Lang }) {
+  const tx = (text: string) => trFor("app/page", text, lang);
   const supabase = await createClient();
   const { data } = await supabase
     .from("partners")
@@ -544,7 +545,7 @@ async function PartnerStrip({ lang }: { lang: Lang }) {
     <section className="border-y border-line bg-surface">
       <div className="container-page py-7">
         <p className="text-center text-ui-xs font-bold uppercase tracking-wide text-ink-3">
-          {lang === "en" ? "Our partners" : "আমাদের সহযোগী"}
+          {tx("আমাদের সহযোগী")}
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           {partners.map((p, i) => (

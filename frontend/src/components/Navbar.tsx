@@ -168,7 +168,7 @@ export default function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
+      className={`sticky top-0 z-nav border-b transition-colors duration-200 ${
         scrolled
           ? "border-line bg-surface/92 backdrop-blur-md"
           : "border-transparent bg-surface"
@@ -187,15 +187,15 @@ export default function Navbar({
               alt=""
               width={36}
               height={36}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
               priority
             />
           </span>
           <span className="leading-tight">
-            <span className="block font-display text-[15px] font-extrabold tracking-tight text-ink">
+            <span className="block font-display text-ui-base font-bold tracking-tight text-ink">
               {tx(site.shortName)}
             </span>
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-3 sm:block">
+            <span className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-ink-3 sm:block">
               {t("nav.subtype", lang)}
             </span>
           </span>
@@ -240,11 +240,11 @@ export default function Navbar({
               />
             </button>
             {servicesOpen && (
-              <div className="absolute left-1/2 top-full z-50 mt-2 w-[46rem] max-w-[min(46rem,calc(100vw-2rem))] -translate-x-1/2 origin-top animate-panel-in rounded-2xl border border-line bg-surface p-3 shadow-sheet">
+              <div className="absolute left-1/2 top-full z-nav mt-2 w-[46rem] max-w-[min(46rem,calc(100vw-2rem))] -translate-x-1/2 origin-top animate-panel-in rounded-2xl border border-line bg-surface p-3 shadow-sheet">
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                   {SERVICE_CATEGORIES.map((cat) => (
                     <div key={cat.id}>
-                      <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-ink-3">
+                      <p className="px-2 py-1 text-xs font-bold uppercase tracking-wide text-ink-3">
                         {currentLang === "en" ? cat.titleEn : cat.titleBn}
                       </p>
                       <ul>
@@ -303,7 +303,7 @@ export default function Navbar({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface-2 px-2.5 text-ui-xs font-semibold text-ink-3 transition-colors hover:text-ink"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            <kbd className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-bold text-ink-3 ring-1 ring-line">
+            <kbd className="rounded bg-surface px-1.5 py-0.5 text-xs font-bold text-ink-3 ring-1 ring-line">
               Ctrl K
             </kbd>
           </button>
@@ -392,7 +392,7 @@ export default function Navbar({
         <div
           id="mobile-site-menu"
           ref={panelRef}
-          className="fixed inset-x-0 top-14 bottom-0 z-40 overflow-y-auto overscroll-contain border-t border-line bg-surface animate-fade-in lg:hidden"
+          className="fixed inset-x-0 top-14 bottom-0 z-nav overflow-y-auto overscroll-contain border-t border-line bg-surface animate-fade-in lg:hidden"
         >
           <div className="container-page space-y-5 py-4 pb-24">
             <div className="flex items-center gap-2">
@@ -421,7 +421,7 @@ export default function Navbar({
 
             {mobileGroups.map((group) => (
               <div key={group.titleBn}>
-                <p className="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-3">
+                <p className="px-1 pb-1.5 text-xs font-bold uppercase tracking-wide text-ink-3">
                   {currentLang === "en" ? group.titleEn : group.titleBn}
                 </p>
                 <div className="list-card row-divide">

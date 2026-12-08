@@ -9,15 +9,15 @@ import { useTr } from "@/lib/useLang";
 export default function FloatingActions() {
   const { t: tx } = useTr();
   return (
-    <div className="fixed bottom-6 left-4 z-40 hidden flex-col gap-2.5 xl:flex">
+    <div className="fixed bottom-6 left-4 z-floating hidden flex-col gap-2.5 xl:flex">
       {/* Emergency blood request */}
       <Link
         href="/request-blood"
         aria-label={tx("জরুরি রক্তের অনুরোধ")}
-        className="group flex h-12 w-12 items-center justify-center rounded-full bg-blood-600 text-white shadow-glow-red transition-transform hover:scale-110"
+        className="group flex h-12 w-12 items-center justify-center rounded-full bg-blood-600 text-white shadow-float transition-transform hover:scale-110"
       >
         <Siren className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-lg bg-surface px-2 py-1 text-[11px] font-bold text-blood-700 opacity-0 shadow transition-opacity group-hover:opacity-100">
+        <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-lg bg-surface px-2 py-1 text-xs font-bold text-blood-700 opacity-0 shadow transition-opacity group-hover:opacity-100">
           {tx("জরুরি রক্ত")}
         </span>
       </Link>
@@ -40,7 +40,7 @@ export default function FloatingActions() {
             d="M3 5a2 2 0 0 1 2-2h2.6a1 1 0 0 1 .95.68l1.05 3.14a1 1 0 0 1-.5 1.21l-1.6.8a14 14 0 0 0 6 6l.8-1.6a1 1 0 0 1 1.21-.5l3.14 1.05a1 1 0 0 1 .68.95V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5z"
           />
         </svg>
-        <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-lg bg-surface px-2 py-1 text-[11px] font-bold text-brand-700 opacity-0 shadow transition-opacity group-hover:opacity-100">
+        <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-lg bg-surface px-2 py-1 text-xs font-bold text-brand-700 opacity-0 shadow transition-opacity group-hover:opacity-100">
           {tx("কল করুন")}
         </span>
       </a>

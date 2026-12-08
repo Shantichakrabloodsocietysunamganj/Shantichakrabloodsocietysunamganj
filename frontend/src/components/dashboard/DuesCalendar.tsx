@@ -1,6 +1,6 @@
 "use client";
 
-import { t as tKey, type Lang } from "@/lib/i18n";
+import { t as tKey, tr, type Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
 
 // =============================================================
@@ -62,11 +62,11 @@ export default function DuesCalendar({
                 type="button"
                 onClick={() => onYearChange(year - 1)}
                 className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand-600"
-                aria-label={en ? "Previous year" : "আগের বছর"}
+                aria-label={tr("আগের বছর", lang)}
               >
                 ‹
               </button>
-              <span className="min-w-[5.5rem] text-center font-display text-lg font-extrabold text-ink">
+              <span className="min-w-[5.5rem] text-center font-display text-lg font-bold text-ink">
                 {num(year, lang)}
               </span>
               <button
@@ -74,18 +74,18 @@ export default function DuesCalendar({
                 onClick={() => onYearChange(year + 1)}
                 disabled={year >= currentYear + 1}
                 className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-40"
-                aria-label={en ? "Next year" : "পরের বছর"}
+                aria-label={tr("পরের বছর", lang)}
               >
                 ›
               </button>
             </>
           ) : (
-            <span className="font-display text-lg font-extrabold text-ink">{num(year, lang)}</span>
+            <span className="font-display text-lg font-bold text-ink">{num(year, lang)}</span>
           )}
         </div>
         <div className="flex items-center gap-2 text-sm">
           <span className="rounded-full bg-success-50 px-2.5 py-1 font-semibold text-success-700">
-            ✓ {num(paidCount, lang)}/{num(12, lang)} {en ? "months" : "মাস"}
+            ✓ {num(paidCount, lang)}/{num(12, lang)} {tr("মাস", lang)}
           </span>
           <span className="rounded-full bg-tint px-2.5 py-1 font-semibold text-brand-700">
             ৳{num(totalAmount, lang)}
@@ -110,8 +110,8 @@ export default function DuesCalendar({
               onClick={() => interactive && onToggleMonth?.(month)}
               title={
                 paid
-                  ? `${m.full} — ${en ? "paid" : "দেওয়া হয়েছে"} ৳${paid.amount}`
-                  : `${m.full} — ${en ? "unpaid" : "বকেয়া"}`
+                  ? `${m.full} — ${tr("দেওয়া হয়েছে", lang)} ৳${paid.amount}`
+                  : `${m.full} — ${tr("বকেয়া", lang)}`
               }
               className={`relative flex flex-col items-center gap-1 rounded-2xl border p-3 transition-all ${
                 paid
@@ -119,7 +119,7 @@ export default function DuesCalendar({
                   : future
                     ? "border-dashed border-line bg-surface-2 opacity-60 dark:bg-surface"
                     : "border-line bg-surface "
-              } ${interactive ? "hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-soft" : ""} ${
+              } ${interactive ? "hover:border-brand-300 hover:shadow-soft" : ""} ${
                 busy ? "animate-pulse opacity-70" : ""
               }`}
             >
@@ -135,7 +135,7 @@ export default function DuesCalendar({
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-success-500 text-sm font-bold text-white">
                     ✓
                   </span>
-                  <span className="text-[11px] font-semibold text-success-700 dark:text-success-500">
+                  <span className="text-xs font-semibold text-success-700 dark:text-success-500">
                     ৳{num(Number(paid.amount), lang)}
                   </span>
                 </>
@@ -144,7 +144,7 @@ export default function DuesCalendar({
                   <span className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-line-strong text-xs text-ink-3">
                     {interactive && !future ? "+" : "—"}
                   </span>
-                  <span className="text-[11px] text-ink-3">
+                  <span className="text-xs text-ink-3">
                     {future
                       ? en
                         ? "upcoming"

@@ -6,9 +6,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import AdminGate from "@/components/admin/AdminGate";
+import { Image as ImageIcon } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const { t: tx } = useTr();
+  const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -91,7 +95,12 @@ export default function AdminSettingsPage() {
       setSavedMsg(true);
       setTimeout(() => setSavedMsg(false), 2500);
     } catch {
-      alert(tx("লোগো আপলোডে সমস্যা হয়েছে"));
+      await confirmDialog({
+        variant: "alert",
+        title: tx("লোগো আপলোডে সমস্যা হয়েছে"),
+        description: tx("ছবিটি PNG বা JPG হতে হবে, ২ MB-এর কম।"),
+        confirmLabel: tx("ঠিক আছে"),
+      });
     } finally {
       setUploadingLogo(false);
     }
@@ -131,13 +140,7 @@ export default function AdminSettingsPage() {
   if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">{tx("এই পেজ শুধু অ্যাডমিনদের জন্য।")}</p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -171,7 +174,7 @@ export default function AdminSettingsPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logoUrl} alt="logo" className="h-full w-full object-contain p-1" />
               ) : (
-                <span className="text-2xl text-ink-3">🖼️</span>
+                <ImageIcon className="h-7 w-7 text-ink-3" aria-hidden />
               )}
             </div>
             <label className="btn-outline cursor-pointer">

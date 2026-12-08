@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { BLOOD_GROUPS, DISTRICTS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
+import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Ambulance } from "lucide-react";
 
 type Intent = "need" | "donate" | "volunteer" | "numbers" | "";
 
@@ -49,25 +51,25 @@ export default function MatchClient() {
         {step === 1 && (
           <div className="grid gap-3">
             <IntentCard
-              icon="🚨"
+              icon="Siren"
               title={tx("আমার রক্ত লাগবে")}
               desc={tx("রোগীর জন্য দাতা খুঁজুন বা অনুরোধ পোস্ট করুন")}
               onClick={() => pickIntent("need")}
             />
             <IntentCard
-              icon="🩸"
+              icon="Droplet"
               title={tx("আমি রক্ত দিতে চাই")}
               desc={tx("যোগ্যতা দেখে নিবন্ধন করুন")}
               onClick={() => pickIntent("donate")}
             />
             <IntentCard
-              icon="🙋"
+              icon="HeartHandshake"
               title={tx("স্বেচ্ছাসেবক হতে চাই")}
               desc={tx("শিবির ও সমন্বয়ে হাত লাগান")}
               onClick={() => pickIntent("volunteer")}
             />
             <IntentCard
-              icon="☎️"
+              icon="Phone"
               title={tx("জরুরি নম্বর লাগবে")}
               desc={tx("হাসপাতাল, ব্লাড ব্যাংক, ৯৯৯")}
               onClick={() => pickIntent("numbers")}
@@ -211,7 +213,7 @@ export default function MatchClient() {
                     {tx("যোগাযোগ")}
                   </Link>
                   <a href="tel:999" className="btn-outline">
-                    🚑 999
+                    <Ambulance className="h-4 w-4" aria-hidden /> 999
                   </a>
                 </>
               )}
@@ -252,8 +254,8 @@ function IntentCard({
       onClick={onClick}
       className="card-hover flex w-full items-start gap-4 p-5 text-left"
     >
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-tint text-2xl">
-        {icon}
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
+        <ServiceIcon name={icon} className="h-5 w-5" />
       </span>
       <span>
         <span className="block font-display text-lg font-bold text-ink">

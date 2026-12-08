@@ -25,6 +25,7 @@ import { useLiveRequests } from "@/lib/useLiveRequests";
 import { getRequestStatus } from "@/lib/request";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 
 const PAGE_SIZE = 12;
 
@@ -36,7 +37,7 @@ function SeekersContent() {
   const { t: tx } = useTr();
   const lang = useLang();
   const en = lang === "en";
-  const locale = en ? "en-US" : "bn-BD";
+  const locale = numLocaleOf(lang);
 
   const [group, setGroup] = useState("");
   const [district, setDistrict] = useState("");
@@ -152,7 +153,7 @@ function SeekersContent() {
       </header>
 
       <section
-        className="border border-line bg-surface shadow-xs mt-7 rounded-3xl p-4 shadow-sm sm:p-6"
+        className="border border-line bg-surface shadow-xs mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
         aria-label={tx("Filter blood seekers")}
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
@@ -297,10 +298,10 @@ function SeekersContent() {
       <section className="mt-7" aria-label={tx("Blood seeker results")}>
         {error ? (
           <div
-            className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12"
+            className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12"
             role="alert"
           >
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-50 text-blood-700">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 text-blood-700">
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
@@ -332,8 +333,8 @@ function SeekersContent() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="border border-line bg-surface shadow-xs rounded-3xl p-8 text-center sm:p-12">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tint text-brand-700">
+          <div className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-700">
               <Search className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">

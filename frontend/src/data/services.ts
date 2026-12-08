@@ -151,8 +151,6 @@ export const SERVICES: ServiceItem[] = [
     category: "emergency",
     keywords: ["উইজার্ড", "wizard", "help", "কী করব", "শুরু"],
     featured: true,
-    badgeBn: "নতুন",
-    badgeEn: "New",
   },
   {
     id: "track",
@@ -165,8 +163,6 @@ export const SERVICES: ServiceItem[] = [
     category: "tools",
     keywords: ["ট্র্যাক", "track", "status", "স্ট্যাটাস", "অনুসরণ"],
     featured: true,
-    badgeBn: "নতুন",
-    badgeEn: "New",
   },
   {
     id: "sos",
@@ -180,8 +176,6 @@ export const SERVICES: ServiceItem[] = [
     category: "tools",
     keywords: ["শেয়ার", "whatsapp", "sms", "facebook", "মেসেজ", "sos"],
     featured: true,
-    badgeBn: "নতুন",
-    badgeEn: "New",
   },
   {
     id: "compatibility",
@@ -195,8 +189,6 @@ export const SERVICES: ServiceItem[] = [
     category: "tools",
     keywords: ["সামঞ্জস্য", "compatibility", "universal", "O-", "AB+", "মিল"],
     featured: true,
-    badgeBn: "নতুন",
-    badgeEn: "New",
   },
   {
     id: "guide",
@@ -210,8 +202,6 @@ export const SERVICES: ServiceItem[] = [
     category: "donor",
     keywords: ["গাইড", "guide", "চেকলিস্ট", "খাদ্য", "prepare", "aftercare"],
     featured: true,
-    badgeBn: "নতুন",
-    badgeEn: "New",
   },
   {
     id: "eligibility",
@@ -334,8 +324,6 @@ export const SERVICES: ServiceItem[] = [
       "ledger",
       "ব্যালেন্স",
     ],
-    badgeBn: "নতুন",
-    badgeEn: "New",
   },
   {
     id: "impact",

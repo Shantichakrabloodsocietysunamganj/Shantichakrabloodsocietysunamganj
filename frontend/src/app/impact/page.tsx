@@ -95,13 +95,13 @@ export default async function ImpactPage() {
       label: tx("Donation Records"),
       value: s.donations,
       icon: BarChart3,
-      color: "text-violet-600",
+      color: "text-brand-700",
     },
     {
       label: tx("Active Volunteers"),
       value: s.volunteers,
       icon: Users,
-      color: "text-sky-600",
+      color: "text-ink-2",
     },
   ];
   const goals = en

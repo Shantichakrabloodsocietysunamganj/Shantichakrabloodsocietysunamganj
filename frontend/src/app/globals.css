@@ -194,19 +194,26 @@ h4 {
 
   /* ---------- Surfaces ---------- */
   .card {
-    @apply rounded-3xl border border-line bg-surface shadow-card;
+    @apply rounded-2xl border border-line bg-surface shadow-card;
   }
   .ui-surface-card {
-    @apply rounded-3xl border border-line bg-surface shadow-card;
+    @apply rounded-2xl border border-line bg-surface shadow-card;
   }
   .card-hover {
-    @apply card transition-all duration-300 ease-app hover:-translate-y-0.5 hover:shadow-card-hover;
+    @apply card transition-[transform,box-shadow,border-color] duration-300 ease-app hover:shadow-card-hover;
+  }
+  /* The lift is decoration; only devices with a real pointer get it, so a tap
+     on a phone never leaves a card floating a pixel off its baseline. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover:hover {
+      transform: translateY(-2px);
+    }
   }
   .card-flat {
-    @apply rounded-2xl border border-line bg-surface;
+    @apply rounded-xl border border-line bg-surface;
   }
   .inset-panel {
-    @apply rounded-2xl border border-line bg-surface-2;
+    @apply rounded-xl border border-line bg-surface-2;
   }
 
   /* ---------- Buttons (size variants instead of `!px-3 !py-2`) ---------- */
@@ -261,7 +268,7 @@ h4 {
     @apply inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-brand-600;
   }
   .section-title {
-    @apply font-display text-title font-extrabold text-ink sm:text-title-lg;
+    @apply font-display text-title font-extrabold tracking-tight text-ink sm:text-title-lg;
   }
   .page-title {
     @apply font-display text-title-lg font-extrabold tracking-tight text-ink sm:text-hero;
@@ -285,7 +292,12 @@ h4 {
   }
 
   /* ---------- Forms ---------- */
-  .input {
+  /* Native `input.input` is only a 0,2,0-specificity class — a Tailwind utility
+     like `py-2` ties with it and wins by source order, which is why callers were
+     writing `!py-2` and `!w-auto`. These element selectors raise the base form
+     skin to 0,2,1 so plain utilities can override it without `!`. */
+  input.input,
+  textarea.input {
     @apply w-full rounded-xl border border-line bg-surface px-3.5 text-ui-base text-ink
       placeholder:text-ink-3 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15;
     min-height: 2.875rem;

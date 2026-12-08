@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
+import AdminGate from "@/components/admin/AdminGate";
+import { Newspaper } from "lucide-react";
 
 export default function AdminMediaCoveragePage() {
   const { t: tx, lang } = useTr();
@@ -100,15 +102,7 @@ export default function AdminMediaCoveragePage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
@@ -177,7 +171,7 @@ export default function AdminMediaCoveragePage() {
             />
           </label>
           <select
-            className="input !w-auto text-sm"
+            className="input w-auto text-sm"
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
           >
@@ -207,8 +201,8 @@ export default function AdminMediaCoveragePage() {
                 className="h-14 w-14 rounded-lg object-cover"
               />
             ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-tint text-2xl">
-                📰
+              <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-tint text-brand-600">
+                <Newspaper className="h-5 w-5" aria-hidden />
               </span>
             )}
             <div className="min-w-0 flex-1">

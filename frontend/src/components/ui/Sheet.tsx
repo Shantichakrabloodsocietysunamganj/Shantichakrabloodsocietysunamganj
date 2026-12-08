@@ -88,7 +88,7 @@ export default function Sheet({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
+    <div className="fixed inset-0 z-sheet flex items-end justify-center sm:items-center">
       <div
         className="absolute inset-0 bg-black/45 animate-fade-in"
         onClick={onClose}
@@ -100,7 +100,7 @@ export default function Sheet({
         aria-modal="true"
         aria-labelledby={labelledBy ?? (title ? "sheet-title" : undefined)}
         tabIndex={-1}
-        className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface shadow-sheet animate-sheet-up sm:max-w-lg sm:rounded-3xl sm:animate-panel-in"
+        className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface shadow-sheet animate-sheet-up sm:max-w-lg sm:rounded-2xl sm:animate-panel-in"
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface/95 px-5 py-4 backdrop-blur">
           <div className="min-w-0">

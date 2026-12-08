@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import AdminGate from "@/components/admin/AdminGate";
+import { MessageSquare } from "lucide-react";
 
 export default function AdminTestimonialsPage() {
   const { t: tx } = useTr();
@@ -77,22 +79,15 @@ export default function AdminTestimonialsPage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          💬 Testimonials
+        <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
+          <MessageSquare className="h-6 w-6 text-brand-600" aria-hidden />
+          Testimonials
         </h1>
       </header>
 
@@ -125,7 +120,7 @@ export default function AdminTestimonialsPage() {
         <div className="mt-3 flex items-center gap-3">
           <label className="text-sm text-ink-2">{tx("রেটিং:")}</label>
           <select
-            className="input !w-auto"
+            className="input w-auto"
             value={form.rating}
             onChange={(e) =>
               setForm({ ...form, rating: Number(e.target.value) })
@@ -157,7 +152,7 @@ export default function AdminTestimonialsPage() {
               <div className="flex shrink-0 gap-2">
                 <button
                   onClick={() => toggle(t.id, !t.approved)}
-                  className={`btn-ghost !px-2 !py-1 text-xs ${t.approved ? "text-success-700" : "text-ink-3"}`}
+                  className={`btn-ghost px-2 py-1 text-xs ${t.approved ? "text-success-700" : "text-ink-3"}`}
                 >
                   {t.approved ? tx("✓ প্রকাশিত") : tx("অপ্রকাশিত")}
                 </button>

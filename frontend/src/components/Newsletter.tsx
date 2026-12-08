@@ -29,7 +29,7 @@ export default function Newsletter() {
 
   return (
     <section className="container-page pb-14">
-      <div className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+      <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
         <div className="grid items-center gap-5 md:grid-cols-2">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">

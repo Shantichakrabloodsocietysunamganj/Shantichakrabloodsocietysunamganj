@@ -37,7 +37,7 @@ export default function ScrollProgress() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-banner h-1" aria-hidden="true">
       <div
         ref={barRef}
         className="h-full origin-left scale-x-0 bg-gradient-to-r from-brand-600 via-brand-500 to-blood-500 will-change-transform"

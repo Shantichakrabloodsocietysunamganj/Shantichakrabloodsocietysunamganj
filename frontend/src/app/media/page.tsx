@@ -6,6 +6,8 @@ import { getLang } from "@/lib/i18n-server";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
+import { Newspaper } from "lucide-react";
+import { localeOf } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "মিডিয়া কভারেজ (Media Coverage & News)",
@@ -59,7 +61,7 @@ const FALLBACK = [
 function fmt(d: string | null, en: boolean) {
   if (!d) return "";
   try {
-    return new Date(d).toLocaleDateString(en ? "en-GB" : "bn-BD", {
+    return new Date(d).toLocaleDateString(localeOf(en ? "en" : "bn"), {
       day: "numeric",
       month: "long",
       year: "numeric",
@@ -121,11 +123,11 @@ export default async function MediaPage() {
                     loading="lazy"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-4xl">
-                    📰
+                  <div className="flex h-full items-center justify-center">
+                    <Newspaper className="h-10 w-10 text-ink-3" aria-hidden />
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full bg-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-700">
+                <span className="absolute left-3 top-3 rounded-full bg-surface px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">
                   {tx(m.source)}
                 </span>
               </div>

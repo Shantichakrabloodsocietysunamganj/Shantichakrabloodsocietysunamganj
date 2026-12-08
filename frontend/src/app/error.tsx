@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useTr } from "@/lib/useLang";
+import { Droplet } from "lucide-react";
 
 export default function Error({
   error,
@@ -19,7 +20,7 @@ export default function Error({
 
   return (
     <div className="container-page flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
-      <div className="text-5xl">🩸</div>
+      <Droplet className="mx-auto h-12 w-12 text-blood-600" aria-hidden />
       <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-ink">
         {tx("কিছু একটা সমস্যা হয়েছে")}
       </h1>

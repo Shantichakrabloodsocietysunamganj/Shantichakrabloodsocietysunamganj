@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
 import { isAdminRole } from "@/lib/roles";
+import AdminGate from "@/components/admin/AdminGate";
+import { Users } from "lucide-react";
 
 export default function AdminUsersPage() {
   const { t: tx, lang } = useTr();
@@ -84,12 +86,12 @@ export default function AdminUsersPage() {
   }
 
   const ROLES = [
-    { value: "member", label: "Member", icon: "👤" },
-    { value: "moderator", label: "Moderator", icon: "🔹" },
-    { value: "cashier", label: "Cashier", icon: "💳" },
-    { value: "general_secretary", label: "General Secretary", icon: "🗂️" },
-    { value: "president", label: "President", icon: "🏅" },
-    { value: "founder", label: "Founder", icon: "🛡️" },
+    { value: "member", label: "Member" },
+    { value: "moderator", label: "Moderator" },
+    { value: "cashier", label: "Cashier" },
+    { value: "general_secretary", label: "General Secretary" },
+    { value: "president", label: "President" },
+    { value: "founder", label: "Founder" },
   ];
 
   if (!ready)
@@ -98,23 +100,15 @@ export default function AdminUsersPage() {
     );
   if (!authed)
     return (
-      <div className="py-16 text-center">
-        <p className="text-3xl">🛡️</p>
-        <p className="mt-2 font-medium text-ink">
-          {tx("শুধু অ্যাডমিনদের জন্য।")}
-        </p>
-        <Link href="/" className="btn-outline mt-4">
-          {tx("হোমে ফিরুন")}
-        </Link>
-      </div>
+      <AdminGate />
     );
 
   return (
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            👥 User & Role Management
+          <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
+            <Users className="h-6 w-6 text-brand-600" aria-hidden />User & Role Management
           </h1>
           <p className="text-sm text-ink-2">
             {tx("সব নিবন্ধিত ইউজার ও তাদের role পরিচালনা করুন।")}
@@ -133,17 +127,17 @@ export default function AdminUsersPage() {
 
       <div className="grid gap-3 sm:grid-cols-3 mb-6">
         <div className="card p-4 text-center">
-          <p className="text-2xl font-extrabold text-ink">{users.length}</p>
+          <p className="text-2xl font-bold text-ink">{users.length}</p>
           <p className="text-xs text-ink-3">Total Users</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-2xl font-extrabold text-brand-600">
+          <p className="text-2xl font-bold text-brand-600">
             {users.filter((u) => ["admin", "founder"].includes(u.role)).length}
           </p>
           <p className="text-xs text-ink-3">Founders</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-2xl font-extrabold text-success-600">
+          <p className="text-2xl font-bold text-success-600">
             {users.filter((u) => u.is_verified).length}
           </p>
           <p className="text-xs text-ink-3">Verified</p>
@@ -175,7 +169,7 @@ export default function AdminUsersPage() {
               <button
                 onClick={() => toggleVerify(u.id, u.is_active, !u.is_verified)}
                 disabled={busy || u.id === currentUserId}
-                className={`btn-ghost !px-2 !py-1.5 text-xs ${u.is_verified ? "text-success-700" : "text-ink-3"}`}
+                className={`btn-ghost px-2 py-1.5 text-xs ${u.is_verified ? "text-success-700" : "text-ink-3"}`}
               >
                 {u.is_verified ? "✓ Verified" : "Unverified"}
               </button>
@@ -195,11 +189,11 @@ export default function AdminUsersPage() {
                   }
                   onChange={(e) => setRole(u.id, e.target.value, u.full_name)}
                   disabled={busy || u.id === currentUserId}
-                  className="input !w-auto !py-1.5 text-xs"
+                  className="input w-auto py-1.5 text-xs"
                 >
                   {ROLES.map((r) => (
                     <option key={r.value} value={r.value}>
-                      {r.icon} {r.label}
+                      {r.label}
                     </option>
                   ))}
                 </select>

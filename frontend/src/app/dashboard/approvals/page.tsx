@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { LockKeyhole } from "lucide-react";
 
 // =============================================================
 // অ্যাপ্রুভাল ওয়ার্কফ্লো — গুরুত্বপূর্ণ পরিবর্তনের অনুরোধ ও অনুমোদন
@@ -113,9 +114,9 @@ export default function ApprovalsPage() {
       payload: { note: form.note.trim() },
     });
     setSaving(false);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(`{error.message}`);
     else {
-      setStatus(t("✅ অনুরোধ জমা হয়েছে — পদাধিকারীরা দেখবেন।"));
+      setStatus(t("অনুরোধ জমা হয়েছে — পদাধিকারীরা দেখবেন।"));
       setForm({ ...form, note: "" });
       await load();
     }
@@ -135,11 +136,11 @@ export default function ApprovalsPage() {
       })
       .eq("id", r.id);
     setSaving(false);
-    if (error) setStatus(`❌ ${error.message}`);
+    if (error) setStatus(`{error.message}`);
     else {
       setStatus(
         decision === "approved"
-          ? t("✅ অনুরোধ অনুমোদিত হয়েছে।")
+          ? t("অনুরোধ অনুমোদিত হয়েছে।")
           : t("⛔ অনুরোধ প্রত্যাখ্যাত হয়েছে।"),
       );
       await load();
@@ -151,7 +152,9 @@ export default function ApprovalsPage() {
   if (!userId) {
     return (
       <div className="card p-10 text-center">
-        <p className="text-3xl">🔒</p>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
+          <LockKeyhole className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+        </span>
         <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
         <p className="mt-1 text-sm text-ink-3">
           {t("অ্যাপ্রুভাল ওয়ার্কফ্লো শুধু পদাধিকারীরা ব্যবহার করতে পারেন।")}
@@ -186,7 +189,7 @@ export default function ApprovalsPage() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-[14rem_1fr_auto]">
           <select
-            className="input !py-2"
+            className="input py-2"
             value={form.request_type}
             onChange={(e) => setForm({ ...form, request_type: e.target.value })}
           >
@@ -197,7 +200,7 @@ export default function ApprovalsPage() {
             ))}
           </select>
           <input
-            className="input !py-2"
+            className="input py-2"
             placeholder={t("কী পরিবর্তন চান — সংক্ষেপে লিখুন…")}
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -243,7 +246,7 @@ export default function ApprovalsPage() {
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                   {REQUEST_TYPES.find((rt) => rt.value === r.request_type)?.label ?? r.request_type}
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       r.status === "pending"
                         ? "bg-warning-50 text-warning-700"
                         : r.status === "approved"
@@ -259,7 +262,7 @@ export default function ApprovalsPage() {
                   </span>
                 </p>
                 <p className="mt-1 max-w-xl text-sm text-ink-2">{String(r.payload?.note ?? "")}</p>
-                <p className="mt-1.5 text-[11px] text-ink-3">
+                <p className="mt-1.5 text-xs text-ink-3">
                   {t("অনুরোধকারী")}: {names[r.requested_by] ?? "—"} ·{" "}
                   {new Date(r.created_at).toLocaleDateString("bn-BD")}
                 </p>
@@ -268,7 +271,7 @@ export default function ApprovalsPage() {
               {isAdmin && r.status === "pending" && (
                 <div className="flex flex-col items-end gap-2">
                   <input
-                    className="input !w-56 !py-1.5 text-xs"
+                    className="input w-56 py-1.5 text-xs"
                     placeholder={t("পর্যালোচনার মন্তব্য (ঐচ্ছিক)")}
                     value={reviewNote[r.id] ?? ""}
                     onChange={(e) => setReviewNote({ ...reviewNote, [r.id]: e.target.value })}

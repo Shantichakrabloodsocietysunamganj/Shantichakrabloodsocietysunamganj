@@ -102,7 +102,7 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-400 opacity-70" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success-500" />
             </span>
-            <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
+            <h2 className="font-display text-xl font-bold tracking-tight text-ink">
               {tr("Live Activity", lang)}
             </h2>
             <span className="text-xs text-ink-3">
@@ -124,14 +124,14 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
                   className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 dark:bg-surface"
                 >
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${it.group === "request" ? "bg-blood-50 text-blood-600" : "bg-emerald-50 text-emerald-600"}`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${it.group === "request" ? "bg-blood-50 text-blood-600" : "bg-success-50 text-success-600"}`}
                   >
                     <it.icon className="h-4 w-4" strokeWidth={1.8} />
                   </span>
                   <p className="min-w-0 flex-1 truncate text-sm text-ink">
                     {it.text}
                   </p>
-                  <span className="shrink-0 text-[11px] text-ink-3">
+                  <span className="shrink-0 text-xs text-ink-3">
                     {rel(it.at, en, lang)}
                   </span>
                 </div>

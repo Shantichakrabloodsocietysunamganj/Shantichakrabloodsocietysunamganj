@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "fs/promises";
 import path from "path";
+import { site } from "@/data/site";
 
 export const alt = "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ)";
 export const size = { width: 1200, height: 630 };
@@ -96,7 +97,7 @@ export default async function OpenGraphImage() {
           }}
         >
           <div>Voluntary blood donation network</div>
-          <div>01626224878</div>
+          <div>{site.phone}</div>
         </div>
       </div>
     ),

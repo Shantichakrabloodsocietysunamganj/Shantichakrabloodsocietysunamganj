@@ -7,6 +7,7 @@ import { Bell } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import { useTr } from "@/lib/useLang";
+import { BellOff } from "lucide-react";
 
 export default function NotificationsPage() {
   const { t: tx } = useTr();
@@ -77,7 +78,7 @@ export default function NotificationsPage() {
 
       {items.length === 0 ? (
         <div className="card p-12 text-center">
-          <p className="text-3xl">🔕</p>
+          <BellOff className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
           <p className="mt-2 font-medium text-ink">
             {tx("কোনো নোটিফিকেশন নেই")}
           </p>

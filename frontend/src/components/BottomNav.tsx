@@ -38,7 +38,7 @@ export default function BottomNav({ profile }: { profile: Profile }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-safe backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-dock border-t border-line bg-surface/95 pb-safe backdrop-blur-md lg:hidden"
       aria-label={tr("Main navigation", lang)}
     >
       <ul className="mx-auto flex h-[4.25rem] max-w-md items-stretch px-1">
@@ -57,12 +57,12 @@ export default function BottomNav({ profile }: { profile: Profile }) {
                 <Link
                   href={target}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex h-full flex-col items-center justify-center gap-1 rounded-xl text-[10.5px] font-semibold transition-colors ${
+                  className={`relative flex h-full flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold transition-colors ${
                     active ? "text-brand-600" : "text-ink-3"
                   }`}
                 >
                   {primary ? (
-                    <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-blood-600 text-white shadow-float ring-4 ring-surface transition-transform active:scale-95">
+                    <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-xl bg-blood-600 text-white shadow-float ring-4 ring-surface transition-transform active:scale-95">
                       <Icon
                         className="h-5 w-5"
                         strokeWidth={2.6}
@@ -71,7 +71,7 @@ export default function BottomNav({ profile }: { profile: Profile }) {
                     </span>
                   ) : (
                     <Icon
-                      className={`h-[22px] w-[22px] transition-transform ${active ? "scale-105" : ""}`}
+                      className={`h-5 w-5 transition-transform ${active ? "scale-105" : ""}`}
                       strokeWidth={active ? 2.4 : 2}
                       aria-hidden="true"
                     />
