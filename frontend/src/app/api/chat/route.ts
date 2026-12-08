@@ -330,6 +330,12 @@ export async function POST(req: NextRequest) {
   const openaiKey = process.env.OPENAI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || "gemini-1.5-flash";
 
+  // No AI provider is configured. The assistant is not broken: the client
+  // answers from its own knowledge base, so say so instead of 502-ing.
+  if (!geminiKey && !openaiKey) {
+    return json({ error: "no_provider" }, 501);
+  }
+
   // Cache hit — single-turn FAQ only.
   const ck = cacheKey(history);
   if (!wantsStream && ck) {

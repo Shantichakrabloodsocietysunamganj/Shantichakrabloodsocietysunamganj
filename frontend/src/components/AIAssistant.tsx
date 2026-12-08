@@ -553,6 +553,11 @@ export default function AIAssistant() {
     }
   };
 
+  /**
+   * Offline answer from the shipped knowledge base. Used when the server has
+   * no AI provider configured (or the network fails) — the assistant keeps
+   * working, it simply stops being generative.
+   */
   const localReply = (q: string): Msg => {
     const t = q.toLowerCase();
     if (
