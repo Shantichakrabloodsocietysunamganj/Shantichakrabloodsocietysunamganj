@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { site } from "@/data/site";
 import { tr } from "@/lib/i18n";
+import { numLocaleOf } from "@/lib/format";
 
 type Method = {
   id?: string;
@@ -114,9 +115,10 @@ const TIMELINE = [
 
 export default function DonationSection({
   lang,
-  donorCount = 0,
+  donorCount,
 }: {
   lang: Lang;
+  /** `undefined` when the count could not be loaded — shown as "—", never as 0. */
   donorCount?: number;
 }) {
   const en = lang === "en";
@@ -125,7 +127,7 @@ export default function DonationSection({
   const [hasMethods, setHasMethods] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [stats, setStats] = useState({
-    donors: donorCount,
+    donors: donorCount ?? null,
     completed: 0,
     units: 0,
     volunteers: 0,
@@ -147,7 +149,7 @@ export default function DonationSection({
         if (rpc && rpc[0]) {
           setStats({
             ...rpc[0],
-            donors: Math.max((rpc[0] as any).donors || 0, donorCount),
+            donors: Math.max((rpc[0] as any).donors || 0, donorCount ?? 0),
           });
         }
       } catch {}
@@ -162,7 +164,10 @@ export default function DonationSection({
 
   const trustItems = [
     {
-      value: Math.max(stats.donors, donorCount),
+      value:
+        stats.donors === null
+          ? "—"
+          : Math.max(stats.donors, donorCount ?? 0).toLocaleString(numLocaleOf(lang)),
       label: tr("Registered blood donors", lang),
     },
     { value: stats.completed, label: tr("Patients Helped", lang) },
@@ -226,7 +231,11 @@ export default function DonationSection({
             {trustItems.map((t, i) => (
               <div key={i} className="card p-4 text-center">
                 <p className="font-display text-2xl font-extrabold text-brand-600 sm:text-3xl">
-                  <CountUp end={t.value} />
+                  {typeof t.value === "number" ? (
+                    <CountUp end={t.value} />
+                  ) : (
+                    t.value
+                  )}
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-ink-3">
                   {t.label}

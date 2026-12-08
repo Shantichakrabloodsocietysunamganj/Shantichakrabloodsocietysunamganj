@@ -281,6 +281,14 @@ export default async function TransparencyPage({
             <p className="text-ui-xs text-ink-3">{tx("Newest 100 entries")}</p>
           </div>
 
+          {ok && entries.length === 0 && (
+            <p className="mb-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2">
+              {tx(
+                "এই বছরের কোনো খরচ বা আয় এখনো প্রকাশ করা হয়নি। ক্যাশিয়ার এন্ট্রি প্রকাশ করলে নিচের লেজারে যোগ হবে — তাই এই বছরের ৳০ মানে যাচাই না-করা হিসাব, শূন্য খরচ নয়।",
+              )}
+            </p>
+          )}
+
           {!ok ? (
             <EmptyState
               icon={<Wallet className="h-6 w-6" aria-hidden="true" />}

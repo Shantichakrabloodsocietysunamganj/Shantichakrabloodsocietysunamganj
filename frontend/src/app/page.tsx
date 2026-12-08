@@ -112,7 +112,7 @@ async function getData() {
       faqs: (faqItems.data as any[] | null) ?? [],
       livesHelped: Number(stats.completed) || 0,
       units: Number(stats.units) || 0,
-      ok: !donorCounts.error,
+      ok: !donorCounts.error && !impact.error,
     };
   } catch {
     return {
@@ -184,7 +184,7 @@ export default async function Home() {
           <StatTile
             icon={<Droplets className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.donors", lang)}
-            value={donorCount.toLocaleString(numLocaleOf(lang))}
+            value={ok ? donorCount.toLocaleString(numLocaleOf(lang)) : "—"}
             hint={tx("Registered donors")}
           />
           <StatTile
@@ -210,11 +210,18 @@ export default async function Home() {
             hint={tx("Sunamganj upazilas")}
           />
         </div>
+        {ok && donorCount === 0 && (
+          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2">
+            {tx(
+              "ডেটাবেস থেকে দাতার সংখ্যা এখনো আসেনি — এটি শূন্য দাতা নয়। রেজিস্ট্রেশন শুরু হলে এখানে সংখ্যা দেখা যাবে।",
+            )}
+          </p>
+        )}
       </section>
 
       <TrustBand
         lang={lang}
-        donorCount={donorCount}
+        donorCount={ok ? donorCount : undefined}
         requestCount={openRequestCount}
       />
 
