@@ -49,7 +49,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
       </Reveal>
 
       <Reveal delay={120}>
-        <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-surface/[0.05]">
+        <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
           <div className="grid gap-10 p-8 md:p-10 lg:grid-cols-[260px_1fr]">
             {/* Left: Profile */}
             <div className="flex flex-col items-center gap-4 text-center">
@@ -69,7 +69,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                       : "প্রজেক্টের জন্য উপলব্ধ"
                   }
                 >
-                  <span className="h-2 w-2 rounded-full bg-surface" />
+                  <span className="h-2 w-2 rounded-full bg-brand-950" />
                 </span>
               </div>
               <div>
@@ -92,7 +92,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                 ).map((r) => (
                   <span
                     key={r}
-                    className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-white/85 ring-1 ring-white/10"
+                    className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/20"
                   >
                     {r}
                   </span>
@@ -145,19 +145,19 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
 
               {/* Stats */}
               <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
+                <div className="rounded-xl bg-white/5 p-3 text-center ring-1 ring-white/10">
                   <p className="font-display text-xl font-bold text-white">
                     9
                   </p>
-                  <p className="mt-0.5 text-xs text-brand-200/60">
+                  <p className="mt-0.5 text-xs text-brand-200">
                     {tx("টি অর্জন")}
                   </p>
                 </div>
-                <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
+                <div className="rounded-xl bg-white/5 p-3 text-center ring-1 ring-white/10">
                   <p className="font-display text-xl font-bold text-white">
                     5×
                   </p>
-                  <p className="mt-0.5 text-xs text-brand-200/60">
+                  <p className="mt-0.5 text-xs text-brand-200">
                     {tx("বার প্রথম স্থান")}
                   </p>
                 </div>
@@ -165,15 +165,15 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   <p className="font-display text-xl font-bold text-blood-300">
                     4×
                   </p>
-                  <p className="mt-0.5 text-xs text-blood-200/70">
+                  <p className="mt-0.5 text-xs text-blood-200">
                     {tx("বার রক্তদান")}
                   </p>
                 </div>
-                <div className="rounded-xl bg-surface p-3 text-center ring-1 ring-white/10">
+                <div className="rounded-xl bg-white/5 p-3 text-center ring-1 ring-white/10">
                   <p className="font-display text-xl font-bold text-white">
                     2×
                   </p>
-                  <p className="mt-0.5 text-xs text-brand-200/60">
+                  <p className="mt-0.5 text-xs text-brand-200">
                     {tx("বার জিপিএ ৫.০০")}
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   href="https://www.rahatahmed.site/en"
                   target="_blank"
                   rel="noreferrer"
-                  className="btn inline-flex items-center gap-1.5 bg-surface text-brand hover:bg-tint"
+                  className="btn inline-flex items-center gap-1.5 bg-white text-brand-700 hover:bg-brand-50"
                 >
                   <Globe className="h-4 w-4" />{" "}
                   {tx("ওয়েবসাইট দেখুন")}
@@ -194,7 +194,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   href="https://www.rahatahmed.site/en/order"
                   target="_blank"
                   rel="noreferrer"
-                  className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-surface"
+                  className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-white/15"
                 >
                   <Briefcase className="h-4 w-4" />{" "}
                   {lang === "en"
@@ -205,7 +205,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   href="https://www.rahatahmed.site/en/portfolio"
                   target="_blank"
                   rel="noreferrer"
-                  className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-surface"
+                  className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-white/15"
                 >
                   <Images className="h-4 w-4" />{" "}
                   {tx("পোর্টফোলিও")}
@@ -218,7 +218,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
           <div className="relative border-t border-white/10 bg-gradient-to-r from-brand-700/50 via-brand-600/30 to-blood-700/50 px-6 py-5 sm:px-10">
             <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface ring-1 ring-white/10">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/10">
                   <Briefcase className="h-5 w-5" />
                 </span>
                 <p className="text-sm font-medium text-white">
@@ -231,7 +231,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                 href="https://www.rahatahmed.site/en/contact"
                 target="_blank"
                 rel="noreferrer"
-                className="btn shrink-0 bg-surface text-brand hover:bg-tint py-2 text-sm"
+                className="btn shrink-0 bg-white text-brand-700 hover:bg-brand-50 py-2 text-sm"
               >
                 {lang === "en"
                   ? "Contact Rahat Ahmed →"

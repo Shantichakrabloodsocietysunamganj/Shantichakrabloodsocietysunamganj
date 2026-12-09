@@ -59,7 +59,7 @@ export default function PageHeader({
                       <Link
                         href={c.href}
                         className={`rounded px-1 py-0.5 transition-colors hover:underline ${
-                          tone === "brand" ? "hover:text-white" : "hover:text-brand-600"
+                          tone === "brand" ? "hover:text-white" : "hover:text-brand"
                         }`}
                       >
                         {c.name}
@@ -94,7 +94,7 @@ export default function PageHeader({
                   <span
                     className={
                       tone === "brand"
-                        ? "inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-ui-xs font-semibold text-white"
+                        ? "inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-ui-xs font-semibold text-white ring-1 ring-white/25"
                         : "eyebrow"
                     }
                   >

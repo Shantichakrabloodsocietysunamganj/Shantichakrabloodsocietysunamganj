@@ -165,7 +165,7 @@ export default function BecomeDonorPage() {
           className="border border-line bg-surface shadow-xs mx-auto max-w-xl rounded-2xl p-6 text-center shadow-sm sm:p-10"
           aria-live="polite"
         >
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 dark:bg-success-950 text-success dark:text-success-300 /30">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success ring-1 ring-success-200 dark:bg-success-950 dark:text-success-300 dark:ring-success-900/50">
             <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
           </span>
           <p className="eyebrow mx-auto mt-5">{tx("Registration received")}</p>
@@ -204,14 +204,14 @@ export default function BecomeDonorPage() {
             aria-hidden="true"
           />
           <div className="relative flex items-start gap-4 sm:gap-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface text-white ring-1 ring-white/20 sm:h-14 sm:w-14">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 sm:h-14 sm:w-14">
               <HeartHandshake
                 className="h-6 w-6 sm:h-7 sm:w-7"
                 aria-hidden="true"
               />
             </span>
             <div className="min-w-0">
-              <span className="inline-flex rounded-full bg-surface px-3 py-1 text-xs font-bold tracking-wide text-white/90">
+              <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide text-white">
                 {tx("Humanitarian initiative")}
               </span>
               <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -223,11 +223,11 @@ export default function BecomeDonorPage() {
                 )}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-semibold text-white">
+                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/15 px-3 text-xs font-semibold text-white">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {tx("Private by default")}
                 </span>
-                <span className="inline-flex min-h-8 items-center rounded-full bg-surface px-3 text-xs font-semibold text-white">
+                <span className="inline-flex min-h-8 items-center rounded-full bg-white/15 px-3 text-xs font-semibold text-white">
                   {tx("You control public listing")}
                 </span>
               </div>

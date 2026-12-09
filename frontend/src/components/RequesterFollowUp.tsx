@@ -140,7 +140,7 @@ export default function RequesterFollowUp() {
           <button
             type="button"
             onClick={dismiss}
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-surface text-white transition hover:bg-surface"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
             aria-label={tr("Remind me later", lang)}
           >
             <X className="h-5 w-5" />

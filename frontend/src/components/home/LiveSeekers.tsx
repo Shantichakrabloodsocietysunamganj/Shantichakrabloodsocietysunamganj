@@ -90,14 +90,14 @@ export default function LiveSeekers({
                 resetNew();
                 setShowNotice(false);
               }}
-              className="rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-white transition hover:bg-surface"
+              className="rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/30"
             >
               {t("seekers.gotIt", lang)}
             </button>
             <button
               onClick={() => setShowNotice(false)}
               aria-label={tr("Close", lang)}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 transition hover:bg-surface hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 transition hover:bg-white/20 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>

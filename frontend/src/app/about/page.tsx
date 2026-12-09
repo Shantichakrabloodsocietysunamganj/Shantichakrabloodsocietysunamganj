@@ -130,7 +130,7 @@ export default async function AboutPage() {
           </Reveal>
           <Reveal delay={120}>
             <div className="card h-full p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
                 <Star className="h-6 w-6" strokeWidth={1.8} />
               </div>
               <h2 className="mt-4 text-xl font-bold text-ink">

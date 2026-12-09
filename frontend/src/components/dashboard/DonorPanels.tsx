@@ -125,7 +125,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
     <div className="card border-l-4 border-l-amber-400 p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="font-semibold text-ink">{tx("⏳ পরবর্তী রক্তদানের কাউন্টডাউন")}</p>
-        <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 ring-1 ring-amber-200">
+        <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30">
           {num(daysLeft, lang)} {tx("দিন বাকি")}
         </span>
       </div>

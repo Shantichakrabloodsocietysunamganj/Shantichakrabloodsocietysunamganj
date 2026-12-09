@@ -30,7 +30,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   filter === f
                     ? "bg-brand-600 text-white"
-                    : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand-700 dark:bg-surface"
+                    : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand dark:bg-surface"
                 }`}
               >
                 {f === "all" ? t("সব") : f === "income" ? t("আয়") : t("ব্যয়")}
@@ -77,7 +77,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
                 {canEdit && !x.voided_at && !x.is_reversal && (
                   <button
                     onClick={() => onVoid(x.id)}
-                    className="rounded-lg p-1.5 text-ink-3 transition hover:bg-blood-50 hover:text-blood-600"
+                    className="rounded-lg p-1.5 text-ink-3 transition hover:bg-blood-50 hover:text-blood"
                     aria-label={t("বাতিল করুন")}
                     title={t("বাতিল করুন")}
                   >

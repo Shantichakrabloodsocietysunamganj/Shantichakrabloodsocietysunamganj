@@ -438,7 +438,7 @@ function ChoiceBtn({
       } ${
         active
           ? "bg-brand-600 text-white shadow-md ring-2 ring-brand-600 ring-offset-1"
-          : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint hover:text-brand-700 "
+          : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint hover:text-brand "
       }`}
     >
       {children}

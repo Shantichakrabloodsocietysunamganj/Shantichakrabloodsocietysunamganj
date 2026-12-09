@@ -61,7 +61,7 @@ export default function DuesCalendar({
               <button
                 type="button"
                 onClick={() => onYearChange(year - 1)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand-600"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand"
                 aria-label={tr("আগের বছর", lang)}
               >
                 ‹
@@ -73,7 +73,7 @@ export default function DuesCalendar({
                 type="button"
                 onClick={() => onYearChange(year + 1)}
                 disabled={year >= currentYear + 1}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand-600 disabled:opacity-40"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition hover:border-brand-300 hover:text-brand disabled:opacity-40"
                 aria-label={tr("পরের বছর", lang)}
               >
                 ›
