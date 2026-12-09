@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { LockKeyhole } from "lucide-react";
 
 // =============================================================
@@ -48,7 +50,7 @@ export default function ApprovalsPage() {
   const [rows, setRows] = useState<ApprovalRow[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<"pending" | "approved" | "rejected" | "all">("pending");
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ request_type: "donor_change", note: "" });
   const [reviewNote, setReviewNote] = useState<Record<string, string>>({});
@@ -103,7 +105,7 @@ export default function ApprovalsPage() {
     e.preventDefault();
     if (!userId || saving) return;
     if (!form.note.trim()) {
-      setStatus(t("অনুরোধের বিবরণ লিখুন।"));
+      setStatus({ kind: "info", text: t("অনুরোধের বিবরণ লিখুন।") });
       return;
     }
     setSaving(true);
@@ -114,9 +116,9 @@ export default function ApprovalsPage() {
       payload: { note: form.note.trim() },
     });
     setSaving(false);
-    if (error) setStatus(`{error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(t("অনুরোধ জমা হয়েছে — পদাধিকারীরা দেখবেন।"));
+      setStatus({ kind: "ok", text: t("অনুরোধ জমা হয়েছে — পদাধিকারীরা দেখবেন।") });
       setForm({ ...form, note: "" });
       await load();
     }
@@ -136,13 +138,14 @@ export default function ApprovalsPage() {
       })
       .eq("id", r.id);
     setSaving(false);
-    if (error) setStatus(`{error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(
-        decision === "approved"
+      setStatus({
+        kind: "ok",
+        text: decision === "approved"
           ? t("অনুরোধ অনুমোদিত হয়েছে।")
           : t("⛔ অনুরোধ প্রত্যাখ্যাত হয়েছে।"),
-      );
+      });
       await load();
     }
   };
@@ -178,7 +181,7 @@ export default function ApprovalsPage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint">{status}</p>
+        <StatusLine kind={status.kind}>{status.text}</StatusLine>
       )}
 
       {/* নতুন অনুরোধ */}

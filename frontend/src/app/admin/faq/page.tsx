@@ -7,10 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminFaqPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -52,6 +55,8 @@ export default function AdminFaqPage() {
       logActivity(tx("FAQ যোগ করেছেন"), form.question);
       setForm({ question: "", answer: "", order: 0 });
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
 

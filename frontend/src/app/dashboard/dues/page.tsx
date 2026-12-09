@@ -19,6 +19,8 @@ import ArrearsPanel, { type ArrearRow } from "./ArrearsPanel";
 import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
 import { Pointer } from "lucide-react";
 import { CircleCheck } from "lucide-react";
@@ -66,7 +68,7 @@ export default function DuesPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [busyMonth, setBusyMonth] = useState<number | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const finance = isFinanceRole(role);
   const now = new Date();
@@ -241,9 +243,9 @@ export default function DuesPage() {
     const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}${estimateNote}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
     try {
       await navigator.clipboard.writeText(text);
-      setStatus(t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।"));
+      setStatus({ kind: "ok", text: t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।") });
     } catch {
-      setStatus(t("কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।"));
+      setStatus({ kind: "error", text: t("কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।") });
     }
   };
 
@@ -274,11 +276,11 @@ export default function DuesPage() {
           p_reason: reason.trim(),
         });
         if (error) throw error;
-        setStatus(t("চাঁদা বাতিল হয়েছে; লেজারে বিপরীত এন্ট্রি সংরক্ষিত হয়েছে।"));
+        setStatus({ kind: "ok", text: t("চাঁদা বাতিল হয়েছে; লেজারে বিপরীত এন্ট্রি সংরক্ষিত হয়েছে।") });
       } else {
         const amount = monthlyRates[month] ?? defaultAmount;
         if (amount <= 0) {
-          setStatus(t("মাসিক চাঁদার হার শূন্যের বেশি হতে হবে।"));
+          setStatus({ kind: "error", text: t("মাসিক চাঁদার হার শূন্যের বেশি হতে হবে।") });
           return;
         }
         const { error } = await supabase.rpc("record_dues_payment", {
@@ -291,11 +293,11 @@ export default function DuesPage() {
           p_note: null,
         });
         if (error) throw error;
-        setStatus(t("চাঁদা রেকর্ড হয়েছে — আয়ের হিসাবে একবার যুক্ত হয়েছে।"));
+        setStatus({ kind: "ok", text: t("চাঁদা রেকর্ড হয়েছে — আয়ের হিসাবে একবার যুক্ত হয়েছে।") });
       }
       await load();
     } catch (e: any) {
-      setStatus(e?.message ?? t("কাজটি করা যায়নি।"));
+      setStatus({ kind: "error", text: dbErrorMessage(e as any, lang) });
     } finally {
       setBusyMonth(null);
     }
@@ -311,7 +313,7 @@ export default function DuesPage() {
       amount > 100000 ||
       !/^\d{4}-\d{2}$/.test(effectiveMonth)
     ) {
-      setStatus(t("চাঁদার হার বা কার্যকর মাস সঠিক নয়।"));
+      setStatus({ kind: "error", text: t("চাঁদার হার বা কার্যকর মাস সঠিক নয়।") });
       return;
     }
     setSavingRate(true);
@@ -321,9 +323,9 @@ export default function DuesPage() {
       p_effective_from: `${effectiveMonth}-01`,
     });
     setSavingRate(false);
-    if (error) setStatus(error.message);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(t("চাঁদার হার কার্যকর মাসসহ সংরক্ষিত হয়েছে।"));
+      setStatus({ kind: "ok", text: t("চাঁদার হার কার্যকর মাসসহ সংরক্ষিত হয়েছে।") });
       await load();
     }
   };
@@ -397,14 +399,7 @@ export default function DuesPage() {
         </form>
       )}
 
-      {status && (
-        <p
-          className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint"
-          role="status"
-        >
-          {status}
-        </p>
-      )}
+      {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 
       {/* ===== সদস্য: নিজের সামারি + ক্যালেন্ডার ===== */}
       <div className="grid gap-4 sm:grid-cols-3">

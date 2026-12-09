@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { KeyRound, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 // =============================================================
@@ -20,7 +22,7 @@ type TotpFactor = {
 };
 
 export default function SecuritySettingsPage() {
-  const { t } = useTr();
+  const { t, lang } = useTr();
   const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
@@ -32,7 +34,7 @@ export default function SecuritySettingsPage() {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const {
@@ -62,7 +64,7 @@ export default function SecuritySettingsPage() {
     const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp" });
     setBusy(false);
     if (error) {
-      setStatus(`{error.message}`);
+      setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
       return;
     }
     const factor = data as unknown as {
@@ -72,14 +74,17 @@ export default function SecuritySettingsPage() {
     setPendingId(factor.id);
     setQrCode(factor.totp?.qr_code ?? null);
     setSecret(factor.totp?.secret ?? factor.totp?.uri ?? null);
-    setStatus(t("🔐 QR কোড স্ক্যান করুন — তারপর ৬-সংখ্যার কোড দিয়ে নিশ্চিত করুন।"));
+    setStatus({
+        kind: "info",
+        text: t("🔐 QR কোড স্ক্যান করুন — তারপর ৬-সংখ্যার কোড দিয়ে নিশ্চিত করুন।"),
+      });
   };
 
   const verify = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pendingId || busy) return;
     if (code.trim().length < 6) {
-      setStatus(t("৬-সংখ্যার কোড দিন।"));
+      setStatus({ kind: "info", text: t("৬-সংখ্যার কোড দিন।") });
       return;
     }
     setBusy(true);
@@ -90,9 +95,9 @@ export default function SecuritySettingsPage() {
     });
     setBusy(false);
     if (error) {
-      setStatus(`{error.message}`);
+      setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     } else {
-      setStatus(t("২FA সফলভাবে চালু হয়েছে!"));
+      setStatus({ kind: "ok", text: t("২FA সফলভাবে চালু হয়েছে!") });
       setQrCode(null);
       setSecret(null);
       setPendingId(null);
@@ -113,9 +118,9 @@ export default function SecuritySettingsPage() {
     setBusy(true);
     const { error } = await supabase.auth.mfa.unenroll({ factorId: verified.id });
     setBusy(false);
-    if (error) setStatus(`{error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(t("২FA বন্ধ করা হয়েছে।"));
+      setStatus({ kind: "ok", text: t("২FA বন্ধ করা হয়েছে।") });
       await load();
     }
   };
@@ -135,7 +140,7 @@ export default function SecuritySettingsPage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint">{status}</p>
+        <StatusLine kind={status.kind}>{status.text}</StatusLine>
       )}
 
       {/* ২FA স্ট্যাটাস */}

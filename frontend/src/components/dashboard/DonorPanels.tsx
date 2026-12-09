@@ -12,6 +12,7 @@ import { upazilasOf } from "@/data/constants";
 import { bnDate, fmtDate, num } from "@/lib/format";
 import type { Donor, BloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
 import { isValidBdPhone, toBdE164 } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/client";
 import { Droplet, Heart } from "lucide-react";
@@ -207,7 +208,11 @@ export function DonorProfile({
       })
       .eq("id", donor.id);
     setSaving(false);
-    setProfileStatus(error ? tx("প্রোফাইল সংরক্ষণ করা যায়নি।") : tx("প্রোফাইল সংরক্ষিত হয়েছে।"));
+    setProfileStatus(
+      error
+        ? `${tx("প্রোফাইল সংরক্ষণ করা যায়নি।")} ${dbErrorMessage(error, "bn")}`
+        : tx("প্রোফাইল সংরক্ষিত হয়েছে।"),
+    );
     if (!error) onChanged();
   };
 

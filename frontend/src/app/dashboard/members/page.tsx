@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { isAdminRole, roleLabelBn, type Role } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { LockKeyhole } from "lucide-react";
 
 // =============================================================
@@ -50,7 +52,7 @@ export default function MembersPage() {
   const [selectedOrgId, setSelectedOrgId] = useState("");
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const {
@@ -116,9 +118,12 @@ export default function MembersPage() {
       p_new_role: newRole,
     });
     setBusyId(null);
-    if (error) setStatus(`{error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(`${t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`);
+      setStatus({
+        kind: "ok",
+        text: `${t("রোল পরিবর্তন হয়েছে")} — ${m.full_name ?? ""} → ${roleLabelBn(newRole)}`,
+      });
       await load();
     }
   };
@@ -133,11 +138,12 @@ export default function MembersPage() {
       p_org_id: selectedOrgId,
     });
     setBusyId(null);
-    if (error) setStatus(`{error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(
-        `${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
-      );
+      setStatus({
+        kind: "ok",
+        text: `${t("সহযোগী সংগঠনের ভূমিকা দেওয়া হয়েছে")} — ${partnerAssignment.full_name ?? ""}`,
+      });
       setPartnerAssignment(null);
       await load();
     }
@@ -152,9 +158,12 @@ export default function MembersPage() {
       p_is_active: !m.is_active,
     });
     setBusyId(null);
-    if (error) setStatus(`{error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(`{m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`);
+      setStatus({
+        kind: "info",
+        text: `{m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`,
+      });
       await load();
     }
   };
@@ -201,7 +210,7 @@ export default function MembersPage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint">{status}</p>
+        <StatusLine kind={status.kind}>{status.text}</StatusLine>
       )}
 
       <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
