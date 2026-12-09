@@ -107,6 +107,8 @@ describe("tinted chips carry a dark-mode background", () => {
 });
 
 describe("fixed-dark sections do not borrow theme tokens", () => {
+  // এটা একমাত্র টেস্ট যা "সাদা লেখা সাদার উপর" ধরতে পারে যখন bg-surface
+  // *থিমের বাইরে* বসে — যেমন bg-brand-950 সেকশনের ভেতরে।
   it("no bg-surface / text-ink inside a bg-brand-9xx section", () => {
     // DeveloperSection-এর মতো সেকশন সবসময় গাঢ় (bg-brand-950), কিন্তু ভেতরে
     // bg-surface ব্যবহার করলে লাইট মোডে সেটা *সাদা* হয়ে যায় — আর তার উপরের
