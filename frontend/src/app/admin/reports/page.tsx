@@ -140,10 +140,11 @@ export default function AdminReportsPage() {
             {tx("রক্তের গ্রুপ অনুযায়ী দাতা")}
           </h3>
           <table className="w-full border-collapse text-sm">
+            <caption className="sr-only">{tx("রক্তের গ্রুপ অনুযায়ী দাতার সংখ্যা")}</caption>
             <thead>
               <tr className="bg-surface-2 text-left">
-                <th className="border border-line p-2">{tx("গ্রুপ")}</th>
-                <th className="border border-line p-2">{tx("সংখ্যা")}</th>
+                <th scope="col" className="border border-line p-2">{tx("গ্রুপ")}</th>
+                <th scope="col" className="border border-line p-2">{tx("সংখ্যা")}</th>
               </tr>
             </thead>
             <tbody>
@@ -172,12 +173,13 @@ export default function AdminReportsPage() {
             {tx("সাম্প্রতিক অনুরোধ (সর্বোচ্চ ১০)")}
           </h3>
           <table className="w-full border-collapse text-sm">
+            <caption className="sr-only">{tx("সাম্প্রতিক রক্তের অনুরোধ")}</caption>
             <thead>
               <tr className="bg-surface-2 text-left">
-                <th className="border border-line p-2">{tx("রোগী")}</th>
-                <th className="border border-line p-2">{tx("গ্রুপ")}</th>
-                <th className="border border-line p-2">{tx("হাসপাতাল")}</th>
-                <th className="border border-line p-2">{tx("স্ট্যাটাস")}</th>
+                <th scope="col" className="border border-line p-2">{tx("রোগী")}</th>
+                <th scope="col" className="border border-line p-2">{tx("গ্রুপ")}</th>
+                <th scope="col" className="border border-line p-2">{tx("হাসপাতাল")}</th>
+                <th scope="col" className="border border-line p-2">{tx("স্ট্যাটাস")}</th>
               </tr>
             </thead>
             <tbody>

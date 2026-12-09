@@ -421,9 +421,10 @@ export default function AdminPage() {
           )}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
+              <caption className="sr-only">{tx("সাম্প্রতিক রক্তদাতা তালিকা")}</caption>
               <thead className="bg-surface-2 text-left text-xs uppercase text-ink-3">
                 <tr>
-                  <th className="p-3">
+                  <th scope="col" className="p-3">
                     <input
                       type="checkbox"
                       checked={
@@ -431,15 +432,16 @@ export default function AdminPage() {
                         donors.length > 0
                       }
                       onChange={toggleAllDonors}
+                      aria-label={tx("সব দাতা নির্বাচন করুন")}
                       className="h-4 w-4 rounded border-line-strong text-brand"
                     />
                   </th>
-                  <th className="p-3">{tx("নাম")}</th>
-                  <th className="p-3">{tx("গ্রুপ")}</th>
-                  <th className="p-3">{tx("এলাকা")}</th>
-                  <th className="p-3">{tx("ফোন")}</th>
-                  <th className="p-3">{tx("স্ট্যাটাস")}</th>
-                  <th className="p-3"></th>
+                  <th scope="col" className="p-3">{tx("নাম")}</th>
+                  <th scope="col" className="p-3">{tx("গ্রুপ")}</th>
+                  <th scope="col" className="p-3">{tx("এলাকা")}</th>
+                  <th scope="col" className="p-3">{tx("ফোন")}</th>
+                  <th scope="col" className="p-3">{tx("স্ট্যাটাস")}</th>
+                  <th scope="col" className="p-3"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -453,6 +455,7 @@ export default function AdminPage() {
                         type="checkbox"
                         checked={selectedDonors.has(d.id)}
                         onChange={() => toggleDonor(d.id)}
+                        aria-label={`${tx("নির্বাচন করুন")} — ${d.full_name ?? ""}`}
                         className="h-4 w-4 rounded border-line-strong text-brand"
                       />
                     </td>
