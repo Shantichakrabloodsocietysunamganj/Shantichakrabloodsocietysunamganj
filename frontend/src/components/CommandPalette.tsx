@@ -7,6 +7,7 @@ import { searchServices, serviceDesc, serviceTitle, type ServiceItem } from "@/d
 import { OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 import { useTr } from "@/lib/useLang";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 
 export { openCommandPalette, OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 
@@ -20,6 +21,7 @@ export default function CommandPalette() {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -33,11 +35,6 @@ export default function CommandPalette() {
       if (meta && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
-        return;
-      }
-      if (e.key === "Escape" && open) {
-        e.preventDefault();
-        close();
       }
     };
     const onOpen = () => setOpen(true);
@@ -47,15 +44,20 @@ export default function CommandPalette() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN_PALETTE_EVENT, onOpen);
     };
-  }, [open, close]);
+  }, []);
+
+  useFocusTrap({
+    active: open,
+    containerRef: panelRef,
+    initialFocus: inputRef,
+    onEscape: close,
+  });
 
   useEffect(() => {
     if (!open) return;
-    const id = window.requestAnimationFrame(() => inputRef.current?.focus());
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      cancelAnimationFrame(id);
       document.body.style.overflow = prev;
     };
   }, [open]);
@@ -123,11 +125,16 @@ export default function CommandPalette() {
         aria-label={tx("প্যালেট বন্ধ করুন")}
         onClick={close}
       />
-      <div className="relative w-full max-w-xl origin-top animate-panel-in overflow-hidden rounded-2xl bg-surface shadow-2xl ring-1 ring-black/10">
+      <div
+        ref={panelRef}
+        className="relative w-full max-w-xl origin-top animate-panel-in overflow-hidden rounded-2xl bg-surface shadow-2xl ring-1 ring-black/10"
+      >
         <div className="flex items-center gap-2 border-b border-line px-4">
           <span className="text-ink-3">⌘</span>
           <input
             ref={inputRef}
+            aria-label={tx("সেবা বা পেজ খুঁজুন")}
+            aria-describedby="command-palette-hint"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
@@ -138,7 +145,11 @@ export default function CommandPalette() {
             Esc
           </kbd>
         </div>
-        <div ref={listRef} className="max-h-[22rem] overflow-y-auto p-2">
+        <div
+          ref={listRef}
+          id="command-palette-results"
+          className="max-h-[22rem] overflow-y-auto p-2"
+        >
           {rows.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-ink-3">{tx("কোনো ফলাফল নেই")}</p>
           ) : (
@@ -147,7 +158,9 @@ export default function CommandPalette() {
                 <li key={row.kind === "service" ? row.item.id : row.group}>
                   <button
                     type="button"
+                    id={`command-row-${i}`}
                     data-idx={i}
+                    aria-current={i === active ? "true" : undefined}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(row)}
                     className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left ${
@@ -182,7 +195,10 @@ export default function CommandPalette() {
             </ul>
           )}
         </div>
-        <p className="border-t border-line px-4 py-2 text-xs text-ink-3">
+        <p
+          id="command-palette-hint"
+          className="border-t border-line px-4 py-2 text-xs text-ink-3"
+        >
           {tx("নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc")}
         </p>
       </div>

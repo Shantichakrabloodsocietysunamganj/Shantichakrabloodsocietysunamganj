@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Clock3, Droplets, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/lib/requestOwnership";
 import { useToast } from "@/components/Toast";
 import { useLang } from "@/lib/useLang";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { tr } from "@/lib/i18n";
 
 /** Only appears in the browser that originally posted the request. */
@@ -21,6 +22,20 @@ export default function RequesterFollowUp() {
   const toast = useToast();
   const [request, setRequest] = useState<OwnedBloodRequest | null>(null);
   const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const dismiss = useCallback(() => {
+    if (!request) return;
+    postponeOwnedBloodRequest(request.id, 6);
+    setRequest(null);
+  }, [request]);
+
+  // ডায়ালগ খোলা থাকলে Tab ভেতরে আটকে থাকে, Esc-এ বন্ধ হয়, বন্ধ হলে ফোকাস ফেরে
+  useFocusTrap({
+    active: Boolean(request),
+    containerRef: panelRef,
+    onEscape: dismiss,
+  });
 
   const check = useCallback(async () => {
     if (request || document.hidden) return;
@@ -111,23 +126,20 @@ export default function RequesterFollowUp() {
   if (!request) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-sheet flex items-end justify-center bg-zinc-950/45 p-4 sm:items-center"
-      role="presentation"
-    >
+    <div className="fixed inset-0 z-sheet flex items-end justify-center bg-zinc-950/45 p-4 sm:items-center">
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className="animate-fade-up w-full max-w-md overflow-hidden rounded-2xl border border-white/20 bg-surface shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-follow-up-title"
+        aria-describedby="request-follow-up-desc"
       >
         <div className="relative bg-gradient-to-br from-blood-600 to-brand-700 px-6 pb-7 pt-6 text-white">
           <button
             type="button"
-            onClick={() => {
-              postponeOwnedBloodRequest(request.id, 6);
-              setRequest(null);
-            }}
+            onClick={dismiss}
             className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-surface text-white transition hover:bg-surface"
             aria-label={tr("Remind me later", lang)}
           >
@@ -142,7 +154,7 @@ export default function RequesterFollowUp() {
           >
             {tr("Did you receive blood?", lang)}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-white/80">
+          <p id="request-follow-up-desc" className="mt-2 text-sm leading-relaxed text-white/80">
             {en
               ? `${request.patientName}'s ${request.bloodGroup} blood request was posted from this device.`
               : `এই ফোন থেকে ${request.patientName}-এর জন্য ${request.bloodGroup} রক্তের অনুরোধ করা হয়েছিল।`}
