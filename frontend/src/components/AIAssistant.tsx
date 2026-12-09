@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { floatingSlot, useCookieBannerVisible } from "@/components/ui/useCookieBanner";
 import { tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 import { Sparkles } from "lucide-react";
@@ -23,6 +24,8 @@ export default function AIAssistant() {
   const lang = useLang();
   const en = lang === "en";
   const [open, setOpen] = useState(false);
+  // কুকি-ব্যানার খোলা থাকলে বাটনটা তার উপরে ওঠে — নইলে দুটো এক জায়গায় পড়ে
+  const cookieBanner = useCookieBannerVisible();
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [listening, setListening] = useState(false);
@@ -406,7 +409,9 @@ export default function AIAssistant() {
     <>
       {/* z-floating sits above the sticky navbar but below the docked bottom
           nav and the sheets, so the opened menu never hides the button. */}
-      <div className="group fixed bottom-24 right-6 z-floating flex items-center lg:bottom-6">
+      <div
+        className={`group fixed right-6 z-floating flex items-center transition-[bottom] duration-200 ${floatingSlot(0, cookieBanner)}`}
+      >
         <span className="pointer-events-none mr-2 max-w-[15rem] whitespace-normal rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 opacity-0 shadow-float transition-opacity duration-200 group-hover:opacity-100">
           {tr("Shanti AI — ask about blood, donors & emergencies", lang)}
         </span>
@@ -436,7 +441,9 @@ export default function AIAssistant() {
 
       {/* Chat panel */}
       {open && (
-        <div className="fixed bottom-24 right-4 z-floating flex h-[30rem] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:right-6">
+        <div
+          className={`fixed right-4 z-floating flex w-[min(23rem,calc(100vw-2rem))] h-[min(30rem,calc(100dvh-9rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:right-6 ${floatingSlot(0, cookieBanner)}`}
+        >
           {/* Header */}
           <div className="flex items-center justify-between bg-brand-800 px-4 py-3 text-white">
             <div className="flex items-center gap-3">
