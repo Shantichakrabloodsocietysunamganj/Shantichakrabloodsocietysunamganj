@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClientIp, hashIp } from "@/lib/ip";
 import { toBdE164, toWhatsAppNumber } from "@/lib/phone";
+import { contactFailure } from "@/lib/contact-error";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   // Input validation first — invalid id/channel never reach the database.
   if (!UUID_RE.test(id) || !["call", "whatsapp"].includes(channel ?? "")) {
-    return NextResponse.json({ error: "Invalid contact request" }, { status: 400 });
+    return contactFailure("generic", 400, request);
   }
 
   const ip = getClientIp(request);
@@ -35,11 +36,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           : error?.code === "42501"
             ? 401
             : 400;
-    const message =
-      status === 401
-        ? "Donor phone numbers are visible to approved members only"
-        : "Unable to contact donor";
-    return NextResponse.json({ error: message }, { status });
+    // 401 = অনুমোদিত সদস্য নয় · 429 = রেট লিমিট · নাহলে নম্বরই নেই
+    return contactFailure(status === 401 ? "auth" : status === 429 ? "rate" : "generic", status, request);
   }
 
   // Normalize the phone centrally; reject if it is not a valid BD number.
@@ -55,7 +53,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         })();
 
   if (!destination) {
-    return NextResponse.json({ error: "Unable to contact donor" }, { status: 400 });
+    return contactFailure("generic", 400, request);
   }
 
   return NextResponse.redirect(destination, 302);

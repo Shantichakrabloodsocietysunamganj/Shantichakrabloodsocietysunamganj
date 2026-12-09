@@ -56,8 +56,6 @@ export default function DonorCard({
             <>
               <a
                 href={`/api/donors/${donor.id}/contact?channel=whatsapp`}
-                target="_blank"
-                rel="noreferrer"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#25D366] text-white transition-colors hover:bg-[#1eae54]"
                 aria-label={
                   en

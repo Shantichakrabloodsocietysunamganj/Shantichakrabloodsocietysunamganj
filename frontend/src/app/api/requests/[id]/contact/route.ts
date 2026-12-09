@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClientIp, hashIp } from "@/lib/ip";
 import { toBdE164, toWhatsAppNumber } from "@/lib/phone";
+import { contactFailure } from "@/lib/contact-error";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const channel = request.nextUrl.searchParams.get("channel");
 
   if (!UUID_RE.test(id) || !["call", "whatsapp"].includes(channel ?? "")) {
-    return NextResponse.json({ error: "Invalid contact request" }, { status: 400 });
+    return contactFailure("generic", 400, request);
   }
 
   const ip = getClientIp(request);
@@ -24,8 +25,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   });
 
   if (error || typeof phone !== "string" || phone.length === 0) {
+    // 429 = রেট লিমিট · 404 = অনুরোধটি নেই বা আর লাইভ নয়
     const status = error?.code === "42900" ? 429 : 404;
-    return NextResponse.json({ error: "Unable to contact requester" }, { status });
+    return contactFailure(status === 429 ? "rate" : "gone", status, request);
   }
 
   const destination =
@@ -40,7 +42,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         })();
 
   if (!destination) {
-    return NextResponse.json({ error: "Unable to contact requester" }, { status: 400 });
+    return contactFailure("generic", 400, request);
   }
 
   return NextResponse.redirect(destination, 302);

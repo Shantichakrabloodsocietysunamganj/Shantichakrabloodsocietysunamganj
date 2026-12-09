@@ -173,8 +173,6 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               </a>
               <a
                 href={`/api/requests/${id}/contact?channel=whatsapp`}
-                target="_blank"
-                rel="noreferrer"
                 className="btn bg-[#25D366] text-white hover:opacity-90"
               >
                 {tx("WhatsApp")}
