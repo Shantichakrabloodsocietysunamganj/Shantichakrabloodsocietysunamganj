@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useFocusTrap } from "./useFocusTrap";
 
 /**
  * Sheet — মোবাইলে নিচ থেকে ওঠা প্যানেল, ডেস্কটপে মাঝখানে dialog।
- * Escape, background scroll lock, focus trap ও focus restore সহ।
- * (প্রোজেক্টে আগে কোনো focus trap ছিল না।)
+ * Escape, background scroll lock ও focus trap (useFocusTrap) সহ।
  */
 export default function Sheet({
   open,
@@ -26,64 +26,26 @@ export default function Sheet({
   labelledBy?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const restoreTo = useRef<HTMLElement | null>(null);
+  // একই পেজে দুইটা শিট থাকলে `sheet-title` দুইবার বসত — useId তাতে বাধা দেয়
+  const titleId = useId();
+  const headingId = labelledBy ?? (title ? `sheet-title-${titleId}` : undefined);
+
+  useFocusTrap({ active: open, containerRef: panelRef, onEscape: onClose });
 
   useEffect(() => {
     if (!open) return;
 
-    restoreTo.current = document.activeElement as HTMLElement | null;
     const { overflow, paddingRight } = document.body.style;
     // scroll lock (compensate for scrollbar to avoid layout shift)
     const gap = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
     if (gap > 0) document.body.style.paddingRight = `${gap}px`;
 
-    const panel = panelRef.current;
-    const focusables = () =>
-      panel
-        ? Array.from(
-            panel.querySelectorAll<HTMLElement>(
-              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-            ),
-          ).filter((el) => el.offsetParent !== null)
-        : [];
-
-    // initial focus
-    const first = focusables()[0] ?? panel;
-    first?.focus({ preventScroll: true });
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const items = focusables();
-      if (items.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const firstEl = items[0];
-      const lastEl = items[items.length - 1];
-      const active = document.activeElement as HTMLElement | null;
-      if (e.shiftKey && (active === firstEl || active === panel)) {
-        e.preventDefault();
-        lastEl.focus();
-      } else if (!e.shiftKey && active === lastEl) {
-        e.preventDefault();
-        firstEl.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
       document.body.style.paddingRight = paddingRight;
-      restoreTo.current?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -98,14 +60,14 @@ export default function Sheet({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={labelledBy ?? (title ? "sheet-title" : undefined)}
+        aria-labelledby={headingId}
         tabIndex={-1}
         className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface shadow-sheet animate-sheet-up sm:max-w-lg sm:rounded-2xl sm:animate-panel-in"
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface/95 px-5 py-4 backdrop-blur">
           <div className="min-w-0">
             {title && (
-              <h2 id="sheet-title" className="font-display text-title-sm font-bold text-ink">
+              <h2 id={headingId} className="font-display text-title-sm font-bold text-ink">
                 {title}
               </h2>
             )}
