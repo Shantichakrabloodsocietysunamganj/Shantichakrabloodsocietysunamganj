@@ -239,8 +239,9 @@ export default function AdminSettingsPage() {
         </p>
         <form onSubmit={saveInfo} className="mt-4 space-y-3">
           <div>
-            <label className="label">{tx("হিরো ব্যাজ (badge)")}</label>
+            <label htmlFor="settings-hero-badge" className="label">{tx("হিরো ব্যাজ (badge)")}</label>
             <input
+              id="settings-hero-badge"
               className="input"
               placeholder={tx("সিলেট বিভাগ জুড়ে...")}
               value={form.hero_badge}
@@ -248,8 +249,9 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
-            <label className="label">{tx("হিরো বর্ণনা")}</label>
+            <label htmlFor="settings-hero-desc" className="label">{tx("হিরো বর্ণনা")}</label>
             <textarea
+              id="settings-hero-desc"
               className="input min-h-20"
               placeholder={tx("জরুরি মুহূর্তে...")}
               value={form.hero_desc}
@@ -257,16 +259,18 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
-            <label className="label">{tx("মিশন")}</label>
+            <label htmlFor="settings-mission" className="label">{tx("মিশন")}</label>
             <textarea
+              id="settings-mission"
               className="input min-h-20"
               value={form.mission}
               onChange={(e) => setForm({ ...form, mission: e.target.value })}
             />
           </div>
           <div>
-            <label className="label">{tx("ভিশন")}</label>
+            <label htmlFor="settings-vision" className="label">{tx("ভিশন")}</label>
             <textarea
+              id="settings-vision"
               className="input min-h-20"
               value={form.vision}
               onChange={(e) => setForm({ ...form, vision: e.target.value })}

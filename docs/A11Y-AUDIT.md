@@ -62,10 +62,57 @@ npm run a11y -- http://localhost:3108 \
 ট্যাগগুলোর জন্য শুধু `line-height`/`text-wrap` আছে, ফন্ট-সাইজ আসে
 Tailwind ক্লাস থেকে।
 
-## এখনো বাকি
+## লগইন-দেওয়া পেজ: রেন্ডার নয়, সোর্স থেকে
 
-`/dashboard/*` ও `/admin/*` পেজগুলো লগইন ছাড়া ৩০৭ দিয়ে `/login`-এ যায়,
-তাই এই স্ক্রিপ্ট ওগুলো মাপতে পারে না (কোনো লগইন সেশন নেই)। ওখানে হাতে
-দেখা গেছে একই প্যাটার্ন — যেমন `dashboard/donors/DonorFormCard.tsx`-এ
-১০টি লেবেল `htmlFor` ছাড়া। সেশনসহ চালাতে চাইলে কুকি দিয়ে `fetch` করতে
-হবে; স্ক্রিপ্টে `--cookie` অপশন যোগ করা যায় ভবিষ্যতে।
+`/dashboard/*` ও `/admin/*` লগইন ছাড়া ৩০৭ দিয়ে `/login`-এ যায়, তাই উপরের
+স্ক্রিপ্ট ওগুলো দেখতে পায় না। ওগুলোর জন্য **সোর্স-বিশ্লেষণকারী টেস্ট** আছে:
+`src/lib/a11y-labels.test.ts` (TypeScript AST দিয়ে `src/**/*.tsx` পড়ে)।
+
+```bash
+npm test        # সব টেস্টের সাথে এটাও চলে, লগইন বা সার্ভার লাগে না
+```
+
+দুইটা নিয়ম চেক করে:
+
+1. **প্রতিটি `<label>` বাঁধা** — হয় `htmlFor` আছে, নাহয় ইনপুট লেবেলের ভেতরে।
+2. **একই ফাইলে একই `id` দুইবার নয়** — ডুপ্লিকেট হলে `htmlFor`/`aria-describedby`/
+   অ্যাঙ্কর প্রথম এলিমেন্টেই আটকে যায়।
+
+### কেন ESLint নয়
+
+`jsx-a11y/label-has-associated-control` নিয়মটা এই কোডবেসে অনির্ভরযোগ্য প্রমাণিত
+হয়েছে (পরীক্ষা করে দেখা): `assert: "either"` দিলে আউটপুটহীন, আর `"both"` দিলে
+ঠিকঠাক wrapping লেবেলকেও ভুল বলে ধরে — অর্থাৎ সমস্যা ধরেও না, আবার মিথ্যা রিপোর্টও
+দেয়। AST টেস্ট দুই ক্ষেত্রেই নির্ভুল (প্রথম রানে ২টি ফাইল ধরেছে যেগুলো ESLint
+বাদ দিয়েছিল)।
+
+### ৮ ডিসেম্বর ২০২৬-এর ফলাফল
+
+সোর্স টেস্ট প্রথম রানে **৩৬টি লেবেল, ১১টি ফাইলে** পায় — সবই ড্যাশবোর্ড/অ্যাডমিন:
+
+| ফাইল | লেবেল |
+|---|---|
+| `dashboard/donors/DonorFormCard.tsx` | ১০ |
+| `dashboard/finance/page.tsx` | ৬ |
+| `admin/seo/page.tsx` | ৫ |
+| `admin/settings/page.tsx` | ৪ |
+| `components/dashboard/DonorPanels.tsx` | ৩ |
+| `dashboard/dues/page.tsx`, `dashboard/donors/page.tsx` | ২টি করে |
+| `admin/partners`, `admin/testimonials`, `match/MatchClient` | ১টি করে |
+| `components/EligibilityChecker.tsx` | ১ (বাটন-গ্রুপ) |
+
+সব ঠিক করা হয়েছে — id গুলো ক্ষেত্রের নাম থেকে (`seo-meta-title`,
+`finance-amount`, `donors-blood-group`), তাই `getByLabelText` টেস্টেও কাজ করবে।
+
+দুটি লেবেল ইনপুট নয়, বাটনের গ্রুপ — ওখানে `role="group"` +
+`aria-labelledby` ব্যবহার করা হয়েছে; আর `admin/seo`-র Open Graph ক্যাপশন
+একটি `<span>` (একই কন্ট্রোলের জন্য দুইটা লেবেল বৈধ HTML নয়)।
+
+### একটা বাগ যা এই কাজে ধরা পড়েছে
+
+`request-blood/RequestSteps.tsx`-এর তিনটি স্টেপের শিরোনামেই একই
+`id="request-step-title"` ছিল। একসাথে একটা স্টেপই রেন্ডার হয়, তাই চোখে পড়ে না —
+কিন্তু `RequestBloodClient` স্টেপ বদলানোর পর ওই id দিয়ে হেডিংয়ে ফোকাস দেয়।
+id গুলো এখন `request-step-1-title` … `-3-title`, এবং ফোকাস কোডটাও সেই অনুযায়ী
+বদলানো হয়েছে। (এটা না করলে id রিনেম করলে স্টেপ বদলে স্ক্রিন-রিডারের ঘোষণা
+চুপ হয়ে যেত।)

@@ -153,14 +153,17 @@ export default function RequestBloodPage() {
   };
 
   const moveToStep = (nextStep: number) => {
-    setStep(Math.min(STEP_FIELDS.length - 1, Math.max(0, nextStep)));
+    const target = Math.min(STEP_FIELDS.length - 1, Math.max(0, nextStep));
+    setStep(target);
     setErrors({});
     setServerError(null);
     scrollToPageTop();
+    // each step's heading has its own id (request-step-1-title, …) so screen
+    // readers hear the new step announced; focus it after the re-render
     window.setTimeout(
       () =>
         document
-          .getElementById("request-step-title")
+          .getElementById(`request-step-${target + 1}-title`)
           ?.focus({ preventScroll: true }),
       0,
     );

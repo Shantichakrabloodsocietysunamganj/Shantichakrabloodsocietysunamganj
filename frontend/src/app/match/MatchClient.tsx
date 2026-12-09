@@ -99,8 +99,9 @@ export default function MatchClient() {
               </div>
             </div>
             <div>
-              <label className="label">{tx("জেলা (ঐচ্ছিক)")}</label>
+              <label htmlFor="match-102" className="label">{tx("জেলা (ঐচ্ছিক)")}</label>
               <select
+                id="match-102"
                 className="input"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}

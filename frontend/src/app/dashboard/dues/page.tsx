@@ -363,8 +363,9 @@ export default function DuesPage() {
       {finance && isAdminRole(role) && (
         <form onSubmit={saveRate} className="card flex flex-wrap items-end gap-3 p-4">
           <div>
-            <label className="label">{t("নতুন মাসিক হার")}</label>
+            <label htmlFor="dues-366" className="label">{t("নতুন মাসিক হার")}</label>
             <input
+              id="dues-366"
               className="input w-36"
               type="number"
               min={0}
@@ -375,8 +376,9 @@ export default function DuesPage() {
             />
           </div>
           <div>
-            <label className="label">{t("কার্যকর মাস")}</label>
+            <label htmlFor="dues-378" className="label">{t("কার্যকর মাস")}</label>
             <input
+              id="dues-378"
               className="input w-44"
               type="month"
               min={`${thisYear}-${String(thisMonth).padStart(2, "0")}`}

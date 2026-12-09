@@ -291,13 +291,18 @@ export default function EligibilityChecker() {
                 onChange={(e) => setWeight(e.target.value)}
               />
             </div>
-            <div className="sm:col-span-2">
-              <label className="label">
+            {/* লিঙ্গ ইনপুট নয়, বাটনের গ্রুপ — তাই htmlFor নয়, group হিসেবে ঘোষণা */}
+            <div
+              className="sm:col-span-2"
+              role="group"
+              aria-labelledby="elig-gender-label"
+            >
+              <span id="elig-gender-label" className="label">
                 {tx("লিঙ্গ *")}{" "}
                 <span className="font-normal text-ink-3">
                   {tx("(রক্তদানের নিরাপদ ব্যবধান নির্ভর করে)")}
                 </span>
-              </label>
+              </span>
               <div className="flex flex-wrap gap-2">
                 {(["পুরুষ", "নারী", "অন্যান্য"] as const).map((g) => (
                   <ChoiceBtn

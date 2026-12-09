@@ -92,8 +92,9 @@ export default function AdminPartnersPage() {
         <h2 className="mb-3 font-semibold text-ink">{tx("নতুন পার্টনার যোগ করুন")}</h2>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-48">
-            <label className="label">{tx("নাম")}</label>
+            <label htmlFor="partners-95" className="label">{tx("নাম")}</label>
             <input
+              id="partners-95"
               className="input"
               placeholder={tx("যেমন: রেড ক্রিসেন্ট")}
               required

@@ -390,8 +390,9 @@ export default function FinancePage() {
               ))}
             </div>
             <div>
-              <label className="label">{t("টাকার পরিমাণ")}</label>
+              <label htmlFor="finance-amount" className="label">{t("টাকার পরিমাণ")}</label>
               <input
+                id="finance-amount"
                 type="number"
                 min={1}
                 required
@@ -402,8 +403,9 @@ export default function FinancePage() {
               />
             </div>
             <div>
-              <label className="label">{t("খাত")}</label>
+              <label htmlFor="finance-category" className="label">{t("খাত")}</label>
               <select
+                id="finance-category"
                 className="input"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -417,8 +419,9 @@ export default function FinancePage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">{t("তারিখ")}</label>
+                <label htmlFor="finance-txn-date" className="label">{t("তারিখ")}</label>
                 <input
+                  id="finance-txn-date"
                   type="date"
                   className="input"
                   value={form.txn_date}
@@ -426,8 +429,9 @@ export default function FinancePage() {
                 />
               </div>
               <div>
-                <label className="label">{t("মাধ্যম")}</label>
+                <label htmlFor="finance-method" className="label">{t("মাধ্যম")}</label>
                 <select
+                  id="finance-method"
                   className="input"
                   value={form.method}
                   onChange={(e) => setForm({ ...form, method: e.target.value })}
@@ -440,8 +444,9 @@ export default function FinancePage() {
               </div>
             </div>
             <div>
-              <label className="label">{t("বিবরণ")}</label>
+              <label htmlFor="finance-description" className="label">{t("বিবরণ")}</label>
               <textarea
+                id="finance-description"
                 className="input min-h-[4.5rem]"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -461,8 +466,9 @@ export default function FinancePage() {
             </label>
             {form.public_visible && (
               <div>
-                <label className="label">{t("পাবলিক সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)")}</label>
+                <label htmlFor="finance-public-note" className="label">{t("পাবলিক সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)")}</label>
                 <textarea
+                  id="finance-public-note"
                   className="input min-h-[3.5rem]"
                   maxLength={240}
                   value={form.public_note}
