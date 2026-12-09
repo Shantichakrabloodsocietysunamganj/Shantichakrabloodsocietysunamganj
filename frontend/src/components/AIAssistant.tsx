@@ -440,7 +440,7 @@ export default function AIAssistant() {
           {/* Header */}
           <div className="flex items-center justify-between bg-brand-800 px-4 py-3 text-white">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-brand-700">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-700">
                 <Sparkles className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
               </span>
               <div>
@@ -459,7 +459,7 @@ export default function AIAssistant() {
               <button
                 onClick={() => setVoicePanelOpen((v) => !v)}
                 aria-label={tr("Voice settings", lang)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-white transition hover:bg-surface"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white transition hover:bg-white/25"
                 title={
                   `${tr("ভয়েস", lang)}: ${activeVoiceName || tr("অটো", lang)}`
                 }
@@ -485,7 +485,7 @@ export default function AIAssistant() {
               <button
                 onClick={clearChat}
                 aria-label={tr("New chat", lang)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-white transition hover:bg-surface"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white transition hover:bg-white/25"
                 title={tr("Clear chat", lang)}
               >
                 <svg
@@ -553,7 +553,7 @@ export default function AIAssistant() {
                           ? `Listen (Female Voice: ${activeVoiceName || "Auto-selected bn-BD"})`
                           : `শান্তির মহিলা ভয়েসে শুনুন (${activeVoiceName ? activeVoiceName + " — " : ""}বাংলাদেশি উচ্চারণ নবনীতা/তনিশা টাইপ)`
                       }
-                      className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition ${speakingIdx === i ? "animate-pulse bg-brand-100 dark:bg-brand-950 text-brand dark:text-brand-300" : "text-brand hover:bg-brand-50 hover:text-brand-700"}`}
+                      className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition ${speakingIdx === i ? "animate-pulse bg-brand-100 dark:bg-brand-950 text-brand dark:text-brand-300" : "text-brand hover:bg-brand-50 hover:text-brand"}`}
                     >
                       {speakingIdx === i ? (
                         <>

@@ -134,7 +134,7 @@ export default function DashboardPage() {
                 {(() => {
                   const b = badgeOf(donations.length, lang);
                   return b ? (
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200">
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30">
                       <ServiceIcon name={b.icon} className="h-3.5 w-3.5" />
                       {tx(b.name)}
                     </span>

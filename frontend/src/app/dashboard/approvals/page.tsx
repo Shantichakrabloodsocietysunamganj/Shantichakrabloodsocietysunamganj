@@ -220,7 +220,7 @@ export default function ApprovalsPage() {
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
               tab === f
                 ? "bg-brand-600 text-white"
-                : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand-700 dark:bg-surface"
+                : "bg-surface-2 text-ink-2 hover:bg-tint hover:text-brand dark:bg-surface"
             }`}
           >
             {f === "pending"

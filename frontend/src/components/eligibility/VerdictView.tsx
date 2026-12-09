@@ -24,8 +24,8 @@ type Props = {
 export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
   const styles = {
     eligible: "border-success-200 bg-success-50 dark:bg-success-950",
-    wait: "border-amber-200 bg-amber-50",
-    doctor: "border-blue-200 bg-blue-50",
+    wait: "border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-950/60",
+    doctor: "border-blue-200 bg-blue-50 dark:border-blue-500/30 dark:bg-blue-950/60",
     ineligible: "border-line bg-surface-2",
   } as const;
   return (

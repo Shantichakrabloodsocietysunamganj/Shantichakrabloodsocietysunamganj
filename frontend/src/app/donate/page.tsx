@@ -243,7 +243,7 @@ export default async function DonatePage() {
             </Link>
             <Link
               href="/eligibility"
-              className="btn-outline btn-sm border-white/40 text-white text-sm hover:!bg-surface"
+              className="btn-outline btn-sm border-white/40 text-white text-sm hover:!bg-white/15"
             >
               {tx("যোগ্যতা যাচাই করুন")}
             </Link>

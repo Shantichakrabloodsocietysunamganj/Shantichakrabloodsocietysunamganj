@@ -288,7 +288,7 @@ export default function RequestBloodPage() {
     return (
       <div className="container-page py-10 sm:py-16">
         <div className="border border-line bg-surface shadow-xs mx-auto max-w-2xl rounded-2xl p-6 text-center shadow-sm sm:p-10">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 dark:bg-success-950 text-success dark:text-success-300 /30">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success ring-1 ring-success-200 dark:bg-success-950 dark:text-success-300 dark:ring-success-900/50">
             <Check className="h-8 w-8" aria-hidden="true" />
           </span>
           <span className="eyebrow mt-5">{tx("Request submitted")}</span>

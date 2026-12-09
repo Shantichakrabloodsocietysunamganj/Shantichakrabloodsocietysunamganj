@@ -52,7 +52,7 @@ export default function CompatibilityClient() {
                 className={`h-12 min-w-12 rounded-xl px-3 text-sm font-bold transition ${
                   group === g
                     ? "bg-brand-600 text-white shadow-card"
-                    : "bg-surface-2 text-ink hover:bg-brand-100 hover:text-brand-700 "
+                    : "bg-surface-2 text-ink hover:bg-brand-100 hover:text-brand "
                 }`}
               >
                 {g}
@@ -62,7 +62,7 @@ export default function CompatibilityClient() {
         </div>
 
         {group === "O-" && (
-          <div className="mx-5 mt-5 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
+          <div className="mx-5 mt-5 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-500/30">
             {tx("সর্বজনীন দাতা")} —{" "}
             {tx(
               "O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।",
@@ -173,7 +173,7 @@ export default function CompatibilityClient() {
         </div>
       </section>
 
-      <div className="mx-auto mt-10 max-w-3xl rounded-2xl bg-amber-50 p-5 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200">
+      <div className="mx-auto mt-10 max-w-3xl rounded-2xl bg-amber-50 p-5 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-500/30">
         <p className="font-semibold">{tx("প্লাজমা সামঞ্জস্যতা উল্টো")}</p>
         <p className="mt-1">
           {tx(

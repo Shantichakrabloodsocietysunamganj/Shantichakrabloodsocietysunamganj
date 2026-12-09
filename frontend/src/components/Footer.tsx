@@ -108,7 +108,7 @@ export default function Footer({
             <div className="mt-4 space-y-2 text-ui-sm text-ink-2">
               <a
                 href={`tel:${phone}`}
-                className="flex items-center gap-2 hover:text-brand-600"
+                className="flex items-center gap-2 hover:text-brand"
               >
                 <Phone
                   className="h-4 w-4 shrink-0 text-brand"
@@ -118,7 +118,7 @@ export default function Footer({
               </a>
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-2 break-all hover:text-brand-600"
+                className="flex items-center gap-2 break-all hover:text-brand"
               >
                 <Mail
                   className="h-4 w-4 shrink-0 text-brand"
@@ -141,7 +141,7 @@ export default function Footer({
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:text-brand-600"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:text-brand"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -157,7 +157,7 @@ export default function Footer({
                 target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:text-success-600"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:text-success"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -188,7 +188,7 @@ export default function Footer({
                   <li key={l.href}>
                     <Link
                       href={l.href}
-                      className="inline-flex min-h-9 items-center text-ui-sm text-ink-2 transition-colors hover:text-brand-600"
+                      className="inline-flex min-h-9 items-center text-ui-sm text-ink-2 transition-colors hover:text-brand"
                     >
                       {l.label}
                     </Link>
@@ -217,7 +217,7 @@ export default function Footer({
               href="https://www.rahatahmed.site/en"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-ink-2 hover:text-brand-600"
+              className="inline-flex items-center gap-1 font-semibold text-ink-2 hover:text-brand"
             >
               <Code className="h-3.5 w-3.5" aria-hidden="true" /> Rahat Ahmed
             </a>

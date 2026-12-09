@@ -277,6 +277,8 @@ h4 {
     @apply btn text-ink-2 hover:bg-surface-2 hover:text-ink;
   }
   .btn-white {
+    /* কঠিন সাদাই সঠিক: .btn-white শুধু bg-brand-gradient হিরোতে বসে (দুই থিমেই
+       একই গ্র্যাডিয়েন্ট), সেখানে সাদা চিপ + brand-700 লেখা = ৮.৯:১। */
     @apply btn bg-white text-brand-700 shadow-xs hover:bg-brand-50;
   }
   .btn-dark {
@@ -285,7 +287,7 @@ h4 {
 
   /* ---------- Text ---------- */
   .eyebrow {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-brand-600;
+    @apply inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-on-tint;
   }
   .section-title {
     @apply font-display text-title font-extrabold tracking-tight text-ink sm:text-title-lg;

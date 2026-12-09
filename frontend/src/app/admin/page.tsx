@@ -319,7 +319,7 @@ export default function AdminPage() {
               icon="ClipboardList"
               label={tx("মোট অনুরোধ")}
               value={stats.requests}
-              color="bg-amber-50 text-amber-600"
+              color="bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
             />
             <StatCard
               icon="Clock"
@@ -413,7 +413,7 @@ export default function AdminPage() {
           </div>
           {phoneNotice && (
             <p
-              className="mx-3 my-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800"
+              className="mx-3 my-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
               role="status"
             >
               {phoneNotice}
@@ -460,7 +460,7 @@ export default function AdminPage() {
                       {d.full_name}
                       {d.is_verified && <span title="verified"> ✓</span>}
                       {!d.approved && (
-                        <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-700">
+                        <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                           {tx("⏳ অপেক্ষমাণ")}
                         </span>
                       )}
@@ -474,7 +474,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => revealDonorPhone(d.id)}
                         disabled={phoneBusyId !== null && phoneBusyId !== d.id}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs hover:bg-tint hover:text-brand-700"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs hover:bg-tint hover:text-brand"
                       >
                         {phoneBusyId === d.id ? (
                           tx("লোড হচ্ছে…")

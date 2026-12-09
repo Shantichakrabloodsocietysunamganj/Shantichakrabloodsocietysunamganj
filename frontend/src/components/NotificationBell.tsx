@@ -39,7 +39,7 @@ export default function NotificationBell() {
   return (
     <Link
       href="/notifications"
-      className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-tint hover:text-brand-700"
+      className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-tint hover:text-brand"
       aria-label={tx("বিজ্ঞপ্তি")}
     >
       <svg

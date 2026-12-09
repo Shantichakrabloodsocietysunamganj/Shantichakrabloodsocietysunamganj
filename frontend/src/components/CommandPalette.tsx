@@ -112,13 +112,10 @@ export default function CommandPalette() {
 
   if (!open) return null;
 
+  // বাইরের কনটেইনার শুধু অবস্থান ঠিক করে — dialog নয়। নইলে পেছনের
+  // অন্ধকার পর্দাটাও "ডায়ালগের ভেতরের জিনিস" হিসেবে ঘোষিত হয়।
   return (
-    <div
-      className="fixed inset-0 z-panel flex items-start justify-center px-4 pt-[12vh]"
-      role="dialog"
-      aria-modal="true"
-      aria-label={tx("কমান্ড প্যালেট")}
-    >
+    <div className="fixed inset-0 z-panel flex items-start justify-center px-4 pt-[12vh]">
       <button
         type="button"
         className="absolute inset-0 bg-slate-950/50"
@@ -127,6 +124,10 @@ export default function CommandPalette() {
       />
       <div
         ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={tx("কমান্ড প্যালেট")}
+        tabIndex={-1}
         className="relative w-full max-w-xl origin-top animate-panel-in overflow-hidden rounded-2xl bg-surface shadow-2xl ring-1 ring-black/10"
       >
         <div className="flex items-center gap-2 border-b border-line px-4">

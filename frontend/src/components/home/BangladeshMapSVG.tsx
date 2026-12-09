@@ -129,7 +129,7 @@ export default function BangladeshMapSVG() {
         <button
           type="button"
           onClick={() => setIs3D(!is3D)}
-          className="rounded-lg border border-white/20 bg-surface px-2.5 py-1 text-xs font-bold text-white transition hover:bg-surface"
+          className="rounded-lg border border-white/25 bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25"
         >
           {is3D ? "3D Perspective" : "2D View"}
         </button>

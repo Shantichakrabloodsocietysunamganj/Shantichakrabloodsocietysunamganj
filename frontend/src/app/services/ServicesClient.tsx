@@ -144,7 +144,7 @@ function FilterChip({
       className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
         active
           ? "bg-brand-600 text-white shadow-sm"
-          : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint hover:text-brand-700 "
+          : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint hover:text-brand "
       }`}
     >
       {children}
@@ -162,7 +162,7 @@ function ServiceCard({ item, lang }: { item: ServiceItem; lang: "bn" | "en" }) {
         </span>
         {badge && <ServiceBadge label={badge} />}
       </div>
-      <h3 className="mt-3 font-display text-lg font-bold text-ink group-hover:text-brand-700">
+      <h3 className="mt-3 font-display text-lg font-bold text-ink group-hover:text-brand">
         {serviceTitle(item, lang)}
       </h3>
       <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-2">{serviceDesc(item, lang)}</p>

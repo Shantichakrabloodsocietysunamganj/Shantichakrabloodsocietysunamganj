@@ -204,7 +204,7 @@ export default async function EmergencyPage() {
             </Link>
             <Link
               href="/donors"
-              className="btn-outline border-white/40 text-white hover:!bg-surface"
+              className="btn-outline border-white/40 text-white hover:!bg-white/15"
             >
               {tx("রক্তদাতা খুঁজুন")}
             </Link>

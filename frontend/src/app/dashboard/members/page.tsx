@@ -246,7 +246,7 @@ export default function MembersPage() {
                 disabled={busyId === m.id}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   m.is_active
-                    ? "bg-surface-2 text-ink-2 hover:bg-blood-50 hover:text-blood-600 dark:bg-surface"
+                    ? "bg-surface-2 text-ink-2 hover:bg-blood-50 hover:text-blood dark:bg-surface"
                     : "bg-success-50 dark:bg-success-950 text-success dark:text-success-300 hover:bg-success-100"
                 }`}
               >

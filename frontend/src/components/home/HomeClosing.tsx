@@ -38,7 +38,7 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
               className="rounded-2xl border border-line bg-surface-2 p-5"
             >
               <div
-                className="mb-2 text-warning-500"
+                className="mb-2 text-amber-500 dark:text-amber-300"
                 aria-label={`${s.rating ?? 5}/5`}
               >
                 {"★".repeat(s.rating ?? 5)}
@@ -99,7 +99,7 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
         </Link>
         <Link
           href="/donors"
-          className="btn btn-lg border border-white/35 text-white hover:bg-surface"
+          className="btn btn-lg border border-white/35 text-white hover:bg-white/15"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           {t("hero.findDonors", lang)}

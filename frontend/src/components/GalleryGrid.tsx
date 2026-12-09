@@ -95,7 +95,7 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
           <button
             onClick={close}
             aria-label={tx("বন্ধ করুন")}
-            className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-white transition hover:bg-surface"
+            className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
           >
             <svg
               className="h-6 w-6"
@@ -115,7 +115,7 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
                 prev();
               }}
               aria-label={tx("আগের")}
-              className="absolute left-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-white transition hover:bg-surface sm:left-6"
+              className="absolute left-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 sm:left-6"
             >
               <svg
                 className="h-7 w-7"
@@ -153,7 +153,7 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
                 next();
               }}
               aria-label={tx("পরের")}
-              className="absolute right-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-white transition hover:bg-surface sm:right-6"
+              className="absolute right-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 sm:right-6"
             >
               <svg
                 className="h-7 w-7"

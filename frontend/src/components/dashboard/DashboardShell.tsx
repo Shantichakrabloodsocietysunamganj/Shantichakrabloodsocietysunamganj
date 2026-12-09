@@ -118,7 +118,7 @@ export default function DashboardShell({
                     className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors ${
                       isActive(href)
                         ? "bg-tint text-brand "
-                        : "text-ink-2 hover:bg-surface-2 hover:text-brand-700 dark:hover:bg-surface"
+                        : "text-ink-2 hover:bg-surface-2 hover:text-brand dark:hover:bg-surface"
                     }`}
                   >
                     <Icon
@@ -135,7 +135,7 @@ export default function DashboardShell({
             <div className="border-t border-line p-2">
               <button
                 onClick={logout}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-blood-50 hover:text-blood-600 dark:hover:bg-blood-500/10"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-blood-50 hover:text-blood dark:hover:bg-blood-500/10"
               >
                 <LogOut className="h-4 w-4" />
                 {t("লগআউট")}

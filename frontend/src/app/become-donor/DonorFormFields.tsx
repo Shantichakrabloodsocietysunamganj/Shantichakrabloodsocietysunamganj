@@ -397,7 +397,7 @@ export default function DonorFormFields({
 
         <label
           htmlFor="donor-available"
-          className="mt-5 flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border border-success-200 bg-success-50 dark:bg-success-950 p-4 text-success-900 dark:border-success-900/50 /20"
+          className="mt-5 flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border border-success-200 bg-success-50 p-4 text-success-900 dark:border-success-900/50 dark:bg-success-950 dark:text-success-200"
         >
           <input
             id="donor-available"
@@ -433,7 +433,7 @@ export default function DonorFormFields({
         aria-labelledby="donor-privacy-heading"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-50 dark:bg-success-950 text-success dark:text-success-300 /30">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-50 text-success ring-1 ring-success-200 dark:bg-success-950 dark:text-success-300 dark:ring-success-900/50">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">

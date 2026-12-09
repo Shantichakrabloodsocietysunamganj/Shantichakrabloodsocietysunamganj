@@ -44,7 +44,9 @@ export default function Tabs({
             {typeof item.count === "number" && item.count > 0 && (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${
-                  active ? "bg-surface text-white" : "bg-surface-3 text-ink-2"
+                  // সক্রিয় ট্যাবের পিল brand-600; ব্যাজ তাই স্বচ্ছ সাদা, নইলে
+                  // সাদা লেখা সাদা ব্যাজে মিলিয়ে যেত
+                  active ? "bg-white/20 text-white" : "bg-surface-3 text-ink-2"
                 }`}
               >
                 {item.count}
