@@ -350,9 +350,9 @@ export default function AdminPage() {
           <AdminModuleGrid role={role} />
 
           <div className="card mt-6 p-6">
-            <h3 className="mb-4 font-semibold text-ink">
+            <h2 className="mb-4 font-semibold text-ink">
               {tx("রক্তের গ্রুপ অনুযায়ী দাতা বিতরণ")}
-            </h3>
+            </h2>
             {(() => {
               const m = new Map<string, number>();
               donors.forEach((d) =>

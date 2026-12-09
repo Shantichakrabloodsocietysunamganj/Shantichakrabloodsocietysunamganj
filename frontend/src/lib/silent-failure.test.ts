@@ -96,3 +96,24 @@ describe("dbErrorMessage", () => {
     expect(dbErrorMessage({ message: "TypeError: Failed to fetch" }, "en")).toContain("connection");
   });
 });
+
+describe("error state is actually rendered", () => {
+  it("no useState value is written but never read", () => {
+    // become-donor-এ `serverError` চার জায়গায় set হচ্ছিল কিন্তু কোথাও
+    // রেন্ডার হচ্ছিল না — ২০০KB-এর বেশি ছবি দিলে ফর্ম চুপচাপ কিছুই বলত না।
+    // অর্থাৎ বাগটা "কাজ করছে না", অথচ কোনো এরর নেই।
+    const bad: string[] = [];
+    for (const file of files(SRC)) {
+      const src = readFileSync(file, "utf8");
+      for (const m of src.matchAll(/const \[(\w+), set(\w+)\] = useState/g)) {
+        const [, name] = m;
+        const reads = (src.match(new RegExp(`(?<![\\w.])${name}\\b`, "g")) ?? []).length - 1;
+        const writes = (src.match(new RegExp(`set${m[2]}\\(`, "g")) ?? []).length;
+        if (writes >= 1 && reads <= 0) {
+          bad.push(`${relative(process.cwd(), file)} → ${name} (set ${writes}×, never rendered)`);
+        }
+      }
+    }
+    expect(bad.join("\n"), `\n${bad.length} dead state value(s):\n${bad.join("\n")}\n`).toBe("");
+  });
+});

@@ -191,9 +191,9 @@ export default function AdminSeoPage() {
       </form>
 
       <div className="mt-6 card p-5">
-        <h3 className="mb-2 font-semibold text-ink">
+        <h2 className="mb-2 font-semibold text-ink">
           {tx("স্বয়ংক্রিয় SEO (আগে থেকেই সক্রিয়)")}
-        </h3>
+        </h2>
         <ul className="space-y-1 text-sm text-ink-2">
           <li>
             <span className="text-success" aria-hidden="true">✓</span> robots.txt —{" "}

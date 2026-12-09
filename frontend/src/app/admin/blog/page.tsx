@@ -165,7 +165,7 @@ export default function AdminBlogPage() {
             )}
             <div className="p-4">
               <div className="flex items-start justify-between">
-                <h3 className="font-semibold text-ink">{b.title}</h3>
+                <h2 className="font-semibold text-ink">{b.title}</h2>
                 <button
                   onClick={() => remove(b.id)}
                   className="btn-ghost btn-sm text-xs text-blood"
