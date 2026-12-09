@@ -17,7 +17,7 @@ export default function EventCard({ event, lang }: { event: any; lang: string })
         />
       )}
       <div className="p-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-brand-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-on-tint">
           <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
           {shortDate(event.event_date, lang as Lang)}
         </span>

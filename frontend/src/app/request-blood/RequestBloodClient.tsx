@@ -301,7 +301,7 @@ export default function RequestBloodPage() {
             )}
           </p>
           {followUpEnabled && (
-            <p className="mt-5 rounded-2xl bg-tint p-4 text-sm leading-6 text-brand-800">
+            <p className="mt-5 rounded-2xl bg-tint p-4 text-sm leading-6 text-on-tint">
               {tx(
                 "After the needed date, this browser will ask whether you received blood.",
               )}

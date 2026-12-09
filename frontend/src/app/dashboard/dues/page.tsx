@@ -354,7 +354,7 @@ export default function DuesPage() {
           </p>
         </div>
         {finance && (
-          <span className="rounded-xl bg-tint px-3 py-2 text-sm font-semibold text-brand-700">
+          <span className="rounded-xl bg-tint px-3 py-2 text-sm font-semibold text-on-tint">
             {t("বর্তমান মাসিক হার")}: ৳{num(defaultAmount, lang)}
           </span>
         )}
@@ -399,7 +399,7 @@ export default function DuesPage() {
 
       {status && (
         <p
-          className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700"
+          className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint"
           role="status"
         >
           {status}

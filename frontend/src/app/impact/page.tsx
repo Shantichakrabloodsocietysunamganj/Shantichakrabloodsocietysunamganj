@@ -178,7 +178,7 @@ export default async function ImpactPage() {
             <p className="mt-3 text-sm leading-relaxed text-ink-2">
               {tx(site.mission)}
             </p>
-            <p className="mt-3 rounded-xl bg-tint p-3 text-sm font-medium text-brand-700">
+            <p className="mt-3 rounded-xl bg-tint p-3 text-sm font-medium text-on-tint">
               {tx(site.vision)}
             </p>
           </div>

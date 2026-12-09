@@ -485,7 +485,7 @@ export default function FinancePage() {
               {saving ? t("সংরক্ষণ হচ্ছে…") : t("ভাউচার সংরক্ষণ")}
             </button>
             {status && (
-              <p className="rounded-xl bg-tint px-3 py-2 text-xs font-medium text-brand-700">
+              <p className="rounded-xl bg-tint px-3 py-2 text-xs font-medium text-on-tint">
                 {status}
               </p>
             )}

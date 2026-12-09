@@ -201,7 +201,7 @@ export default function MembersPage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700">{status}</p>
+        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint">{status}</p>
       )}
 
       <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
@@ -225,7 +225,7 @@ export default function MembersPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-brand-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-on-tint">
                 <ShieldCheck className="h-3 w-3" />
                 {roleLabelBn(m.role)}
               </span>

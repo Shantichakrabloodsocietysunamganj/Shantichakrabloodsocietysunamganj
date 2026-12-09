@@ -118,7 +118,7 @@ export default function AdminUsersPage() {
 
       {status && (
         <p
-          className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm text-brand-700"
+          className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm text-on-tint"
           role="status"
         >
           {status}

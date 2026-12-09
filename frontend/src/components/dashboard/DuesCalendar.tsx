@@ -87,7 +87,7 @@ export default function DuesCalendar({
           <span className="rounded-full bg-success-50 px-2.5 py-1 font-semibold text-success-700">
             ✓ {num(paidCount, lang)}/{num(12, lang)} {tr("মাস", lang)}
           </span>
-          <span className="rounded-full bg-tint px-2.5 py-1 font-semibold text-brand-700">
+          <span className="rounded-full bg-tint px-2.5 py-1 font-semibold text-on-tint">
             ৳{num(totalAmount, lang)}
           </span>
         </div>

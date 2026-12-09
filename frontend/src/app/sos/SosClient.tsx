@@ -202,7 +202,7 @@ export default function SosClient() {
               Facebook
             </a>
           </div>
-          <div className="mt-5 rounded-2xl bg-tint p-4 text-sm text-brand-800">
+          <div className="mt-5 rounded-2xl bg-tint p-4 text-sm text-on-tint">
             <p className="font-semibold">{tx("অনুরোধও পোস্ট করুন")}</p>
             <p className="mt-1 text-brand-800/80">
               {tx(

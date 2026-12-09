@@ -97,7 +97,7 @@ export default function ContactPage() {
           ) : (
             <form onSubmit={submit} className="card p-6 sm:p-8">
               {serverError && (
-                <div className="mb-5 rounded-xl bg-tint p-3 text-sm font-medium text-brand-700">
+                <div className="mb-5 rounded-xl bg-tint p-3 text-sm font-medium text-on-tint">
                   {serverError}
                 </div>
               )}

@@ -25,9 +25,10 @@
   /* text */
   --ink: 17 24 39;
   --ink-2: 71 85 105;
-  --ink-3: 122 136 155;
+  --ink-3: 91 104 121;
   /* brand tint (used behind brand icons / chips) */
   --tint: 238 245 252;
+  --on-tint: 9 63 125;
 
   /* elevation — softer, app-like (no heavy blur) */
   --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
@@ -66,8 +67,11 @@
   --line-strong: 63 76 103;
   --ink: 240 244 250;
   --ink-2: 176 188 205;
-  --ink-3: 129 143 165;
+  --ink-3: 143 157 178;
   --tint: 30 44 72;
+  /* ডার্ক মোডে brand-700 (#093f7d) tint-এর উপর ১.৩:১ — পড়াই যায় না।
+     চিপ/ব্যাজের লেখা তাই brand-300 দিয়ে আঁকা হয়। */
+  --on-tint: 126 175 230;
 
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.45);

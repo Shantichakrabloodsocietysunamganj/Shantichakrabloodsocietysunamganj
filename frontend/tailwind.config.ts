@@ -35,6 +35,9 @@ const config: Config = {
         },
         /* tinted brand surface used for chips / icon tiles */
         tint: withAlpha("--tint"),
+        /* text that sits ON the tint chip — light mode uses brand-700,
+           dark mode needs a lighter blue (brand-700 on dark tint is 1.3:1) */
+        "on-tint": withAlpha("--on-tint"),
 
         /* ---- Brand Blue (unchanged identity) — #0B4F9C ---- */
         brand: {
