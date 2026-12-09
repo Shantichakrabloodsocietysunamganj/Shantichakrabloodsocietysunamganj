@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTr } from "@/lib/useLang";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 
 type Img = { id: string; image_url: string; title?: string | null };
 
 export default function GalleryGrid({ images }: { images: Img[] }) {
   const { t: tx } = useTr();
   const [open, setOpen] = useState<number | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
 
   const close = useCallback(() => setOpen(null), []);
   const next = useCallback(
@@ -19,10 +21,16 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
     [images.length],
   );
 
+  // Esc, ট্যাব-সাইকেল আর ফোকাস ফেরানো হুকের কাজ; তীর চিহ্ন এখানে
+  useFocusTrap({
+    active: open !== null,
+    containerRef: lightboxRef,
+    onEscape: close,
+  });
+
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -32,7 +40,7 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [open, close, next, prev]);
+  }, [open, next, prev]);
 
   return (
     <>
@@ -41,8 +49,17 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
         {images.map((img, i) => (
           <figure
             key={img.id}
+            role="button"
+            tabIndex={0}
+            aria-label={img.title ? tx(img.title) : tx("ছবিটি বড় করে দেখুন")}
             onClick={() => setOpen(i)}
-            className="group card relative cursor-pointer break-inside-avoid overflow-hidden"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOpen(i);
+              }
+            }}
+            className="group card relative cursor-pointer break-inside-avoid overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -66,6 +83,11 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
       {/* Lightbox */}
       {open !== null && (
         <div
+          ref={lightboxRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={tx("ছবির পূর্বরূপ")}
+          tabIndex={-1}
           className="fixed inset-0 z-sheet flex items-center justify-center bg-black/90 p-4 animate-fade-in"
           onClick={close}
         >
