@@ -8,7 +8,7 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { fmtDate } from "@/lib/format";
-import { isAdminRole } from "@/lib/roles";
+import { isAdminRole, roleLabelBn } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
 import { Users } from "lucide-react";
 
@@ -87,14 +87,11 @@ export default function AdminUsersPage() {
     }
   }
 
-  const ROLES = [
-    { value: "member", label: "Member" },
-    { value: "moderator", label: "Moderator" },
-    { value: "cashier", label: "Cashier" },
-    { value: "general_secretary", label: "General Secretary" },
-    { value: "president", label: "President" },
-    { value: "founder", label: "Founder" },
-  ];
+  // রোলের নাম বাংলায় — `roleLabelBn` আগেই ছিল, কিন্তু এই তালিকা সেটা
+  // ব্যবহার করত না, তাই বাংলা UI-তে ইংরেজি নাম দেখাত।
+  const ROLES = ["member", "moderator", "cashier", "general_secretary", "president", "founder"].map(
+    (value) => ({ value, label: roleLabelBn(value) }),
+  );
 
   if (!ready)
     return (
@@ -127,19 +124,19 @@ export default function AdminUsersPage() {
       <div className="grid gap-3 sm:grid-cols-3 mb-6">
         <div className="card p-4 text-center">
           <p className="text-2xl font-bold text-ink">{users.length}</p>
-          <p className="text-xs text-ink-3">Total Users</p>
+          <p className="text-xs text-ink-3">{tx("মোট ব্যবহারকারী")}</p>
         </div>
         <div className="card p-4 text-center">
           <p className="text-2xl font-bold text-brand">
             {users.filter((u) => ["admin", "founder"].includes(u.role)).length}
           </p>
-          <p className="text-xs text-ink-3">Founders</p>
+          <p className="text-xs text-ink-3">{tx("প্রতিষ্ঠাতা")}</p>
         </div>
         <div className="card p-4 text-center">
           <p className="text-2xl font-bold text-success">
             {users.filter((u) => u.is_verified).length}
           </p>
-          <p className="text-xs text-ink-3">Verified</p>
+          <p className="text-xs text-ink-3">{tx("যাচাইকৃত")}</p>
         </div>
       </div>
 
@@ -170,12 +167,12 @@ export default function AdminUsersPage() {
                 disabled={busy || u.id === currentUserId}
                 className={`btn-ghost px-2 py-1.5 text-xs ${u.is_verified ? "text-success" : "text-ink-3"}`}
               >
-                {u.is_verified ? "✓ Verified" : "Unverified"}
+                <>{u.is_verified ? tx("যাচাইকৃত") : tx("অযাচাইকৃত")}</>
               </button>
               {/* Role selector — role changes are audited server-side. */}
               {u.role === "partner_org" ? (
                 <span className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-ink-2">
-                  Partner organization
+                  {tx("সহযোগী সংগঠন")}
                 </span>
               ) : (
                 <select

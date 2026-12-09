@@ -78,7 +78,7 @@ export default function ContactPage() {
             <ServiceIcon name="Share2" className="h-5 w-5 text-brand" />
             <div>
               <p className="font-medium text-ink">Facebook</p>
-              <p className="text-sm text-brand">{tx("Visit our page →")}</p>
+              <p className="text-sm text-brand">{tx("আমাদের পেজ দেখুন →")}</p>
             </div>
           </a>
         </div>

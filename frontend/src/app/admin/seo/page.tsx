@@ -114,7 +114,7 @@ export default function AdminSeoPage() {
 
       <form onSubmit={save} className="card p-6 space-y-4">
         <div>
-          <label htmlFor="seo-meta-title" className="label">Meta Title</label>
+          <label htmlFor="seo-meta-title" className="label">{tx("মেটা টাইটেল")}</label>
           <input
             id="seo-meta-title"
             className="input"
@@ -127,7 +127,7 @@ export default function AdminSeoPage() {
           </p>
         </div>
         <div>
-          <label htmlFor="seo-meta-description" className="label">Meta Description</label>
+          <label htmlFor="seo-meta-description" className="label">{tx("মেটা বর্ণনা")}</label>
           <textarea
             id="seo-meta-description"
             className="input min-h-20"
@@ -140,7 +140,7 @@ export default function AdminSeoPage() {
           </p>
         </div>
         <div>
-          <label htmlFor="seo-meta-keywords" className="label">Meta Keywords (comma separated)</label>
+          <label htmlFor="seo-meta-keywords" className="label">{tx("মেটা কীওয়ার্ড (কমা দিয়ে আলাদা)")}</label>
           <input
             id="seo-meta-keywords"
             className="input"
@@ -173,7 +173,7 @@ export default function AdminSeoPage() {
           </p>
         </div>
         <div>
-          <label htmlFor="seo-ga-id" className="label">Google Analytics ID</label>
+          <label htmlFor="seo-ga-id" className="label">{tx("গুগল অ্যানালিটিক্স আইডি")}</label>
           <input
             id="seo-ga-id"
             className="input"
@@ -196,20 +196,20 @@ export default function AdminSeoPage() {
         </h3>
         <ul className="space-y-1 text-sm text-ink-2">
           <li>
-            <span className="text-success">✓</span> robots.txt —{" "}
+            <span className="text-success" aria-hidden="true">✓</span> robots.txt —{" "}
             <a href="/robots.txt" className="text-brand">
               /robots.txt
             </a>
           </li>
           <li>
-            <span className="text-success">✓</span> sitemap.xml —{" "}
+            <span className="text-success" aria-hidden="true">✓</span> sitemap.xml —{" "}
             <a href="/sitemap.xml" className="text-brand">
               /sitemap.xml
             </a>
           </li>
-          <li><span className="text-success">✓</span> Canonical URL</li>
-          <li><span className="text-success">✓</span> Open Graph + Twitter Card tags</li>
-          <li><span className="text-success">✓</span> Bengali locale (bn_BD)</li>
+          <li><span className="text-success" aria-hidden="true">✓</span> {tx("ক্যানোনিকাল URL")}</li>
+          <li><span className="text-success" aria-hidden="true">✓</span> {tx("ওপেন গ্রাফ ও টুইটার কার্ড ট্যাগ")}</li>
+          <li><span className="text-success" aria-hidden="true">✓</span> {tx("বাংলা লোকেল (bn_BD)")}</li>
         </ul>
       </div>
     </div>

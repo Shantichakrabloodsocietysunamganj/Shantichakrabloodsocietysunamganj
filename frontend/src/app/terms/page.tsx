@@ -30,7 +30,7 @@ export default async function TermsPage() {
           { name: tx("শর্তাবলী"), href: "/terms" },
         ]}
       />
-      <span className="eyebrow">Terms</span>
+      <span className="eyebrow">{tx("শর্তাবলি")}</span>
       <h1 className="page-title mt-3">{tx("শর্তাবলী")}</h1>
       <p className="mt-2 text-sm text-ink-3">{tx("সর্বশেষ আপডেট: ২০২৬")}</p>
       <div className="card mt-6 space-y-4 p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
