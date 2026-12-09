@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
         </form>
       )}
       <p className="mt-5 text-center text-sm text-ink-2">
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-brand hover:underline">
           {tx("← লগইনে ফিরুন")}
         </Link>
       </p>

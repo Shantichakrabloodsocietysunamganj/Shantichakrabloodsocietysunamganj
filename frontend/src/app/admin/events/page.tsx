@@ -139,7 +139,7 @@ export default function AdminEventsPage() {
           <div key={e.id} className="card p-5">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm font-bold text-brand-600">
+                <p className="text-sm font-bold text-brand">
                   {shortDate(e.event_date, lang)}
                 </p>
                 <h3 className="font-semibold text-ink">{e.title}</h3>
@@ -149,7 +149,7 @@ export default function AdminEventsPage() {
               </div>
               <button
                 onClick={() => remove(e.id)}
-                className="btn-ghost btn-sm text-xs text-blood-600"
+                className="btn-ghost btn-sm text-xs text-blood"
               >
                 ✕
               </button>

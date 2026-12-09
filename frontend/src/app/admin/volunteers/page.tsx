@@ -99,14 +99,14 @@ export default function AdminVolunteersPage() {
                 ) : (
                   <button
                     onClick={() => setStatus(v.id, "active")}
-                    className="btn-outline btn-sm text-xs text-success-700"
+                    className="btn-outline btn-sm text-xs text-success"
                   >
                     {tx("অনুমোদন")}
                   </button>
                 )}
                 <button
                   onClick={() => remove(v.id)}
-                  className="btn-ghost btn-sm text-xs text-blood-600"
+                  className="btn-ghost btn-sm text-xs text-blood"
                 >
                   ✕
                 </button>

@@ -44,7 +44,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
       </div>
 
       {(group === "O-" || group === "AB+") && (
-        <div className="mx-4 mb-4 flex items-start gap-2 rounded-xl bg-warning-50 p-3 text-ui-xs font-semibold text-warning-700 sm:mx-5">
+        <div className="mx-4 mb-4 flex items-start gap-2 rounded-xl bg-warning-50 dark:bg-warning-950 p-3 text-ui-xs font-semibold text-warning dark:text-warning-300 sm:mx-5">
           <Sparkles
             className="mt-0.5 h-3.5 w-3.5 shrink-0"
             aria-hidden="true"
@@ -61,8 +61,8 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
       )}
 
       <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2 sm:px-5 sm:pb-5">
-        <div className="rounded-2xl bg-success-50 p-4">
-          <div className="flex items-center gap-1.5 text-success-700">
+        <div className="rounded-2xl bg-success-50 dark:bg-success-950 p-4">
+          <div className="flex items-center gap-1.5 text-success">
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             <h4 className="text-ui-xs font-bold uppercase tracking-wide">
               {tr("Can donate to", lang)}
@@ -72,7 +72,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
             {info.canDonateTo.map((g) => (
               <span
                 key={g}
-                className="rounded-lg bg-surface px-2.5 py-1 text-ui-sm font-bold text-success-700 ring-1 ring-success-200"
+                className="rounded-lg bg-surface px-2.5 py-1 text-ui-sm font-bold text-success ring-1 ring-success-200"
               >
                 {g}
               </span>
@@ -81,7 +81,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
         </div>
 
         <div className="rounded-2xl bg-tint p-4">
-          <div className="flex items-center gap-1.5 text-brand-700">
+          <div className="flex items-center gap-1.5 text-brand">
             <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
             <h4 className="text-ui-xs font-bold uppercase tracking-wide">
               {tr("Can receive from", lang)}
@@ -91,7 +91,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
             {info.canReceiveFrom.map((g) => (
               <span
                 key={g}
-                className="rounded-lg bg-surface px-2.5 py-1 text-ui-sm font-bold text-brand-700 ring-1 ring-brand-200"
+                className="rounded-lg bg-surface px-2.5 py-1 text-ui-sm font-bold text-brand ring-1 ring-brand-200"
               >
                 {g}
               </span>

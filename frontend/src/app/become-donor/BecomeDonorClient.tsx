@@ -165,7 +165,7 @@ export default function BecomeDonorPage() {
           className="border border-line bg-surface shadow-xs mx-auto max-w-xl rounded-2xl p-6 text-center shadow-sm sm:p-10"
           aria-live="polite"
         >
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success-700 /30">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 dark:bg-success-950 text-success dark:text-success-300 /30">
             <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
           </span>
           <p className="eyebrow mx-auto mt-5">{tx("Registration received")}</p>
@@ -294,7 +294,7 @@ function Field({
       {error && (
         <p
           id={`${id}-error`}
-          className="mt-1.5 text-sm font-medium text-blood-700"
+          className="mt-1.5 text-sm font-medium text-blood"
           role="alert"
         >
           {error}

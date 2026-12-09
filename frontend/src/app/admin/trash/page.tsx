@@ -186,14 +186,14 @@ export default function AdminTrashPage() {
                   <button
                     onClick={() => restoreDonor(d.id, d.full_name)}
                     disabled={busy}
-                    className="btn-outline btn-sm text-xs text-success-700"
+                    className="btn-outline btn-sm text-xs text-success"
                   >
                     ↩️ Restore
                   </button>
                   <button
                     onClick={() => permDeleteDonor(d.id, d.full_name)}
                     disabled={busy}
-                    className="btn-ghost btn-sm text-xs text-blood-600"
+                    className="btn-ghost btn-sm text-xs text-blood"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden /> Permanent
                   </button>
@@ -222,14 +222,14 @@ export default function AdminTrashPage() {
                   <button
                     onClick={() => restoreReq(r.id, r.patient_name)}
                     disabled={busy}
-                    className="btn-outline btn-sm text-xs text-success-700"
+                    className="btn-outline btn-sm text-xs text-success"
                   >
                     ↩️ Restore
                   </button>
                   <button
                     onClick={() => permDeleteReq(r.id, r.patient_name)}
                     disabled={busy}
-                    className="btn-ghost btn-sm text-xs text-blood-600"
+                    className="btn-ghost btn-sm text-xs text-blood"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden /> Permanent
                   </button>

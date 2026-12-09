@@ -195,7 +195,7 @@ export default function AdminDonationMethodsPage() {
               <p className="font-medium text-ink">
                 {m.method_name}{" "}
                 <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${m.is_active ? "bg-success-100 text-success-700" : "bg-surface-3 text-ink-3"}`}
+                  className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${m.is_active ? "bg-success-100 dark:bg-success-950 text-success dark:text-success-300" : "bg-surface-3 text-ink-3"}`}
                 >
                   {m.is_active ? tx("সক্রিয়") : tx("বন্ধ")}
                 </span>
@@ -209,7 +209,7 @@ export default function AdminDonationMethodsPage() {
             </button>
             <button
               onClick={() => remove(m.id)}
-              className="btn-ghost btn-sm text-xs text-blood-600"
+              className="btn-ghost btn-sm text-xs text-blood"
             >
               ✕
             </button>

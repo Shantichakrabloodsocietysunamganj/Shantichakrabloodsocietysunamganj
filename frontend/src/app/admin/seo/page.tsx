@@ -98,7 +98,7 @@ export default function AdminSeoPage() {
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
-            <Search className="h-6 w-6 text-brand-600" aria-hidden />SEO Settings
+            <Search className="h-6 w-6 text-brand" aria-hidden />SEO Settings
           </h1>
           <p className="text-sm text-ink-2">
             Search engine optimization — meta tags, keywords, analytics।
@@ -107,7 +107,7 @@ export default function AdminSeoPage() {
       </header>
 
       {saved && (
-        <div className="mb-6 rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">
+        <div className="mb-6 rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">
           {tx("✓ সংরক্ষিত হয়েছে")}
         </div>
       )}
@@ -196,20 +196,20 @@ export default function AdminSeoPage() {
         </h3>
         <ul className="space-y-1 text-sm text-ink-2">
           <li>
-            <span className="text-success-600">✓</span> robots.txt —{" "}
-            <a href="/robots.txt" className="text-brand-600">
+            <span className="text-success">✓</span> robots.txt —{" "}
+            <a href="/robots.txt" className="text-brand">
               /robots.txt
             </a>
           </li>
           <li>
-            <span className="text-success-600">✓</span> sitemap.xml —{" "}
-            <a href="/sitemap.xml" className="text-brand-600">
+            <span className="text-success">✓</span> sitemap.xml —{" "}
+            <a href="/sitemap.xml" className="text-brand">
               /sitemap.xml
             </a>
           </li>
-          <li><span className="text-success-600">✓</span> Canonical URL</li>
-          <li><span className="text-success-600">✓</span> Open Graph + Twitter Card tags</li>
-          <li><span className="text-success-600">✓</span> Bengali locale (bn_BD)</li>
+          <li><span className="text-success">✓</span> Canonical URL</li>
+          <li><span className="text-success">✓</span> Open Graph + Twitter Card tags</li>
+          <li><span className="text-success">✓</span> Bengali locale (bn_BD)</li>
         </ul>
       </div>
     </div>

@@ -185,7 +185,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   href="https://www.rahatahmed.site/en"
                   target="_blank"
                   rel="noreferrer"
-                  className="btn inline-flex items-center gap-1.5 bg-surface text-brand-700 hover:bg-tint"
+                  className="btn inline-flex items-center gap-1.5 bg-surface text-brand hover:bg-tint"
                 >
                   <Globe className="h-4 w-4" />{" "}
                   {tx("ওয়েবসাইট দেখুন")}
@@ -231,7 +231,7 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                 href="https://www.rahatahmed.site/en/contact"
                 target="_blank"
                 rel="noreferrer"
-                className="btn shrink-0 bg-surface text-brand-700 hover:bg-tint py-2 text-sm"
+                className="btn shrink-0 bg-surface text-brand hover:bg-tint py-2 text-sm"
               >
                 {lang === "en"
                   ? "Contact Rahat Ahmed →"

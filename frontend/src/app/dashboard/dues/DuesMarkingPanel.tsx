@@ -54,7 +54,7 @@ export default function DuesMarkingPanel({
   return (
     <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-brand-600" />
+          <Users className="h-5 w-5 text-brand" />
           <h2 className="font-display text-lg font-bold text-ink">
             {t("সদস্যদের চাঁদা মার্কিং")}
           </h2>
@@ -91,7 +91,7 @@ export default function DuesMarkingPanel({
                           : "hover:bg-surface-2 dark:hover:bg-surface"
                       }`}
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blood-50 text-xs font-bold text-blood-600">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blood-50 dark:bg-blood-950 text-xs font-bold text-blood dark:text-blood-300">
                         {m.blood_group ?? "?"}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export default function DuesMarkingPanel({
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                           paidCount >= 12
-                            ? "bg-success-50 text-success-700"
+                            ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300"
                             : "bg-surface-2 text-ink-3 dark:bg-surface"
                         }`}
                       >

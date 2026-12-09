@@ -43,14 +43,14 @@ export default function RequestsTable({
       {/* Bulk action bar */}
       {selectedReqs.size > 0 && (
         <div className="flex items-center justify-between rounded-xl bg-tint p-3">
-          <span className="text-sm font-medium text-brand-700">
+          <span className="text-sm font-medium text-brand">
             {selectedReqs.size} {tx("টি নির্বাচিত")}
           </span>
           <div className="flex gap-2">
             <button
               onClick={onBulkDelete}
               disabled={bulkBusy}
-              className="btn-ghost btn-sm text-xs text-blood-600"
+              className="btn-ghost btn-sm text-xs text-blood"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden /> Bulk Delete
             </button>
@@ -65,7 +65,7 @@ export default function RequestsTable({
             selectedReqs.size === requests.length && requests.length > 0
           }
           onChange={onToggleAll}
-          className="h-4 w-4 rounded border-line-strong text-brand-600"
+          className="h-4 w-4 rounded border-line-strong text-brand"
         />
         <span className="text-sm text-ink-2">{tx("সব নির্বাচন করুন")}</span>
       </div>
@@ -82,7 +82,7 @@ export default function RequestsTable({
                 type="checkbox"
                 checked={selectedReqs.has(r.id)}
                 onChange={() => onToggle(r.id)}
-                className="mt-1 h-4 w-4 rounded border-line-strong text-brand-600"
+                className="mt-1 h-4 w-4 rounded border-line-strong text-brand"
               />
               <div className="flex-1">
                 <div className="flex items-start justify-between gap-3">

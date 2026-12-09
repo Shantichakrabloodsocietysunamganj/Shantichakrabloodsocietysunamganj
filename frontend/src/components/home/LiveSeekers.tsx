@@ -114,7 +114,7 @@ export default function LiveSeekers({
           </div>
         ) : requests.length === 0 ? (
           <div className="card p-12 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-success-600">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-success dark:text-success-300">
               <HeartHandshake className="h-7 w-7" strokeWidth={1.8} />
             </div>
             <p className="font-medium text-ink">

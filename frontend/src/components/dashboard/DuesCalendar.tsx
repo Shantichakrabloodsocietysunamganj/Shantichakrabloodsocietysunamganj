@@ -84,7 +84,7 @@ export default function DuesCalendar({
           )}
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <span className="rounded-full bg-success-50 px-2.5 py-1 font-semibold text-success-700">
+          <span className="rounded-full bg-success-50 dark:bg-success-950 px-2.5 py-1 font-semibold text-success dark:text-success-300">
             ✓ {num(paidCount, lang)}/{num(12, lang)} {tr("মাস", lang)}
           </span>
           <span className="rounded-full bg-tint px-2.5 py-1 font-semibold text-on-tint">
@@ -125,7 +125,7 @@ export default function DuesCalendar({
             >
               <span
                 className={`text-xs font-bold ${
-                  paid ? "text-success-700 dark:text-success-500" : "text-ink-2"
+                  paid ? "text-success dark:text-success-500" : "text-ink-2"
                 }`}
               >
                 {en ? m.full.slice(0, 3) : m.short}
@@ -135,7 +135,7 @@ export default function DuesCalendar({
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-success-500 text-sm font-bold text-white">
                     ✓
                   </span>
-                  <span className="text-xs font-semibold text-success-700 dark:text-success-500">
+                  <span className="text-xs font-semibold text-success dark:text-success-500">
                     ৳{num(Number(paid.amount), lang)}
                   </span>
                 </>

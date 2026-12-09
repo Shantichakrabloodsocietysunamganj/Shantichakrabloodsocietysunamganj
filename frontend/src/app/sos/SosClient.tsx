@@ -204,7 +204,7 @@ export default function SosClient() {
           </div>
           <div className="mt-5 rounded-2xl bg-tint p-4 text-sm text-on-tint">
             <p className="font-semibold">{tx("অনুরোধও পোস্ট করুন")}</p>
-            <p className="mt-1 text-brand-800/80">
+            <p className="mt-1 text-brand/80">
               {tx(
                 "শেয়ারের পাশাপাশি ওয়েবসাইটে অনুরোধ রাখলে দাতারা খুঁজে পান।",
               )}

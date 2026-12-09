@@ -120,7 +120,7 @@ export default function AdminReportsPage() {
 
       <div className="card p-8">
         <div className="border-b border-line pb-4 text-center">
-          <h2 className="text-2xl font-bold text-brand-700">
+          <h2 className="text-2xl font-bold text-brand">
             {tx(site.name)}
           </h2>
           <p className="text-sm text-ink-2">
@@ -210,7 +210,7 @@ function Box({
 }) {
   return (
     <div className="rounded-xl border border-line bg-surface-2 p-4 text-center">
-      <p className="text-2xl font-bold text-brand-700">
+      <p className="text-2xl font-bold text-brand">
         {value.toLocaleString("bn-BD")}
         {suffix}
       </p>

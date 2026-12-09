@@ -39,11 +39,11 @@ export default function ArrearsPanel({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <AlertTriangle className="h-5 w-5 text-blood-600" />
+        <AlertTriangle className="h-5 w-5 text-blood" />
         <h2 className="font-display text-lg font-bold text-ink">
           {t("বকেয়া তালিকা ও রিমাইন্ডার")}
         </h2>
-        <span className="rounded-full bg-blood-50 px-2.5 py-0.5 text-xs font-semibold text-blood-700">
+        <span className="rounded-full bg-blood-50 dark:bg-blood-950 px-2.5 py-0.5 text-xs font-semibold text-blood dark:text-blood-300">
           {num(arrears.length, lang)} {t("জন বকেয়াদার")}
         </span>
         <button onClick={onExport} className="btn-ghost btn-sm ml-auto text-xs">
@@ -65,7 +65,7 @@ export default function ArrearsPanel({
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-bold text-blood-600">৳{num(r.dueAmount, lang)}</p>
+              <p className="text-sm font-bold text-blood">৳{num(r.dueAmount, lang)}</p>
               <p className="text-xs text-ink-3">
                 {num(r.dueCount, lang)} {t("মাসের বকেয়া")}
               </p>
@@ -94,7 +94,7 @@ export default function ArrearsPanel({
         ))}
         {arrears.length === 0 && (
           <p className="p-8 text-center text-sm text-ink-3">
-            <CircleCheck className="mx-auto mb-1 h-5 w-5 text-success-600" aria-hidden />
+            <CircleCheck className="mx-auto mb-1 h-5 w-5 text-success" aria-hidden />
             {t("কোনো বকেয়া নেই — সবাই চাঁদা দিয়েছেন!")}
           </p>
         )}

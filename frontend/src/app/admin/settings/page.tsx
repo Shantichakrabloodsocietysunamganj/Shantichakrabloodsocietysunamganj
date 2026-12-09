@@ -158,7 +158,7 @@ export default function AdminSettingsPage() {
       </header>
 
       {savedMsg && (
-        <div className="mb-6 rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">
+        <div className="mb-6 rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">
           {tx("✓ সংরক্ষিত হয়েছে")}
         </div>
       )}

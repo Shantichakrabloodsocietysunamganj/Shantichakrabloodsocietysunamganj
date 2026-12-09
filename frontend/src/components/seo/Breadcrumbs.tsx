@@ -54,7 +54,7 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                 ) : (
                   <Link
                     href={item.href}
-                    className="focus-ring inline-flex min-h-9 items-center rounded-md px-1 font-medium text-brand-700 hover:underline"
+                    className="focus-ring inline-flex min-h-9 items-center rounded-md px-1 font-medium text-brand hover:underline"
                   >
                     {item.name}
                   </Link>

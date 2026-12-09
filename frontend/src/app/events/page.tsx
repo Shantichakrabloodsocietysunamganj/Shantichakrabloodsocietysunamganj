@@ -106,7 +106,7 @@ export default async function EventsPage() {
 
       {events.length === 0 && (
         <div className="card mt-10 p-12 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-tint text-brand-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-tint text-brand">
             <CalendarDays className="h-7 w-7" strokeWidth={1.8} />
           </div>
           <p className="mt-3 font-medium text-ink">{tx("No events yet")}</p>
@@ -133,7 +133,7 @@ function EventCard({ e, lang, past }: { e: any; lang: Lang; past?: boolean }) {
         />
       )}
       <div className="p-5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-brand-600">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-brand">
           <CalendarDays className="h-3.5 w-3.5" /> {fmt(e.event_date, lang)}
         </span>
         <h3 className="mt-3 font-display text-lg font-bold text-ink">

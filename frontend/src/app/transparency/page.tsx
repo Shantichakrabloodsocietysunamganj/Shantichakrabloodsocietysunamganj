@@ -322,8 +322,8 @@ export default async function TransparencyPage({
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                         isIncome
-                          ? "bg-success-50 text-success-700"
-                          : "bg-blood-50 text-blood-600"
+                          ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300"
+                          : "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300"
                       }`}
                     >
                       {isIncome ? (
@@ -361,7 +361,7 @@ export default async function TransparencyPage({
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 text-ui-sm font-bold ${isIncome ? "text-success-700" : "text-blood-600"}`}
+                      className={`shrink-0 text-ui-sm font-bold ${isIncome ? "text-success" : "text-blood"}`}
                     >
                       {isIncome ? "+" : "−"}
                       {money(e.amount, lang)}
@@ -376,7 +376,7 @@ export default async function TransparencyPage({
         {/* ---- প্রাইভেসি নোট ---- */}
         <section className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-4">
           <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+            className="mt-0.5 h-4 w-4 shrink-0 text-brand"
             aria-hidden="true"
           />
           <div className="text-ui-sm text-ink-2">
@@ -391,7 +391,7 @@ export default async function TransparencyPage({
             <p className="mt-2">
               <Link
                 href="/privacy"
-                className="font-semibold text-brand-600 hover:underline"
+                className="font-semibold text-brand hover:underline"
               >
                 {tx("Privacy policy →")}
               </Link>

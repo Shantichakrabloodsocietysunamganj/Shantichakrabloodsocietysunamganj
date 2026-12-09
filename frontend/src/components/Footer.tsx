@@ -7,9 +7,11 @@ import { t, tr, type Lang, trFor } from "@/lib/i18n";
 export default function Footer({
   settings,
   lang,
+  className = "",
 }: {
   settings: SiteSettings;
   lang: Lang;
+  className?: string;
 }) {
   const ti = (text: string) => trFor("components/Footer", text, lang);
   const en = lang === "en";
@@ -76,7 +78,7 @@ export default function Footer({
     ];
 
   return (
-    <footer className="mt-16 border-t border-line bg-surface">
+    <footer className={`mt-16 border-t border-line bg-surface ${className}`}>
       <div className="container-page py-10 sm:py-12">
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           {/* Brand */}
@@ -109,7 +111,7 @@ export default function Footer({
                 className="flex items-center gap-2 hover:text-brand-600"
               >
                 <Phone
-                  className="h-4 w-4 shrink-0 text-brand-600"
+                  className="h-4 w-4 shrink-0 text-brand"
                   aria-hidden="true"
                 />
                 <span dir="ltr">{phone}</span>
@@ -119,14 +121,14 @@ export default function Footer({
                 className="flex items-center gap-2 break-all hover:text-brand-600"
               >
                 <Mail
-                  className="h-4 w-4 shrink-0 text-brand-600"
+                  className="h-4 w-4 shrink-0 text-brand"
                   aria-hidden="true"
                 />
                 <span>{email}</span>
               </a>
               <p className="flex items-start gap-2">
                 <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-brand"
                   aria-hidden="true"
                 />
                 <span>{ti(address)}</span>

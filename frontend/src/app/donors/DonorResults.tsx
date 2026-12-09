@@ -69,7 +69,7 @@ export default function DonorResults({
           className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12"
           role="alert"
         >
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 text-blood-700">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
             <AlertCircle className="h-6 w-6" aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-lg font-bold text-ink">

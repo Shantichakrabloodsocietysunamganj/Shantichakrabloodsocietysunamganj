@@ -41,6 +41,9 @@ const config: Config = {
 
         /* ---- Brand Blue (unchanged identity) — #0B4F9C ---- */
         brand: {
+          /* theme-aware text colour: light → brand-600, dark → brand-300 */
+          DEFAULT: withAlpha("--brand-text"),
+          text: withAlpha("--brand-text"),
           50: "#eef5fc",
           100: "#d6e6f8",
           200: "#aecdf1",
@@ -55,6 +58,8 @@ const config: Config = {
         },
         /* ---- Blood Red (unchanged identity) — #D62828 ---- */
         blood: {
+          DEFAULT: withAlpha("--blood-text"),
+          text: withAlpha("--blood-text"),
           50: "#fdecec",
           100: "#fbd0d0",
           200: "#f7a5a5",
@@ -68,6 +73,8 @@ const config: Config = {
           950: "#3e0707",
         },
         success: {
+          DEFAULT: withAlpha("--success-text"),
+          text: withAlpha("--success-text"),
           50: "#ecfdf3",
           100: "#d1fadf",
           200: "#a7f3c4",
@@ -76,6 +83,8 @@ const config: Config = {
           700: "#0c7d38",
         },
         warning: {
+          DEFAULT: withAlpha("--warning-text"),
+          text: withAlpha("--warning-text"),
           50: "#fffbeb",
           100: "#fef3c7",
           200: "#fde68a",

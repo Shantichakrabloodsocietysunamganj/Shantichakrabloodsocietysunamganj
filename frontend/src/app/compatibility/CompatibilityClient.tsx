@@ -78,8 +78,8 @@ export default function CompatibilityClient() {
         {fact && <p className="mx-5 mt-4 text-sm text-ink-2">{tx(fact)}</p>}
 
         <div className="grid gap-4 p-5 sm:grid-cols-2">
-          <div className="rounded-2xl bg-success-50 p-5">
-            <h2 className="font-semibold text-success-700">
+          <div className="rounded-2xl bg-success-50 dark:bg-success-950 p-5">
+            <h2 className="font-semibold text-success">
               ➡️ {tx("এই গ্রুপ যাদেরকে দিতে পারে")}
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -87,7 +87,7 @@ export default function CompatibilityClient() {
                 <Link
                   key={g}
                   href={`/donors?group=${encodeURIComponent(g)}`}
-                  className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-success-700 ring-1 ring-success-100 hover:bg-success-100"
+                  className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-success ring-1 ring-success-100 hover:bg-success-100"
                 >
                   {g}
                 </Link>
@@ -95,7 +95,7 @@ export default function CompatibilityClient() {
             </div>
           </div>
           <div className="rounded-2xl bg-tint p-5">
-            <h2 className="font-semibold text-brand-700">
+            <h2 className="font-semibold text-brand">
               ⬅️ {tx("এই গ্রুপ যাদের কাছ থেকে নিতে পারে")}
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -103,7 +103,7 @@ export default function CompatibilityClient() {
                 <Link
                   key={g}
                   href={`/donors?group=${encodeURIComponent(g)}`}
-                  className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-brand-100 hover:bg-brand-100"
+                  className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-brand ring-1 ring-brand-100 hover:bg-brand-100"
                 >
                   {g}
                 </Link>
@@ -161,7 +161,7 @@ export default function CompatibilityClient() {
                   {row.cells.map((ok, i) => (
                     <td
                       key={BLOOD_GROUPS[i]}
-                      className={`px-2 py-2 ${ok ? "bg-success-50 text-success-700" : "text-ink-3"}`}
+                      className={`px-2 py-2 ${ok ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300" : "text-ink-3"}`}
                     >
                       {ok ? "✓" : "·"}
                     </td>

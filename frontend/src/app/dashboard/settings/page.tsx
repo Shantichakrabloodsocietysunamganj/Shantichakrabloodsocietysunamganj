@@ -126,7 +126,7 @@ export default function SecuritySettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-          <ShieldCheck className="h-6 w-6 text-brand-600" />
+          <ShieldCheck className="h-6 w-6 text-brand" />
           {t("নিরাপত্তা সেটিংস")}
         </h1>
         <p className="text-sm text-ink-2">
@@ -161,7 +161,7 @@ export default function SecuritySettingsPage() {
             </div>
           </div>
           {verified ? (
-            <button onClick={unenroll} disabled={busy} className="btn-ghost btn-sm text-blood-600">
+            <button onClick={unenroll} disabled={busy} className="btn-ghost btn-sm text-blood">
               <Trash2 className="h-4 w-4" />
               {t("২FA বন্ধ করুন")}
             </button>

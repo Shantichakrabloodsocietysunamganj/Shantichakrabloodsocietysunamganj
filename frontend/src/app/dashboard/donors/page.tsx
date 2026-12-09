@@ -345,7 +345,7 @@ export default function DonorsManagePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-            <Droplet className="h-6 w-6 text-blood-600" />
+            <Droplet className="h-6 w-6 text-blood" />
             {t("ডোনার ব্যবস্থাপনা")}
           </h1>
           <p className="text-sm text-ink-2">
@@ -375,7 +375,7 @@ export default function DonorsManagePage() {
       {partner && org && (
         <form onSubmit={saveOrg} className="card space-y-3 p-5">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
-            <Building2 className="h-4 w-4 text-brand-600" />
+            <Building2 className="h-4 w-4 text-brand" />
             {t("আমার সংগঠন")}
           </h2>
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">

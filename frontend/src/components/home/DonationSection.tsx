@@ -184,7 +184,7 @@ export default function DonationSection({
         {/* Header */}
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-blood-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-blood-600">
+            <span className="inline-flex items-center gap-2 rounded-full bg-blood-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-blood">
               <Heart className="h-3.5 w-3.5 fill-current" />{" "}
               {tr("Support Us", lang)}
             </span>
@@ -211,7 +211,7 @@ export default function DonationSection({
           {WHAT_WE_DO.map((w, i) => (
             <Reveal key={i} delay={i * 80}>
               <div className="card-hover h-full p-5 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood-600">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood">
                   <w.icon className="h-6 w-6" strokeWidth={1.8} />
                 </span>
                 <h3 className="mt-2 font-display text-sm font-bold text-ink">
@@ -230,7 +230,7 @@ export default function DonationSection({
           <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
             {trustItems.map((t, i) => (
               <div key={i} className="card p-4 text-center">
-                <p className="font-display text-2xl font-extrabold text-brand-600 sm:text-3xl">
+                <p className="font-display text-2xl font-extrabold text-brand sm:text-3xl">
                   {typeof t.value === "number" ? (
                     <CountUp end={t.value} />
                   ) : (
@@ -248,7 +248,7 @@ export default function DonationSection({
         {/* Emotional appeal */}
         <Reveal delay={150}>
           <div className="mx-auto mt-10 max-w-2xl text-center">
-            <p className="font-display text-lg font-bold text-blood-600">
+            <p className="font-display text-lg font-bold text-blood">
               {tr(
                 "One unit of blood saves three lives. Your donation keeps the network running.",
                 lang,
@@ -286,7 +286,7 @@ export default function DonationSection({
                   )}
                   <button
                     onClick={() => copy(m.account_number)}
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-tint px-3 py-1.5 text-xs font-bold text-brand-700 transition hover:bg-brand-100 dark:bg-surface"
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-tint px-3 py-1.5 text-xs font-bold text-brand transition hover:bg-brand-100 dark:bg-surface"
                   >
                     {copied === m.account_number ? (
                       <>
@@ -320,7 +320,7 @@ export default function DonationSection({
         ) : (
           <Reveal>
             <div className="mx-auto mt-10 max-w-md rounded-2xl border border-dashed border-brand-200 bg-tint/30 p-8 text-center dark:bg-surface">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-blood-600 shadow-sm">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-blood shadow-sm">
                 <HeartHandshake className="h-6 w-6" strokeWidth={1.8} />
               </span>
               <p className="mt-3 font-medium text-ink">
@@ -375,7 +375,7 @@ export default function DonationSection({
             {WHY.map((w, i) => (
               <Reveal key={i} delay={i * 60}>
                 <div className="card-hover flex items-start gap-3 p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
                     <w.icon className="h-5 w-5" strokeWidth={1.8} />
                   </span>
                   <p className="pt-1 text-sm font-medium text-ink-2">

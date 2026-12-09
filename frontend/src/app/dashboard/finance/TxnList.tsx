@@ -48,7 +48,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                     x.txn_type === "income"
                       ? "bg-success-50 text-success-700 dark:bg-success-500/10"
-                      : "bg-blood-50 text-blood-600 "
+                      : "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300 "
                   }`}
                 >
                   {x.txn_type === "income" ? "+" : "−"}
@@ -69,7 +69,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
                 </div>
                 <p
                   className={`text-sm font-bold ${
-                    x.txn_type === "income" ? "text-success-700" : "text-blood-600"
+                    x.txn_type === "income" ? "text-success" : "text-blood"
                   }`}
                 >
                   {x.txn_type === "income" ? "+" : "−"}৳{num(Number(x.amount), lang)}

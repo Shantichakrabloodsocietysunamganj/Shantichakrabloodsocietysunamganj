@@ -19,7 +19,9 @@ const tw = readFileSync(join(ROOT, "tailwind.config.ts"), "utf8");
 
 /** `globals.css`-এর `:root { --ink-3: 122 136 155; }` → "#7a889b" */
 function token(name: string, block: string): string {
-  const re = new RegExp(`--${name}:\\s*(\\d+)\\s+(\\d+)\\s+(\\d+)`);
+  // note: token names may contain uppercase? no — but they contain dashes and
+  // lowercase letters only; escape the name so `--brand-text` is matched literally
+  const re = new RegExp(`--${name.replace(/[-]/g, "\\-")}:\\s*(\\d+)\\s+(\\d+)\\s+(\\d+)`);
   const m = block.match(re);
   if (!m) throw new Error(`token --${name} not found`);
   return (
@@ -41,6 +43,10 @@ function theme(dark: boolean): Record<string, string> {
     "surface-3": token("surface-3", block),
     tint: token("tint", block),
     "on-tint": token("on-tint", block),
+    "brand-text": token("brand-text", block),
+    "blood-text": token("blood-text", block),
+    "success-text": token("success-text", block),
+    "warning-text": token("warning-text", block),
     ink: token("ink", block),
     "ink-2": token("ink-2", block),
     "ink-3": token("ink-3", block),
@@ -139,4 +145,37 @@ describe("non-text contrast (WCAG 1.4.11, 3:1)", () => {
       expect(contrast(ring!, t.bg), `focus ring on ${dark ? "dark" : "light"} bg`).toBeGreaterThanOrEqual(AA_LARGE);
     }
   });
+});
+
+/**
+ * রঙিন লেখা (text-brand, text-blood …) — এগুলোই সবচেয়ে বেশি ভাঙে।
+ * আগে ডার্ক মোডে brand-600 (#0b4f9c) পটভূমিতে ১.৬:১, blood-600 ২.২:১ ছিল —
+ * "লেখা বসে না / একেবারে ফ্যাকাশে" অভিযোগের মূল কারণ।
+ */
+describe("coloured text is readable in both themes", () => {
+  const names = ["brand-text", "blood-text", "success-text", "warning-text"] as const;
+
+  for (const dark of [false, true]) {
+    const t = theme(dark);
+    for (const name of names) {
+      it(`${dark ? "dark" : "light"}: ${name} on every surface`, () => {
+        for (const surface of ["bg", "surface", "surface-2", "surface-3"]) {
+          const ratio = contrast(t[name], t[surface]);
+          expect(ratio, `${name} (${t[name]}) on ${surface} (${t[surface]})`).toBeGreaterThanOrEqual(AA);
+        }
+      });
+    }
+
+    if (!dark) continue; // light chips are pale backgrounds; dark chips use x-950
+    it("dark: chip text on the dark chip background", () => {
+      for (const [chip, fg] of [
+        ["#052e16", t["success-text"]], // success-950
+        ["#450a0a", t["blood-text"]], // blood-950
+        ["#172554", t["brand-text"]], // brand-950
+        ["#451a03", t["warning-text"]], // warning-950
+      ] as const) {
+        expect(contrast(fg, chip), `${fg} on chip ${chip}`).toBeGreaterThanOrEqual(AA);
+      }
+    });
+  }
 });

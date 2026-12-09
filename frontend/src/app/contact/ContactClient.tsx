@@ -75,10 +75,10 @@ export default function ContactPage() {
             rel="noreferrer"
             className="card flex items-center gap-4 p-5 transition hover:border-brand-200 hover:bg-tint"
           >
-            <ServiceIcon name="Share2" className="h-5 w-5 text-brand-600" />
+            <ServiceIcon name="Share2" className="h-5 w-5 text-brand" />
             <div>
               <p className="font-medium text-ink">Facebook</p>
-              <p className="text-sm text-brand-600">{tx("Visit our page →")}</p>
+              <p className="text-sm text-brand">{tx("Visit our page →")}</p>
             </div>
           </a>
         </div>
@@ -86,7 +86,7 @@ export default function ContactPage() {
         <div className="lg:col-span-3">
           {done ? (
             <div className="card p-10 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-3xl">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-3xl">
                 ✓
               </div>
               <h2 className="text-xl font-bold text-ink">{tx("Thank you!")}</h2>
@@ -111,7 +111,7 @@ export default function ContactPage() {
                     onChange={(e) => set("name", e.target.value)}
                   />
                   {errors.name && (
-                    <p className="mt-1 text-xs font-medium text-brand-600">
+                    <p className="mt-1 text-xs font-medium text-brand">
                       {tx("Required")}
                     </p>
                   )}
@@ -170,7 +170,7 @@ function InfoCard({
 }) {
   return (
     <div className="card flex items-start gap-4 p-5">
-      <ServiceIcon name={icon} className="h-5 w-5 text-brand-600" />
+      <ServiceIcon name={icon} className="h-5 w-5 text-brand" />
       <div>
         <p className="text-sm font-medium text-ink-3">{title}</p>
         <p className="font-semibold text-ink">{value}</p>

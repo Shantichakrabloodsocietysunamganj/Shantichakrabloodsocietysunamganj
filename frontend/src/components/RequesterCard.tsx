@@ -53,7 +53,7 @@ export default function RequesterCard({
             {initialsOf(patientName)}
           </div>
           <span
-            className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-lg bg-surface text-blood-600 shadow-xs ring-1 ring-line"
+            className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-lg bg-surface text-blood shadow-xs ring-1 ring-line"
             aria-hidden="true"
           >
             <Droplets className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -66,7 +66,7 @@ export default function RequesterCard({
           </h2>
           <p className="mt-1 flex items-start gap-1 text-sm leading-5 text-ink-2">
             <MapPin
-              className="mt-0.5 h-4 w-4 shrink-0 text-blood-500"
+              className="mt-0.5 h-4 w-4 shrink-0 text-blood"
               strokeWidth={1.9}
               aria-hidden="true"
             />
@@ -75,7 +75,7 @@ export default function RequesterCard({
               {req.district ? `, ${req.district}` : ""}
             </span>
           </p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-blood-600">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-blood">
             {ti("Needs blood")}
           </p>
         </div>

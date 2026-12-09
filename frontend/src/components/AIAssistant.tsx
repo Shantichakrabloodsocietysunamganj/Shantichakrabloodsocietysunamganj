@@ -539,7 +539,7 @@ export default function AIAssistant() {
                         router.push(m.cta!.href);
                         setOpen(false);
                       }}
-                      className="mt-2 inline-flex rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100"
+                      className="mt-2 inline-flex rounded-lg bg-brand-50 dark:bg-brand-950 px-3 py-1.5 text-xs font-bold text-brand dark:text-brand-300 hover:bg-brand-100"
                     >
                       {m.cta.label}
                     </button>
@@ -553,7 +553,7 @@ export default function AIAssistant() {
                           ? `Listen (Female Voice: ${activeVoiceName || "Auto-selected bn-BD"})`
                           : `শান্তির মহিলা ভয়েসে শুনুন (${activeVoiceName ? activeVoiceName + " — " : ""}বাংলাদেশি উচ্চারণ নবনীতা/তনিশা টাইপ)`
                       }
-                      className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition ${speakingIdx === i ? "animate-pulse bg-brand-100 text-brand-700" : "text-brand-500 hover:bg-brand-50 hover:text-brand-700"}`}
+                      className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition ${speakingIdx === i ? "animate-pulse bg-brand-100 dark:bg-brand-950 text-brand dark:text-brand-300" : "text-brand hover:bg-brand-50 hover:text-brand-700"}`}
                     >
                       {speakingIdx === i ? (
                         <>

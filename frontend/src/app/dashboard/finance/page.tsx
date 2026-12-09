@@ -340,7 +340,7 @@ export default function FinancePage() {
       <div className="card space-y-4 p-5 print:border-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
-            <TrendingUp className="h-4 w-4 text-brand-600" />
+            <TrendingUp className="h-4 w-4 text-brand" />
             {t("মাসিক আয়-ব্যয়ের চিত্র")} — {num(year, lang)}
           </h2>
           <div className="flex items-center gap-2">
@@ -362,7 +362,7 @@ export default function FinancePage() {
         {canEdit ? (
           <form onSubmit={submit} className="card h-fit space-y-4 p-5">
             <h2 className="flex items-center gap-2 font-semibold text-ink">
-              <FileText className="h-4 w-4 text-brand-600" />
+              <FileText className="h-4 w-4 text-brand" />
               {t("নতুন ভাউচার")}
             </h2>
             <div className="grid grid-cols-2 gap-2">
@@ -380,8 +380,8 @@ export default function FinancePage() {
                   className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                     form.txn_type === tp
                       ? tp === "income"
-                        ? "border-success-300 bg-success-50 text-success-700"
-                        : "border-blood-300 bg-blood-50 text-blood-600"
+                        ? "border-success-300 bg-success-50 dark:bg-success-950 text-success dark:text-success-300"
+                        : "border-blood-300 bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300"
                       : "border-line text-ink-2 hover:border-brand-300"
                   }`}
                 >
@@ -524,8 +524,8 @@ function SummaryCard({
 }) {
   const tones = {
     success: "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-500",
-    danger: "bg-blood-50 text-blood-600 ",
-    brand: "bg-tint text-brand-700 ",
+    danger: "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300 ",
+    brand: "bg-tint text-brand ",
   } as const;
   return (
     <div className="card flex items-center gap-3 p-4">

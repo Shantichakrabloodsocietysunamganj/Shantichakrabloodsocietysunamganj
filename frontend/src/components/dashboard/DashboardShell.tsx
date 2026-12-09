@@ -93,7 +93,7 @@ export default function DashboardShell({
               )}
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">{profile.full_name ?? t("সদস্য")}</p>
-                <p className="text-xs font-medium text-brand-600">{roleLabelBn(role)}</p>
+                <p className="text-xs font-medium text-brand">{roleLabelBn(role)}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -103,7 +103,7 @@ export default function DashboardShell({
               </div>
               <div className="rounded-xl bg-surface-2 p-2.5 text-center">
                 <p className="text-xs text-ink-3">{t("রক্তের গ্রুপ")}</p>
-                <p className="text-sm font-bold text-blood-600">{profile.blood_group ?? "—"}</p>
+                <p className="text-sm font-bold text-blood">{profile.blood_group ?? "—"}</p>
               </div>
             </div>
           </div>
@@ -117,12 +117,12 @@ export default function DashboardShell({
                     href={href}
                     className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors ${
                       isActive(href)
-                        ? "bg-tint text-brand-700 "
+                        ? "bg-tint text-brand "
                         : "text-ink-2 hover:bg-surface-2 hover:text-brand-700 dark:hover:bg-surface"
                     }`}
                   >
                     <Icon
-                      className={`h-4 w-4 ${isActive(href) ? "text-brand-600" : "text-ink-3"}`}
+                      className={`h-4 w-4 ${isActive(href) ? "text-brand" : "text-ink-3"}`}
                     />
                     {t(key)}
                     {isActive(href) && (

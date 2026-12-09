@@ -28,7 +28,7 @@ export default function ContactInbox({ contacts, onDelete, tx }: Props) {
               </div>
               <button
                 onClick={() => onDelete(c.id)}
-                className="btn-ghost btn-sm text-xs text-blood-600"
+                className="btn-ghost btn-sm text-xs text-blood"
               >
                 ✕
               </button>

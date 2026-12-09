@@ -173,17 +173,17 @@ export default function AdminImportPage() {
         <div className="mt-6 card p-6">
           <h3 className="font-bold text-ink">{tx("ফলাফল")}</h3>
           <div className="mt-3 flex gap-4">
-            <span className="rounded-lg bg-success-50 px-4 py-2 text-sm font-bold text-success-700">
+            <span className="rounded-lg bg-success-50 dark:bg-success-950 px-4 py-2 text-sm font-bold text-success dark:text-success-300">
               {tx("✓ সফল:")} {results.ok}
             </span>
             {results.fail > 0 && (
-              <span className="rounded-lg bg-blood-50 px-4 py-2 text-sm font-bold text-blood-700">
+              <span className="rounded-lg bg-blood-50 dark:bg-blood-950 px-4 py-2 text-sm font-bold text-blood dark:text-blood-300">
                 {tx("✕ ব্যর্থ:")} {results.fail}
               </span>
             )}
           </div>
           {results.errors.length > 0 && (
-            <div className="mt-4 max-h-40 overflow-y-auto rounded-lg bg-surface-2 p-3 text-xs text-blood-600">
+            <div className="mt-4 max-h-40 overflow-y-auto rounded-lg bg-surface-2 p-3 text-xs text-blood">
               {results.errors.map((e, i) => (
                 <p key={i}>{e}</p>
               ))}

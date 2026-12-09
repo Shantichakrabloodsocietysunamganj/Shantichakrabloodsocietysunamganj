@@ -125,7 +125,7 @@ export default async function MediaPage() {
                     <Newspaper className="h-10 w-10 text-ink-3" aria-hidden />
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full bg-surface px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">
+                <span className="absolute left-3 top-3 rounded-full bg-surface px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-brand">
                   {tx(m.source)}
                 </span>
               </div>
@@ -141,7 +141,7 @@ export default async function MediaPage() {
                     {tx(m.summary)}
                   </p>
                 )}
-                <span className="mt-auto pt-3 text-sm font-bold text-brand-600">
+                <span className="mt-auto pt-3 text-sm font-bold text-brand">
                   {tx("Read article →")}
                 </span>
               </div>

@@ -109,13 +109,13 @@ export default function RequestsPage() {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <LiveBadge live={live} lastUpdated={lastUpdated} en={en} />
-            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blood-50 px-3 text-xs font-bold text-blood-700">
+            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blood-50 dark:bg-blood-950 px-3 text-xs font-bold text-blood dark:text-blood-300">
               <Siren className="h-3.5 w-3.5" aria-hidden="true" />
               {urgentCount.toLocaleString(locale)} {tx("urgent")}
             </span>
             <Link
               href="/blood-seekers"
-              className="chip border border-line text-brand-700 hover:bg-surface-2"
+              className="chip border border-line text-brand hover:bg-surface-2"
             >
               {t("seekers.viewAll", lang)}
             </Link>
@@ -132,7 +132,7 @@ export default function RequestsPage() {
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
           <SlidersHorizontal
-            className="h-4 w-4 text-brand-600"
+            className="h-4 w-4 text-brand"
             aria-hidden="true"
           />
           {tx("Find a request")}
@@ -227,7 +227,7 @@ export default function RequestsPage() {
               type="checkbox"
               checked={urgentOnly}
               onChange={(event) => setUrgentOnly(event.target.checked)}
-              className="h-5 w-5 rounded border-line-strong text-blood-600 focus:ring-blood-500"
+              className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
             />
             {tx("Urgent or critical only")}
           </label>
@@ -245,7 +245,7 @@ export default function RequestsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-tint"
+                className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand hover:bg-tint"
               >
                 {t("donors.clearFilters", lang)}
               </button>
@@ -269,7 +269,7 @@ export default function RequestsPage() {
             className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12"
             role="alert"
           >
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 text-blood-700">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">

@@ -167,7 +167,7 @@ export default function DashboardPage() {
             <TabBtn active={tab === "donations"} onClick={() => setTab("donations")}>
               {tx("আমার রক্তদান")}{" "}
               {donations.length > 0 && (
-                <span className="ml-1 rounded-full bg-brand-100 px-1.5 text-xs text-brand-700">
+                <span className="ml-1 rounded-full bg-brand-100 dark:bg-brand-950 px-1.5 text-xs text-brand dark:text-brand-300">
                   {donations.length}
                 </span>
               )}
@@ -175,7 +175,7 @@ export default function DashboardPage() {
             <TabBtn active={tab === "requests"} onClick={() => setTab("requests")}>
               {tx("আমার অনুরোধ")}{" "}
               {requests.length > 0 && (
-                <span className="ml-1 rounded-full bg-brand-100 px-1.5 text-xs text-brand-700">
+                <span className="ml-1 rounded-full bg-brand-100 dark:bg-brand-950 px-1.5 text-xs text-brand dark:text-brand-300">
                   {requests.length}
                 </span>
               )}
@@ -210,7 +210,7 @@ function TabBtn({
   return (
     <button
       onClick={onClick}
-      className={`block w-full px-5 py-3 text-left text-sm font-medium ${active ? "bg-tint text-brand-700" : "text-ink-2 hover:bg-surface-2"}`}
+      className={`block w-full px-5 py-3 text-left text-sm font-medium ${active ? "bg-tint text-brand" : "text-ink-2 hover:bg-surface-2"}`}
     >
       {children}
     </button>

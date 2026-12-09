@@ -233,14 +233,14 @@ export default function Navbar({
                   <Link
                     href="/services"
                     onClick={() => setServicesOpen(false)}
-                    className="inline-flex min-h-9 items-center text-ui-sm font-semibold text-brand-600 hover:underline"
+                    className="inline-flex min-h-9 items-center text-ui-sm font-semibold text-brand hover:underline"
                   >
                     {tx("সব সেবা দেখুন →")}
                   </Link>
                   <Link
                     href="/match"
                     onClick={() => setServicesOpen(false)}
-                    className="inline-flex min-h-9 items-center text-ui-sm font-semibold text-blood-600 hover:underline"
+                    className="inline-flex min-h-9 items-center text-ui-sm font-semibold text-blood hover:underline"
                   >
                     {tx("দ্রুত সহায়তা শুরু করুন →")}
                   </Link>

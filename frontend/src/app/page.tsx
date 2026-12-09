@@ -258,7 +258,7 @@ export default async function Home() {
             href="/become-donor"
             className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
               <UserPlus className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 font-display text-title font-extrabold text-ink">
@@ -269,7 +269,7 @@ export default async function Home() {
                 "Free registration, 2 minutes. Your phone number is never public.",
               )}
             </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand-600">
+            <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand">
               {tx("Register now")}
               <ArrowRight
                 className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
@@ -317,7 +317,7 @@ export default async function Home() {
                   className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-3"
                 >
                   <ShieldCheck
-                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brand"
                     aria-hidden="true"
                   />
                   <span>

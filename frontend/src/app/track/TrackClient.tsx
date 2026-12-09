@@ -119,7 +119,7 @@ export default function TrackClient() {
 
       <section className="mx-auto mt-10 max-w-3xl">
         {error && (
-          <p className="card p-6 text-center text-sm text-blood-600">{error}</p>
+          <p className="card p-6 text-center text-sm text-blood">{error}</p>
         )}
         {searched && !loading && results.length === 0 && !error && (
           <div className="card p-10 text-center">
@@ -192,7 +192,7 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
           {shortDate(r.needed_date, lang)}
         </p>
       </div>
-      <span className="shrink-0 text-sm font-semibold text-brand-600">
+      <span className="shrink-0 text-sm font-semibold text-brand">
         {tr("দেখুন", lang)} →
       </span>
     </Link>

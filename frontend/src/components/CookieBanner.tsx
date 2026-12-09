@@ -34,7 +34,7 @@ export default function CookieBanner() {
             {tx(
               "এই সাইট আপনার অভিজ্ঞতা উন্নত করতে কুকি ব্যবহার করে। চালিয়ে যাওয়া মানে আপনি এতে সম্মত।",
             )}{" "}
-            <Link href="/privacy" className="font-medium text-brand-600 hover:underline">
+            <Link href="/privacy" className="font-medium text-brand hover:underline">
               {tx("গোপনীয়তা নীতি পড়ুন")}
             </Link>
           </span>

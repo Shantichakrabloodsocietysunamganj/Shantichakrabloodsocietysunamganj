@@ -182,7 +182,7 @@ export default function MembersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-            <Users className="h-6 w-6 text-brand-600" />
+            <Users className="h-6 w-6 text-brand" />
             {t("সদস্য ব্যবস্থাপনা")}
           </h1>
           <p className="text-sm text-ink-2">
@@ -247,7 +247,7 @@ export default function MembersPage() {
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   m.is_active
                     ? "bg-surface-2 text-ink-2 hover:bg-blood-50 hover:text-blood-600 dark:bg-surface"
-                    : "bg-success-50 text-success-700 hover:bg-success-100"
+                    : "bg-success-50 dark:bg-success-950 text-success dark:text-success-300 hover:bg-success-100"
                 }`}
               >
                 {m.is_active ? t("নিষ্ক্রিয় করুন") : t("সক্রিয় করুন")}

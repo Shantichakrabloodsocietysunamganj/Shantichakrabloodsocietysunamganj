@@ -86,7 +86,7 @@ export default function AdminTestimonialsPage() {
     <div className="space-y-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
-          <MessageSquare className="h-6 w-6 text-brand-600" aria-hidden />
+          <MessageSquare className="h-6 w-6 text-brand" aria-hidden />
           Testimonials
         </h1>
       </header>
@@ -153,13 +153,13 @@ export default function AdminTestimonialsPage() {
               <div className="flex shrink-0 gap-2">
                 <button
                   onClick={() => toggle(t.id, !t.approved)}
-                  className={`btn-ghost px-2 py-1 text-xs ${t.approved ? "text-success-700" : "text-ink-3"}`}
+                  className={`btn-ghost px-2 py-1 text-xs ${t.approved ? "text-success" : "text-ink-3"}`}
                 >
                   {t.approved ? tx("✓ প্রকাশিত") : tx("অপ্রকাশিত")}
                 </button>
                 <button
                   onClick={() => remove(t.id)}
-                  className="btn-ghost btn-sm text-xs text-blood-600"
+                  className="btn-ghost btn-sm text-xs text-blood"
                 >
                   ✕
                 </button>

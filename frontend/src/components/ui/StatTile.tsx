@@ -23,10 +23,10 @@ export default function StatTile({
   className?: string;
 }) {
   const tones: Record<string, string> = {
-    brand: "bg-tint text-brand-600",
-    blood: "bg-blood-50 text-blood-600",
-    success: "bg-success-50 text-success-700",
-    warning: "bg-warning-50 text-warning-600",
+    brand: "bg-tint text-brand",
+    blood: "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300",
+    success: "bg-success-50 dark:bg-success-950 text-success dark:text-success-300",
+    warning: "bg-warning-50 dark:bg-warning-950 text-warning dark:text-warning-300",
     neutral: "bg-surface-2 text-ink-2",
   };
 

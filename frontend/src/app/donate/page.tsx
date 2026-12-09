@@ -112,7 +112,7 @@ export default async function DonatePage() {
         {supports.map((s, i) => (
           <Reveal key={s.title} delay={i * 60}>
             <div className="card h-full p-5 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-600">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
                 <s.icon className="h-6 w-6" strokeWidth={1.8} />
               </span>
               <p className="mt-2.5 font-semibold text-ink">{tx(s.title)}</p>
@@ -127,7 +127,7 @@ export default async function DonatePage() {
       {/* অনুদানের মাধ্যম */}
       <div className="mt-14">
         <h2 className="flex items-center justify-center gap-2 text-center font-display text-xl font-bold text-ink">
-          <CreditCard className="h-5 w-5 text-brand-600" />{" "}
+          <CreditCard className="h-5 w-5 text-brand" />{" "}
           {tx("অনুদান পাঠানোর মাধ্যম")}
         </h2>
 
@@ -145,7 +145,7 @@ export default async function DonatePage() {
                         className="h-11 w-11 rounded-xl object-cover ring-1 ring-black/5"
                       />
                     ) : (
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
                         <CreditCard className="h-5 w-5" />
                       </span>
                     )}
@@ -190,7 +190,7 @@ export default async function DonatePage() {
           </div>
         ) : (
           <div className="card mx-auto mt-8 max-w-xl p-10 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood-600">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood">
               <Wallet className="h-6 w-6" strokeWidth={1.8} />
             </span>
             <p className="mt-3 font-semibold text-ink">
@@ -202,7 +202,7 @@ export default async function DonatePage() {
               )}{" "}
               <a
                 href={`tel:${site.phone}`}
-                className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
               >
                 <Phone className="h-3.5 w-3.5" /> {site.phone}
               </a>
@@ -215,7 +215,7 @@ export default async function DonatePage() {
       <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
         <div className="card p-6">
           <p className="flex items-center gap-2 font-display font-bold text-ink">
-            <ShieldCheck className="h-5 w-5 text-brand-600" />{" "}
+            <ShieldCheck className="h-5 w-5 text-brand" />{" "}
             {tx("আমাদের অঙ্গীকার")}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
@@ -237,7 +237,7 @@ export default async function DonatePage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/become-donor"
-              className="btn-primary btn-sm bg-surface text-blood-600 text-sm"
+              className="btn-primary btn-sm bg-surface text-blood text-sm"
             >
               {tx("রক্তদাতা হোন")}
             </Link>

@@ -51,7 +51,7 @@ export default function VolunteerPage() {
     return (
       <div className="container-page py-20">
         <div className="mx-auto max-w-md card p-10 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 animate-pop items-center justify-center rounded-full bg-success-50 text-3xl">
+          <div className="mx-auto mb-4 flex h-16 w-16 animate-pop items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-3xl">
             ✓
           </div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -81,7 +81,7 @@ export default function VolunteerPage() {
 
         <form onSubmit={submit} className="mt-8 card p-6 sm:p-8 space-y-4">
           {Object.keys(errors).length > 0 && (
-            <div className="rounded-xl bg-blood-50 p-3 text-sm font-medium text-blood-700">
+            <div className="rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
               {tx("অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।")}
             </div>
           )}

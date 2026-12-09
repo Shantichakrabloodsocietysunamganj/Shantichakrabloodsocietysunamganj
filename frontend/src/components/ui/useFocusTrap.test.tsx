@@ -67,12 +67,35 @@ const fakeDocument = {
 // নকল React — useEffect সাথে সাথে চালায়, useRef সাধারণ বাক্স
 // ---------------------------------------------------------------------------
 let cleanup = () => {};
+let slotRefs: Array<{ current: unknown }> = [];
+let slotCursor = 0;
+// React re-runs an effect only when its dependency array changes. The fake
+// mirrors that: remember the last deps and skip when they are shallow-equal.
+let lastDeps: unknown[] | null = null;
 const fakeReact = {
-  useEffect: (fn: () => void | (() => void)) => {
+  useEffect: (fn: () => void | (() => void), deps?: unknown[]) => {
+    const prev = lastDeps;
+    if (deps && prev && deps.length === prev.length && deps.every((d, i) => d === prev[i])) {
+      return; // same deps → React would not re-run it
+    }
+    lastDeps = deps ?? null;
+    // React runs the previous effect's cleanup before re-running it. The
+    // cleanup that matters when the dialog CLOSES is the one it returns.
+    if (typeof cleanup === "function") cleanup();
     const done = fn();
     if (typeof done === "function") cleanup = done;
   },
-  useRef: (initial: unknown) => ({ current: initial }),
+  /**
+   * Refs persist across renders of one component instance, in order. Each
+   * `run()` is a fresh render, so the slots are provided by the harness and
+   * reset between tests (`slotRefs`). This is what lets the hook's `escapeRef`
+   * pick up a new onEscape without re-running the effect.
+   */
+  useRef: (initial: unknown) => {
+    const index = slotCursor++;
+    if (!slotRefs[index]) slotRefs[index] = { current: initial };
+    return slotRefs[index];
+  },
 };
 
 function loadHook() {
@@ -95,9 +118,9 @@ function run(
   panel: ReturnType<typeof makePanel>,
   opts: { active?: boolean; onEscape?: () => void; initial?: FakeElement } = {},
 ) {
-  cleanup = () => {};
   globalThis.document = fakeDocument as unknown as Document;
   globalThis.HTMLElement = FakeElement as unknown as typeof HTMLElement;
+  slotCursor = 0; // refs are re-read from the top on every render
   // the hook is loaded at runtime from the real file; this helper plays the
   // part of a component body, so the rule does not apply here
   // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -126,6 +149,10 @@ function press(key: string, shiftKey = false): KeyEvent {
 
 afterEach(() => {
   cleanup();
+  cleanup = () => {};
+  lastDeps = null;
+  slotRefs = [];
+  slotCursor = 0;
   listeners.length = 0;
   activeElement = null;
 });
@@ -188,7 +215,8 @@ describe("useFocusTrap", () => {
     const e = press("Escape");
     expect(onEscape).toHaveBeenCalled();
     expect(e.prevented).toBe(true);
-    cleanup();
+    // the caller closes the dialog → active becomes false on the next render
+    run(panel, { onEscape, active: false });
     expect(opener.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
@@ -197,6 +225,33 @@ describe("useFocusTrap", () => {
     panel.elements[0].offsetParent = null;
     run(panel);
     expect(panel.elements[1].focus).toHaveBeenCalled();
+  });
+
+  it("does not steal focus again when the parent re-renders", () => {
+    // ConfirmDialog passes onClose={() => settle(false)} — a new function every
+    // render. If that were a dependency, the effect would re-run and yank focus
+    // back to the first field while the user is typing.
+    const panel = makePanel(["first", "second"]);
+    const firstOnClose = () => {};
+    run(panel, { onEscape: firstOnClose });
+    expect(panel.elements[0].focus).toHaveBeenCalledTimes(1);
+
+    // user has moved on to the second field
+    activeElement = panel.elements[1];
+    const secondOnClose = () => {}; // a fresh inline closure, same behaviour
+    run(panel, { onEscape: secondOnClose });
+
+    expect(panel.elements[0].focus).toHaveBeenCalledTimes(1); // no re-focus
+    expect(listeners.filter((l) => l.type === "keydown")).toHaveLength(1);
+  });
+
+  it("still closes with the latest onEscape after a re-render", () => {
+    const panel = makePanel(["first"]);
+    const visited: string[] = [];
+    run(panel, { onEscape: () => visited.push("old") });
+    run(panel, { onEscape: () => visited.push("new") });
+    press("Escape");
+    expect(visited).toEqual(["new"]);
   });
 
   it("leaves arrow keys alone (gallery uses them)", () => {

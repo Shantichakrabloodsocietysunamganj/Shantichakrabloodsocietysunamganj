@@ -220,7 +220,7 @@ export default function GuideClient() {
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-surface-2 p-3">
                     <input
                       type="checkbox"
-                      className="mt-1 h-4 w-4 rounded border-line-strong text-brand-600"
+                      className="mt-1 h-4 w-4 rounded border-line-strong text-brand"
                       checked={!!done[item.id]}
                       onChange={(e) =>
                         setDone((s) => ({ ...s, [item.id]: e.target.checked }))
@@ -259,7 +259,7 @@ export default function GuideClient() {
           {eat && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="card p-5">
-                <h3 className="font-semibold text-success-700">
+                <h3 className="font-semibold text-success">
                   {tx("কী খাবেন")}
                 </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
@@ -269,7 +269,7 @@ export default function GuideClient() {
                 </ul>
               </div>
               <div className="card p-5">
-                <h3 className="font-semibold text-blood-600">
+                <h3 className="font-semibold text-blood">
                   {tx("কী এড়াবেন")}
                 </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
@@ -307,7 +307,7 @@ export default function GuideClient() {
                   )}
                 </p>
               ) : elig.eligible ? (
-                <p className="font-semibold text-success-700">
+                <p className="font-semibold text-success">
                   {tx("আপনি এখনই রক্ত দিতে পারবেন")}
                 </p>
               ) : (
@@ -315,10 +315,10 @@ export default function GuideClient() {
                   <p className="text-xs uppercase tracking-wide text-ink-3">
                     {tx("পরবর্তী যোগ্য তারিখ")}
                   </p>
-                  <p className="mt-1 font-display text-2xl font-extrabold text-brand-700">
+                  <p className="mt-1 font-display text-2xl font-extrabold text-brand">
                     {fmtDateOnly(elig.nextEligibleDate, localeOf(lang))}
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-blood-600">
+                  <p className="mt-1 text-sm font-semibold text-blood">
                     {num(elig.daysRemaining, lang)} {tx("দিন বাকি")}
                   </p>
                 </>

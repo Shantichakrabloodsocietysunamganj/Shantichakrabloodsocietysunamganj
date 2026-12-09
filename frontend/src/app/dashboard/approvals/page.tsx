@@ -167,7 +167,7 @@ export default function ApprovalsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-          <ClipboardList className="h-6 w-6 text-brand-600" />
+          <ClipboardList className="h-6 w-6 text-brand" />
           {t("অনুমোদন ওয়ার্কফ্লো")}
         </h1>
         <p className="text-sm text-ink-2">
@@ -184,7 +184,7 @@ export default function ApprovalsPage() {
       {/* নতুন অনুরোধ */}
       <form onSubmit={submit} className="card space-y-3 p-5">
         <h2 className="flex items-center gap-2 font-semibold text-ink">
-          <Plus className="h-4 w-4 text-brand-600" />
+          <Plus className="h-4 w-4 text-brand" />
           {t("নতুন অনুরোধ")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-[14rem_1fr_auto]">
@@ -248,10 +248,10 @@ export default function ApprovalsPage() {
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       r.status === "pending"
-                        ? "bg-warning-50 text-warning-700"
+                        ? "bg-warning-50 dark:bg-warning-950 text-warning dark:text-warning-300"
                         : r.status === "approved"
-                          ? "bg-success-50 text-success-700"
-                          : "bg-blood-50 text-blood-600"
+                          ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300"
+                          : "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300"
                     }`}
                   >
                     {r.status === "pending"

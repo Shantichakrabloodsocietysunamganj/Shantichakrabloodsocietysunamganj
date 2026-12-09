@@ -255,7 +255,7 @@ function IntentCard({
       onClick={onClick}
       className="card-hover flex w-full items-start gap-4 p-5 text-left"
     >
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
         <ServiceIcon name={icon} className="h-5 w-5" />
       </span>
       <span>
