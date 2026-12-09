@@ -5,19 +5,24 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "ব্যবহারের শর্তাবলী (Terms of Use)",
-  description:
-    "Terms of use of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). ওয়েবসাইট ও সেবা ব্যবহারের শর্তাবলী এবং নীতিমালা।",
-  alternates: { canonical: "/terms" },
-  openGraph: {
-    title: "ব্যবহারের শর্তাবলী (Terms of Use) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Terms of Use" : "ব্যবহারের শর্তাবলী (Terms of Use)",
     description:
       "Terms of use of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). ওয়েবসাইট ও সেবা ব্যবহারের শর্তাবলী এবং নীতিমালা।",
-    url: absoluteUrl("/terms"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/terms" },
+    openGraph: {
+      title: lang === "en" ? "Terms of Use | Shantichakra Blood Society Sunamganj" : "ব্যবহারের শর্তাবলী (Terms of Use) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Terms of use of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). ওয়েবসাইট ও সেবা ব্যবহারের শর্তাবলী এবং নীতিমালা।",
+      url: absoluteUrl("/terms"),
+      type: "website",
+    },
+  };
+}
 
 export default async function TermsPage() {
   const lang = await getLang();

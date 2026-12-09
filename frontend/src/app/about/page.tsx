@@ -24,19 +24,24 @@ import { t, tr, type Lang } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 import DeveloperSection from "@/components/about/DeveloperSection";
 
-export const metadata: Metadata = {
-  title: "আমাদের সম্পর্কে (About Us)",
-  description:
-    "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a voluntary blood donation organization in Bangladesh. শান্তিচক্র ব্লাড সোসাইটির প্রতিষ্ঠা, উদ্দেশ্য ও স্বেচ্ছাসেবী রক্তসেবা কার্যক্রম সম্পর্কে জানুন।",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "আমাদের সম্পর্কে (About Us) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "About Us" : "আমাদের সম্পর্কে (About Us)",
     description:
       "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a voluntary blood donation organization in Bangladesh. শান্তিচক্র ব্লাড সোসাইটির প্রতিষ্ঠা, উদ্দেশ্য ও স্বেচ্ছাসেবী রক্তসেবা কার্যক্রম সম্পর্কে জানুন।",
-    url: absoluteUrl("/about"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/about" },
+    openGraph: {
+      title: lang === "en" ? "About Us | Shantichakra Blood Society Sunamganj" : "আমাদের সম্পর্কে (About Us) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a voluntary blood donation organization in Bangladesh. শান্তিচক্র ব্লাড সোসাইটির প্রতিষ্ঠা, উদ্দেশ্য ও স্বেচ্ছাসেবী রক্তসেবা কার্যক্রম সম্পর্কে জানুন।",
+      url: absoluteUrl("/about"),
+      type: "website",
+    },
+  };
+}
 
 type Member = {
   id: string;

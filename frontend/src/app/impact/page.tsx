@@ -19,20 +19,25 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "আমাদের অর্জন (Impact & Statistics)",
-  description:
-    "Impact, transparency and blood donation statistics of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). আমাদের প্রভাব ও অর্জন।",
-  alternates: { canonical: "/impact" },
-  openGraph: {
-    title:
-      "আমাদের অর্জন (Impact & Statistics) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Impact & Statistics" : "আমাদের অর্জন (Impact & Statistics)",
     description:
       "Impact, transparency and blood donation statistics of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). আমাদের প্রভাব ও অর্জন।",
-    url: absoluteUrl("/impact"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/impact" },
+    openGraph: {
+      title:
+        lang === "en" ? "Impact & Statistics | Shantichakra Blood Society Sunamganj" : "আমাদের অর্জন (Impact & Statistics) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Impact, transparency and blood donation statistics of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). আমাদের প্রভাব ও অর্জন।",
+      url: absoluteUrl("/impact"),
+      type: "website",
+    },
+  };
+}
 
 export default async function ImpactPage() {
   const lang = await getLang();

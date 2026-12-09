@@ -8,20 +8,25 @@ import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import { Image as ImageIcon } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "ছবির গ্যালারি (Photo Gallery)",
-  description:
-    "Photo gallery of blood donation camps, awareness programs and community events of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-  alternates: { canonical: "/gallery" },
-  openGraph: {
-    title:
-      "ছবির গ্যালারি (Photo Gallery) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Photo Gallery" : "ছবির গ্যালারি (Photo Gallery)",
     description:
       "Photo gallery of blood donation camps, awareness programs and community events of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: absoluteUrl("/gallery"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/gallery" },
+    openGraph: {
+      title:
+        lang === "en" ? "Photo Gallery | Shantichakra Blood Society Sunamganj" : "ছবির গ্যালারি (Photo Gallery) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Photo gallery of blood donation camps, awareness programs and community events of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
+      url: absoluteUrl("/gallery"),
+      type: "website",
+    },
+  };
+}
 
 export default async function GalleryPage() {
   const lang = await getLang();

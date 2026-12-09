@@ -21,20 +21,25 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "আর্থিক সহযোগিতা (Financial Support & Donate)",
-  description:
-    "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
-  alternates: { canonical: "/donate" },
-  openGraph: {
-    title:
-      "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Financial Support & Donate" : "আর্থিক সহযোগিতা (Financial Support & Donate)",
     description:
       "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
-    url: absoluteUrl("/donate"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/donate" },
+    openGraph: {
+      title:
+        lang === "en" ? "Financial Support & Donate | Shantichakra Blood Society Sunamganj" : "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
+      url: absoluteUrl("/donate"),
+      type: "website",
+    },
+  };
+}
 
 export const revalidate = 60;
 

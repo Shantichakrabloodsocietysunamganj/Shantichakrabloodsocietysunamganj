@@ -21,9 +21,13 @@ import { absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
+  const lang = await getLang();
+  // রুট শিরোনামও ভাষা মানবে — নইলে ইংরেজি পাতার ট্যাবেও বাংলা-মিশ্র ব্র্যান্ড বসে
   const title =
-    settings.meta_title ||
-    "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা";
+    lang === "en"
+      ? "Shantichakra Blood Society Sunamganj — Blood donation & emergency blood service"
+      : settings.meta_title ||
+        "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা";
   const desc =
     settings.meta_description ||
     "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।";

@@ -21,20 +21,25 @@ import { absoluteUrl } from "@/lib/site-url";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import { MapPin, PhoneCall } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "জরুরি ডিরেক্টরি ও রক্তসেবা (Emergency Directory)",
-  description:
-    "Emergency blood support, hospitals, blood banks, and ambulance hotline directory across Sunamganj and Sylhet Division by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-  alternates: { canonical: "/emergency" },
-  openGraph: {
-    title:
-      "জরুরি ডিরেক্টরি ও রক্তসেবা (Emergency Directory) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Emergency Directory" : "জরুরি ডিরেক্টরি ও রক্তসেবা (Emergency Directory)",
     description:
       "Emergency blood support, hospitals, blood banks, and ambulance hotline directory across Sunamganj and Sylhet Division by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: absoluteUrl("/emergency"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/emergency" },
+    openGraph: {
+      title:
+        lang === "en" ? "Emergency Directory | Shantichakra Blood Society Sunamganj" : "জরুরি ডিরেক্টরি ও রক্তসেবা (Emergency Directory) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Emergency blood support, hospitals, blood banks, and ambulance hotline directory across Sunamganj and Sylhet Division by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
+      url: absoluteUrl("/emergency"),
+      type: "website",
+    },
+  };
+}
 
 function FacilityCard({ f, lang }: { f: Facility; lang: Lang }) {
   const tx = (v: string) => tr(v, lang);
