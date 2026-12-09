@@ -136,6 +136,19 @@ export const ADMIN: Record<string, string> = {
   "সাম্প্রতিক অনুরোধ (সর্বোচ্চ ১০)": "Recent requests (up to 10)",
 
   // SEO admin
+  "মেটা টাইটেল": "Meta title",
+  "মেটা বর্ণনা": "Meta description",
+  "মেটা কীওয়ার্ড (কমা দিয়ে আলাদা)": "Meta keywords (comma separated)",
+  "গুগল অ্যানালিটিক্স আইডি": "Google Analytics ID",
+  "ক্যানোনিকাল URL": "Canonical URL",
+  "ওপেন গ্রাফ ও টুইটার কার্ড ট্যাগ": "Open Graph + Twitter Card tags",
+  "বাংলা লোকেল (bn_BD)": "Bengali locale (bn_BD)",
+  // Users admin
+  "মোট ব্যবহারকারী": "Total users",
+  "প্রতিষ্ঠাতা": "Founders",
+  "যাচাইকৃত": "Verified",
+  "অযাচাইকৃত": "Unverified",
+  "সহযোগী সংগঠন": "Partner organization",
   "খালি রাখলে ডিফল্ট ব্যবহার হবে। ৫০-৬০ অক্ষর আদর্শ।":
     "Leave empty to use the default. 50–60 characters is ideal.",
   "স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক — সিলেট বিভাগ...":

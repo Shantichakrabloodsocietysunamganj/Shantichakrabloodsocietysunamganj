@@ -107,7 +107,11 @@ export const PAGES: Record<string, string> = {
   "কয়েকটি সহজ প্রশ্নের উত্তর দিয়ে মুহূর্তেই জেনে নিন — কোনো তথ্য সেভ হয় না।":
     "Answer a few simple questions and find out instantly — nothing is saved.",
 
+  // ---- Contact ----
+  "আমাদের পেজ দেখুন →": "Visit our page →",
+
   // ---- FAQ page ----
+  "সচরাচর জিজ্ঞাসা": "Common questions",
   "সাধারণ জিজ্ঞাসা (FAQ)": "Frequently asked questions (FAQ)",
   "সাধারণ জিজ্ঞাসিত প্রশ্ন": "Frequently asked questions",
   "রক্তদান সম্পর্কে আপনার সব প্রশ্নের উত্তর এক জায়গায়।":
@@ -147,6 +151,7 @@ export const PAGES: Record<string, string> = {
   "রক্তদান কর্মসূচি ও ক্যাম্প": "Blood donation programmes & camps",
 
   // ---- Privacy ----
+  "গোপনীয়তা": "Privacy",
   "গোপনীয়তা নীতি": "Privacy policy",
   "সর্বশেষ আপডেট: ২০২৬": "Last updated: 2026",
   "আপনার গোপনীয়তা সম্মান করে। এই নীতিটি ব্যাখ্যা করে আমরা কী তথ্য সংগ্রহ করি এবং কীভাবে ব্যবহার করি।":
@@ -186,6 +191,7 @@ export const PAGES: Record<string, string> = {
   "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।": "Please fill in all required fields correctly.",
 
   // ---- Terms ----
+  শর্তাবলি: "Terms",
   শর্তাবলী: "Terms & conditions",
   "-এর পরিষেবা ব্যবহার করে আপনি নিচের শর্তাবলীতে সম্মত হচ্ছেন।":
     "— by using this service you agree to the terms below.",

@@ -32,7 +32,7 @@ export default async function FaqPage() {
         ]}
       />
       <div className="mx-auto max-w-2xl text-center">
-        <span className="eyebrow">FAQ</span>
+        <span className="eyebrow">{tx("সচরাচর জিজ্ঞাসা")}</span>
         <h1 className="page-title mt-3">{tx("সাধারণ জিজ্ঞাসিত প্রশ্ন")}</h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("রক্তদান সম্পর্কে আপনার সব প্রশ্নের উত্তর এক জায়গায়।")}
