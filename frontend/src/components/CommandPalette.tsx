@@ -164,7 +164,7 @@ export default function CommandPalette() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(row)}
                     className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left ${
-                      i === active ? "bg-tint text-brand-800" : "text-ink"
+                      i === active ? "bg-tint text-brand" : "text-ink"
                     }`}
                   >
                     <span className="mt-0.5 flex shrink-0">

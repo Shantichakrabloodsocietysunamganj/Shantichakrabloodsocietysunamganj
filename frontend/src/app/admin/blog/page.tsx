@@ -163,7 +163,7 @@ export default function AdminBlogPage() {
                 <h3 className="font-semibold text-ink">{b.title}</h3>
                 <button
                   onClick={() => remove(b.id)}
-                  className="btn-ghost btn-sm text-xs text-blood-600"
+                  className="btn-ghost btn-sm text-xs text-blood"
                 >
                   ✕
                 </button>

@@ -71,13 +71,13 @@ export default async function ImpactPage() {
       label: tx("Registered blood donors"),
       value: s.donors,
       icon: Droplets,
-      color: "text-brand-600",
+      color: "text-brand",
     },
     {
       label: tx("Patients Helped"),
       value: s.completed,
       icon: Heart,
-      color: "text-blood-600",
+      color: "text-blood",
     },
     {
       label: tx("Active Requests"),
@@ -89,13 +89,13 @@ export default async function ImpactPage() {
       label: tx("Blood Units Collected"),
       value: s.units,
       icon: Syringe,
-      color: "text-success-600",
+      color: "text-success",
     },
     {
       label: tx("Donation Records"),
       value: s.donations,
       icon: BarChart3,
-      color: "text-brand-700",
+      color: "text-brand",
     },
     {
       label: tx("Active Volunteers"),
@@ -196,7 +196,7 @@ export default async function ImpactPage() {
                 key={i}
                 className="flex items-start gap-3 rounded-xl bg-surface-2 p-4"
               >
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-tint text-brand-600">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-tint text-brand">
                   <Target className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <p className="text-sm text-ink-2">{g}</p>

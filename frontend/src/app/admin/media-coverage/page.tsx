@@ -203,7 +203,7 @@ export default function AdminMediaCoveragePage() {
                 className="h-14 w-14 rounded-lg object-cover"
               />
             ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-tint text-brand-600">
+              <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-tint text-brand">
                 <Newspaper className="h-5 w-5" aria-hidden />
               </span>
             )}
@@ -216,7 +216,7 @@ export default function AdminMediaCoveragePage() {
             </div>
             <button
               onClick={() => remove(m.id)}
-              className="btn-ghost btn-sm text-xs text-blood-600"
+              className="btn-ghost btn-sm text-xs text-blood"
             >
               ✕
             </button>

@@ -313,7 +313,7 @@ export default function AdminPage() {
               icon="Droplet"
               label={tx("মোট রক্তদাতা")}
               value={stats.donors}
-              color="bg-tint text-brand-600"
+              color="bg-tint text-brand"
             />
             <StatCard
               icon="ClipboardList"
@@ -325,25 +325,25 @@ export default function AdminPage() {
               icon="Clock"
               label={tx("চলমান অনুরোধ")}
               value={stats.pending}
-              color="bg-blood-50 text-blood-600"
+              color="bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300"
             />
             <StatCard
               icon="CircleCheck"
               label={tx("সম্পন্ন")}
               value={stats.completed}
-              color="bg-success-50 text-success-700"
+              color="bg-success-50 dark:bg-success-950 text-success dark:text-success-300"
             />
             <StatCard
               icon="Mail"
               label={tx("যোগাযোগ বার্তা")}
               value={stats.contacts}
-              color="bg-tint text-brand-600"
+              color="bg-tint text-brand"
             />
             <StatCard
               icon="HeartHandshake"
               label={tx("স্বেচ্ছাসেবক")}
               value={stats.volunteers}
-              color="bg-tint text-brand-600"
+              color="bg-tint text-brand"
             />
           </div>
 
@@ -391,13 +391,13 @@ export default function AdminPage() {
           {/* Bulk action bar */}
           {selectedDonors.size > 0 && (
             <div className="flex items-center justify-between border-b border-line bg-tint p-3">
-              <span className="text-sm font-medium text-brand-700">
+              <span className="text-sm font-medium text-brand">
                 {selectedDonors.size} {tx("জন নির্বাচিত")}
               </span>
               <button
                 onClick={bulkDeleteDonors}
                 disabled={bulkBusy}
-                className="btn-ghost btn-sm text-xs text-blood-600"
+                className="btn-ghost btn-sm text-xs text-blood"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden /> Bulk Delete
               </button>
@@ -431,7 +431,7 @@ export default function AdminPage() {
                         donors.length > 0
                       }
                       onChange={toggleAllDonors}
-                      className="h-4 w-4 rounded border-line-strong text-brand-600"
+                      className="h-4 w-4 rounded border-line-strong text-brand"
                     />
                   </th>
                   <th className="p-3">{tx("নাম")}</th>
@@ -453,7 +453,7 @@ export default function AdminPage() {
                         type="checkbox"
                         checked={selectedDonors.has(d.id)}
                         onChange={() => toggleDonor(d.id)}
-                        className="h-4 w-4 rounded border-line-strong text-brand-600"
+                        className="h-4 w-4 rounded border-line-strong text-brand"
                       />
                     </td>
                     <td className="p-3 font-medium text-ink">
@@ -493,7 +493,7 @@ export default function AdminPage() {
                     </td>
                     <td className="p-3">
                       {d.is_available ? (
-                        <span className="text-success-700">
+                        <span className="text-success">
                           {tx("প্রস্তুত")}
                         </span>
                       ) : (

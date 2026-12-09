@@ -33,7 +33,7 @@ export function AuthShell({
 
 export function AuthError({ text }: { text: string }) {
   return (
-    <div className="flex items-start gap-2 rounded-xl bg-blood-50 p-3 text-sm font-medium text-blood-700">
+    <div className="flex items-start gap-2 rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>{text}</span>
     </div>
@@ -42,7 +42,7 @@ export function AuthError({ text }: { text: string }) {
 
 export function AuthSuccess({ text }: { text: string }) {
   return (
-    <div className="rounded-xl bg-success-50 p-3 text-sm font-medium text-success-700">
+    <div className="rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">
       ✓ {text}
     </div>
   );

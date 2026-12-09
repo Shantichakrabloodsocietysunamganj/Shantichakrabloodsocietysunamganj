@@ -48,7 +48,7 @@ export function NoDonor() {
   const { t: tx } = useTr();
   return (
     <div className="card p-10 text-center">
-      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-blood-600">
+      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-blood">
         <Droplet className="h-6 w-6" aria-hidden />
       </div>
       <p className="font-medium text-ink">{tx("আপনি এখনো রক্তদাতা হিসেবে নিবন্ধন করেননি")}</p>
@@ -89,7 +89,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
         </p>
         <Link
           href="/eligibility"
-          className="mt-3 inline-block text-sm font-semibold text-brand-600 hover:underline"
+          className="mt-3 inline-block text-sm font-semibold text-brand hover:underline"
         >
           {tx("যোগ্যতা যাচাই করুন →")}
         </Link>
@@ -139,7 +139,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
         {tx("সর্বশেষ রক্তদান:")}{" "}
         <span className="font-semibold text-ink">{bnDate(new Date(last), lang)}</span>{" "}
         {tx("• আবার দিতে পারবেন:")}{" "}
-        <span className="font-semibold text-brand-700">{bnDate(new Date(next), lang)}</span>
+        <span className="font-semibold text-brand">{bnDate(new Date(next), lang)}</span>
       </p>
       <p className="mt-1 text-xs text-ink-3">
         {tx(genderName(donor.gender))}
@@ -468,7 +468,7 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
   if (donations.length === 0)
     return (
       <div className="card p-10 text-center text-ink-2">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blood-50 text-blood-600">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
           <Droplet className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" />
         </span>
         <p className="mt-2 font-medium text-ink">{tx("এখনো আপনার কোনো রক্তদানের রেকর্ড নেই")}</p>
@@ -483,7 +483,7 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
       <div className="mb-4 card flex items-center justify-between p-5">
         <div>
           <p className="text-xs text-ink-3">{tx("মোট রক্তদান")}</p>
-          <p className="text-2xl font-bold text-brand-600">
+          <p className="text-2xl font-bold text-brand">
             {total} {tx("ইউনিট")}
           </p>
         </div>
@@ -504,7 +504,7 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
                 {d.note && ` • ${d.note}`}
               </p>
             </div>
-            <Heart className="h-5 w-5 text-blood-600" aria-hidden />
+            <Heart className="h-5 w-5 text-blood" aria-hidden />
           </div>
         ))}
       </div>
@@ -523,7 +523,7 @@ export function MyRequests({ requests, onChanged }: { requests: BloodRequest[]; 
     return (
       <div className="card p-10 text-center text-ink-2">
         {tx("আপনার কোনো রক্তের অনুরোধ নেই।")}{" "}
-        <Link href="/request-blood" className="font-semibold text-brand-600">
+        <Link href="/request-blood" className="font-semibold text-brand">
           {tx("অনুরোধ করুন →")}
         </Link>
       </div>
@@ -546,7 +546,7 @@ export function MyRequests({ requests, onChanged }: { requests: BloodRequest[]; 
           {["pending", "approved"].includes((r as any).status ?? "pending") && (
             <button
               onClick={() => cancel(r.id)}
-              className="btn-ghost btn-sm mt-3 text-xs text-blood-600"
+              className="btn-ghost btn-sm mt-3 text-xs text-blood"
             >
               {tx("✕ বাতিল করুন")}
             </button>

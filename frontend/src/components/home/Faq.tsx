@@ -71,7 +71,7 @@ export default function Faq({
                 >
                   <span className="text-ui-base font-semibold text-ink">{tx(item.question)}</span>
                   <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-brand-600"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-brand"
                     aria-hidden="true"
                   >
                     <Plus

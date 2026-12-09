@@ -124,7 +124,7 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
                   className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 dark:bg-surface"
                 >
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${it.group === "request" ? "bg-blood-50 text-blood-600" : "bg-success-50 text-success-600"}`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${it.group === "request" ? "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300" : "bg-success-50 dark:bg-success-950 text-success dark:text-success-300"}`}
                   >
                     <it.icon className="h-4 w-4" strokeWidth={1.8} />
                   </span>

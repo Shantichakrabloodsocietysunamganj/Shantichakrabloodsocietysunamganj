@@ -58,7 +58,7 @@ export default function BottomNav({ profile }: { profile: Profile }) {
                   href={target}
                   aria-current={active ? "page" : undefined}
                   className={`relative flex h-full flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold transition-colors ${
-                    active ? "text-brand-600" : "text-ink-3"
+                    active ? "text-brand" : "text-ink-3"
                   }`}
                 >
                   {primary ? (

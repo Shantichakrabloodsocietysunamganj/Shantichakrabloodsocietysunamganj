@@ -110,7 +110,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <div className="mx-auto max-w-3xl">
         <Link
           href="/blog"
-          className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"
+          className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
         >
           {tx("← সব পোস্ট")}
         </Link>

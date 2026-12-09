@@ -50,7 +50,7 @@ export default function DonorList({
       <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
         {rows.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blood-50 font-display text-sm font-bold text-blood-600">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 font-display text-sm font-bold text-blood dark:text-blood-300">
               {d.blood_group}
             </span>
             <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export default function DonorList({
                   </span>
                 )}
                 {d.is_verified && (
-                  <span className="ml-2 rounded-full bg-success-50 px-2 py-0.5 text-xs font-bold text-success-700">
+                  <span className="ml-2 rounded-full bg-success-50 dark:bg-success-950 px-2 py-0.5 text-xs font-bold text-success dark:text-success-300">
                     ✓ {t("যাচাইকৃত")}
                   </span>
                 )}
@@ -100,7 +100,7 @@ export default function DonorList({
                 onClick={() => onToggleAvailable(d)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   d.is_available
-                    ? "bg-success-50 text-success-700 hover:bg-success-100"
+                    ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300 hover:bg-success-100"
                     : "bg-surface-2 text-ink-3 hover:bg-success-50 hover:text-success-700 dark:bg-surface"
                 }`}
               >

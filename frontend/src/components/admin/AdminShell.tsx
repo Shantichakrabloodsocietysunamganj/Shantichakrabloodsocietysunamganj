@@ -117,7 +117,7 @@ export default function AdminShell({
           <div className="sticky top-20 space-y-4">
             <div className="rounded-2xl border border-line bg-surface p-3 shadow-xs">
               <div className="flex items-center gap-2.5 px-1 pb-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blood-50 text-blood-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
                   <ShieldAlert className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -176,7 +176,7 @@ export default function AdminShell({
             children
           ) : (
             <div className="rounded-2xl border border-line bg-surface p-6 text-center shadow-xs sm:p-10">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-warning-50 text-warning-600">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-warning-50 dark:bg-warning-950 text-warning dark:text-warning-300">
                 <ShieldAlert className="h-6 w-6" aria-hidden="true" />
               </span>
               <h1 className="mt-4 font-display text-title-sm font-bold text-ink">

@@ -83,7 +83,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
       <div className="mx-auto max-w-2xl">
         <Link
           href="/requests"
-          className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"
+          className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
         >
           {tx("← সব অনুরোধ")}
         </Link>
@@ -154,7 +154,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                       {done ? "✓" : i + 1}
                     </span>
                     <span
-                      className={`text-xs font-medium ${done ? "text-brand-600" : "text-ink-3"}`}
+                      className={`text-xs font-medium ${done ? "text-brand" : "text-ink-3"}`}
                     >
                       {s.label}
                     </span>
@@ -162,7 +162,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 );
               })}
               {status === "cancelled" && (
-                <span className="ml-3 text-sm font-bold text-blood-600">{tx("✕ বাতিল")}</span>
+                <span className="ml-3 text-sm font-bold text-blood">{tx("✕ বাতিল")}</span>
               )}
             </div>
 

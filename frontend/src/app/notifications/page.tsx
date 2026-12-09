@@ -63,7 +63,7 @@ export default function NotificationsPage() {
       <header className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-            <Bell className="h-6 w-6 text-brand-600" /> {tx("বিজ্ঞপ্তি")}
+            <Bell className="h-6 w-6 text-brand" /> {tx("বিজ্ঞপ্তি")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("আপনার সাম্প্রতিক নোটিফিকেশন।")}

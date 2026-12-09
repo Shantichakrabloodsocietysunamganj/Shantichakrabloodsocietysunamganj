@@ -72,13 +72,13 @@ export default function LoginPage() {
       <div className="mt-5 space-y-2 text-center text-sm">
         <p className="text-ink-2">
           {tx("পাসওয়ার্ড মনে নেই?")}{" "}
-          <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">
+          <Link href="/forgot-password" className="font-semibold text-brand hover:underline">
             {tx("রিসেট করুন")}
           </Link>
         </p>
         <p className="text-ink-2">
           {tx("নতুন এখানে?")}{" "}
-          <Link href="/register" className="font-semibold text-brand-600 hover:underline">
+          <Link href="/register" className="font-semibold text-brand hover:underline">
             {tx("অ্যাকাউন্ট তৈরি করুন")}
           </Link>
         </p>

@@ -86,11 +86,11 @@ export default async function AboutPage() {
       />
       <LocalBusinessJsonLd />
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 to-white py-16 dark:from-slate-950 dark:to-slate-900">
-        <div className="pointer-events-none absolute -top-24 right-0 h-64 w-64 rounded-full bg-blood-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 right-0 h-64 w-64 rounded-full bg-blood-200 dark:bg-blood-950/40 blur-3xl" />
         <div className="container-page relative max-w-3xl text-center">
           <span className="eyebrow">{t("about.eyebrow", lang)}</span>
           <h1 className="page-title mt-4">{tx(site.name)}</h1>
-          <p className="mt-2 font-display text-sm font-semibold tracking-wide text-brand-600 sm:text-base">
+          <p className="mt-2 font-display text-sm font-semibold tracking-wide text-brand sm:text-base">
             Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি
             সুনামগঞ্জ)
           </p>
@@ -117,7 +117,7 @@ export default async function AboutPage() {
         <div className="grid gap-6 md:grid-cols-2">
           <Reveal>
             <div className="card h-full p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-600">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
                 <Target className="h-6 w-6" strokeWidth={1.8} />
               </div>
               <h2 className="mt-4 text-xl font-bold text-ink">
@@ -156,7 +156,7 @@ export default async function AboutPage() {
             {VALUES.map((v, i) => (
               <Reveal key={v.title} delay={i * 80}>
                 <div className="card h-full p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand-600">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
                     <Icon name={v.icon} className="h-6 w-6" strokeWidth={1.8} />
                   </div>
                   <h3 className="mt-3 font-semibold text-ink">{tx(v.title)}</h3>
@@ -227,7 +227,7 @@ export default async function AboutPage() {
                   className="card-hover flex h-full flex-col gap-2 p-5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-brand-600">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-brand">
                       <Newspaper className="h-3.5 w-3.5" /> {p.source}
                     </span>
                     <span className="text-xs text-ink-3">{tx(p.date)}</span>
@@ -235,7 +235,7 @@ export default async function AboutPage() {
                   <p className="font-display text-sm font-bold leading-snug text-ink">
                     {tx(p.title)}
                   </p>
-                  <span className="mt-auto text-xs font-semibold text-brand-600">
+                  <span className="mt-auto text-xs font-semibold text-brand">
                     {tx("পড়ুন →")}
                   </span>
                 </a>
@@ -256,7 +256,7 @@ export default async function AboutPage() {
           </p>
           <Link
             href="/become-donor"
-            className="mt-6 inline-flex btn bg-surface text-brand-700 hover:bg-tint"
+            className="mt-6 inline-flex btn bg-surface text-brand hover:bg-tint"
           >
             {t("nav.becomeDonor", lang)}
           </Link>
@@ -296,13 +296,13 @@ function PeopleGroup({
                   className="h-14 w-14 rounded-2xl object-cover"
                 />
               ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-xl font-bold text-brand-600">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-xl font-bold text-brand">
                   {tx(p.name ?? "?").charAt(0)}
                 </span>
               )}
               <div>
                 <h4 className="font-semibold text-ink">{tx(p.name)}</h4>
-                <p className="text-sm text-brand-600">{tx(p.role)}</p>
+                <p className="text-sm text-brand">{tx(p.role)}</p>
               </div>
             </div>
           </Reveal>

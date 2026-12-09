@@ -54,24 +54,24 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
     if (count === 0)
       return {
         bar: "bg-blood-500",
-        text: "text-blood-600",
+        text: "text-blood",
         label: tr("Critical", lang),
       };
     if (count <= 2)
       return {
         bar: "bg-warning-500",
-        text: "text-warning-600",
+        text: "text-warning",
         label: tr("Low", lang),
       };
     if (count <= 5)
       return {
         bar: "bg-brand-500",
-        text: "text-brand-600",
+        text: "text-brand",
         label: tr("Moderate", lang),
       };
     return {
       bar: "bg-success-500",
-      text: "text-success-700",
+      text: "text-success",
       label: tr("Good", lang),
     };
   };

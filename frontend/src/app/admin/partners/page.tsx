@@ -134,7 +134,7 @@ export default function AdminPartnersPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.logo_url} alt={p.name} className="h-12 w-12 object-contain" />
               ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-xl font-bold text-brand-600">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-xl font-bold text-brand">
                   {p.name.charAt(0)}
                 </span>
               )}

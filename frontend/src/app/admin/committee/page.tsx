@@ -189,17 +189,17 @@ export default function AdminCommitteePage() {
                       className="h-12 w-12 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tint font-bold text-brand-600">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tint font-bold text-brand">
                       {(m.name ?? "?").charAt(0)}
                     </span>
                   )}
                   <div className="flex-1">
                     <p className="font-semibold text-ink">{m.name}</p>
-                    <p className="text-xs text-brand-600">{m.role}</p>
+                    <p className="text-xs text-brand">{m.role}</p>
                   </div>
                   <button
                     onClick={() => remove(m.id)}
-                    className="btn-ghost btn-sm text-xs text-blood-600"
+                    className="btn-ghost btn-sm text-xs text-blood"
                   >
                     ✕
                   </button>

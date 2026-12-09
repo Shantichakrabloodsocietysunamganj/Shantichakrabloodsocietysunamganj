@@ -26,9 +26,9 @@ export default function EmptyState({
 }) {
   const tones: Record<string, string> = {
     neutral: "bg-surface-2 text-ink-3",
-    brand: "bg-tint text-brand-600",
-    success: "bg-success-50 text-success-700",
-    blood: "bg-blood-50 text-blood-600",
+    brand: "bg-tint text-brand",
+    success: "bg-success-50 dark:bg-success-950 text-success dark:text-success-300",
+    blood: "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300",
   };
   const btn =
     action?.variant === "blood"

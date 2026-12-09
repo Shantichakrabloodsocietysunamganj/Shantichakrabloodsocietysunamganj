@@ -485,7 +485,7 @@ function SummaryCard({
 }) {
   const tones = {
     success: "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-500",
-    brand: "bg-tint text-brand-700 ",
+    brand: "bg-tint text-brand ",
     warning: "bg-warning-50 text-warning-600 dark:bg-warning-500/10 dark:text-warning-500",
   } as const;
   return (

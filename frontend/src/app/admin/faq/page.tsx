@@ -113,7 +113,7 @@ export default function AdminFaqPage() {
               </div>
               <button
                 onClick={() => remove(f.id, f.question)}
-                className="btn-ghost btn-sm text-xs text-blood-600 shrink-0"
+                className="btn-ghost btn-sm text-xs text-blood shrink-0"
               >
                 ✕
               </button>

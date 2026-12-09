@@ -32,7 +32,7 @@ export default function Newsletter() {
       <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
         <div className="grid items-center gap-5 md:grid-cols-2">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
               <Mail className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>

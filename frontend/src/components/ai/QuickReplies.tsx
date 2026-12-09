@@ -16,7 +16,7 @@ export default function QuickReplies({ items, lang, onPick }: Props) {
         <button
           key={item}
           onClick={() => onPick(item)}
-          className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+          className="rounded-full bg-brand-50 dark:bg-brand-950 px-2.5 py-1 text-xs font-medium text-brand dark:text-brand-300 hover:bg-brand-100"
         >
           {tr(item, lang)}
         </button>

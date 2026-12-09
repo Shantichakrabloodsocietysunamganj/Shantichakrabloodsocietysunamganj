@@ -8,7 +8,7 @@ export default async function NotFound() {
   const tx = (s: string) => tr(s, lang);
   return (
     <div className="container-page relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden py-20 text-center">
-      <div className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-200/40 blur-3xl" />
+      <div className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-200 dark:bg-brand-950/40 blur-3xl" />
       <div className="relative">
         <p className="font-display text-[7rem] font-bold leading-none tracking-tighter">
           <span className="bg-gradient-to-br from-brand-600 to-blood-600 bg-clip-text text-transparent">

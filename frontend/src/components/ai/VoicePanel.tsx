@@ -15,9 +15,9 @@ type Props = {
 
 export default function VoicePanel({ en, lang, voices, pinned, onPin }: Props) {
   return (
-              <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-brand-50/60 px-3 py-2 text-xs">
+              <div className="max-h-48 origin-top animate-panel-in overflow-y-auto border-b border-line bg-brand-50 dark:bg-brand-950/60 px-3 py-2 text-xs">
       <div className="mb-1.5 flex items-center justify-between">
-        <p className="font-bold text-brand-800">
+        <p className="font-bold text-brand">
           {tr("Voice", lang)}
         </p>
         <p className="text-xs text-ink-3">
@@ -38,7 +38,7 @@ export default function VoicePanel({ en, lang, voices, pinned, onPin }: Props) {
                 <button
                   key={v.voiceURI}
                   onClick={() => onPin(v.voiceURI)}
-                  className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition ${isPinned ? "bg-brand-200 text-brand-900" : "hover:bg-surface text-ink-2"}`}
+                  className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition ${isPinned ? "bg-brand-200 dark:bg-brand-950 text-brand-900" : "hover:bg-surface text-ink-2"}`}
                 >
                   <span className="truncate">
                     {isPinned ? "✓ " : ""}

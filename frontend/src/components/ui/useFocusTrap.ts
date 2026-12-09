@@ -36,15 +36,39 @@ export function useFocusTrap({
   initialFocus?: RefObject<HTMLElement | null>;
 }) {
   const restoreTo = useRef<HTMLElement | null>(null);
+  /**
+   * কলেয়ারের হাত-বদল এড়ানোর কৌশল: `onClose={() => setOpen(false)}`-এর মতো
+   * ইনলাইন ফাংশন প্রতি রেন্ডারেই নতুন। যদি সেটা ডিপেন্ডেন্সিতে থাকে, ইফেক্টটা
+   * বারবার ভাঙে-বসে এবং **প্রতিবার ফোকাস আবার প্রথম ইনপুটে লাফিয়ে যায়** —
+   * ব্যবহারকারীর টাইপ করার মাঝখানেও। তাই কোনো ফাংশন সরাসরি ডিপেন্ডেন্সিতে
+   * রাখা হয় না; রেফে রাখা হয়, আর ইফেক্ট শুধু `active`-এ চলে।
+   */
+  const escapeRef = useRef(onEscape);
+  escapeRef.current = onEscape;
+  const initialRef = useRef(initialFocus);
+  initialRef.current = initialFocus;
+  const panelRef = useRef(containerRef);
+  panelRef.current = containerRef;
+  /** ডায়ালগ এখন খোলা কি না — effects-এ ঘটনার ধারাবাহিকতা বুঝতে */
+  const openRef = useRef(false);
 
+  // খোলা ↔ বন্ধ: শুধু তখনই ফোকাস নিই/ফেরাই, মাঝের রেন্ডারে নয়
   useEffect(() => {
-    if (!active) return;
+    if (!active) {
+      if (openRef.current) {
+        openRef.current = false;
+        restoreTo.current?.focus?.({ preventScroll: true });
+      }
+      return;
+    }
+    if (openRef.current) return; // already open — a re-render must not touch focus
+    openRef.current = true;
 
     restoreTo.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const focusables = () => {
-      const panel = containerRef.current;
+      const panel = panelRef.current.current;
       if (!panel) return [];
       return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         // offsetParent === null means hidden (display:none, or inside a closed <details>)
@@ -52,26 +76,26 @@ export function useFocusTrap({
       );
     };
 
-    const first = initialFocus?.current ?? focusables()[0] ?? containerRef.current;
+    const first = initialRef.current?.current ?? focusables()[0] ?? panelRef.current.current;
     first?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onEscape();
+        escapeRef.current();
         return;
       }
       if (e.key !== "Tab") return;
       const items = focusables();
       if (items.length === 0) {
         e.preventDefault();
-        containerRef.current?.focus({ preventScroll: true });
+        panelRef.current.current?.focus({ preventScroll: true });
         return;
       }
       const firstEl = items[0];
       const lastEl = items[items.length - 1];
       const activeEl = document.activeElement as HTMLElement | null;
-      const outside = !containerRef.current?.contains(activeEl);
+      const outside = !panelRef.current.current?.contains(activeEl);
       if (e.shiftKey && (activeEl === firstEl || outside)) {
         e.preventDefault();
         lastEl.focus();
@@ -84,7 +108,7 @@ export function useFocusTrap({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      restoreTo.current?.focus?.({ preventScroll: true });
     };
-  }, [active, onEscape, containerRef, initialFocus]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs are stable on purpose
+  }, [active]);
 }

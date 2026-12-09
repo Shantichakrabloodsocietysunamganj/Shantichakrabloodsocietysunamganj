@@ -23,7 +23,7 @@ type Props = {
 
 export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
   const styles = {
-    eligible: "border-success-200 bg-success-50",
+    eligible: "border-success-200 bg-success-50 dark:bg-success-950",
     wait: "border-amber-200 bg-amber-50",
     doctor: "border-blue-200 bg-blue-50",
     ineligible: "border-line bg-surface-2",
@@ -42,11 +42,11 @@ export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">
               {tx("আপনি আবার রক্ত দিতে পারবেন")}
             </p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-brand-700">
+            <p className="mt-1 font-display text-2xl font-extrabold text-brand">
               {bnDate(verdict.eligibleFrom, lang)}
             </p>
             {typeof verdict.daysLeft === "number" && (
-              <p className="mt-1 text-sm font-semibold text-blood-600">
+              <p className="mt-1 text-sm font-semibold text-blood">
                 {tx("আর মাত্র")} {num(verdict.daysLeft, lang)}{" "}
                 {tx("দিন বাকি ⏳")}
               </p>

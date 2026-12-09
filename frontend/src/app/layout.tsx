@@ -185,10 +185,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <ScrollProgress />
               <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
               <EmergencyBanner />
-              <main id="main" className="min-h-[60vh] min-w-0 overflow-x-clip">
+              {/* মোবাইলে BottomNav ৬৮px উঁচু, স্থির — ফুটারের শেষ লিংক ও কপিরাইট
+                  তার নিচে ঢুকে যেত। তাই ওই উচ্চতা সমান ফাঁকা জায়গা রাখা হয়
+                  (safe-area ছাড়া, ওটা nav নিজেই যোগ করে)। */}
+              <main
+                id="main"
+                className="min-h-[60vh] min-w-0 overflow-x-clip pb-[4.25rem] lg:pb-0"
+              >
                 {children}
               </main>
-              <Footer settings={settings} lang={lang} />
+              <Footer settings={settings} lang={lang} className="pb-[4.25rem] lg:pb-0" />
               <BackToTop />
               <FloatingActions />
               <BottomNav profile={profile} />

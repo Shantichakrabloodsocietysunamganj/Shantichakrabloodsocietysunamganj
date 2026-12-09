@@ -157,7 +157,7 @@ function ServiceCard({ item, lang }: { item: ServiceItem; lang: "bn" | "en" }) {
   return (
     <Link href={item.href} className="card-hover group flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
           <ServiceIcon name={item.icon} className="h-5 w-5" />
         </span>
         {badge && <ServiceBadge label={badge} />}
@@ -166,7 +166,7 @@ function ServiceCard({ item, lang }: { item: ServiceItem; lang: "bn" | "en" }) {
         {serviceTitle(item, lang)}
       </h3>
       <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-2">{serviceDesc(item, lang)}</p>
-      <span className="mt-4 text-sm font-semibold text-brand-600 transition group-hover:translate-x-0.5">
+      <span className="mt-4 text-sm font-semibold text-brand transition group-hover:translate-x-0.5">
         {tr("খুলুন →", lang)}
       </span>
     </Link>

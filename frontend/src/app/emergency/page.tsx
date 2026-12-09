@@ -43,7 +43,7 @@ function FacilityCard({ f, lang }: { f: Facility; lang: Lang }) {
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold leading-snug text-ink">{tx(f.name)}</h3>
         {f.bloodBank && (
-          <span className="shrink-0 rounded-full bg-blood-50 px-2.5 py-1 text-xs font-semibold text-blood-600 ring-1 ring-blood-200">
+          <span className="shrink-0 rounded-full bg-blood-50 dark:bg-blood-950 px-2.5 py-1 text-xs font-semibold text-blood dark:text-blood-300 ring-1 ring-blood-200">
             {tx("ব্লাড ব্যাংক")}
           </span>
         )}
@@ -124,10 +124,10 @@ export default async function EmergencyPage() {
                 href={`tel:${h.number}`}
                 className="card group flex h-full flex-col items-center p-6 text-center transition hover:border-line-strong hover:shadow-card-hover"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand-600">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
                 <ServiceIcon name={h.icon} className="h-5 w-5" />
               </span>
-                <span className="mt-3 font-display text-2xl font-extrabold tracking-wide text-blood-600 group-hover:underline">
+                <span className="mt-3 font-display text-2xl font-extrabold tracking-wide text-blood group-hover:underline">
                   {h.number}
                 </span>
                 <span className="mt-1 font-semibold text-ink">{tx(h.name)}</span>
@@ -199,7 +199,7 @@ export default async function EmergencyPage() {
             )}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href="/request-blood" className="btn-primary bg-surface text-brand-700">
+            <Link href="/request-blood" className="btn-primary bg-surface text-brand">
               {tx("রক্তের অনুরোধ করুন")}
             </Link>
             <Link
@@ -217,7 +217,7 @@ export default async function EmergencyPage() {
         {tx(
           "এই ডিরেক্টরির নম্বরগুলো জনস্বার্থে উন্মুক্ত উৎস থেকে সংগৃহীত। কোনো নম্বর পরিবর্তিত বা ভুল মনে হলে অনুগ্রহ করে",
         )}{" "}
-        <Link href="/contact" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/contact" className="font-semibold text-brand hover:underline">
           {tx("আমাদের জানান")}
         </Link>{" "}
         {tx("— দ্রুত সংশোধন করা হবে।")}

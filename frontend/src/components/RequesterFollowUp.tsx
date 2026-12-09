@@ -184,7 +184,7 @@ export default function RequesterFollowUp() {
             onClick={() => respond(false)}
             className="btn-outline btn-sm w-full !justify-start"
           >
-            <Clock3 className="h-5 w-5 text-blood-600" />
+            <Clock3 className="h-5 w-5 text-blood" />
             <span className="text-left">
               <span className="block font-bold">
                 {tr("No, still looking", lang)}

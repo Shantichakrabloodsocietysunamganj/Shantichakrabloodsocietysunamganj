@@ -278,12 +278,12 @@ function DonorsContent() {
                     setGroup(active ? "" : bloodGroup);
                     setPage(1);
                   }}
-                  className={`focus-ring border border-line bg-surface shadow-xs flex min-h-[5.5rem] flex-col items-center justify-center rounded-2xl p-2 text-center transition-colors hover:border-brand-300 hover:bg-tint sm:min-h-24 sm:p-3 ${active ? "border-blood-300 bg-blood-50 ring-2 ring-blood-400 " : ""}`}
+                  className={`focus-ring border border-line bg-surface shadow-xs flex min-h-[5.5rem] flex-col items-center justify-center rounded-2xl p-2 text-center transition-colors hover:border-brand-300 hover:bg-tint sm:min-h-24 sm:p-3 ${active ? "border-blood-300 bg-blood-50 dark:bg-blood-950 ring-2 ring-blood-400 " : ""}`}
                   aria-pressed={active}
                   aria-label={`${bloodGroup} ${tx("দাতা দিয়ে ফিল্টার করুন")}`}
                 >
                   <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold ${active ? "bg-blood-600 text-white" : "bg-blood-50 text-blood-700 "}`}
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold ${active ? "bg-blood-600 text-white" : "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300 "}`}
                   >
                     {bloodGroup}
                   </span>
@@ -303,7 +303,7 @@ function DonorsContent() {
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
           <SlidersHorizontal
-            className="h-4 w-4 text-brand-600"
+            className="h-4 w-4 text-brand"
             aria-hidden="true"
           />
           {tx("খোঁজ আরও নির্দিষ্ট করুন")}
@@ -413,7 +413,7 @@ function DonorsContent() {
             <button
               type="button"
               onClick={clearFilters}
-              className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-tint"
+              className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand hover:bg-tint"
             >
               {t("donors.clearFilters", lang)}
             </button>
@@ -427,14 +427,14 @@ function DonorsContent() {
           aria-label={tx("দাতার গোপনীয়তা")}
         >
           <LockKeyhole
-            className="mt-0.5 h-5 w-5 shrink-0 text-brand-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-brand"
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
             {tx("দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।")}{" "}
             <Link
               href="/request-blood"
-              className="font-bold text-brand-700 underline underline-offset-2"
+              className="font-bold text-brand underline underline-offset-2"
             >
               {tx("রক্তের প্রয়োজন? অনুরোধ করুন।")}
             </Link>

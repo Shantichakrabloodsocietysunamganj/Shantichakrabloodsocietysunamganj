@@ -43,7 +43,7 @@ export default function DonorCard({
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
         <span className="inline-flex items-center gap-1 text-ui-xs font-medium text-ink-3">
           <ShieldCheck
-            className="h-3.5 w-3.5 text-success-600"
+            className="h-3.5 w-3.5 text-success"
             aria-hidden="true"
           />
           {tr("Verified public card", lang)}

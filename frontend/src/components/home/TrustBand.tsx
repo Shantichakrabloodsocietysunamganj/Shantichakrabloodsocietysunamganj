@@ -28,7 +28,7 @@ export default function TrustBand({
             className="inline-flex items-center gap-2 text-ui-xs font-semibold text-ink-2"
           >
             <it.icon
-              className="h-4 w-4 text-brand-600"
+              className="h-4 w-4 text-brand"
               strokeWidth={1.9}
               aria-hidden="true"
             />

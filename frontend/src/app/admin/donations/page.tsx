@@ -182,7 +182,7 @@ export default function AdminDonationsPage() {
             </div>
             <button
               onClick={() => remove(it.id)}
-              className="btn-ghost btn-sm text-xs text-blood-600"
+              className="btn-ghost btn-sm text-xs text-blood"
             >
               ✕
             </button>

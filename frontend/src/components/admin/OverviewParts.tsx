@@ -77,7 +77,7 @@ export function RequestActions({
       {status !== "completed" && (
         <button
           onClick={() => setStatus("completed")}
-          className="btn-outline btn-sm text-xs text-success-700"
+          className="btn-outline btn-sm text-xs text-success"
         >
           {tx("সম্পন্ন")}
         </button>
@@ -92,7 +92,7 @@ export function RequestActions({
       )}
       <button
         onClick={remove}
-        className="btn-ghost btn-sm text-xs text-blood-600"
+        className="btn-ghost btn-sm text-xs text-blood"
       >
         {tx("মুছুন")}
       </button>
@@ -137,7 +137,7 @@ export function DonorActions({
         onClick={toggleApproved}
         className={
           donor.approved
-            ? "btn-ghost px-2 py-1 text-xs text-success-700"
+            ? "btn-ghost px-2 py-1 text-xs text-success"
             : "btn-primary px-2 py-1 text-xs"
         }
       >
@@ -145,7 +145,7 @@ export function DonorActions({
       </button>
       <button
         onClick={remove}
-        className="btn-ghost btn-sm text-xs text-blood-600"
+        className="btn-ghost btn-sm text-xs text-blood"
       >
         ✕
       </button>
@@ -185,7 +185,7 @@ export function AdminModuleGrid({ role }: { role: string }) {
                   href={item.href}
                   className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-600">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
                     <item.Icon
                       className="h-4.5 w-4.5"
                       strokeWidth={1.9}

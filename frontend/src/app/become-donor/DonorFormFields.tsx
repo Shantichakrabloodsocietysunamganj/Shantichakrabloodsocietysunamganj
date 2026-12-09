@@ -65,7 +65,7 @@ function Field({
       {error && (
         <p
           id={`${id}-error`}
-          className="mt-1.5 text-sm font-medium text-blood-700"
+          className="mt-1.5 text-sm font-medium text-blood"
           role="alert"
         >
           {error}
@@ -113,7 +113,7 @@ export default function DonorFormFields({
         </div>
 
         <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-surface-2 p-4 sm:flex-row sm:items-center">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface text-brand-600 ring-1 ring-line">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface text-brand ring-1 ring-line">
             {photoPreview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -344,7 +344,7 @@ export default function DonorFormFields({
         aria-labelledby="donor-availability-heading"
       >
         <div className="mb-5 flex items-start gap-3 border-b border-line pb-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blood-50 text-blood-700">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
             <HeartHandshake className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -383,7 +383,7 @@ export default function DonorFormFields({
               const eligibility = getEligibility(form.last_donation_date);
               return (
                 <p
-                  className={`mt-2 text-sm font-medium ${eligibility.eligible ? "text-success-700 " : "text-amber-700 dark:text-amber-300"}`}
+                  className={`mt-2 text-sm font-medium ${eligibility.eligible ? "text-success " : "text-amber-700 dark:text-amber-300"}`}
                 >
                   {eligibility.eligible
                     ? tx("✓ You may be eligible to donate now.")
@@ -397,14 +397,14 @@ export default function DonorFormFields({
 
         <label
           htmlFor="donor-available"
-          className="mt-5 flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border border-success-200 bg-success-50 p-4 text-success-900 dark:border-success-900/50 /20"
+          className="mt-5 flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border border-success-200 bg-success-50 dark:bg-success-950 p-4 text-success-900 dark:border-success-900/50 /20"
         >
           <input
             id="donor-available"
             type="checkbox"
             checked={form.is_available}
             onChange={(event) => set("is_available", event.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-success-600 focus:ring-success-500"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-success focus:ring-success-500"
           />
           <span className="text-sm font-semibold leading-6">
             {tx("I am currently available to donate blood.")}
@@ -433,7 +433,7 @@ export default function DonorFormFields({
         aria-labelledby="donor-privacy-heading"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-50 text-success-700 /30">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-50 dark:bg-success-950 text-success dark:text-success-300 /30">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -459,7 +459,7 @@ export default function DonorFormFields({
             type="checkbox"
             checked={publicVisible}
             onChange={(event) => onPublicVisibleChange(event.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-brand-600 focus:ring-brand-500"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-brand focus:ring-brand-500"
           />
           <span className="text-sm leading-6 text-ink">
             {tx(

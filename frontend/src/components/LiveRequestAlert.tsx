@@ -125,7 +125,7 @@ export default function LiveRequestAlert() {
         </div>
 
         <div className="flex items-start gap-3 p-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blood-50 font-display text-sm font-bold text-blood-600">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 font-display text-sm font-bold text-blood dark:text-blood-300">
             {item.blood_group}
           </span>
           <div className="min-w-0 flex-1">

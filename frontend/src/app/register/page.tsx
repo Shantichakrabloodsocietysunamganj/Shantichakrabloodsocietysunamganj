@@ -109,7 +109,7 @@ export default function RegisterPage() {
 
       <p className="mt-5 text-center text-sm text-ink-2">
         {tx("আগে থেকে অ্যাকাউন্ট আছে?")}{" "}
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-brand hover:underline">
           {tx("লগইন করুন")}
         </Link>
       </p>

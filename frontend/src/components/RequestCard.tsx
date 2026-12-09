@@ -36,7 +36,7 @@ export default function RequestCard({
       className={`border border-line bg-surface shadow-xs flex h-full flex-col overflow-hidden rounded-2xl ${urgent ? "border-l-4 border-l-blood-500" : ""}`}
     >
       <div
-        className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${urgent ? "border-blood-100 bg-blood-50/80 dark:border-blood-900/50 " : "border-line bg-surface-2 "}`}
+        className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${urgent ? "border-blood-100 bg-blood-50 dark:bg-blood-950/80 dark:border-blood-900/50 " : "border-line bg-surface-2 "}`}
       >
         <span
           className={`inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-xs font-bold ${status.color} ${urgent ? "bg-surface " : "bg-surface "}`}
@@ -73,7 +73,7 @@ export default function RequestCard({
             <dt className="text-xs font-medium text-ink-3">{ti("Location")}</dt>
             <dd className="mt-1 flex items-start gap-1.5 break-words text-sm font-semibold text-ink">
               <MapPin
-                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                className="mt-0.5 h-4 w-4 shrink-0 text-brand"
                 aria-hidden="true"
               />
               {req.upazila}
@@ -146,7 +146,7 @@ export default function RequestCard({
                     aria-hidden="true"
                   />
                   <span
-                    className={`text-xs font-medium ${done ? "text-brand-600 " : "text-ink-3"}`}
+                    className={`text-xs font-medium ${done ? "text-brand " : "text-ink-3"}`}
                   >
                     {step.label}
                   </span>
@@ -154,7 +154,7 @@ export default function RequestCard({
               );
             })}
             {req.status === "cancelled" && (
-              <span className="ml-2 shrink-0 text-xs font-bold text-blood-600">
+              <span className="ml-2 shrink-0 text-xs font-bold text-blood">
                 ✕ {ti("Cancelled")}
               </span>
             )}

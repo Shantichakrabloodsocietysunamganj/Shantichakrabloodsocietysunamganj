@@ -232,7 +232,7 @@ export default function AdminMediaPage() {
               </span>
               <button
                 onClick={() => remove(preview)}
-                className="btn-ghost btn-sm text-xs text-blood-600"
+                className="btn-ghost btn-sm text-xs text-blood"
               >
                 {tx("মুছুন")}
               </button>

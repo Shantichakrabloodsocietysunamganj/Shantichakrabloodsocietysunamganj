@@ -67,19 +67,19 @@ export default function Hero({
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-xs text-ink-3">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck
-                className="h-3.5 w-3.5 text-success-600"
+                className="h-3.5 w-3.5 text-success"
                 aria-hidden="true"
               />
               {tr("Phone numbers stay private", lang)}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <UserPlus
-                className="h-3.5 w-3.5 text-brand-600"
+                className="h-3.5 w-3.5 text-brand"
                 aria-hidden="true"
               />
               <Link
                 href="/become-donor"
-                className="font-semibold text-brand-600 hover:underline"
+                className="font-semibold text-brand hover:underline"
               >
                 {t("nav.becomeDonor", lang)}
               </Link>
@@ -96,7 +96,7 @@ export default function Hero({
               </p>
               <Link
                 href="/donors"
-                className="inline-flex items-center gap-1 text-ui-xs font-semibold text-brand-600 hover:underline"
+                className="inline-flex items-center gap-1 text-ui-xs font-semibold text-brand hover:underline"
               >
                 {t("home.hero.directoryLink", lang)}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -288,7 +288,7 @@ export default function RequestBloodPage() {
     return (
       <div className="container-page py-10 sm:py-16">
         <div className="border border-line bg-surface shadow-xs mx-auto max-w-2xl rounded-2xl p-6 text-center shadow-sm sm:p-10">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success-700 /30">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 dark:bg-success-950 text-success dark:text-success-300 /30">
             <Check className="h-8 w-8" aria-hidden="true" />
           </span>
           <span className="eyebrow mt-5">{tx("Request submitted")}</span>
@@ -336,7 +336,7 @@ export default function RequestBloodPage() {
 
         <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4">
           <LockKeyhole
-            className="mt-0.5 h-5 w-5 shrink-0 text-brand-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-brand"
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
@@ -371,7 +371,7 @@ export default function RequestBloodPage() {
                       )}
                     </span>
                     <span
-                      className={`min-w-0 truncate text-xs font-bold sm:text-sm ${current ? "text-brand-800 " : "text-ink-2"}`}
+                      className={`min-w-0 truncate text-xs font-bold sm:text-sm ${current ? "text-brand " : "text-ink-2"}`}
                     >
                       {item.title}
                     </span>
@@ -404,7 +404,7 @@ export default function RequestBloodPage() {
         >
           {serverError && (
             <div
-              className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 p-4 text-sm font-semibold text-blood-700"
+              className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 dark:bg-blood-950 p-4 text-sm font-semibold text-blood dark:text-blood-300"
               role="alert"
             >
               {serverError}
@@ -441,7 +441,7 @@ export default function RequestBloodPage() {
 
           {visibleErrorCount > 0 && (
             <div
-              className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 p-4 text-sm font-semibold text-blood-700 dark:border-blood-800"
+              className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 dark:bg-blood-950 p-4 text-sm font-semibold text-blood dark:text-blood-300 dark:border-blood-800"
               role="alert"
             >
               {tx("Please review the highlighted fields.")}
@@ -538,7 +538,7 @@ function Field({
       {error && (
         <p
           id={errorId}
-          className="mt-1.5 text-xs font-semibold text-blood-700"
+          className="mt-1.5 text-xs font-semibold text-blood"
           role="alert"
         >
           {error}

@@ -83,14 +83,14 @@ export default function CertificatePage() {
       <div className="mx-auto max-w-3xl">
         <div className="relative overflow-hidden rounded-2xl border-4 border-double border-brand-600 bg-surface p-10 text-center">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-tint" />
-          <div className="pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-blood-50" />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-blood-50 dark:bg-blood-950" />
 
           <div className="relative">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
               {tx(site.name)}
             </p>
             <div className="mx-auto my-4 h-px w-24 bg-brand-300" />
-            <h1 className="text-3xl font-bold text-brand-800">
+            <h1 className="text-3xl font-bold text-brand">
               {tx("সম্মাননা সনদ")}
             </h1>
             <p className="mt-1 text-sm text-ink-2">
@@ -113,7 +113,7 @@ export default function CertificatePage() {
 
             <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-ink-2">
               {tx("মানবিক সেবায় অবদান রাখায় ও নিস্বার্থভাবে")}{" "}
-              <span className="font-bold text-blood-600">
+              <span className="font-bold text-blood">
                 {units} {tx("ইউনিট")}
               </span>{" "}
               {tx(
@@ -123,13 +123,13 @@ export default function CertificatePage() {
 
             <div className="mx-auto mt-8 grid max-w-md grid-cols-2 gap-4 text-center">
               <div className="rounded-xl bg-surface-2 p-3">
-                <p className="text-2xl font-bold text-brand-600">
+                <p className="text-2xl font-bold text-brand">
                   {count}
                 </p>
                 <p className="text-xs text-ink-3">{tx("মোট রক্তদান")}</p>
               </div>
               <div className="rounded-xl bg-surface-2 p-3">
-                <p className="text-2xl font-bold text-blood-600">
+                <p className="text-2xl font-bold text-blood">
                   {units}
                 </p>
                 <p className="text-xs text-ink-3">{tx("মোট ইউনিট")}</p>

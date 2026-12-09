@@ -27,7 +27,7 @@ export default function LiveBadge({
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-        live ? "bg-success-50 text-success-700" : "bg-surface-2 text-ink-3"
+        live ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300" : "bg-surface-2 text-ink-3"
       } ${className}`}
       title={time ? (en ? `Updated ${time}` : `আপডেট: ${time}`) : undefined}
     >

@@ -76,7 +76,7 @@ function Field({
       {error && (
         <p
           id={errorId}
-          className="mt-1.5 text-xs font-semibold text-blood-700"
+          className="mt-1.5 text-xs font-semibold text-blood"
           role="alert"
         >
           {error}
@@ -349,7 +349,7 @@ export function StepMedical({
             <button
               type="button"
               onClick={onEditDetails}
-              className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-tint"
+              className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand hover:bg-tint"
             >
               {tx("Edit request details")}
             </button>
@@ -358,7 +358,7 @@ export function StepMedical({
 
         <aside className="mb-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4">
           <LockKeyhole
-            className="mt-0.5 h-5 w-5 shrink-0 text-brand-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-brand"
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
