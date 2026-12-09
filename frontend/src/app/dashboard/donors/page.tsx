@@ -21,6 +21,8 @@ import { isPartnerRole, isStaffRole } from "@/lib/roles";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { isValidBdPhone, normalizeBdPhone } from "@/lib/phone";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { LockKeyhole } from "lucide-react";
@@ -69,7 +71,7 @@ export default function DonorsManagePage() {
   const [form, setForm] = useState<DonorForm>(EMPTY_FORM);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
   const [org, setOrg] = useState<{ id: string; name: string; logo_url: string | null } | null>(
     null,
   );
@@ -155,11 +157,12 @@ export default function DonorsManagePage() {
     const { data, error } = await supabase.rpc("get_donor_phone", { p_donor_id: donorId });
     setPhoneBusyId(null);
     if (error || typeof data !== "string") {
-      setStatus(
-        error?.code === "42900"
+      setStatus({
+        kind: "error",
+        text: error?.code === "42900"
           ? t("ফোন নম্বর দেখার সীমা অতিক্রম হয়েছে।")
           : t("এই নম্বর দেখার অনুমতি নেই।"),
-      );
+      });
       return;
     }
     setRevealedPhones((current) => ({ ...current, [donorId]: data }));
@@ -194,12 +197,15 @@ export default function DonorsManagePage() {
       !form.upazila ||
       (!form.id && !form.phone.trim())
     ) {
-      setStatus(t("নাম, রক্তের গ্রুপ ও উপজেলা দিন; নতুন ডোনারের জন্য ফোন নম্বরও প্রয়োজন।"));
+      setStatus({
+        kind: "info",
+        text: t("নাম, রক্তের গ্রুপ ও উপজেলা দিন; নতুন ডোনারের জন্য ফোন নম্বরও প্রয়োজন।"),
+      });
       return;
     }
     const normalizedPhone = form.phone.trim() ? normalizeBdPhone(form.phone) : null;
     if (form.phone.trim() && (!isValidBdPhone(form.phone) || !normalizedPhone)) {
-      setStatus(t("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"));
+      setStatus({ kind: "info", text: t("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।") });
       return;
     }
     const phoneChanged = Boolean(
@@ -229,7 +235,7 @@ export default function DonorsManagePage() {
         .eq("id", form.id);
       if (updateError) {
         setSaving(false);
-        setStatus(`{updateError.message}`);
+        setStatus({ kind: "error", text: dbErrorMessage(updateError, lang) });
         return;
       }
       if (phoneChanged && normalizedPhone) {
@@ -239,9 +245,10 @@ export default function DonorsManagePage() {
         });
         if (phoneError) {
           setSaving(false);
-          setStatus(
-            `${t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${phoneError.message}`,
-          );
+          setStatus({
+            kind: "error",
+            text: `${t("অন্যান্য তথ্য সংরক্ষিত হয়েছে, কিন্তু ফোন নম্বর বদলানো যায়নি।")} ${dbErrorMessage(phoneError, lang)}`,
+           });
           await load();
           return;
         }
@@ -258,7 +265,7 @@ export default function DonorsManagePage() {
         .single();
       if (insertError) {
         setSaving(false);
-        setStatus(`{insertError.message}`);
+        setStatus({ kind: "error", text: dbErrorMessage(insertError, lang) });
         return;
       }
       if (staff && form.is_verified && created?.id) {
@@ -268,7 +275,7 @@ export default function DonorsManagePage() {
           .eq("id", created.id);
         if (verifyError) {
           setSaving(false);
-          setStatus(t("ডোনার যোগ হয়েছে, কিন্তু যাচাইয়ের অবস্থা বদলানো যায়নি।"));
+          setStatus({ kind: "error", text: t("ডোনার যোগ হয়েছে, কিন্তু যাচাইয়ের অবস্থা বদলানো যায়নি।") });
           await load();
           return;
         }
@@ -276,7 +283,10 @@ export default function DonorsManagePage() {
     }
 
     setSaving(false);
-    setStatus(form.id ? t("ডোনার তথ্য আপডেট হয়েছে।") : t("নতুন ডোনার যুক্ত হয়েছে।"));
+    setStatus({
+        kind: "ok",
+        text: form.id ? t("ডোনার তথ্য আপডেট হয়েছে।") : t("নতুন ডোনার যুক্ত হয়েছে।"),
+      });
     setForm(EMPTY_FORM);
     setShowForm(false);
     await load();
@@ -287,7 +297,7 @@ export default function DonorsManagePage() {
       .from("donors")
       .update({ is_available: !d.is_available })
       .eq("id", d.id);
-    if (error) setStatus(`${t("সমস্যা হয়েছে:")} ${error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else await load();
   };
 
@@ -300,9 +310,9 @@ export default function DonorsManagePage() {
     });
     if (!ok) return;
     const { error } = await supabase.from("donors").delete().eq("id", d.id);
-    if (error) setStatus(`${t("সমস্যা হয়েছে:")} ${error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(t("ডোনার মুছে ফেলা হয়েছে।"));
+      setStatus({ kind: "ok", text: t("ডোনার মুছে ফেলা হয়েছে।") });
       await load();
     }
   };
@@ -317,9 +327,9 @@ export default function DonorsManagePage() {
       p_logo_url: orgDraft.logo_url.trim() || null,
     });
     setOrgSaving(false);
-    if (error) setStatus(`${t("সমস্যা হয়েছে:")} ${error.message}`);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(t("সংগঠনের তথ্য সংরক্ষিত হয়েছে।"));
+      setStatus({ kind: "ok", text: t("সংগঠনের তথ্য সংরক্ষিত হয়েছে।") });
       await load();
     }
   };
@@ -368,7 +378,7 @@ export default function DonorsManagePage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint">{status}</p>
+        <StatusLine kind={status.kind}>{status.text}</StatusLine>
       )}
 
       {/* সহযোগী সংগঠন: নিজের সংগঠনের নাম/লোগো */}

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { fmtDate } from "@/lib/format";
 import { isAdminRole } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
@@ -19,7 +21,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const {
@@ -61,9 +63,9 @@ export default function AdminUsersPage() {
       p_new_role: role,
     });
     setBusy(false);
-    if (error) setStatus(error.message);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(`${tx("রোল পরিবর্তন হয়েছে")} — ${name || ""}`);
+      setStatus({ kind: "ok", text: `${tx("রোল পরিবর্তন হয়েছে")} — ${name || ""}` });
       await load();
     }
   }
@@ -78,9 +80,9 @@ export default function AdminUsersPage() {
       p_is_verified: val,
     });
     setBusy(false);
-    if (error) setStatus(error.message);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(tx("যাচাইকরণের অবস্থা আপডেট হয়েছে।"));
+      setStatus({ kind: "ok", text: tx("যাচাইকরণের অবস্থা আপডেট হয়েছে।") });
       await load();
     }
   }
@@ -117,12 +119,9 @@ export default function AdminUsersPage() {
       </header>
 
       {status && (
-        <p
-          className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm text-on-tint"
-          role="status"
-        >
-          {status}
-        </p>
+        <div className="mb-4">
+          <StatusLine kind={status.kind}>{status.text}</StatusLine>
+        </div>
       )}
 
       <div className="grid gap-3 sm:grid-cols-3 mb-6">

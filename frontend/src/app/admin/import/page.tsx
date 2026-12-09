@@ -7,10 +7,11 @@ import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminImportPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -102,7 +103,7 @@ export default function AdminImportPage() {
       const { error } = await supabase.from("donors").insert(row);
       if (error) {
         fail++;
-        errors.push(`Row ${i + 1}: ${error.message}`);
+        errors.push(`Row ${i + 1}: ${dbErrorMessage(error, lang)} ${error.code ?? ""}`);
       } else {
         ok++;
       }

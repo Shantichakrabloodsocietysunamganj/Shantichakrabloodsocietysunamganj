@@ -6,10 +6,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminDonationMethodsPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -80,6 +83,8 @@ export default function AdminDonationMethodsPage() {
         is_active: true,
       });
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
   async function remove(id: string) {

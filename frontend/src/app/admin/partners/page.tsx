@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import { isAdminRole } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminPartnersPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -66,6 +69,8 @@ export default function AdminPartnersPage() {
       setName("");
       setLogoUrl(null);
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
 

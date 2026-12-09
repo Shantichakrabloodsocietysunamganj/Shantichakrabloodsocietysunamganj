@@ -6,12 +6,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import { shortDate } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { MapPin } from "lucide-react";
 
 export default function AdminEventsPage() {
   const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -69,6 +72,8 @@ export default function AdminEventsPage() {
         status: "upcoming",
       });
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
   async function remove(id: string) {

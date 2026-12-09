@@ -19,6 +19,8 @@ import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyC
 import { isFinanceRole } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
+import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
 import { LockKeyhole } from "lucide-react";
 
@@ -54,7 +56,7 @@ export default function FinancePage() {
     Array.from({ length: 12 }, (_, index) => ({ month: index + 1, income: 0, expense: 0 })),
   );
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
   // ভাউচার ফর্ম
@@ -216,11 +218,11 @@ export default function FinancePage() {
     if (!canEdit || saving) return;
     const amount = Number(form.amount);
     if (!amount || amount <= 0) {
-      setStatus(t("টাকার পরিমাণ সঠিকভাবে দিন।"));
+      setStatus({ kind: "error", text: t("টাকার পরিমাণ সঠিকভাবে দিন।") });
       return;
     }
     if (form.public_visible && form.public_note.trim().length > 240) {
-      setStatus(t("প্রকাশ্য বিবরণ ২৪০ অক্ষরের মধ্যে রাখুন।"));
+      setStatus({ kind: "error", text: t("প্রকাশ্য বিবরণ ২৪০ অক্ষরের মধ্যে রাখুন।") });
       return;
     }
     setSaving(true);
@@ -238,9 +240,9 @@ export default function FinancePage() {
     });
     setSaving(false);
     if (error) {
-      setStatus(error.message);
+      setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     } else {
-      setStatus(t("ভাউচার সংরক্ষিত হয়েছে — মোট হিসাব আপডেট হয়েছে।"));
+      setStatus({ kind: "ok", text: t("ভাউচার সংরক্ষিত হয়েছে — মোট হিসাব আপডেট হয়েছে।") });
       setForm({ ...form, amount: "", description: "", public_note: "" });
       await load();
     }
@@ -267,9 +269,9 @@ export default function FinancePage() {
       p_transaction_id: id,
       p_reason: reason.trim(),
     });
-    if (error) setStatus(error.message);
+    if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
-      setStatus(t("লেনদেন বাতিল করে বিপরীত এন্ট্রি তৈরি হয়েছে।"));
+      setStatus({ kind: "ok", text: t("লেনদেন বাতিল করে বিপরীত এন্ট্রি তৈরি হয়েছে।") });
       await load();
     }
   };
@@ -484,11 +486,7 @@ export default function FinancePage() {
               <Plus className="h-4 w-4" />
               {saving ? t("সংরক্ষণ হচ্ছে…") : t("ভাউচার সংরক্ষণ")}
             </button>
-            {status && (
-              <p className="rounded-xl bg-tint px-3 py-2 text-xs font-medium text-on-tint">
-                {status}
-              </p>
-            )}
+            {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
           </form>
         ) : (
           <div className="card h-fit p-5 text-sm text-ink-2">

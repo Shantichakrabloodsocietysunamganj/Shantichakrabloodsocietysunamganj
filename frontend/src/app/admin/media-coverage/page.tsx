@@ -6,12 +6,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import { fmtDate } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { Newspaper } from "lucide-react";
 
 export default function AdminMediaCoveragePage() {
   const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -82,6 +85,8 @@ export default function AdminMediaCoveragePage() {
         category: "online",
       });
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
   async function remove(id: string) {

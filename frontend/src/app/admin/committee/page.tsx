@@ -6,10 +6,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminCommitteePage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -75,6 +78,8 @@ export default function AdminCommitteePage() {
       setForm({ name: "", role: "", category: "member", order: 0 });
       setPhotoUrl(null);
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
   async function remove(id: string) {

@@ -31,17 +31,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="fixed bottom-6 left-1/2 z-toast flex -translate-x-1/2 flex-col items-center gap-2">
+      {/*
+        স্ক্রিন-রিডার: error আলাদা polite লাইভ অঞ্চলে যায় না — আলাদা region
+        বানালে দুটোই একসাথে পড়া হয়। বরং পুরো পাত্রটাই role="status" নয়,
+        alert-এর জন্য assertive রাখা হয়েছে। ভিজ্যুয়ালি কোথায় বসে তা
+        bottom-6; কিন্তু মোবাইলে bottom-nav (6৮px) এর নিচে চাপা পড়ত, তাই
+        nav-এর উপরে ঠেলে দেওয়া হয়েছে।
+      */}
+      <div
+        role="region"
+        aria-label="নোটিফিকেশন"
+        className="pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-toast flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col items-center gap-2 lg:bottom-6"
+      >
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`animate-fade-up flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-float ${colors[t.type]}`}
+            role={t.type === "error" ? "alert" : "status"}
+            aria-live={t.type === "error" ? "assertive" : "polite"}
+            className={`animate-fade-up flex w-full items-start gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-float ${colors[t.type]}`}
           >
             {(() => {
               const Icon = icons[t.type];
-              return <Icon className="h-4 w-4" aria-hidden />;
+              return <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />;
             })()}
-            {t.msg}
+            <span className="min-w-0 flex-1 break-words">{t.msg}</span>
           </div>
         ))}
       </div>

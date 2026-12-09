@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 import { MessageSquare } from "lucide-react";
 
 export default function AdminTestimonialsPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const toast = useToast();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -61,6 +64,8 @@ export default function AdminTestimonialsPage() {
     if (!error) {
       setForm({ name: "", role: "", message: "", rating: 5 });
       load();
+    } else {
+      toast("error", dbErrorMessage(error as any, lang));
     }
   }
 
