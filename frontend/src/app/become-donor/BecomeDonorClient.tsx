@@ -16,6 +16,7 @@ import {
   HeartHandshake,
   MapPin,
   ShieldCheck,
+  TriangleAlert,
   UserRound,
 } from "lucide-react";
 import DonorFormFields, { type FormState } from "./DonorFormFields";
@@ -24,6 +25,7 @@ import { BLOOD_GROUPS, DISTRICTS, upazilasOf, GENDERS } from "@/data/constants";
 import { getEligibility } from "@/lib/donation";
 import { scrollToPageTop } from "@/lib/motion";
 import { useLang, useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
 import { donorSchema, zodErrors } from "@/lib/validation";
 import { normalizeBdPhone } from "@/lib/phone";
 
@@ -146,12 +148,16 @@ export default function BecomeDonorPage() {
         notes: parsed.data.notes || null,
         public_visible: publicVisible,
       });
-      if (error) throw new Error("error");
+      if (error) throw Object.assign(new Error("submit"), { dbError: error });
       setDone(true);
       scrollToPageTop();
     } catch (submitError: unknown) {
+      // কাঁচা Postgres এরর নয় — ব্যবহারকারীর বোঝার মতো বার্তা
+      const dbErr = (submitError as { dbError?: unknown })?.dbError;
       setServerError(
-        submitError instanceof Error ? submitError.message : "error",
+        dbErr
+          ? dbErrorMessage(dbErr as never, lang)
+          : tx("নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।"),
       );
     } finally {
       setSubmitting(false);
@@ -251,6 +257,16 @@ export default function BecomeDonorPage() {
             onPublicVisibleChange={setPublicVisible}
             onPhoto={onPhoto}
           />
+
+          {serverError && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-xl bg-blood-50 p-3 text-sm font-medium text-blood-900 ring-1 ring-blood-200 dark:bg-blood-950 dark:text-blood-200 dark:ring-blood-900/50"
+            >
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 break-words">{serverError}</span>
+            </p>
+          )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Link href="/" className="btn-outline min-h-12">

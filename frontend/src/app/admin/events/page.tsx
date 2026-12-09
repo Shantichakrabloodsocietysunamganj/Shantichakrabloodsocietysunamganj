@@ -147,7 +147,7 @@ export default function AdminEventsPage() {
                 <p className="text-sm font-bold text-brand">
                   {shortDate(e.event_date, lang)}
                 </p>
-                <h3 className="font-semibold text-ink">{e.title}</h3>
+                <h2 className="font-semibold text-ink">{e.title}</h2>
                 {e.location && (
                   <p className="flex items-center gap-1 text-xs text-ink-2"><MapPin className="h-3 w-3 shrink-0" aria-hidden />{e.location}</p>
                 )}
