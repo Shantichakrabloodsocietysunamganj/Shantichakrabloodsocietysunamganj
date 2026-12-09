@@ -368,7 +368,7 @@ export default function DonorsManagePage() {
       </div>
 
       {status && (
-        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-brand-700">{status}</p>
+        <p className="rounded-xl bg-tint px-4 py-3 text-sm font-medium text-on-tint">{status}</p>
       )}
 
       {/* সহযোগী সংগঠন: নিজের সংগঠনের নাম/লোগো */}

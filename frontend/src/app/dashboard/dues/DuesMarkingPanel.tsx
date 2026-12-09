@@ -58,7 +58,7 @@ export default function DuesMarkingPanel({
           <h2 className="font-display text-lg font-bold text-ink">
             {t("সদস্যদের চাঁদা মার্কিং")}
           </h2>
-          <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+          <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-on-tint">
             {num(filtered.length, lang)} {t("জন")}
           </span>
         </div>

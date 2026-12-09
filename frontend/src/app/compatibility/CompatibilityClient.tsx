@@ -70,7 +70,7 @@ export default function CompatibilityClient() {
           </div>
         )}
         {group === "AB+" && (
-          <div className="mx-5 mt-5 rounded-xl bg-tint p-3 text-sm font-semibold text-brand-800 ring-1 ring-brand-200">
+          <div className="mx-5 mt-5 rounded-xl bg-tint p-3 text-sm font-semibold text-on-tint ring-1 ring-brand-200">
             {tx("সর্বজনীন গ্রহীতা")} —{" "}
             {tx("AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।")}
           </div>

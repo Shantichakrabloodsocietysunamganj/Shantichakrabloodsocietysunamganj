@@ -94,7 +94,7 @@ export default function DonorFormFields({
         aria-labelledby="donor-form-heading"
       >
         <div className="mb-5 flex items-start gap-3 border-b border-line pb-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-700">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-on-tint">
             <UserRound className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -267,7 +267,7 @@ export default function DonorFormFields({
         aria-labelledby="donor-location-heading"
       >
         <div className="mb-5 flex items-start gap-3 border-b border-line pb-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand-700">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-on-tint">
             <MapPin className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
