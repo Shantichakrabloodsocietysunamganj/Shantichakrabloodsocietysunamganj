@@ -118,8 +118,9 @@ export default function AdminTestimonialsPage() {
           onChange={(e) => setForm({ ...form, message: e.target.value })}
         />
         <div className="mt-3 flex items-center gap-3">
-          <label className="text-sm text-ink-2">{tx("রেটিং:")}</label>
+          <label htmlFor="testimonials-rating" className="text-sm text-ink-2">{tx("রেটিং:")}</label>
           <select
+            id="testimonials-rating"
             className="input w-auto"
             value={form.rating}
             onChange={(e) =>

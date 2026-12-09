@@ -321,11 +321,12 @@ export function DonorProfile({
         <h2 className="mb-4 font-semibold text-ink">{tx("প্রোফাইল সম্পাদনা")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label">
+            <label htmlFor="donorpanels-upazila" className="label">
               {tx("উপজেলা (")}
               {donor.district})
             </label>
             <select
+              id="donorpanels-upazila"
               className="input"
               value={form.upazila}
               onChange={(e) => setForm({ ...form, upazila: e.target.value })}
@@ -338,16 +339,18 @@ export function DonorProfile({
             </select>
           </div>
           <div>
-            <label className="label">{tx("এলাকা")}</label>
+            <label htmlFor="donorpanels-area" className="label">{tx("এলাকা")}</label>
             <input
+              id="donorpanels-area"
               className="input"
               value={form.area}
               onChange={(e) => setForm({ ...form, area: e.target.value })}
             />
           </div>
           <div>
-            <label className="label">{tx("সর্বশেষ রক্তদান")}</label>
+            <label htmlFor="donorpanels-last-donation-date" className="label">{tx("সর্বশেষ রক্তদান")}</label>
             <input
+              id="donorpanels-last-donation-date"
               type="date"
               className="input"
               value={form.last_donation_date}

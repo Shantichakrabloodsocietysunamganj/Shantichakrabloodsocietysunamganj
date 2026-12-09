@@ -46,8 +46,9 @@ export default function DonorFormCard({
       </h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <label className="label">{t("পূর্ণ নাম")} *</label>
+          <label htmlFor="donors-full-name" className="label">{t("পূর্ণ নাম")} *</label>
           <input
+            id="donors-full-name"
             className="input py-2"
             value={form.full_name}
             onChange={(e) => setForm({ ...form, full_name: e.target.value })}
@@ -55,11 +56,12 @@ export default function DonorFormCard({
           />
         </div>
         <div>
-          <label className="label">
+          <label htmlFor="donors-phone" className="label">
             {t("মোবাইল নম্বর")}
             {form.id ? "" : " *"}
           </label>
           <input
+            id="donors-phone"
             className="input py-2"
             type="tel"
             inputMode="tel"
@@ -75,8 +77,9 @@ export default function DonorFormCard({
           )}
         </div>
         <div>
-          <label className="label">{t("রক্তের গ্রুপ")} *</label>
+          <label htmlFor="donors-blood-group" className="label">{t("রক্তের গ্রুপ")} *</label>
           <select
+            id="donors-blood-group"
             className="input py-2"
             value={form.blood_group}
             onChange={(e) => setForm({ ...form, blood_group: e.target.value })}
@@ -91,8 +94,9 @@ export default function DonorFormCard({
           </select>
         </div>
         <div>
-          <label className="label">{t("লিঙ্গ")}</label>
+          <label htmlFor="donors-gender" className="label">{t("লিঙ্গ")}</label>
           <select
+            id="donors-gender"
             className="input py-2"
             value={form.gender}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
@@ -106,8 +110,9 @@ export default function DonorFormCard({
           </select>
         </div>
         <div>
-          <label className="label">{t("বয়স")}</label>
+          <label htmlFor="donors-age" className="label">{t("বয়স")}</label>
           <input
+            id="donors-age"
             className="input py-2"
             type="number"
             min={18}
@@ -117,8 +122,9 @@ export default function DonorFormCard({
           />
         </div>
         <div>
-          <label className="label">{t("শেষ রক্তদানের তারিখ")}</label>
+          <label htmlFor="donors-last-donation-date" className="label">{t("শেষ রক্তদানের তারিখ")}</label>
           <input
+            id="donors-last-donation-date"
             className="input py-2"
             type="date"
             value={form.last_donation_date}
@@ -126,8 +132,9 @@ export default function DonorFormCard({
           />
         </div>
         <div>
-          <label className="label">{t("জেলা")} *</label>
+          <label htmlFor="donors-district" className="label">{t("জেলা")} *</label>
           <select
+            id="donors-district"
             className="input py-2"
             value={form.district}
             onChange={(e) => setForm({ ...form, district: e.target.value, upazila: "" })}
@@ -140,8 +147,9 @@ export default function DonorFormCard({
           </select>
         </div>
         <div>
-          <label className="label">{t("উপজেলা")} *</label>
+          <label htmlFor="donors-upazila" className="label">{t("উপজেলা")} *</label>
           <select
+            id="donors-upazila"
             className="input py-2"
             value={form.upazila}
             onChange={(e) => setForm({ ...form, upazila: e.target.value })}
@@ -156,16 +164,18 @@ export default function DonorFormCard({
           </select>
         </div>
         <div>
-          <label className="label">{t("এলাকা/ইউনিয়ন")}</label>
+          <label htmlFor="donors-area" className="label">{t("এলাকা/ইউনিয়ন")}</label>
           <input
+            id="donors-area"
             className="input py-2"
             value={form.area}
             onChange={(e) => setForm({ ...form, area: e.target.value })}
           />
         </div>
         <div>
-          <label className="label">{t("নোট")}</label>
+          <label htmlFor="donors-notes" className="label">{t("নোট")}</label>
           <input
+            id="donors-notes"
             className="input py-2"
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}

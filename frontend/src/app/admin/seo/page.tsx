@@ -114,8 +114,9 @@ export default function AdminSeoPage() {
 
       <form onSubmit={save} className="card p-6 space-y-4">
         <div>
-          <label className="label">Meta Title</label>
+          <label htmlFor="seo-meta-title" className="label">Meta Title</label>
           <input
+            id="seo-meta-title"
             className="input"
             placeholder="Shantichakra Blood Society | Donate Blood, Save Lives"
             value={form.meta_title}
@@ -126,8 +127,9 @@ export default function AdminSeoPage() {
           </p>
         </div>
         <div>
-          <label className="label">Meta Description</label>
+          <label htmlFor="seo-meta-description" className="label">Meta Description</label>
           <textarea
+            id="seo-meta-description"
             className="input min-h-20"
             placeholder={tx("স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক — সিলেট বিভাগ...")}
             value={form.meta_description}
@@ -138,8 +140,9 @@ export default function AdminSeoPage() {
           </p>
         </div>
         <div>
-          <label className="label">Meta Keywords (comma separated)</label>
+          <label htmlFor="seo-meta-keywords" className="label">Meta Keywords (comma separated)</label>
           <input
+            id="seo-meta-keywords"
             className="input"
             placeholder={tx("রক্তদান, blood donation, Sylhet, Sunamganj")}
             value={form.meta_keywords}
@@ -147,13 +150,15 @@ export default function AdminSeoPage() {
           />
         </div>
         <div>
-          <label className="label">Open Graph Image (Social Share)</label>
+          <span id="seo-og-label" className="label">
+            Open Graph Image (Social Share)
+          </span>
           <div className="flex items-center gap-4">
             {ogImage && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={ogImage} alt="OG" className="h-16 w-16 rounded-lg object-cover" />
             )}
-            <label className="btn-outline cursor-pointer">
+            <label className="btn-outline cursor-pointer" aria-labelledby="seo-og-label">
               {uploading ? tx("আপলোড…") : ogImage ? tx("✓ সেট") : tx("+ ছবি")}
               <input
                 type="file"
@@ -168,8 +173,9 @@ export default function AdminSeoPage() {
           </p>
         </div>
         <div>
-          <label className="label">Google Analytics ID</label>
+          <label htmlFor="seo-ga-id" className="label">Google Analytics ID</label>
           <input
+            id="seo-ga-id"
             className="input"
             placeholder="G-XXXXXXXXXX"
             value={form.ga_id}

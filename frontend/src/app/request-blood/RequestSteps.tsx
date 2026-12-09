@@ -89,10 +89,10 @@ function Field({
 export function StepPatient({ step, form, set, tx, errorMessage }: RequestStepProps) {
   if (step !== 0) return null;
   return (
-      <section aria-labelledby="request-step-title">
+      <section aria-labelledby="request-step-1-title">
         <div className="mb-6">
           <h2
-            id="request-step-title"
+            id="request-step-1-title"
             tabIndex={-1}
             className="font-display text-xl font-bold text-ink focus:outline-none sm:text-2xl"
           >
@@ -224,10 +224,10 @@ export function StepPatient({ step, form, set, tx, errorMessage }: RequestStepPr
 export function StepContact({ step, form, set, tx, errorMessage }: RequestStepProps) {
   if (step !== 1) return null;
   return (
-      <section aria-labelledby="request-step-title">
+      <section aria-labelledby="request-step-2-title">
         <div className="mb-6">
           <h2
-            id="request-step-title"
+            id="request-step-2-title"
             tabIndex={-1}
             className="font-display text-xl font-bold text-ink focus:outline-none sm:text-2xl"
           >
@@ -306,10 +306,10 @@ export function StepMedical({
 }: RequestStepProps & { onEditDetails: () => void }) {
   if (step !== 2) return null;
   return (
-      <section aria-labelledby="request-step-title">
+      <section aria-labelledby="request-step-3-title">
         <div className="mb-6">
           <h2
-            id="request-step-title"
+            id="request-step-3-title"
             tabIndex={-1}
             className="font-display text-xl font-bold text-ink focus:outline-none sm:text-2xl"
           >

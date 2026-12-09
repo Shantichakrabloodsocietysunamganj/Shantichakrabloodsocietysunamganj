@@ -380,16 +380,18 @@ export default function DonorsManagePage() {
           </h2>
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <div>
-              <label className="label">{t("সংগঠনের নাম")}</label>
+              <label htmlFor="donors-name" className="label">{t("সংগঠনের নাম")}</label>
               <input
+                id="donors-name"
                 className="input py-2"
                 value={orgDraft.name}
                 onChange={(e) => setOrgDraft({ ...orgDraft, name: e.target.value })}
               />
             </div>
             <div>
-              <label className="label">{t("লোগো (ছবির লিংক)")}</label>
+              <label htmlFor="donors-logo-url" className="label">{t("লোগো (ছবির লিংক)")}</label>
               <input
+                id="donors-logo-url"
                 className="input py-2"
                 placeholder="https://…"
                 value={orgDraft.logo_url}
