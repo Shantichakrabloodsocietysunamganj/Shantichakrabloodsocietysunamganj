@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -178,4 +178,77 @@ describe("coloured text is readable in both themes", () => {
       }
     });
   }
+});
+
+/**
+ * "একেবারে ফ্যাকাশে" — লেখার স্বচ্ছতা (opacity)।
+ *
+ * `text-white/40` মানে লেখাটা আসলে ৪০% সাদা — পটভূমির সাথে মিশে গিয়ে
+ * contrast অনেক কমে যায়। CSS-এ এটা টোকেন নয়, তাই আগের টেস্টগুলো
+ * ধরতে পারত না। এখানে প্রতিটি `text-<রং>/<স্বচ্ছতা>` এর প্রকৃত contrast
+ * মাপা হয় (alpha blending করে), ধরা-বাঁধা কালো/সাদার সঙ্গে।
+ */
+
+function blend(fg: string, bg: string, alpha: number): string {
+  const p = (h: string) => [0, 2, 4].map((i) => parseInt(h.replace("#", "").slice(i, i + 2), 16));
+  const [f, b] = [p(fg), p(bg)];
+  return (
+    "#" +
+    f
+      .map((c, i) => Math.round(c * alpha + b[i] * (1 - alpha)).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+describe("opacity-reduced text keeps its contrast", () => {
+  const pal = palette();
+  const light = theme(false);
+  const dark = theme(true);
+
+  // লেখা যেসব পটভূমিতে বসে — কালো-সাদা প্রান্ত ধরে মাপা হয়
+  const BACKDROPS: Record<string, string> = {
+    white: "#ffffff",
+    "black": "#000000",
+    "near-black": "#1a1a1a", // bg-black/90 over a page
+    "brand-950": pal["brand-950"],
+    "brand-900": pal["brand-900"],
+    "brand-800": pal["brand-800"],
+    "brand-700": pal["brand-700"],
+    "brand-600": pal["brand-600"],
+    "blood-700": pal["blood-700"],
+    surface: light.surface,
+    "dark-surface": dark.surface,
+  };
+
+  const NAMED: Record<string, string> = {
+    white: "#ffffff",
+    black: "#000000",
+    ink: light.ink,
+    brand: light["brand-text"],
+    blood: light["blood-text"],
+  };
+
+  it("every text-x/NN clears 4.5:1 on at least one sane backdrop", () => {
+    const fixed: string[] = [];
+    const seen = new Set<string>();
+    for (const file of readdirSync(join(ROOT, "src"), { recursive: true }) as string[]) {
+      const full = join(ROOT, "src", file);
+      if (!file.endsWith(".tsx") || file.includes(".test.")) continue;
+      const src = readFileSync(full, "utf8");
+      for (const m of src.matchAll(/\btext-([a-z]+)(?:-(\d{2,3}))?\/(\d{1,3})\b/g)) {
+        const [, family, step, pct] = m;
+        const key = `${family}${step ? "-" + step : ""}/${pct}`;
+        // প্যালেটের ধাপ থাকলে সেটাই আসল রং (brand-200 ≠ brand)
+        const base = step ? pal[`${family}-${step}`] : NAMED[family];
+        if (!base || seen.has(key)) continue;
+        seen.add(key);
+        const alpha = Number(pct) / 100;
+        const best = Math.max(
+          ...Object.values(BACKDROPS).map((bg) => contrast(blend(base, bg, alpha), bg)),
+        );
+        if (best < AA) fixed.push(`text-${key} → best ${best.toFixed(2)}:1`);
+      }
+    }
+    expect(fixed.join("\n"), `\n${fixed.length} too-faint opacity value(s):\n${fixed.join("\n")}\n`).toBe("");
+  });
 });

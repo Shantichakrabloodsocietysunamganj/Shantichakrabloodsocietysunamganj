@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { scrollToPageTop } from "@/lib/motion";
 import { useTr } from "@/lib/useLang";
+import { AI_LAUNCHER_SLOT, floatingSlot, useCookieBannerVisible } from "@/components/ui/useCookieBanner";
 
 // নিচের দিকে স্ক্রল করলে উপরে ওঠার বোতাম
 export default function BackToTop() {
@@ -28,6 +29,11 @@ export default function BackToTop() {
     };
   }, []);
 
+  // Shanti AI-এর বাটন ভিত্তিতে বসে — Back-to-top তার ঠিক উপরে।
+  // আগে `bottom-36` আর `lg:bottom-24` একই জায়গায় পড়ে বাটনটা ঢেকে দিত।
+  const cookieBanner = useCookieBannerVisible();
+  const launcherOffset = floatingSlot(AI_LAUNCHER_SLOT, cookieBanner);
+
   return (
     <button
       type="button"
@@ -35,7 +41,7 @@ export default function BackToTop() {
       aria-label={tx("উপরে যান")}
       aria-hidden={!show}
       tabIndex={show ? 0 : -1}
-      className={`fixed bottom-36 right-6 z-floating flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-float transition-[opacity,transform,background-color] duration-300 ease-out-expo hover:bg-brand-700 lg:bottom-24 ${
+      className={`fixed right-6 z-floating flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-float transition-[opacity,transform,background-color] duration-300 ease-out-expo hover:bg-brand-700 ${launcherOffset} ${
         show
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-3 opacity-0"

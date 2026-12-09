@@ -141,7 +141,7 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
                 {images[open].title}
               </figcaption>
             )}
-            <p className="mt-1 text-center text-xs text-white/40">
+            <p className="mt-1 text-center text-xs text-white/70">
               {open + 1} / {images.length}
             </p>
           </figure>

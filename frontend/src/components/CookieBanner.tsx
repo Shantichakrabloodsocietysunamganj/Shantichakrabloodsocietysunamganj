@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Cookie } from "lucide-react";
 import { useTr } from "@/lib/useLang";
+import { broadcastCookieBanner } from "@/components/ui/useCookieBanner";
 
 // Cookie consent banner
 export default function CookieBanner() {
@@ -21,6 +22,7 @@ export default function CookieBanner() {
       localStorage.setItem("cookie-ok", "1");
     } catch {}
     setShow(false);
+    broadcastCookieBanner();
   };
 
   if (!show) return null;
