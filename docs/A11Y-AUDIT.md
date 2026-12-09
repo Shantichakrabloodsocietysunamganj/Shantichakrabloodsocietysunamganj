@@ -618,6 +618,64 @@ setStatus(`{error.message}`);   // স্ক্রিনে হুবহু "{er
 `headings.test.ts`-এ: প্রতিটি `<th>`-এ `scope` থাকতে হবে, আর প্রতিটি
 `<table>`-এর নাম থাকতে হবে (`<caption>` বা `aria-label`)।
 
+## ২৩. এরর মেসেজ — ব্যবহারকারীর ভাষায়, আর "এরপর কী" সহ
+
+"অনেক কিছু কাজ করছে না" — তার একটা বড় অংশ আসলে **কাজ করছে, কিন্তু
+ব্যর্থ হলে যা দেখানো হচ্ছিল তা কাজে লাগছে না**।
+
+**যা পাওয়া গেল (সোর্স স্ক্যান, `setX(error.message)` → ৫টি):**
+
+| জায়গা | ব্যর্থ হলে স্ক্রিনে আসত |
+|---|---|
+| `/login` | `Invalid login credentials` |
+| `/register` | `User already registered` · `Password should be at least 6 characters` |
+| `/forgot-password` | `Email rate limit exceeded` |
+| `/contact` | `new row violates row-level security policy…` |
+| `/track` | `TypeError: Failed to fetch` |
+
+বাংলা ইন্টারফেসের মাঝখানে কাঁচা ইংরেজি, আর "এখন আমি কী করব" — কিছুই না।
+একই কারণে `dbErrorMessage` (PR #89) বানানো হয়েছিল, কিন্তু Auth আর
+ফর্মের catch-ব্লকগুলো তখনো বাদ পড়েছিল।
+
+**সমাধান:** `src/lib/authError.ts` — Supabase-এর `error.code` আগে, তারপর
+মেসেজের পাঠ ধরে বাংলা/ইংরেজি বার্তা; প্রতিটিতে **পরের ধাপ** বলা আছে
+("…নাহলে ‘পাসওয়ার্ড ভুলে গেছেন?’ চাপুন")। যোগাযোগ ও ট্র্যাক এখন
+`dbErrorMessage` ব্যবহার করে। কাঁচা Postgres কোড (`23505`) CSV-ফলাফল
+থেকেও বাদ, আর CSV-এর হেডার ভুল হলে এখন বলে কোন তিনটে কলাম দরকার —
+প্রতি সারিতে `missing required field` নয়।
+
+## ২৪. নম্বর দেখা না গেলে একটা সাদা পাতা
+
+`/api/donors/[id]/contact` ও `/api/requests/[id]/contact` নম্বর ছাড়তে না
+পারলে ফেরত দিত শুধু `{"error":"Unable to contact donor"}`। WhatsApp
+বোতামে চাপ দিলে (ওটা `target="_blank"`) ব্রাউজারে একটা **নতুন ট্যাবে
+সাদা পাতা + JSON** — ফোনে পড়াও যায় না, বেরোনোর লিঙ্কও নেই। ব্যবহারকারীর
+কাছে এটা "কিছুই হয়নি"।
+
+**সমাধান:** `src/lib/contact-error.ts` — একই স্ট্যাটাস কোড, কিন্তু
+ব্রাউজারের কাছে যায় ছোট একটা HTML পাতা: কারণ (অনুমোদিত সদস্য নয় /
+রেট লিমিট / অনুরোধ আর লাইভ নয়), সোসাইটির ফোন নম্বর, রক্তের অনুরোধ ও
+"ফিরে যান"। JSON চাইলে (`Accept: application/json`) আগের মতোই JSON।
+নম্বর-সংক্রান্ত পাতা `X-Robots-Tag: noindex` + `Cache-Control: no-store`।
+`?channel=` ভুল হলেও আর `{"error":…}` নয় — একই ব্যাখ্যা-পাতা।
+
+`target="_blank"` তিন জায়গা থেকে সরানো হয়েছে (DonorCard, RequesterCard,
+`/requests/[id]`) — যাতে ব্যাখ্যাটা ওই ট্যাবেই দেখা যায়, ফাঁকা ট্যাবে নয়।
+
+## ২৫. গার্ড — এরর টেক্সট
+
+`silent-failure.test.ts`-এ দুটো নতুন নিয়ম, দুটোই ইচ্ছাকৃত ভাঙন দিয়ে
+যাচাই করা (গার্ড চিৎকার করছে কি না):
+
+১. `setX(error.message)` শুধু `authErrorMessage()`/`dbErrorMessage()`-এর
+   ভেতরেই চলবে। একটা লাইনে ফিরিয়ে দিলে → `login/page.tsx:33` ধরা পড়ে।
+২. contact API-র দুই রুটে `contactFailure(` থাকতেই হবে, আর কোনো
+   `NextResponse.json({ error:` থাকতে পারবে না। ফিরিয়ে দিলে ধরা পড়ে।
+
+`authError.test.ts` (৬) + `contact-error.test.ts` (৫) — এরর কোড ম্যাপিং,
+বাংলা↔ইংরেজি লিক না হওয়া, কাঁচা Supabase টেক্সট অনুপস্থিতি, HTML escape
+(`referer` ব্যবহারকারীর নিয়ন্ত্রণে), আর JSON ক্লায়েন্টের জন্য আগের আচরণ।
+
 ## যা এখনো বাকি
 
 এই স্যান্ডবক্সে ব্রাউজার নেই, তাই উপরের সব **কোড + পরিমাপ** থেকে যাচাই করা,

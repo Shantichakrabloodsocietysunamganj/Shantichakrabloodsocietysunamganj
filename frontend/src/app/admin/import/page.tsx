@@ -14,6 +14,10 @@ export default function AdminImportPage() {
   const { t: tx, lang } = useTr();
   const supabase = createClient();
   const router = useRouter();
+  // tr() অভিধানে না থাকা বাংলা লেখা ইংরেজি মোডেও বাংলাই ফেরত দেয়,
+  // তাই এখানে দুটো ভাষা সরাসরি লেখা হয়।
+  const L = (bn: string, en: string) => (lang === "en" ? en : bn);
+
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [text, setText] = useState("");
@@ -80,6 +84,28 @@ export default function AdminImportPage() {
       (h) => h.includes("upazila") || h.includes("উপজেলা"),
     );
 
+    // আগে হেডার ভুল থাকলে প্রতিটি সারি শুধু "missing required field" বলত —
+    // কোন কলাম দরকার, কোনটা পাওয়া গেল, কিছুই বলা হতো না।
+    const missing = [
+      nameIdx < 0 ? L("নাম (name)", "name") : null,
+      phoneIdx < 0 ? L("ফোন (phone)", "phone") : null,
+      groupIdx < 0 ? L("রক্তের গ্রুপ (blood group)", "blood group") : null,
+    ].filter(Boolean);
+    if (missing.length === 3) {
+      setResults({
+        ok: 0,
+        fail: 0,
+        errors: [
+          L(
+            "প্রথম লাইনে কলামের নাম পাওয়া যায়নি। অন্তত name, phone, group — এই তিনটে কলাম থাকতে হবে।",
+            "No column names found on the first line. It needs at least name, phone and group.",
+          ),
+        ],
+      });
+      setImporting(false);
+      return;
+    }
+
     let ok = 0,
       fail = 0;
     const errors: string[] = [];
@@ -95,15 +121,26 @@ export default function AdminImportPage() {
         district: districtIdx >= 0 ? cols[districtIdx] : "সুনামগঞ্জ",
         upazila: upazilaIdx >= 0 ? cols[upazilaIdx] : (cols[3] ?? ""),
       };
-      if (!row.full_name || !row.phone || !row.blood_group) {
+      const blank = [
+        !row.full_name ? L("নাম", "name") : null,
+        !row.phone ? L("ফোন", "phone") : null,
+        !row.blood_group ? L("রক্তের গ্রুপ", "blood group") : null,
+      ].filter(Boolean);
+      if (blank.length) {
         fail++;
-        errors.push(`Row ${i + 1}: missing required field`);
+        errors.push(
+          L(
+            `লাইন ${i + 1}: ${blank.join(", ")} খালি আছে`,
+            `Line ${i + 1}: ${blank.join(", ")} is empty`,
+          ),
+        );
         continue;
       }
       const { error } = await supabase.from("donors").insert(row);
       if (error) {
         fail++;
-        errors.push(`Row ${i + 1}: ${dbErrorMessage(error, lang)} ${error.code ?? ""}`);
+        // কাঁচা Postgres কোড (23505…) ব্যবহারকারীকে কিছু বলে না — বাদ
+        errors.push(L(`লাইন ${i + 1}: ${dbErrorMessage(error, "bn")}`, `Line ${i + 1}: ${dbErrorMessage(error, "en")}`));
       } else {
         ok++;
       }

@@ -117,3 +117,41 @@ describe("error state is actually rendered", () => {
     expect(bad.join("\n"), `\n${bad.length} dead state value(s):\n${bad.join("\n")}\n`).toBe("");
   });
 });
+
+describe("backend error text never reaches the screen", () => {
+  /**
+   * `setError(error.message)` ছিল পাঁচ জায়গায় — লগইন, রেজিস্টার,
+   * পাসওয়ার্ড রিসেট, যোগাযোগ ফর্ম আর ট্র্যাক। ফলে স্ক্রিনে আসত
+   * Supabase/Postgres-এর কাঁচা ইংরেজি: "Invalid login credentials",
+   * "Failed to fetch"। বাংলা ইন্টারফেসের মাঝে ইংরেজি = "সাইট কাজ করছে না"।
+   *
+   * এখন এই দুটো ফাংশন ছাড়া আর কোথাও কাঁচা মেসেজ সেট করা যাবে না।
+   */
+  const ALLOWED = [/authErrorMessage\(/, /dbErrorMessage\(/];
+
+  it("no `setX(error.message)` outside the two translators", () => {
+    const bad: string[] = [];
+    for (const file of files(SRC)) {
+      const src = readFileSync(file, "utf8");
+      src.split("\n").forEach((line, i) => {
+        if (!/set[A-Z]\w*\(\s*\w*(\.message|instanceof Error \? \w+\.message)/.test(line)) return;
+        if (ALLOWED.some((re) => re.test(line))) return;
+        bad.push(`${relative(process.cwd(), file)}:${i + 1} → ${line.trim().slice(0, 90)}`);
+      });
+    }
+    expect(bad.join("\n"), `\n${bad.length} raw error(s) reaching the UI:\n${bad.join("\n")}\n`).toBe("");
+  });
+
+  it("the contact API never answers a browser with bare JSON", () => {
+    // নম্বর না পাওয়া গেলে JSON দেখাত — সাদা পাতা, কোনো লিঙ্ক নেই
+    const routes = [
+      "src/app/api/donors/[id]/contact/route.ts",
+      "src/app/api/requests/[id]/contact/route.ts",
+    ];
+    for (const r of routes) {
+      const src = readFileSync(join(process.cwd(), r), "utf8");
+      expect(src, `${r} should route failures through contactFailure()`).toContain("contactFailure(");
+      expect(src, `${r} still returns a raw JSON error`).not.toMatch(/NextResponse\.json\(\s*\{\s*error:/);
+    }
+  });
+});

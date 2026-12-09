@@ -10,6 +10,7 @@ import { shortDate } from "@/lib/format";
 import { maskName } from "@/lib/sanitize";
 import type { PublicBloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
 import { Radar } from "lucide-react";
 import { tr } from "@/lib/i18n";
 
@@ -60,7 +61,7 @@ export default function TrackClient() {
       if (err) throw err;
       setResults((data as PublicBloodRequest[]) ?? []);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "error");
+      setError(dbErrorMessage(err as { code?: string; message?: string }, lang));
       setResults([]);
     } finally {
       setLoading(false);

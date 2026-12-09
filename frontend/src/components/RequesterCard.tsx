@@ -158,8 +158,6 @@ export default function RequesterCard({
           <div className="flex items-center gap-2">
             <a
               href={`/api/requests/${req.id}/contact?channel=whatsapp`}
-              target="_blank"
-              rel="noreferrer"
               className="inline-flex h-11 min-w-11 items-center justify-center rounded-xl bg-[#25D366] px-3 text-white transition hover:brightness-95"
               aria-label={
                 en

@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { useTr } from "@/lib/useLang";
+import { authErrorMessage } from "@/lib/authError";
 
 export default function RegisterPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
   const router = useRouter();
   const [fullName, setFullName] = useState("");
@@ -36,7 +37,7 @@ export default function RegisterPage() {
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      setError(authErrorMessage(error, lang));
       return;
     }
 

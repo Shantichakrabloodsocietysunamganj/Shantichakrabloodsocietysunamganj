@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { site } from "@/data/site";
 import { t, tr } from "@/lib/i18n";
+import { dbErrorMessage } from "@/lib/dbError";
 import { useLang } from "@/lib/useLang";
 import { contactSchema, zodErrors } from "@/lib/validation";
 import ServiceIcon from "@/components/ui/ServiceIcon";
@@ -46,7 +47,7 @@ export default function ContactPage() {
       if (error) throw error;
       setDone(true);
     } catch (e: unknown) {
-      setServerError(e instanceof Error ? e.message : "error");
+      setServerError(dbErrorMessage(e as { code?: string; message?: string }, lang));
     } finally {
       setSubmitting(false);
     }
