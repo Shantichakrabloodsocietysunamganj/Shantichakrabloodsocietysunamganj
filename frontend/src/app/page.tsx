@@ -35,25 +35,26 @@ import type { PublicDonor } from "@/lib/types";
 import { shortDate, numLocaleOf } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: {
-    absolute:
-      "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
-  },
-  description:
-    "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance and blood donor support across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।",
-  robots: { index: true, follow: true },
-  alternates: { canonical: absoluteUrl("/") },
-  openGraph: {
-    title:
-      "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Shantichakra Blood Society Sunamganj — Blood donation & emergency blood service" : "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
     description:
-      "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet.",
-    url: absoluteUrl("/"),
-    type: "website",
-    siteName: "Shantichakra Blood Society Sunamganj",
-  },
-};
+      "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance and blood donor support across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।",
+    robots: { index: true, follow: true },
+    alternates: { canonical: absoluteUrl("/") },
+    openGraph: {
+      title: lang === "en" ? "Shantichakra Blood Society Sunamganj — Blood donation & emergency blood service" : "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
+      description:
+        "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet.",
+      url: absoluteUrl("/"),
+      type: "website",
+      siteName: "Shantichakra Blood Society Sunamganj",
+    },
+  };
+}
 
 async function getData() {
   const supabase = await createClient();

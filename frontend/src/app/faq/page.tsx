@@ -6,19 +6,24 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "সাধারণ জিজ্ঞাসা (FAQ)",
-  description:
-    "Frequently asked questions about blood donation, donor registration, and emergency blood support at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-  alternates: { canonical: "/faq" },
-  openGraph: {
-    title: "সাধারণ জিজ্ঞাসা (FAQ) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "FAQ" : "সাধারণ জিজ্ঞাসা (FAQ)",
     description:
       "Frequently asked questions about blood donation, donor registration, and emergency blood support at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: absoluteUrl("/faq"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/faq" },
+    openGraph: {
+      title: lang === "en" ? "FAQ | Shantichakra Blood Society Sunamganj" : "সাধারণ জিজ্ঞাসা (FAQ) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Frequently asked questions about blood donation, donor registration, and emergency blood support at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
+      url: absoluteUrl("/faq"),
+      type: "website",
+    },
+  };
+}
 
 export default async function FaqPage() {
   const lang = await getLang();

@@ -6,19 +6,24 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "রক্তদানের যোগ্যতা (Eligibility)",
-  description:
-    "Check your blood donation eligibility with Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). বয়স, ওজন ও স্বাস্থ্য সংক্রান্ত প্রশ্নের মাধ্যমে তাৎক্ষণিকভাবে রক্তদানের যোগ্যতা যাচাই করুন।",
-  alternates: { canonical: "/eligibility" },
-  openGraph: {
-    title: "রক্তদানের যোগ্যতা (Eligibility) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Eligibility" : "রক্তদানের যোগ্যতা (Eligibility)",
     description:
       "Check your blood donation eligibility with Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). বয়স, ওজন ও স্বাস্থ্য সংক্রান্ত প্রশ্নের মাধ্যমে তাৎক্ষণিকভাবে রক্তদানের যোগ্যতা যাচাই করুন।",
-    url: absoluteUrl("/eligibility"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/eligibility" },
+    openGraph: {
+      title: lang === "en" ? "Eligibility | Shantichakra Blood Society Sunamganj" : "রক্তদানের যোগ্যতা (Eligibility) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Check your blood donation eligibility with Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). বয়স, ওজন ও স্বাস্থ্য সংক্রান্ত প্রশ্নের মাধ্যমে তাৎক্ষণিকভাবে রক্তদানের যোগ্যতা যাচাই করুন।",
+      url: absoluteUrl("/eligibility"),
+      type: "website",
+    },
+  };
+}
 
 export default async function EligibilityPage() {
   const lang = await getLang();

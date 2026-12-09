@@ -9,20 +9,25 @@ import { absoluteUrl } from "@/lib/site-url";
 import { Newspaper } from "lucide-react";
 import { localeOf } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "মিডিয়া কভারেজ (Media Coverage & News)",
-  description:
-    "Press coverage and news reports about Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). সংবাদমাধ্যমে আমাদের স্বেচ্ছাসেবী রক্তদান কার্যক্রম।",
-  alternates: { canonical: "/media" },
-  openGraph: {
-    title:
-      "মিডিয়া কভারেজ (Media Coverage & News) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Media Coverage & News" : "মিডিয়া কভারেজ (Media Coverage & News)",
     description:
       "Press coverage and news reports about Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). সংবাদমাধ্যমে আমাদের স্বেচ্ছাসেবী রক্তদান কার্যক্রম।",
-    url: absoluteUrl("/media"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/media" },
+    openGraph: {
+      title:
+        lang === "en" ? "Media Coverage & News | Shantichakra Blood Society Sunamganj" : "মিডিয়া কভারেজ (Media Coverage & News) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Press coverage and news reports about Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). সংবাদমাধ্যমে আমাদের স্বেচ্ছাসেবী রক্তদান কার্যক্রম।",
+      url: absoluteUrl("/media"),
+      type: "website",
+    },
+  };
+}
 
 const FALLBACK = [
   {

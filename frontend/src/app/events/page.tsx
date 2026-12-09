@@ -9,20 +9,25 @@ import { tr, type Lang } from "@/lib/i18n";
 import { fmtDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "রক্তদান কর্মসূচি (Events & Camps)",
-  description:
-    "Blood donation camps, free blood group tests, and awareness programs by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-  alternates: { canonical: "/events" },
-  openGraph: {
-    title:
-      "রক্তদান কর্মসূচি (Events & Camps) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Events & Camps" : "রক্তদান কর্মসূচি (Events & Camps)",
     description:
       "Blood donation camps, free blood group tests, and awareness programs by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: absoluteUrl("/events"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/events" },
+    openGraph: {
+      title:
+        lang === "en" ? "Events & Camps | Shantichakra Blood Society Sunamganj" : "রক্তদান কর্মসূচি (Events & Camps) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Blood donation camps, free blood group tests, and awareness programs by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
+      url: absoluteUrl("/events"),
+      type: "website",
+    },
+  };
+}
 
 function fmt(d: string, lang: Lang) {
   return fmtDate(d, lang);

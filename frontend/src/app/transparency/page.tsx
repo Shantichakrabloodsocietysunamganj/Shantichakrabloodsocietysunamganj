@@ -23,19 +23,24 @@ import { localeOf, numLocaleOf } from "@/lib/format";
  * কলাম)। কাঁচা `finance_transactions` টেবিল কখনো পড়া হয় না — তাই
  * member name, private note, voucher attachment বা created_by প্রকাশ পায় না।
  */
-export const metadata: Metadata = {
-  title: "স্বচ্ছতা ও আর্থিক প্রতিবেদন (Transparency)",
-  description:
-    "Public income, expense and balance summary of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) — no donor or member names are published.",
-  alternates: { canonical: "/transparency" },
-  openGraph: {
-    title: "স্বচ্ছতা ও আর্থিক প্রতিবেদন | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Transparency" : "স্বচ্ছতা ও আর্থিক প্রতিবেদন (Transparency)",
     description:
-      "প্রকাশযোগ্য আয়, ব্যয় ও ব্যালেন্স — সদস্য বা দাতার নাম ছাড়া।",
-    url: absoluteUrl("/transparency"),
-    type: "website",
-  },
-};
+      "Public income, expense and balance summary of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) — no donor or member names are published.",
+    alternates: { canonical: "/transparency" },
+    openGraph: {
+      title: lang === "en" ? "Transparency | Shantichakra Blood Society Sunamganj" : "স্বচ্ছতা ও আর্থিক প্রতিবেদন | Shantichakra Blood Society Sunamganj",
+      description:
+        "প্রকাশযোগ্য আয়, ব্যয় ও ব্যালেন্স — সদস্য বা দাতার নাম ছাড়া।",
+      url: absoluteUrl("/transparency"),
+      type: "website",
+    },
+  };
+}
 
 type Entry = {
   id: string;

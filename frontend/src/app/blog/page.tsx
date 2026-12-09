@@ -9,20 +9,25 @@ import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import { localeOf } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog)",
-  description:
-    "Articles on blood donation benefits, eligibility, and health awareness by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    title:
-      "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Blog" : "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog)",
     description:
       "Articles on blood donation benefits, eligibility, and health awareness by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
-    url: absoluteUrl("/blog"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/blog" },
+    openGraph: {
+      title:
+        lang === "en" ? "Blog | Shantichakra Blood Society Sunamganj" : "রক্তদান ও স্বাস্থ্য সচেতনতা ব্লগ (Blog) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Articles on blood donation benefits, eligibility, and health awareness by Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ).",
+      url: absoluteUrl("/blog"),
+      type: "website",
+    },
+  };
+}
 
 export default async function BlogPage() {
   const lang = await getLang();

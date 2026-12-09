@@ -77,3 +77,40 @@ describe("the Bangla UI does not fall back to English", () => {
     expect(server, "getLang should read the cookie").toMatch(/cookie/i);
   });
 });
+
+describe("page titles follow the chosen language", () => {
+  it("no page uses a static metadata title", () => {
+    // `export const metadata` স্ট্যাটিক — কুকি পড়তে পারে না, তাই ইংরেজি
+    // বেছে নিলেও ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থাকত।
+    const bad: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        try {
+          readdirSync(full);
+          walk(full);
+          continue;
+        } catch {
+          /* file */
+        }
+        if (!entry.endsWith(".tsx")) continue;
+        const src = readFileSync(full, "utf8");
+        if (/export const metadata: Metadata = \{/.test(src)) {
+          bad.push(relative(process.cwd(), full));
+        }
+      }
+    };
+    walk(join(SRC, "app"));
+    expect(bad.join("\n"), `\n${bad.length} static metadata export(s) — use generateMetadata():\n${bad.join("\n")}\n`).toBe("");
+  });
+
+  it("the root title template is not duplicated into page titles", () => {
+    // বাংলা ও ইংরেজি দুই মোডে দেখা গেছে: টেমপ্লেটে ব্র্যান্ড নাম দুবার বসে গিয়েছিল
+    const layout = readFileSync(join(SRC, "app/layout.tsx"), "utf8");
+    const m = /template:\s*(`[^`]*`|"[^"]*")/.exec(layout);
+    expect(m, "root layout should define a title template").not.toBeNull();
+    const tpl = m![1];
+    const brandCount = (tpl.match(/Shantichakra Blood Society Sunamganj/g) ?? []).length;
+    expect(brandCount, `template repeats the brand ${brandCount}×: ${tpl}`).toBe(1);
+  });
+});

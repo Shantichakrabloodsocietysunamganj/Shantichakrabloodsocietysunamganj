@@ -5,20 +5,25 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "গোপনীয়তা নীতি (Privacy Policy)",
-  description:
-    "Privacy policy of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). তথ্য সংগ্রহ, সুরক্ষা ও ব্যবহার সম্পর্কিত গোপনীয়তা নীতি।",
-  alternates: { canonical: "/privacy" },
-  openGraph: {
-    title:
-      "গোপনীয়তা নীতি (Privacy Policy) | Shantichakra Blood Society Sunamganj",
+export async function generateMetadata(): Promise<Metadata> {
+  // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
+  // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
+  const lang = await getLang();
+  return {
+    title: lang === "en" ? "Privacy Policy" : "গোপনীয়তা নীতি (Privacy Policy)",
     description:
       "Privacy policy of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). তথ্য সংগ্রহ, সুরক্ষা ও ব্যবহার সম্পর্কিত গোপনীয়তা নীতি।",
-    url: absoluteUrl("/privacy"),
-    type: "website",
-  },
-};
+    alternates: { canonical: "/privacy" },
+    openGraph: {
+      title:
+        lang === "en" ? "Privacy Policy | Shantichakra Blood Society Sunamganj" : "গোপনীয়তা নীতি (Privacy Policy) | Shantichakra Blood Society Sunamganj",
+      description:
+        "Privacy policy of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). তথ্য সংগ্রহ, সুরক্ষা ও ব্যবহার সম্পর্কিত গোপনীয়তা নীতি।",
+      url: absoluteUrl("/privacy"),
+      type: "website",
+    },
+  };
+}
 
 export default async function PrivacyPage() {
   const lang = await getLang();
