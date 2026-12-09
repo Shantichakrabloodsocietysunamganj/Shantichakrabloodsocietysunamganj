@@ -140,13 +140,19 @@ export default function CompatibilityClient() {
         </p>
         <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-line">
           <table className="min-w-full border-collapse text-center text-sm">
+            <caption className="sr-only">
+              {tx("রক্তের গ্রুপ সামঞ্জস্যতা সারণি — সারি হলো দাতা, কলাম হলো গ্রহীতা")}
+            </caption>
             <thead>
               <tr className="bg-surface-2">
-                <th className="sticky left-0 bg-surface-2 px-3 py-2 text-left text-xs font-semibold text-ink-2">
-                  {tx("Donor")}
+                <th
+                  scope="col"
+                  className="sticky left-0 bg-surface-2 px-3 py-2 text-left text-xs font-semibold text-ink-2"
+                >
+                  {tx("দাতা")}
                 </th>
                 {BLOOD_GROUPS.map((g) => (
-                  <th key={g} className="px-2 py-2 font-bold text-ink">
+                  <th key={g} scope="col" abbr={g} className="px-2 py-2 font-bold text-ink">
                     {g}
                   </th>
                 ))}
@@ -155,7 +161,10 @@ export default function CompatibilityClient() {
             <tbody>
               {matrix.map((row) => (
                 <tr key={row.donor} className="border-t border-line">
-                  <th className="sticky left-0 bg-surface px-3 py-2 text-left font-bold text-ink">
+                  <th
+                    scope="row"
+                    className="sticky left-0 bg-surface px-3 py-2 text-left font-bold text-ink"
+                  >
                     {row.donor}
                   </th>
                   {row.cells.map((ok, i) => (
@@ -163,7 +172,13 @@ export default function CompatibilityClient() {
                       key={BLOOD_GROUPS[i]}
                       className={`px-2 py-2 ${ok ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300" : "text-ink-3"}`}
                     >
-                      {ok ? "✓" : "·"}
+                      {/* ছবি-চিহ্ন একা অর্থহীন — স্ক্রিন-রিডারকে আসল কথা বলি */}
+                      <span aria-hidden="true">{ok ? "✓" : "·"}</span>
+                      <span className="sr-only">
+                        {ok
+                          ? tx("দিতে পারেন")
+                          : tx("দিতে পারেন না")}
+                      </span>
                     </td>
                   ))}
                 </tr>

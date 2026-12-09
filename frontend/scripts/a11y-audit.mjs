@@ -20,9 +20,8 @@ const CONTROL =
 const SKIP_TYPES = new Set(["hidden", "submit", "button", "reset", "image"]);
 const SKIP_INPUT_TYPES = new Set([
   "hidden",
-  "checkbox",
-  "radio",
-  "file",
+  "file",   // name comes from the wrapping <label> for file inputs, handled below
+
   "submit",
   "button",
   "reset",
@@ -50,10 +49,16 @@ function audit(html, path) {
     if (tag.toLowerCase() === "input" && SKIP_INPUT_TYPES.has(type)) continue;
     if (SKIP_TYPES.has(type)) continue;
 
+    // চেকবক্স/রেডিও প্রায়ই <label>-এর ভেতরে থাকে — তখন লেবেলটাই তার নাম।
+    // শুধু *সেই* কন্ট্রোলের আগে একটা খোলা <label> আছে কি না দেখি।
+    const before = html.slice(0, html.indexOf(`<${tag} ${attrs.trim()}`));
+    const wrapped =
+      /<label\b[^>]*>(?:(?!<\/label>)[\s\S])*$/.test(before);
     const hasName =
       attr(attrs, "aria-label") ||
       attr(attrs, "aria-labelledby") ||
       attr(attrs, "title") ||
+      wrapped ||
       (attr(attrs, "id") &&
         new RegExp(`<label[^>]*\\bfor\\s*=\\s*"${attr(attrs, "id")}"`, "i").test(html));
     if (!hasName) {
@@ -83,6 +88,19 @@ function audit(html, path) {
   }
 
   return { path, ...issues };
+}
+
+// ---- self-test: the tool itself must catch a known-bad page ----
+if (process.argv[2] === "--selftest") {
+  const bad = `<h1>x</h1>
+    <input type="checkbox">
+    <input type="text" id="ok"><label for="ok">fine</label>
+    <label>Wrapped <input type="radio" name="r"></label>`;
+  const r = audit(bad, "/selftest");
+  const caught = r.unlabeled.length === 1;
+  console.log(`selftest: unnamed checkbox ${caught ? "CAUGHT" : "MISSED"} (found ${r.unlabeled.length}, expected 1)`);
+  if (r.unlabeled.length) console.log("  ", r.unlabeled.join("\n   "));
+  process.exit(caught ? 0 : 1);
 }
 
 const [base, ...paths] = process.argv.slice(2);

@@ -57,3 +57,36 @@ describe("heading outline", () => {
     }
   });
 });
+
+describe("data tables", () => {
+  it("every <th> declares a scope", () => {
+    // scope ছাড়া হেডার সেল কোথায় প্রযোজ্য তা স্ক্রিন-রিডার অনুমান করে —
+    // রক্তের সামঞ্জস্যতা ম্যাট্রিক্সে (৯×৯) ভুল অনুমান মানে ভুল তথ্য।
+    const bad: string[] = [];
+    for (const file of files(SRC)) {
+      const src = readFileSync(file, "utf8");
+      if (!/<table[\s>]/.test(src)) continue;
+      const ths = [...src.matchAll(/<th\b([^>]*)>/g)];
+      for (const m of ths) {
+        if (!/scope=/.test(m[1])) {
+          bad.push(`${relative(process.cwd(), file)}: ${"<th" + m[1].slice(0, 40)}…`);
+        }
+      }
+    }
+    expect(bad.join("\n"), `\n${bad.length} <th> without scope:\n${bad.join("\n")}\n`).toBe("");
+  });
+
+  it("every table has an accessible name", () => {
+    const bad: string[] = [];
+    for (const file of files(SRC)) {
+      const src = readFileSync(file, "utf8");
+      for (const m of src.matchAll(/<table\b([^>]*)>/g)) {
+        const named =
+          /<caption/.test(src.slice(m.index, m.index + 400)) ||
+          /aria-label|aria-labelledby/.test(m[1]);
+        if (!named) bad.push(relative(process.cwd(), file));
+      }
+    }
+    expect([...new Set(bad)].join("\n"), `\n${bad.length} unnamed table(s):\n${[...new Set(bad)].join("\n")}\n`).toBe("");
+  });
+});
