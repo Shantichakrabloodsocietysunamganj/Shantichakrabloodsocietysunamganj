@@ -13,11 +13,13 @@ import {
   ClipboardList,
   Droplet,
   ShieldCheck,
+  UserPlus,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 import {
+  canInviteRoles,
   canReadDonorDirectory,
   isAdminRole,
   isFinanceRole,
@@ -64,6 +66,8 @@ export default function DashboardShell({
   ];
   if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
+  if (canInviteRoles(role).length > 0)
+    nav.push({ href: "/dashboard/invitations", key: "আমন্ত্রণ", Icon: UserPlus });
   // মডারেটরের ডিফল্টে দাতার মূল তালিকা নেই (RLS-এ donors.manage লাগে) —
   // তাই তাকে ফাঁকা পাতা না দেখিয়ে শুধু সম্মতি/অডিট পর্দা দেওয়া হচ্ছে।
   if (partner || canReadDonorDirectory(role)) {

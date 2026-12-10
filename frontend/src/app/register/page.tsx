@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { useTr } from "@/lib/useLang";
@@ -12,6 +12,12 @@ export default function RegisterPage() {
   const { t: tx, lang } = useTr();
   const supabase = createClient();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // আমন্ত্রণ লিংক থেকে এলে নিবন্ধনের পরে সেখানেই ফিরবে (বাহ্যিক URL নয়)।
+  const next = (() => {
+    const raw = searchParams.get("next") ?? "";
+    return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  })();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -45,7 +51,7 @@ export default function RegisterPage() {
     if (data.user && !data.session) {
       setInfo(tx("ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে। ইমেইল কনফার্ম করে লগইন করুন।"));
     } else if (data.session) {
-      router.push("/");
+      router.push(next);
       router.refresh();
     }
   };

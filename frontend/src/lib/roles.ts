@@ -109,6 +109,33 @@ export function canViewDonorPhone(role: string | null | undefined): boolean {
   return includes(PHONE_ACCESS_ROLES, role);
 }
 
+/**
+ * কে কোন পদ আমন্ত্রণ করতে পারবেন — ডেটাবেসের `create_invitation()`
+ * নিয়মের হুবহু প্রতিচ্ছবি, যাতে ভুল অপশন দেখিয়ে ভুল বার্তা না আসে।
+ * প্রতিষ্ঠাতা-পদ কখনোই আমন্ত্রণযোগ্য নয়।
+ */
+export const INVITABLE_ROLES = [
+  PRESIDENT_ROLE,
+  GENERAL_SECRETARY_ROLE,
+  CASHIER_ROLE,
+  MODERATOR_ROLE,
+  PARTNER_ROLE,
+  MEMBER_ROLE,
+] as const;
+
+export function canInviteRoles(actorRole: string | null | undefined): string[] {
+  if (actorRole === ADMIN_ROLE || actorRole === FOUNDER_ROLE) {
+    return [...INVITABLE_ROLES];
+  }
+  if (actorRole === PRESIDENT_ROLE) {
+    return [GENERAL_SECRETARY_ROLE, CASHIER_ROLE, MODERATOR_ROLE, PARTNER_ROLE, MEMBER_ROLE];
+  }
+  if (actorRole === GENERAL_SECRETARY_ROLE) {
+    return [MEMBER_ROLE, MODERATOR_ROLE];
+  }
+  return [];
+}
+
 /** রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য) */
 export function roleLabelBn(role: string | null | undefined): string {
   switch (role) {

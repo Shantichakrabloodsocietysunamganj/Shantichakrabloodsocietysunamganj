@@ -10,6 +10,7 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { LockKeyhole } from "lucide-react";
+import PhoneAccessPanel from "@/components/dashboard/PhoneAccessPanel";
 
 // =============================================================
 // সদস্য ব্যবস্থাপনা — রোল প্রদান/পরিবর্তন (শুধু প্রতিষ্ঠাতা/সভাপতি)
@@ -159,7 +160,7 @@ export default function MembersPage() {
     else {
       setStatus({
         kind: "info",
-        text: `{m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`,
+        text: `${m.full_name ?? ""} — ${!m.is_active ? t("সক্রিয়") : t("নিষ্ক্রিয়")}`,
       });
       await load();
     }
@@ -325,8 +326,10 @@ export default function MembersPage() {
         </div>
       )}
 
+      <PhoneAccessPanel />
+
       <p className="flex items-start gap-2 text-xs text-ink-3">
-        <UserCog className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <UserCog className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {t(
           "নোট: প্রতিষ্ঠাতা রোল শুধু প্রতিষ্ঠাতারাই পরিবর্তন করতে পারেন; কেউ নিজের রোল বদলাতে পারেন না। মোট ৪ জন প্রতিষ্ঠাতা থাকার কথা।",
         )}
