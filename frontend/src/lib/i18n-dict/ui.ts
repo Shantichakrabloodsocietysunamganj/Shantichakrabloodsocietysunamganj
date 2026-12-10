@@ -203,6 +203,26 @@ export const UI: Record<string, string> = {
   "রক্তদান শিবির, জরুরি অনুরোধ ও সমিতির খবর সরাসরি আপনার ইনবক্সে পান।":
     "Get blood camps, urgent requests and society news straight to your inbox.",
 
+  // Password reset (forgot → email → /reset-password)
+  "নতুন পাসওয়ার্ড": "New password",
+  "নতুন পাসওয়ার্ড দিন": "Choose a new password",
+  "মনে রাখা সহজ, অনুমান করা কঠিন": "Easy to remember, hard to guess",
+  "আবার লিখুন": "Type it again",
+  "একই পাসওয়ার্ড": "The same password",
+  "পাসওয়ার্ড সংরক্ষণ করুন": "Save password",
+  "দুটো পাসওয়ার্ড মিলছে না। আবার লিখুন।": "The two passwords do not match. Please retype them.",
+  "পাসওয়ার্ড বদলানো হয়েছে। ড্যাশবোর্ডে নিয়ে যাচ্ছি…":
+    "Password changed. Taking you to the dashboard…",
+  "ড্যাশবোর্ডে যান": "Go to dashboard",
+  "লিংকটি কাজ করছে না": "This link does not work",
+  "নতুন লিংক চেয়ে নিন": "Ask for a new link",
+  "রিসেট লিংকটির মেয়াদ শেষ, অথবা আগেই ব্যবহার হয়ে গেছে। নিচ থেকে আবার লিংক চাইতে পারেন।":
+    "The reset link has expired, or it was already used. You can ask for a new one below.",
+  "আবার রিসেট লিংক চাই": "Ask for a new reset link",
+  "লিংকটির মেয়াদ শেষ, অথবা আগেই ব্যবহার হয়ে গেছে। আবার রিসেট লিংক চান।":
+    "This link has expired, or it was already used. Ask for a new reset link.",
+  "একটু অপেক্ষা করুন…": "One moment…",
+
   // Floating actions / share
   "কল করুন": "Call now",
   "WhatsApp গ্রুপ": "WhatsApp group",

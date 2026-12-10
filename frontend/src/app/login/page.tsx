@@ -22,6 +22,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // /auth/callback ব্যর্থ হলে এখানেই ফেরত পাঠায় (অনুপস্থিত/মেয়াদোত্তীর্ণ কোড)
+  const linkProblem = searchParams.get("error") === "link_used";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +42,14 @@ export default function LoginPage() {
   return (
     <AuthShell title={tx("লগইন করুন")} subtitle={tx("আপনার অ্যাকাউন্টে প্রবেশ করুন")}>
       <form onSubmit={submit} className="space-y-4">
+        {/* লিংকের মেয়াদ শেষ / আগেই ব্যবহৃত — নিঃশব্দে হোমপেজে পড়ার বদলে ব্যাখ্যা */}
+        {linkProblem && !error && (
+          <AuthError
+            text={tx(
+              "লিংকটির মেয়াদ শেষ, অথবা আগেই ব্যবহার হয়ে গেছে। আবার রিসেট লিংক চান।",
+            )}
+          />
+        )}
         {error && <AuthError text={error} />}
         <div>
           <label htmlFor="login-email" className="label">{tx("ইমেইল")}</label>
