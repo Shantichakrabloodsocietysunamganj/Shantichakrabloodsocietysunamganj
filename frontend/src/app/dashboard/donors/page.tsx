@@ -17,7 +17,7 @@ import {
 import DonorList, { type DonorRow } from "./DonorList";
 import DonorFormCard, { type DonorForm } from "./DonorFormCard";
 import { createClient } from "@/lib/supabase/client";
-import { isPartnerRole, isStaffRole } from "@/lib/roles";
+import { canReadDonorDirectory, isPartnerRole, isStaffRole } from "@/lib/roles";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
@@ -96,7 +96,7 @@ export default function DonorsManagePage() {
       .eq("id", user.id)
       .maybeSingle();
     const myRole = profile?.role ?? "member";
-    const ok = isStaffRole(myRole) || isPartnerRole(myRole);
+    const ok = canReadDonorDirectory(myRole) || isPartnerRole(myRole);
     setAllowed(ok);
     setUserId(user.id);
     setRole(myRole);

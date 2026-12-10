@@ -94,6 +94,16 @@ export function isPartnerRole(role: string | null | undefined): boolean {
   return role === PARTNER_ROLE;
 }
 
+/**
+ * দাতার মূল তালিকা (নাম, ফোন, ঠিকানা) পড়ার অনুমতি।
+ * মডারেটরের ডিফল্টে নেই — RLS-এ `donors.manage` চেক করে, যেটি রোলে
+ * ব্যক্তি-ভিত্তিক grant দিয়েই কেবল পাওয়া যায়। তাই মেনু দেখানোর আগে
+ * এখানেও একই সীমা রাখা হচ্ছে, যাতে মডারেটর ফাঁকা পাতা না দেখেন।
+ */
+export function canReadDonorDirectory(role: string | null | undefined): boolean {
+  return (STAFF_ROLES as readonly string[]).includes(role ?? "") && role !== MODERATOR_ROLE;
+}
+
 /** ডিফল্ট ফোন-অ্যাক্সেস; পার্টনার/বিশেষ গ্র্যান্টে DB permission check লাগবে। */
 export function canViewDonorPhone(role: string | null | undefined): boolean {
   return includes(PHONE_ACCESS_ROLES, role);
