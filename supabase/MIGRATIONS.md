@@ -12,6 +12,13 @@ only reviewed, missing changes. Never execute migrations from application code.
 - After Phase 4, read-only checks verified the consent-scoped public donor
   fields, hidden-by-default public visibility, denied raw phone reads,
   authenticated-only contact RPC, RLS policies, and permission/audit objects.
+- **Phase 5 applied on 2026-12-07** (`phase5-privilege-hardening.sql`).
+  RLS was correct, but table-level GRANTs were inherited from Supabase's
+  permissive defaults: the audit found **123 unexpected `anon` write
+  privileges and 87 for `authenticated`**, including `TRUNCATE` on
+  `donations`, `site_settings`, `contacts` and `newsletter_subscribers`
+  (TRUNCATE bypasses RLS entirely) and writable consent views. Two exploits
+  were reproduced live and then blocked; see the Phase 5 summary below.
 - The Phase 4 frontend is deployed on Vercel. The latest production deployment
   for this branch is `dpl_FjgAFAifcwJsjFtX4xVTuDLjKHAp`, state
   `READY`/`PROMOTED`.
@@ -34,6 +41,7 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 5 | `phase2-consent-retention.sql` | Retention cleanup helper and optional pg_cron schedule (Phase 2). |
 | 6 | `phase3-roles-finance.sql` | Role schema, organizations, dues/finance and approval workflow (Phase 3). |
 | 7 | `phase4-public-ledger-permissions.sql` | Additive scoped capabilities, consent-only donor projection, private finance ledger, atomic dues and audit. **Applied live as version `20261207100316`.** |
+| 8 | `phase5-privilege-hardening.sql` | Revokes inherited `anon`/`authenticated` write grants, makes consent views read-only, and removes permissive `postgres` default privileges. **Applied live 2026-12-07; verify with `supabase/tests/audit-privileges.sql`.** |
 
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The
@@ -145,3 +153,47 @@ rollouts and rollback tracking:
 This split remains a documentation plan. `schema.sql` and the existing
 incremental SQL files remain the current sources until a split is implemented
 and verified.
+
+## Phase 5 SQL summary and verification
+
+### `phase5-privilege-hardening.sql`
+
+Phase 1–4 fixed **row** access (RLS) but never audited **operation** access
+(`GRANT`). Supabase grants `INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES,
+TRIGGER` on every new `public` table to `anon` and `authenticated`. RLS then
+decides which rows, but for `TRUNCATE` RLS does not apply at all.
+
+Measured on the live project before the fix:
+
+| Finding | Count |
+|---|---|
+| Unexpected `anon` write privileges | 123 |
+| Unexpected `authenticated` write privileges | 87 |
+| Consent views (`public_donors` etc.) writable by `anon` | 3 |
+
+Two exploits were reproduced inside rolled-back transactions:
+
+1. `update public.public_donors …` as `anon` changed the real `donors` row
+   (`upazila` became `HACKED`) because view writes are applied to the base table.
+2. `truncate public.donations` / `public.site_settings` as `anon` succeeded.
+
+After applying Phase 5 the same statements raise `insufficient_privilege`,
+while `select from public.public_donors`, donor registration, blood-request
+creation (RPC and fallback), the contact form and the volunteer form all still
+work (each re-verified by executing the real statement and rolling back).
+
+### Verification
+
+- `supabase/tests/audit-privileges.sql` — four checks (anon writes,
+  `authenticated` writes, writable consent views, permissive default ACLs).
+  It **failed before** the migration (210 findings) and **passes after**
+  (0 findings).
+- `frontend/src/lib/db-privileges.test.ts` — the same rules enforced in CI
+  without a database; verified to fail when a `grant all … to anon` line is
+  reintroduced.
+- **Known limitation:** 12 default-ACL rows belong to `supabase_admin`, which
+  the SQL editor cannot modify (`42501` proven). Those only affect tables
+  created by that role. The audit reports them separately instead of failing,
+  and steps 1–2 must be re-run after any new table is created. The permanent
+  fix is to set "Enable automatic RLS" / review default privileges in the
+  Supabase dashboard, or create tables as `postgres`.

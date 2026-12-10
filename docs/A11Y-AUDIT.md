@@ -772,3 +772,39 @@ RLS আটকালে বা নেটওয়ার্ক কেটে গে
 এই স্যান্ডবক্সে ব্রাউজার নেই, তাই উপরের সব **কোড + পরিমাপ** থেকে যাচাই করা,
 হাতে চোখে দেখে নয়। বিশেষ করে §৩-এর ফাঁকা জায়গাটা ফোনে (৩৬০–৪০০px) একবার
 দেখে নিলে ভালো — ফুটারের শেষ লাইন বটম-নেভের উপরে পুরোপুরি দেখা উচিত।
+
+## ৩১. RLS ঠিক ছিল, কিন্তু GRANT ছিল না — এক লাইনে পুরো লেজার মুছে যেত
+
+কোডে কোনো পরিবর্তন ছাড়াই, শুধু লাইভ ডেটাবেসে চালিয়ে দেখা গেছে:
+
+| চেষ্টা (anon হিসাবে) | আগে | এখন |
+|---|---|---|
+| `update public.public_donors …` | আসল `donors` রো বদলে যেত | `insufficient_privilege` |
+| `delete from public.public_donors …` | চলে যেত | `insufficient_privilege` |
+| `truncate public.donations` | **সফল** | `insufficient_privilege` |
+| `truncate public.site_settings` | **সফল** | `insufficient_privilege` |
+
+কারণ: Supabase public schema-র প্রতিটি নতুন টেবিলে `anon`-কে
+`INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER` দিয়ে দেয়।
+RLS ঠিক করে *কোন লাইন*, কিন্তু **TRUNCATE কোনো RLS পলিসি মানে না**।
+আর ভিউয়ের write অনুমতি PostgreSQL base table-এ প্রয়োগ করে — তাই
+`public_donors`-এ `update` চালালে সেটি `donors`-এ গিয়ে পড়ত।
+
+জরিপে মিলেছিল **anon-এর ১২৩টি** ও **authenticated-এর ৮৭টি** অপ্রত্যাশিত
+write অনুমতি (মোট ২১০)। `phase5-privilege-hardening.sql` প্রয়োগের পর
+সেই সংখ্যা **০**, অথচ পাবলিক ডিরেক্টরি, রক্তদাতা নিবন্ধন, রক্তের অনুরোধ,
+যোগাযোগ ও স্বেচ্ছাসেবক ফর্ম — সবই আগের মতোই চলে (প্রতিটি আসল statement
+চালিয়ে, rollback করে যাচাই করা)।
+
+## ৩২. গার্ড — দুই স্তরে
+
+- `supabase/tests/audit-privileges.sql` — লাইভ DB-তে চারটি যাচাই; মাইগ্রেশনের
+  আগে ২১০টি finding নিয়ে ব্যর্থ হয়, পরে ০ নিয়ে পাশ করে।
+- `frontend/src/lib/db-privileges.test.ts` — ডেটাবেস ছাড়াই CI-তে একই নিয়ম;
+  `grant all on public.donations to anon;` ফিরিয়ে দিলে ২টি টেস্ট ব্যর্থ হয়
+  (যাচাই করা)।
+
+**সীমাবদ্ধতা:** ১২টি default-ACL সারি `supabase_admin`-এর; SQL এডিটর থেকে
+বদলানো যায় না (`42501` প্রমাণিত)। সেগুলো কেবল ওই role-এর তৈরি নতুন টেবিলে
+প্রযোজ্য — তাই অডিট সেগুলো আলাদা করে দেখায়, ব্যর্থ হয় না। স্থায়ী সমাধান
+ড্যাশবোর্ডে default privileges পর্যালোচনা করা।
