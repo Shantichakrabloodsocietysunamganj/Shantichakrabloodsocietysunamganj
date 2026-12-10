@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 import { Search } from "lucide-react";
 
 export default function AdminSeoPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -24,6 +25,7 @@ export default function AdminSeoPage() {
   const [ogImage, setOgImage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const load = useCallback(async () => {
@@ -78,11 +80,18 @@ export default function AdminSeoPage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    await supabase
+    setSaveError(null);
+    // আগে ফলাফল না দেখেই "সংরক্ষিত হয়েছে" দেখানো হতো — RLS বা নেটওয়ার্ক
+    // ব্যর্থ হলেও সবুজ বার্তা আসত, অথচ কিছুই সেভ হতো না।
+    const { error } = await supabase
       .from("site_settings")
       .update({ ...form, og_image: ogImage })
       .eq("id", 1);
     setSaving(false);
+    if (error) {
+      setSaveError(dbErrorMessage(error, lang));
+      return;
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   }
@@ -110,6 +119,12 @@ export default function AdminSeoPage() {
         <div className="mb-6 rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">
           {tx("✓ সংরক্ষিত হয়েছে")}
         </div>
+      )}
+
+      {saveError && (
+        <p role="alert" className="mb-6 rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
+          {saveError}
+        </p>
       )}
 
       <form onSubmit={save} className="card p-6 space-y-4">
