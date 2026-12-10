@@ -791,3 +791,48 @@ revoke all on function public.respond_to_blood_request(uuid, text, boolean) from
 grant execute on function public.create_blood_request_with_access(jsonb, text) to anon, authenticated;
 grant execute on function public.respond_to_blood_request(uuid, text, boolean) to anon, authenticated;
 create index if not exists blood_request_access_next_prompt_idx on public.blood_request_access (next_prompt_at) where completed_at is null;
+
+-- =============================================================
+-- Newsletter subscribers
+--
+-- হোমপেজের ফর্মটা আগে কিছুই সংরক্ষণ করত না (শুধু ৬০০ms setTimeout তারপর
+-- "ধন্যবাদ")। এই টেবিল + RPC এখন আসল সাবস্ক্রিপশন রাখে।
+-- =============================================================
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  created_at timestamptz not null default now(),
+  unsubscribed_at timestamptz
+);
+
+-- একই ইমেইল আবার দিলে এরর নয় — আবার সক্রিয় হয়ে যায়।
+-- সরাসরি insert/select বন্ধ; শুধু এই SECURITY DEFINER ফাংশন দিয়ে লেখা হয়,
+-- তাই কেউ insert করে অন্য কারও ঠিকানা যাচাই করতে পারে না।
+create or replace function public.subscribe_to_newsletter(p_email text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_email is null or position('@' in p_email) = 0 then
+    raise exception 'invalid email' using errcode = '22023';
+  end if;
+  insert into public.newsletter_subscribers (email)
+  values (lower(trim(p_email)))
+  on conflict (email) do update set unsubscribed_at = null;
+end;
+$$;
+
+revoke all on function public.subscribe_to_newsletter(text) from public;
+grant execute on function public.subscribe_to_newsletter(text) to anon, authenticated;
+
+alter table public.newsletter_subscribers enable row level security;
+
+drop policy if exists "Staff newsletter read" on public.newsletter_subscribers;
+create policy "Staff newsletter read" on public.newsletter_subscribers
+  for select using (public.is_staff());
+
+drop policy if exists "Staff newsletter delete" on public.newsletter_subscribers;
+create policy "Staff newsletter delete" on public.newsletter_subscribers
+  for delete using (public.is_staff());

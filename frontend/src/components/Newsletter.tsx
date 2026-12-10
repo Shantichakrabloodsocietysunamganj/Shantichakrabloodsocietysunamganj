@@ -3,28 +3,54 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useToast } from "@/components/Toast";
+import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { newsletterSchema } from "@/lib/validation";
+import { dbErrorMessage } from "@/lib/dbError";
 
+/**
+ * Newsletter form.
+ *
+ * এই ফর্মটা আগে কিছুই সংরক্ষণ করত না — `setTimeout(…, 600)` চালিয়ে
+ * তারপর "ধন্যবাদ, আপনি যুক্ত হয়েছেন" দেখাত। কোনো টেবিল, কোনো কল, কিছুই
+ * ছিল না; ফলে প্রতিটি সাবস্ক্রিপশন নীরবে হারিয়ে যেত। ব্যবহারকারী ভাবতেন
+ * কাজ হয়েছে, আর সেটাই সবচেয়ে খারাপ ধরনের "কাজ করছে না"।
+ *
+ * এখন `subscribe_to_newsletter(email)` RPC ডাকা হয়, যা লোয়ারকেস করে
+ * অন-কনফ্লিক্ট-ইগনোর দিয়ে সংরক্ষণ করে। ব্যর্থ হলে সফলতার বার্তা দেখানো
+ * হয় না, বরং ব্যবহারকারীর ভাষায় কারণ + আবার চেষ্টা করার পথ থাকে।
+ */
 export default function Newsletter() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    setError(null);
     const parsed = newsletterSchema.safeParse({ email });
     if (!parsed.success) {
-      toast("error", tx("সঠিক ইমেইল ঠিকানা দিন।"));
+      setError(tx("সঠিক ইমেইল ঠিকানা দিন।"));
       return;
     }
     setBusy(true);
-    setTimeout(() => {
-      setBusy(false);
+    try {
+      const supabase = createClient();
+      const { error: rpcError } = await supabase.rpc("subscribe_to_newsletter", {
+        p_email: parsed.data.email,
+      });
+      if (rpcError) throw rpcError;
       setEmail("");
       toast("success", tx("ধন্যবাদ! আপনি নিউজলেটারে যুক্ত হয়েছেন।"));
-    }, 600);
+    } catch (err) {
+      // সফলতার ভান নয় — আসল কারণটা বলা হয়
+      setError(dbErrorMessage(err as { code?: string; message?: string }, lang));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -44,7 +70,7 @@ export default function Newsletter() {
               </p>
             </div>
           </div>
-          <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
+          <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row" noValidate>
             <label htmlFor="newsletter-email" className="sr-only">
               {tx("আপনার ইমেইল")}
             </label>
@@ -57,11 +83,26 @@ export default function Newsletter() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder={tx("আপনার ইমেইল")}
               className="input"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "newsletter-error" : undefined}
             />
-            <button disabled={busy} className="btn-primary shrink-0">
-              {busy ? "…" : tx("সাবস্ক্রাইব")}
+            <button
+              type="submit"
+              disabled={busy}
+              className="btn-primary min-h-11 shrink-0 disabled:opacity-60"
+            >
+              {busy ? tx("পাঠানো হচ্ছে…") : tx("সাবস্ক্রাইব")}
             </button>
           </form>
+          {error && (
+            <p
+              id="newsletter-error"
+              role="alert"
+              className="text-ui-sm font-medium text-blood md:col-start-2"
+            >
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </section>

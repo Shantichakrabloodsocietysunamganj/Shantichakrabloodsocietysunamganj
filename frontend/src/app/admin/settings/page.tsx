@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { dbErrorMessage } from "@/lib/dbError";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import AdminGate from "@/components/admin/AdminGate";
 import { Image as ImageIcon } from "lucide-react";
 
 export default function AdminSettingsPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function AdminSettingsPage() {
   });
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
 
   const [gallery, setGallery] = useState<any[]>([]);
@@ -90,7 +92,13 @@ export default function AdminSettingsPage() {
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "upload failed");
-      await supabase.from("site_settings").update({ logo_url: json.url }).eq("id", 1);
+      const { error: saveError } = await supabase
+        .from("site_settings")
+        .update({ logo_url: json.url })
+        .eq("id", 1);
+      // আপলোড হয়েছে মানেই সেটিংস সেভ হয়েছে — এমন নয়। আপলোড ঠিক থাকলেও
+      // এখানে ব্যর্থ হলে সাইট পুরোনো লোগোই দেখাত।
+      if (saveError) throw saveError;
       setLogoUrl(json.url);
       setSavedMsg(true);
       setTimeout(() => setSavedMsg(false), 2500);
@@ -109,8 +117,14 @@ export default function AdminSettingsPage() {
   async function saveInfo(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    await supabase.from("site_settings").update(form).eq("id", 1);
+    setSaveError(null);
+    // আগে যাচাই ছাড়াই "সংরক্ষিত হয়েছে" — ব্যর্থ হলে মিথ্যা নিশ্চয়তা
+    const { error } = await supabase.from("site_settings").update(form).eq("id", 1);
     setSaving(false);
+    if (error) {
+      setSaveError(dbErrorMessage(error, lang));
+      return;
+    }
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 2500);
   }
@@ -161,6 +175,12 @@ export default function AdminSettingsPage() {
         <div className="mb-6 rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">
           {tx("✓ সংরক্ষিত হয়েছে")}
         </div>
+      )}
+
+      {saveError && (
+        <p role="alert" className="mb-6 rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
+          {saveError}
+        </p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
