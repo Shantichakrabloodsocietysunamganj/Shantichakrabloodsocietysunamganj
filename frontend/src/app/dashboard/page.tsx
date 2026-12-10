@@ -7,6 +7,7 @@ import Link from "next/link";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import MyProfileCard from "@/components/dashboard/MyProfileCard";
+import QuickActions from "@/components/dashboard/QuickActions";
 import { roleLabelBn } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
@@ -120,6 +121,8 @@ export default function DashboardPage() {
           </Link>
         </div>
       </header>
+
+      <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <aside className="space-y-3">
