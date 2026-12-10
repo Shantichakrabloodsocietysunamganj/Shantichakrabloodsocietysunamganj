@@ -73,17 +73,14 @@ export default function MembersPage() {
       setLoading(false);
       return;
     }
+    // `organizations` টেবিল সরাসরি পড়া হয় না — নিরাপদ RPC শুধু সক্রিয়
+    // সহযোগী সংগঠনের অনুমোদিত কলাম দেয়।
     const [{ data }, { data: orgs }] = await Promise.all([
       supabase
         .from("profiles")
         .select("id, full_name, member_no, role, blood_group, is_active, org_id")
         .order("full_name", { ascending: true }),
-      supabase
-        .from("organizations")
-        .select("id, name, slug")
-        .eq("type", "partner")
-        .eq("status", "active")
-        .order("name", { ascending: true }),
+      supabase.rpc("get_partner_org_picker"),
     ]);
     setMembers((data ?? []) as MemberRow[]);
     setOrganizations((orgs ?? []) as OrganizationOption[]);

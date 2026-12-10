@@ -114,13 +114,15 @@ export default function DonorsManagePage() {
     setDonors((data ?? []) as DonorRow[]);
 
     if (isPartnerRole(myRole) && profile?.org_id) {
-      const { data: orgRow } = await supabase
-        .from("organizations")
-        .select("id, name, logo_url")
-        .eq("id", profile.org_id)
-        .maybeSingle();
+      // নিজের সংগঠনের নাম/লোগো — নিরাপদ RPC থেকে (শুধু নিজের org_id)।
+      const { data: orgRows } = await supabase.rpc("get_partner_org_picker");
+      const orgRow = ((orgRows ?? []) as {
+        id: string;
+        name: string;
+        logo_url: string | null;
+      }[]).find((row) => row.id === profile.org_id);
       if (orgRow) {
-        setOrg(orgRow as { id: string; name: string; logo_url: string | null });
+        setOrg(orgRow);
         setOrgDraft({ name: orgRow.name, logo_url: orgRow.logo_url ?? "" });
       }
     }
