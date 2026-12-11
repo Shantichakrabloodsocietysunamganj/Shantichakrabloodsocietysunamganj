@@ -213,6 +213,18 @@ const fail = (msg) => problems.push(msg);
       if (starts !== 1) fail(`${name}: found ${starts} top-level "begin" statements, expected exactly 1`);
     }
 
+    // 🔒 লাইভ টেবিলে লক-নেওয়া DDL। `alter table ... disable trigger` /
+    // `enable trigger` পুরো টেবিলে ACCESS EXCLUSIVE লক নেয় — একটি
+    // regression-সুইট চলার সময় প্রোডাকশনের ওই টেবিলে সব পড়া/লেখা আটকে যায়।
+    // `session_replication_role`-ও পথ নয়: Supabase-এ `postgres` সুপারইউজার
+    // নয়, তাই সেটি ব্যর্থ হয়। দরকার হলে টেম্প টেবিলে একই ট্রিগার বসিয়ে
+    // পরীক্ষা করুন (phase4-role-boundaries.sql ঠিক তাই করে)।
+    for (const bad of ["disable trigger", "enable trigger", "session replication role"]) {
+      if (stripped.toLowerCase().includes(bad)) {
+        fail(`${name}: uses "${bad}" — that locks a live table (ACCESS EXCLUSIVE); probe it on a temp table instead`);
+      }
+    }
+
     const odd = new Map();
     for (const ch of text) {
       const cp = ch.codePointAt(0);

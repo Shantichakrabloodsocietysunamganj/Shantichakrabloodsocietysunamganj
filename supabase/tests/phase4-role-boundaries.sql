@@ -89,8 +89,31 @@ insert into public.dues_payments (
 -- Exercise the migration's non-empty backfill operation explicitly: simulate
 -- one legacy active row that has no finance link, then run the same no-op
 -- UPDATE that Phase 4 uses to invoke the BEFORE trigger.
-alter table public.dues_payments disable trigger trg_dues_sync_finance;
-insert into public.dues_payments (
+--
+-- The legacy row lives in a TEMP table carrying the real trigger, not in
+-- public.dues_payments. Reason: getting an unlinked row into the real table
+-- requires `alter table ... disable trigger`, which takes ACCESS EXCLUSIVE on
+-- a live production table — and it would then have to be re-enabled before the
+-- transaction ends. Session-level `session_replication_role` is no way out
+-- either: `postgres` on Supabase is not a superuser. A temp table holding the
+-- same BEFORE trigger exercises the identical code path (backfill on a no-op
+-- UPDATE while txn_id is null) and touches nothing production-owned.
+create temp table zz_legacy_dues_backfill (
+  id uuid default gen_random_uuid(),
+  member_id uuid not null,
+  year integer not null,
+  month integer not null,
+  amount numeric not null,
+  paid_on date default current_date,
+  method text default 'cash',
+  recorded_by uuid,
+  txn_id uuid,
+  deleted_at timestamptz
+) on commit drop;
+create trigger trg_zz_dues_sync
+  before insert or update on zz_legacy_dues_backfill
+  for each row execute function public.dues_sync_finance();
+insert into zz_legacy_dues_backfill (
   id, member_id, year, month, amount, paid_on, method, recorded_by, txn_id
 ) values (
   '40000000-0000-4000-8000-000000000002',
@@ -98,13 +121,12 @@ insert into public.dues_payments (
   2023, 5, 35, date '2023-05-01', 'cash',
   '10000000-0000-4000-8000-000000000006', null
 );
-alter table public.dues_payments enable trigger trg_dues_sync_finance;
-update public.dues_payments set amount = amount
+update zz_legacy_dues_backfill set amount = amount
 where id = '40000000-0000-4000-8000-000000000002' and txn_id is null;
 do $test$
 declare v_txn_id uuid; v_count bigint;
 begin
-  select txn_id into v_txn_id from public.dues_payments
+  select txn_id into v_txn_id from zz_legacy_dues_backfill
   where id = '40000000-0000-4000-8000-000000000002';
   if v_txn_id is null then raise exception 'legacy dues backfill left txn_id null'; end if;
   select count(*) into v_count from public.finance_transactions where id = v_txn_id;
@@ -114,6 +136,24 @@ $test$;
 
 -- Anonymous: only safe projections and aggregate counts; registration remains
 -- private/unapproved and cannot set a tenant or profile identity.
+-- The expected aggregate values are measured here, as the owner, BEFORE the
+-- role switch: `anon` only holds column-level SELECT on donors, so the same
+-- count(*) inside the anonymous block fails with "permission denied for table
+-- donors" and the test would blame the RPC instead of itself. The numbers live
+-- in a temp table (SELECT granted to anon) so the anonymous block can compare
+-- against them without ever reading the base table.
+create temp table zz_public_aggregate_baseline (
+  metric text primary key,
+  n bigint not null
+) on commit drop;
+insert into zz_public_aggregate_baseline (metric, n) values
+  ('approved', (select count(*) from public.donors
+                where approved and deleted_at is null)),
+  ('available', (select count(*) from public.donors
+                 where approved and is_available and deleted_at is null
+                   and org_id is null));
+grant select on zz_public_aggregate_baseline to anon;
+
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 do $test$
@@ -167,15 +207,30 @@ begin
     raise exception 'public_donors exceeds the consented name, blood-group, and location allow-list';
   end if;
 
+  -- The two public aggregates must agree with the database, not with a
+  -- hard-coded number. An earlier version asserted `v_available = 2`, which
+  -- only held on an empty database: against the live project (15 approved,
+  -- 11 available donors) the anonymous section failed before reaching
+  -- anything it was actually meant to prove. Comparing against the equivalent
+  -- SQL keeps the real invariant — approved-and-not-deleted versus
+  -- available-and-not-deleted-and-organization-neutral — and survives data.
   select coalesce(sum(donor_count), 0) into v_total
   from public.get_blood_group_counts();
-  if v_total < 3 then
-    raise exception 'public aggregate must include approved donors even when directory consent is off';
+  select n into v_sql_total from zz_public_aggregate_baseline where metric = 'approved';
+  if v_total <> v_sql_total then
+    raise exception 'public aggregate must include every approved donor even when directory consent is off (% vs %)',
+      v_total, v_sql_total;
   end if;
+  if v_total < 3 then
+    raise exception 'public aggregate lost the three fixture donors';
+  end if;
+
   select coalesce(sum(donor_count), 0) into v_available
   from public.get_available_blood_group_counts();
-  if v_available <> 2 then
-    raise exception 'available donor counts should be aggregate-only and exclude unavailable donors';
+  select n into v_sql_available from zz_public_aggregate_baseline where metric = 'available';
+  if v_available <> v_sql_available then
+    raise exception 'available donor counts should be aggregate-only and exclude unavailable donors (% vs %)',
+      v_available, v_sql_available;
   end if;
   if has_function_privilege(current_user, 'public.get_donor_donation_count(uuid)', 'execute')
      or has_function_privilege(current_user, 'public.get_donor_leaderboard(integer)', 'execute') then
