@@ -27,6 +27,35 @@
 begin;
 
 -- ---------------------------------------------------------------------
+-- ০-ক) সুরক্ষা-প্রহরী: সুইটের দাগি সারিগুলো এই transaction-এর আগে থেকেই
+--      থাকলে (`rollback` ব্যর্থ হয়েছে বা কেউ ভুলে `commit` করেছে) সুইট
+--      থামুক — নইলে `on conflict` পুরোনো সারি চুপচাপ ব্যবহার করে
+--      "পাস" দেখাবে, অথচ লাইভ ডেটাবেসে সুইটের আবর্জনা পড়ে থাকবে।
+--
+--      ⚠️ উপসর্গ-মিল (`id::text like '9%'`) দিয়ে দেখা যায় না — লাইভ
+--      দাতা যেমন `9938751d-…` (Walid Ahmed) থেকেই শুরু হয়। তাই পুরো
+--      উপসর্গ ব্যবহার করা হয়।
+-- ---------------------------------------------------------------------
+do $guard$
+declare v_leak bigint;
+begin
+  select
+    (select count(*) from public.profiles where id::text like '60000000-%')
+  + (select count(*) from auth.users   where id::text like '60000000-%')
+  + (select count(*) from public.organizations where id::text like '70000000-%')
+  + (select count(*) from public.donors        where id::text like '90000000-%')
+  + (select count(*) from public.dues_payments where id::text like '80000000-%')
+    into v_leak;
+  if v_leak > 0 then
+    raise exception
+      'release suite: % fixture row(s) already exist — a previous run was committed. '
+      'Roll that back before running the suite again.', v_leak
+      using errcode = '23505';
+  end if;
+end;
+$guard$;
+
+-- ---------------------------------------------------------------------
 -- ০) দৃষ্টান্ত (fixture)
 -- ---------------------------------------------------------------------
 insert into auth.users (id, email, phone, phone_confirmed_at, raw_user_meta_data) values
