@@ -20,7 +20,7 @@
 //  ব্যর্থ হলে exit code 1 — CI-তে বা স্টেজিংয়ের আগে চালানো যায়।
 // =====================================================================
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -170,6 +170,61 @@ const fail = (msg) => problems.push(msg);
     // nil UUID (instance_id, "no such row" প্রোব) এবং দুটি লাইভ সারি ইচ্ছাকৃত
     if (prefix === "00000000" || prefix === "1f825abc" || prefix === "897c7c27") continue;
     fail(`UUID outside the fixture prefixes: ${prefix}-… — is it a new fixture, or a real row?`);
+  }
+}
+
+// ------------------------------------------------ ৮) অন্য সুইটগুলোও নিরাপদ
+// এতদিন কেবল এই একটি ফাইল যাচাই হতো; `supabase/tests/`-এর বাকি তিনটি
+// (audit-privileges, backup-restore-drill, phase4-role-boundaries) শুধু
+// লেখা অবস্থায় পড়ে থাকত — কেউ যদি সেখানে `commit` লিখে ফেলে, লাইভ ডেটা
+// বদলে যেত, অথচ কোনো পরীক্ষা তা ধরত না। এখানে প্রতিটি ফাইলের
+// **transaction-আকৃতি** ও **লিপি** দেখা হয় (গভীর নিয়ম শুধু এই ফাইলে,
+// কারণ সেগুলো এই ফাইলের গঠনের উপর নির্ভরশীল)।
+{
+  const ALLOWED_PUNCT = new Set([..."।×–—‘’“”…•→৳⚠️≠§−"]);
+  const dir = join(ROOT, "supabase/tests");
+  const others = readdirSync(dir).filter((f) => f.endsWith(".sql") && f !== "phase6-role-release.sql");
+  if (others.length === 0) fail("no companion suites found in supabase/tests — did the folder move?");
+
+  for (const name of others) {
+    const text = readFileSync(join(dir, name), "utf8");
+    const stripped = stripCommentsAndStrings(text);
+    const stmts = stripped
+      .split(";")
+      .map((x) => x.trim().toLowerCase())
+      .filter(Boolean);
+
+    // audit-privileges.sql ইচ্ছাকৃতভাবে transaction-এর বাইরে (শুধু পড়ে,
+    // অস্থায়ী টেবিলে লেখে) — তাই সেখানে begin/rollback দরকার নেই। বাকি
+    // সবগুলো লাইভ ডেটা ছোঁয়, তাই অবশ্যই একটিই transaction-এ বন্ধ থাকতে হবে।
+    // ⚠️ এখানে `continue` দেওয়া যাবে না — নিচের লিপি-পরীক্ষাটি প্রতিটি
+    // ফাইলের জন্য চলতেই হবে। (প্রথম সংস্করণে `continue` ছিল, ফলে
+    // audit-privileges.sql-এ অন্য লিপি ঢুকলে সেটি ধরা পড়ত না।)
+    if (name === "audit-privileges.sql") {
+      if (stmts.some((x) => x === "commit")) fail(`${name}: contains "commit" — the audit must never commit`);
+    } else {
+      if (stmts[0] !== "begin") fail(`${name}: first statement is "${stmts[0]}", expected begin`);
+      if (stmts[stmts.length - 1] !== "rollback") {
+        fail(`${name}: last statement is "${stmts[stmts.length - 1]}", expected rollback`);
+      }
+      const commits = stmts.filter((x) => x === "commit").length;
+      if (commits !== 0) fail(`${name}: found ${commits} "commit" statement(s) — it must never commit`);
+      const starts = stmts.filter((x) => x === "begin").length;
+      if (starts !== 1) fail(`${name}: found ${starts} top-level "begin" statements, expected exactly 1`);
+    }
+
+    const odd = new Map();
+    for (const ch of text) {
+      const cp = ch.codePointAt(0);
+      if (cp < 128) continue;
+      if (cp >= 0x0980 && cp <= 0x09ff) continue;
+      if (ALLOWED_PUNCT.has(ch)) continue;
+      odd.set(ch, (odd.get(ch) ?? 0) + 1);
+    }
+    if (odd.size > 0) {
+      const list = [...odd].map(([c, n]) => `${JSON.stringify(c)} ×${n}`);
+      fail(`${name}: characters from another script slipped in: ${list.join(", ")}`);
+    }
   }
 }
 
