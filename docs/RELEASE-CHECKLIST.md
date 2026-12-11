@@ -142,14 +142,24 @@ Supabase ড্যাশবোর্ড → **Database → Backups** থেক�
   substate `STAGED` (প্রোডাকশন অ্যালিয়াস পায়নি, ঠিকই আছে)।
 - প্রিভিউ URL: `shantichakrablo-git-b52ef5-shantichakra-blood-society-sunamganj.vercel.app`
 
-## ৫. লোকাল পরীক্ষা (HEAD `0a4a0d2`)
+## ৫. লোকাল পরীক্ষা (HEAD `94435fb`)
 
 | কমান্ড | ফল |
 |---|---|
 | `npm run test` (vitest) | ২২১ পাস / ১ স্কিপ (২৭ ফাইল) |
+| `npm run check:suite` | গঠন ঠিক (১২৯টি statement, pglast দিয়ে পার্স হয়েছে) |
 | `tsc --noEmit` | পরিষ্কার |
 | `next lint` | ০ সতর্কতা |
 | `next build` | সফল |
 
-> এই সংখ্যাগুলো ডেটাবেস-সুইটের সাথে বাড়ে না — সুইট SQL-এ চলে। উপরের
-> ২২১টি ফ্রন্টএন্ড ইউনিট টেস্ট।
+> `npm run test`-এর ২২১টি ফ্রন্টএন্ড ইউনিট টেস্ট; ডেটাবেস-সুইট আলাদা।
+> `check:suite` ডেটাবেস ছোঁয় না — সুইট চালানোর **আগেই** তার গঠন যাচাই করে
+> (একটি `begin`/`rollback`, মাঝে `commit` নেই, dollar-quote জোড়ে, প্রতিটি
+> `if` বন্ধ, প্রতিটি চলক declare করা, প্রতিটি `raise`-এ ধারার নাম, অন্য লিপির
+> অক্ষর নেই, fixture-প্রিফিক্সের বাইরে UUID নেই)। `vercel-build`-এ যুক্ত।
+>
+> সুইট নিজে চালাতে হয় `psql` দিয়ে — কানেক্টরের SQL টুল ফাইল চালাতে পারে না:
+>
+> ```
+> psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/phase6-role-release.sql
+> ```
