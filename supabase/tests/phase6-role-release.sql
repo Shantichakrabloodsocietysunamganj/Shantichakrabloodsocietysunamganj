@@ -549,7 +549,7 @@ select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000007
 do $test$
 begin
   if public.has_permission('donor.contact.read', null) then
-    raise exception 'expired grant still grants donor-contact access';
+    raise exception 'grant: expired grant still grants donor-contact access';
   end if;
 end;
 $test$;
