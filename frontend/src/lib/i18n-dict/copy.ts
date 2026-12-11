@@ -499,6 +499,8 @@ export const EN_COPY: Record<string, string> = {
   "Could not copy — the browser denied permission.": "কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।",
   "Copy the reminder and send it by SMS or WhatsApp. Arrears start from the member's join month — earlier months are never billed. When an old rate is not on record the amount is shown as approximate.": "রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। হিসাব যোগদানের মাস থেকে শুরু — তার আগের মাস কখনো বকেয়া হয় না। পুরোনো হার অনুপস্থিত থাকলে বকেয়ার অঙ্ক আনুমানিক দেখানো হয়।",
   "Dues receipts": "চাঁদার রসিদ",
+  "এই পদে সব আসন পূর্ণ — বর্তমানে আমন্ত্রণ পাঠানো যাবে না।":
+    "Every seat for this role is taken — no invitation can be sent right now.",
 };
 
 /** Bangla → English, the other direction (same pairs). */
@@ -973,6 +975,8 @@ export const CODEX: Record<string, string> = {
   "প্রতিটি রেকর্ড করা পরিশোধে লেজারে ঠিক একটি এন্ট্রি তৈরি হয়, আর রসিদটি ভাউচার নং দিয়ে যাচাই করা যায়।": "Every recorded payment creates exactly one ledger entry, and its receipt is verifiable by voucher number.",
   "বাতিল করা পরিশোধ কখনো মুছে ফেলা হয় না — লেজারে বিপরীত এন্ট্রি থেকে যায়।": "A voided payment is never deleted: a reversing entry stays in the ledger.",
   "প্রিন্ট ও যাচাই": "Print and verify",
+  "Every seat for this role is taken — no invitation can be sent right now.":
+    "এই পদে সব আসন পূর্ণ — বর্তমানে আমন্ত্রণ পাঠানো যাবে না।",
 };
 
 /** ফাইলভিত্তিক ব্যতিক্রম: একই ইংরেজি শব্দ ভিন্ন প্রেক্ষাপটে ভিন্ন বাংলা। */

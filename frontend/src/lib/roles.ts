@@ -8,6 +8,9 @@
 //  ("staff" is NOT a database role — it is the staff tier below.)
 // =============================================================
 
+import { num } from "./format";
+import type { Lang } from "./i18n";
+
 export const ADMIN_ROLE = "admin" as const; // legacy, founder-level
 export const FOUNDER_ROLE = "founder" as const;
 export const PRESIDENT_ROLE = "president" as const;
@@ -134,6 +137,94 @@ export function canInviteRoles(actorRole: string | null | undefined): string[] {
     return [MEMBER_ROLE, MODERATOR_ROLE];
   }
   return [];
+}
+
+// ---------------------------------------------------------------
+//  পদ-সীমা (seat limits) — ডেটাবেসের নিয়মের হুবহু প্রতিচ্ছবি
+//
+//  `set_member_role_scoped()` ও `accept_invitation()` এই সংখ্যাগুলোই
+//  গোনে (phase4 / phase6-6)। পর্দা আগেই বলতে পারলে প্রতিষ্ঠাতা অকারণে
+//  একটি আমন্ত্রণ বিলি করে পরে ব্যর্থ হন না।
+//
+//  ⚠️ প্রতিষ্ঠাতা-গণনায় `admin` **এবং** `founder` — লিগ্যাসি ভূমিকা
+//  একই আসন ভাগ করে। সভাপতি/সম্পাদক/ক্যাশিয়ার গণনায় কেবল সক্রিয় সদস্য।
+// ---------------------------------------------------------------
+
+export const SEAT_LIMITS = {
+  founder: 4, // admin + founder মিলিয়ে
+  president: 1,
+  general_secretary: 1,
+  cashier: 2,
+} as const;
+
+export type SeatRole = keyof typeof SEAT_LIMITS;
+
+export type SeatOccupant = { role: string; is_active?: boolean | null };
+
+export type SeatStatus = {
+  role: SeatRole;
+  taken: number;
+  limit: number;
+  full: boolean;
+};
+
+/** কোন ভূমিকাগুলোর আসন-সীমা আছে (এগুলোই "আসন")। */
+export function isSeatRole(role: string | null | undefined): role is SeatRole {
+  return !!role && role in SEAT_LIMITS;
+}
+
+/**
+ * বর্তমান সদস্য-তালিকা থেকে প্রতিটি আসনের দখল গোনে।
+ *
+ * সভাপতি, সাধারণ সম্পাদক ও ক্যাশিয়ারের ক্ষেত্রে **নিষ্ক্রিয়** সদস্য
+ * আসন দখল করে না (ডেটাবেসও `is_active` ফিল্টার করে); প্রতিষ্ঠাতার
+ * ক্ষেত্রে ডেটাবেস ফিল্টার করে না, তাই এখানেও করা হয় না।
+ */
+export function seatStatuses(people: readonly SeatOccupant[]): SeatStatus[] {
+  const active = people.filter((p) => p.is_active !== false);
+
+  return (Object.keys(SEAT_LIMITS) as SeatRole[]).map((role) => {
+    const taken =
+      role === "founder"
+        ? // প্রতিষ্ঠাতা: নিষ্ক্রিয় হলেও আসন ধরে থাকে
+          people.filter((p) => p.role === "founder" || p.role === "admin").length
+        : active.filter((p) => p.role === role).length;
+    const limit = SEAT_LIMITS[role];
+    return { role, taken, limit, full: taken >= limit };
+  });
+}
+
+/** এই ভূমিকার আসনটি কি এখন পূর্ণ? (আসন-বিহীন ভূমিকা কখনোই "পূর্ণ" নয়) */
+export function isSeatFull(
+  role: string | null | undefined,
+  people: readonly SeatOccupant[],
+): boolean {
+  if (!isSeatRole(role)) return false;
+  return seatStatuses(people).some((s) => s.role === role && s.full);
+}
+
+/** যেসব আমন্ত্রণযোগ্য ভূমিকার আসন পূর্ণ — পর্দায় নিষ্ক্রিয় করার জন্য। */
+export function fullSeatRoles(
+  people: readonly SeatOccupant[],
+): string[] {
+  return seatStatuses(people)
+    .filter((s) => s.full)
+    .map((s) => s.role);
+}
+
+/**
+ * আসন-সীমার বর্ণনা, যেমন "৩/৪" বা "১/১ (পূর্ণ)"।
+ * `lang` অনুযায়ী সংখ্যা বাংলা বা ইংরেজি আকারে আসে (`num()` দিয়ে)।
+ */
+export function seatLabel(status: SeatStatus, lang: Lang = "bn"): string {
+  const base = `${num(status.taken, lang)}/${num(status.limit, lang)}`;
+  if (!status.full) return base;
+  return lang === "en" ? `${base} (full)` : `${base} (পূর্ণ)`;
+}
+
+/** @deprecated `seatLabel(status, "bn")` ব্যবহার করুন — ভাষা স্পষ্ট রাখা ভালো। */
+export function seatLabelBn(status: SeatStatus): string {
+  return seatLabel(status, "bn");
 }
 
 /** রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য) */
