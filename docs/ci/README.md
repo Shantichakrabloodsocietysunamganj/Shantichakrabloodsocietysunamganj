@@ -7,14 +7,20 @@
 
 | স্তর | কী | কোথায় |
 | --- | --- | --- |
-| Build gate | `tsc --noEmit` → `vitest run` → `next build` | `frontend/package.json` → `vercel-build` (Vercel-এ প্রতিটি deploy) |
+| Build gate | `tsc --noEmit` → `vitest run` → সুইট-গঠন → `next build` | `frontend/package.json` → `vercel-build` (Vercel-এ প্রতিটি deploy) |
 | Lint | `next lint` (`no-console`, `prefer-const`, `no-var` errors) | নিজে `npm run lint` চালান, অথবা নিচের workflow যোগ করলেই auto |
-| Unit tests | ৮৭টি টেস্ট | `npm test` (Vercel deploy gate-এও চলে) |
+| Unit tests | ২২৯টি টেস্ট (২৭ ফাইল) | `npm test` (Vercel deploy gate-এও চলে) |
+| সুইট-গঠন | `node ../scripts/check-release-suite.mjs` | `npm run check:suite` (Vercel gate-এও চলে) |
 
 `vercel-build` স্ক্রিপ্টে টেস্ট ফেল করলে deploy হবে না — অর্থাৎ PR merge-এর
 আগে Vercel check লাল হলে সেটা আসল সংকেত, শুধু টাইপ এরর নয়।
 
 ## workflow চালু করতে
+
+> **যাচাই করা হয়েছে (২০২৬-১২-১০):** এই এজেন্টের token-এ `workflows` scope নেই —
+> `.github/workflows/ci.yml` push করতে গেলে GitHub সরাসরি প্রত্যাখ্যান করে:
+> `refusing to allow a GitHub App to create or update workflow … without
+> workflows permission`. নিচের ধাপটি তাই নিজের মেশিন থেকে করতে হবে।
 
 `.github/workflows` লেখার অনুমতি দিলে (GitHub App installation → Repository
 permissions → Workflows) এই ফাইলটা সরাসরি সেখানে বসিয়ে দিন:
