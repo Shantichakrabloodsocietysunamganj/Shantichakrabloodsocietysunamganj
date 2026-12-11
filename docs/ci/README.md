@@ -9,8 +9,16 @@
 | --- | --- | --- |
 | Build gate | `tsc --noEmit` → `vitest run` → সুইট-গঠন → `next build` | `frontend/package.json` → `vercel-build` (Vercel-এ প্রতিটি deploy) |
 | Lint | `next lint` (`no-console`, `prefer-const`, `no-var` errors) | নিজে `npm run lint` চালান, অথবা নিচের workflow যোগ করলেই auto |
-| Unit tests | ২২৯টি টেস্ট (২৭ ফাইল) | `npm test` (Vercel deploy gate-এও চলে) |
-| সুইট-গঠন | `node ../scripts/check-release-suite.mjs` | `npm run check:suite` (Vercel gate-এও চলে) |
+| Unit tests | ২৩৯টি টেস্ট (৩১ ফাইল) | `npm test` (Vercel deploy gate-এও চলে) |
+| সুইট-গঠন + লিপি-যাচাই | `node ../scripts/check-release-suite.mjs` | `npm run check:suite` (Vercel gate-এও চলে) |
+
+`check:suite` চারটি SQL সুইটের গঠন দেখে (single transaction, `rollback`,
+`commit` নেই, রোল-নিরাপত্তা) — এবং **নবম** ধারায় `frontend/src`-এর
+প্রতিটি `.ts`/`.tsx` ফাইলে বাংলা লেখার মাঝে অন্য লিপির অক্ষর খোঁজে। কারণটি
+বাস্তব: ছয়টি ফাইলে "сервер", "组件", "проходит", "شبکه", "这一类",
+"persönliche" — এই শব্দগুলো বিল্ড ভাঙে না, কোনো টেস্ট ধরে না, কিন্তু বাংলা
+পাঠক ভুল ভাষা দেখেন। এখন ওগুলো ইমোজি/বিরামচিহ্নের একটি স্পষ্ট তালিকা ছাড়া
+ধরা পড়ে (ইতিবাচক ও নেতিবাচক — দুই দিকেই যাচাই করা)।
 
 `vercel-build` স্ক্রিপ্টে টেস্ট ফেল করলে deploy হবে না — অর্থাৎ PR merge-এর
 আগে Vercel check লাল হলে সেটা আসল সংকেত, শুধু টাইপ এরর নয়।
