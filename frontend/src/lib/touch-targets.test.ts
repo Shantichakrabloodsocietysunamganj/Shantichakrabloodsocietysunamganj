@@ -91,6 +91,18 @@ describe("buttons are 44px tall on a phone", () => {
     // `.next` না থাকলে (পরিষ্কার checkout) এই পরীক্ষা অর্থহীন — তখন skip নয়,
     // বরং স্পষ্ট ব্যর্থতা, যাতে "সবুজ কিন্তু কিছুই মাপা হয়নি" না ঘটে
     // py-2 = .5rem চারপাশে = ৮px প্রতি দিকে (উচ্চতায় দুই দিক যোগ হয়)
+    //
+    // ⚠️ এ কারণেই এই ফাইলটি `next build`-এর **পরে** চালাতে হয়। 2026-12-10-এ
+    // Vercel-এ ধরা পড়ে: `vercel-build` তখন vitest আগে চালাত, কিন্তু `.next`
+    // তৈরি হতো তার পরে — ফলে প্রতিটি deploy লাল হচ্ছিল, অথচ লোকাল মেশিনে
+    // পুরোনো `.next` পড়ে থাকায় সবুজ দেখাচ্ছিল। পরীক্ষাটি এখনো কঠোর, কেবল
+    // বার্তাটি বলছে কী করতে হবে:
+    if (SCALE.size === 0) {
+      throw new Error(
+        "no generated CSS found in .next/static/css — run `next build` before " +
+        "`vitest` (the touch-target check measures real spacing, it does not guess)"
+      );
+    }
     expect(SCALE.get("py-2")).toBe(8);
     expect(SCALE.get("text-sm-lh")).toBe(20);
   });
