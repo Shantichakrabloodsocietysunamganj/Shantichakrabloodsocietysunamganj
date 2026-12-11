@@ -600,13 +600,25 @@ declare
   v_new_txn uuid;
   v_count bigint;
   v_balance numeric;
+  v_base_private numeric;
+  v_base_public numeric;
 begin
   if not public.has_permission('finance.read', null)
      or not public.has_permission('finance.manage', null)
      or not public.has_permission('dues.manage', null) then
     raise exception 'cashier is missing finance/dues capabilities';
   end if;
-  perform * from public.get_finance_summary(extract(year from current_date)::integer);
+
+  -- Baselines, measured as the cashier before any mutation. The assertions
+  -- below are about the DELTA this section causes; comparing against an
+  -- absolute number (the previous `balance = 25` / `= 0`) only held on an
+  -- empty database and would fail on the live project's real ledger.
+  select balance into v_base_private from public.get_finance_summary(
+    extract(year from current_date)::integer
+  );
+  select balance into v_base_public from public.get_public_finance_summary(
+    extract(year from current_date)::integer
+  );
   begin
     insert into public.finance_transactions (txn_type, amount, category, txn_date, method)
     values ('income', 1, 'direct-write', current_date, 'cash');
@@ -650,8 +662,9 @@ begin
   select balance into v_balance from public.get_finance_summary(
     extract(year from current_date)::integer
   );
-  if v_balance <> 25 then
-    raise exception 'finance reversal or summary calculation is inconsistent';
+  if v_balance <> v_base_private + 25 then
+    raise exception 'finance reversal or summary calculation is inconsistent (balance % vs expected %)',
+      v_balance, v_base_private + 25;
   end if;
 
   v_dues_id := public.record_dues_payment(
@@ -675,8 +688,9 @@ begin
   select balance into v_balance from public.get_public_finance_summary(
     extract(year from current_date)::integer
   );
-  if v_balance <> 0 then
-    raise exception 'current-year public ledger should include the public dues reversal and offsetting public income';
+  if v_balance <> v_base_public then
+    raise exception 'current-year public ledger should include the public dues reversal and offsetting public income (balance % vs baseline %)',
+      v_balance, v_base_public;
   end if;
 
   v_retry_id := public.record_dues_payment(
@@ -719,7 +733,7 @@ begin
     raise exception 'partner unexpectedly has internal finance permission';
   end if;
   select count(*) into v_count from public.donors;
-  if v_count <> 1 then raise exception 'partner A read outside its donor org'; end if;
+  if v_count <> 1 then raise exception 'partner A read outside its donor org (saw %)', v_count; end if;
   select count(*) into v_count from public.profiles
   where id = '10000000-0000-4000-8000-000000000008';
   if v_count <> 1 then raise exception 'partner cannot read its own profile'; end if;
@@ -767,7 +781,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   select count(*) into v_count from public.dues_payments;
-  if v_count <> 0 then raise exception 'partner read member dues'; end if;
+  if v_count <> 0 then raise exception 'partner read member dues (saw %)', v_count; end if;
 end;
 $test$;
 reset role;
@@ -778,7 +792,7 @@ do $test$
 declare v_count bigint;
 begin
   select count(*) into v_count from public.donors;
-  if v_count <> 1 then raise exception 'partner B read outside its donor org'; end if;
+  if v_count <> 1 then raise exception 'partner B read outside its donor org (saw %)', v_count; end if;
   begin
     perform public.get_donor_phone('30000000-0000-4000-8000-000000000002');
     raise exception 'partner B revealed partner A phone';
