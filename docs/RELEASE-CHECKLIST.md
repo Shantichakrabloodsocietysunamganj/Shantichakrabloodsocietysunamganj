@@ -193,7 +193,7 @@ Supabase ড্যাশবোর্ড → **Database → Backups** থেক�
   substate `STAGED` (প্রোডাকশন অ্যালিয়াস পায়নি, ঠিকই আছে)।
 - প্রিভিউ URL: `shantichakrablo-git-b52ef5-shantichakra-blood-society-sunamganj.vercel.app`
 
-## ৫. লোকাল পরীক্ষা (HEAD `c1a124c`)
+## ৫. লোকাল পরীক্ষা (HEAD `2d05368`)
 
 | কমান্ড | ফল |
 |---|---|
