@@ -261,6 +261,7 @@ export const EN_COPY: Record<string, string> = {
   "Past Events": "অতীত কর্মসূচি",
   "Patient age (optional)": "রোগীর বয়স (ঐচ্ছিক)",
   "Patient and hospital": "রোগী ও হাসপাতাল",
+  "Patient and hospital:": "রোগী ও হাসপাতাল",
   "Patient gender (optional)": "রোগীর লিঙ্গ (ঐচ্ছিক)",
   "Patient name": "রোগীর নাম",
   "Patient name *": "রোগীর নাম *",
