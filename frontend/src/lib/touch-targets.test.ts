@@ -21,7 +21,7 @@ import { join } from "node:path";
 const ROOT = process.cwd();
 const SRC = join(ROOT, "src");
 
-/** বানানো CSS থেকে `py-2` → 8px这一类 মান পড়া */
+/** বানানো CSS থেকে `py-2` → 8px এই মান পড়া */
 function spacingScale(): Map<string, number> {
   const cssDir = join(ROOT, ".next/static/css");
   let css = "";

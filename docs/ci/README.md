@@ -31,7 +31,18 @@ cp docs/ci/workflow-ci.yml .github/workflows/ci.yml
 git add .github/workflows/ci.yml && git commit -m "ci: enable the workflow"
 ```
 
-`full-history` job-টা `fetch-depth: 0` দিয়ে চলে, কারণ
+ওয়ার্কফ্লোতে **একটিই job** (`check`), আর সেটি `fetch-depth: 0` নেয় — কারণ
 `src/lib/i18n-dict/migration.test.ts` পুরনো কমিট (`f0dbae0`) থেকে ফাইল পড়ে
 যাচাই করে যে মাইগ্রেশন বাংলা লেখা বদলায়নি। Shallow checkout-এ ওই টেস্ট
-স্পষ্টভাবে skip হয় (নীরবে পাশ করে না)।
+স্পষ্টভাবে skip হয় (নীরবে পাশ করে না), আর `fetch-depth: 0` থাকলে সেটি চলে।
+
+> **যাচাই (২০২৬-১২-১০):** রিপোটি এখানে shallow ছিল (`f0dbae0` অনুপস্থিত), তাই
+> টেস্টটি skip হচ্ছিল। `git fetch --unshallow` করার পর সেটি সত্যিই চলে —
+> **৩৯৩টি বাংলা স্ট্রিং অপরিবর্তিত**, ০ drift — এবং পুরো সুইট ২৩৯টি টেস্ট
+> পাস করে, একটিও skip ছাড়া।
+
+ওয়ার্কফ্লোর সাতটি ধাপই আলাদা করে চালিয়ে দেখা হয়েছে: `npm ci` (৪১৬ প্যাকেজ),
+`tsc --noEmit`, `next lint`, `vitest run`, `check:suite` — সবই সবুজ।
+
+> ⚠️ `npm run lint` (`next lint`) Next.js ১৬-এ সরিয়ে ফেলা হবে — Next আপগ্রেডের
+> আগে ESLint CLI-তে সরানো দরকার, নইলে CI লাল হবে।

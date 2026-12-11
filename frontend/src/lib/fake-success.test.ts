@@ -32,7 +32,7 @@ describe("a form never claims success it did not achieve", () => {
   it("a form with an onSubmit cannot be incapable of storing anything", () => {
     // Newsletter-এ `onSubmit` ছিল, `setTimeout` ছিল, আর কোনো fetch/RPC/
     // ডেটাবেস কল ছিল না — মানে ফর্মটা কাঠামোগতভাবেই কিছু সংরক্ষণ করতে পারত না।
-    // (setTimeout দিয়ে debounce/copy-feedback বৈধ; তাই নিয়মটা شبکه-হীন
+    // (setTimeout দিয়ে debounce/copy-feedback বৈধ; তাই নিয়মটা নেটওয়ার্ক-হীন
     //  ফর্মে সীমিত, শুধু "setTimeout আছে" নয়।)
     const bad: string[] = [];
     for (const file of files(SRC)) {

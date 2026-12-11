@@ -228,6 +228,55 @@ const fail = (msg) => problems.push(msg);
   }
 }
 
+// ------------------------------------------- ৯) UI-সোর্সে ভিন-লিপির অনুপ্রবেশ
+// এই কোডবেসে বারবার ঘটেছে: বাংলা মন্তব্য/লেখার মাঝে অন্য লিপির শব্দ ঢুকে
+// পড়া — "сервер", "组件", "проходит", "这一类", "persöhnliche", "स्पষ্ট"।
+// চোখে ধরা পড়ে না, কিন্তু ব্যবহারকারীর কাছে ভুল ভাষা দেখায়। সুইট-ফাইল
+// চারটি এতদিন ধরা হতো; এখন `frontend/src`-ও দেখা হয়।
+//
+// ⚠️ এখানে অনুমোদিত তালিকাটি **উদ্দেশ্যমূলকভাবে বড়**, কারণ UI-তে আইকন
+// (lucide) আর সাজসজ্জার চিহ্ন বৈধ। তবু সিরিলিক/আরবি/দেবনাগরী/হান-এর
+// মতো লিপি কখনোই বৈধ নয় — সেগুলোই মূলত ধরা পড়বে।
+{
+  const ALLOWED_PUNCT = new Set([...
+    "।×–—‘’“”…•→৳⚠️≠§−✅⏳·←↑↓↔✓✗✕✔❌≥≤≠©®°±⌘⟷↺↻‹›¹²³ⁿƒ″′‼⁉★☆⭐⛔↩⬛─│┌┐└┘├┤┬┴┼🛡🎉🔒🔍🔊🔜🔴🟢🟠🟡🔵⚪⚫🔹🔸✨💎❤🤍💬📞📱☎📅📊📋📌📝📥📰📸📘📁📂🗑🔔🗓🏅🏷👤👥💳🖨🖼🚀🚨🚑🏥🏨🏘🏠🤝🙌🙋👋👨👆👉⬅➡⬇⬆🔐🔑⚙🛠☁📄📑🧾💰💵🏦📈📉⏱⏳⌛🕒📆✅☑🔖🧭🗺💡ℹ❓❗🌐📶🛰🖥💾📀🎯🔗📎🧩🧪🧹☕🍽🩸🎗⚕⚖🏆🥇🥈🥉💯🔥😊😀🙏"
+  ].filter((c) => !/[\s\u0000-\u007F]/.test(c)));
+  // বিস্তৃত ইমোজি: U+1F300–U+1FAFF, U+2600–U+27BF, U+FE0F, U+200D আপাতত বাদ
+  const isEmoji = (cp) =>
+    (cp >= 0x1f300 && cp <= 0x1faff) ||
+    (cp >= 0x2600 && cp <= 0x27bf) ||
+    cp === 0xfe0f || cp === 0x200d || cp === 0x20e3;
+
+  const srcDir = join(ROOT, "frontend/src");
+  const walk = (dir, out = []) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) walk(full, out);
+      else if (/\.(ts|tsx)$/.test(e.name)) out.push(full);
+    }
+    return out;
+  };
+
+  const offenders = new Map();
+  for (const file of walk(srcDir)) {
+    const text = readFileSync(file, "utf8");
+    for (const ch of text) {
+      const cp = ch.codePointAt(0);
+      if (cp < 128) continue;
+      if (cp >= 0x0980 && cp <= 0x09ff) continue;   // বাংলা
+      if (isEmoji(cp)) continue;
+      if (ALLOWED_PUNCT.has(ch)) continue;
+      const rel = file.slice(ROOT.length + 1);
+      if (!offenders.has(rel)) offenders.set(rel, new Set());
+      offenders.get(rel).add(ch);
+    }
+  }
+  for (const [file, chars] of offenders) {
+    const list = [...chars].map((c) => `${JSON.stringify(c)} (U+${c.codePointAt(0).toString(16).toUpperCase()})`).join(", ");
+    fail(`${file}: characters from another script in Bangla prose: ${list}`);
+  }
+}
+
 // ------------------------------------------------------------- ফলাফল
 if (problems.length === 0) {
   console.log("release suite: structure OK");
