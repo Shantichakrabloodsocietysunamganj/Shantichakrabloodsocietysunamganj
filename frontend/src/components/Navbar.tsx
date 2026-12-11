@@ -333,7 +333,7 @@ export default function Navbar({
             aria-label={open ? tx("মেনু বন্ধ করুন") : tx("মেনু")}
             aria-expanded={open}
             aria-controls="mobile-site-menu"
-            className="btn-icon h-10 w-10 min-h-10 border border-line bg-surface text-ink"
+            className="btn-icon h-11 w-11 min-h-11 border border-line bg-surface text-ink"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? (

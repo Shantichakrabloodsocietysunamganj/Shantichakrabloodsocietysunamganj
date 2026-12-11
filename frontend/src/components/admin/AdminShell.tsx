@@ -141,7 +141,7 @@ export default function AdminShell({
                 <button
                   type="button"
                   onClick={logout}
-                  className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-ui-sm font-semibold text-ink-2 hover:bg-blood-50 hover:text-blood"
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-ui-sm font-semibold text-ink-2 hover:bg-blood-50 hover:text-blood"
                 >
                   <LogOut className="h-4 w-4 text-ink-3" aria-hidden="true" />
                   {t("লগআউট")}

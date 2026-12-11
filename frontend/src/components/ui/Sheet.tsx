@@ -77,7 +77,7 @@ export default function Sheet({
             type="button"
             onClick={onClose}
             aria-label="বন্ধ করুন"
-            className="btn-icon -mr-1 -mt-1 h-9 w-9 min-h-9 shrink-0 text-ink-2 hover:bg-surface-2"
+            className="btn-icon -mr-1 -mt-1 h-11 w-11 min-h-11 shrink-0 text-ink-2 hover:bg-surface-2"
           >
             <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
