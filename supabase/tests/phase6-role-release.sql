@@ -1019,5 +1019,90 @@ end;
 $test$;
 reset role;
 
+-- ---------------------------------------------------------------
+-- ১২-ক) পুনরায় সক্রিয় করলেও আসন-সীমা মানতে হয়
+--
+-- `set_member_status()` চতুর্থ জায়গা যেখানে সীমা যাচাই হয়: পদ বদল, আমন্ত্রণ
+-- গ্রহণ, এবং **নিষ্ক্রিয় অ্যাকাউন্ট ফের চালু করা**। শেষটি সহজেই বাদ পড়ে —
+-- নিষ্ক্রিয় থাকা অবস্থায় আসনটি খালি দেখায়, তাই না-দেখলে একজন চতুর্থ
+-- ক্যাশিয়ার বা দ্বিতীয় সভাপতি ফিরিয়ে আনা যেত।
+-- ---------------------------------------------------------------
+reset role;
+update public.profiles
+   set role = 'member', org_id = null
+ where id::text like '60000000-%'
+   and id <> '60000000-0000-4000-8000-000000000003'
+   and role <> 'member';
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('60000000-0000-4000-8000-0000000000d1', 'seat-d1@example.invalid', '{"full_name":"Seat D1"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000d2', 'seat-d2@example.invalid', '{"full_name":"Seat D2"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000d3', 'seat-d3@example.invalid', '{"full_name":"Seat D3"}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.profiles (id, full_name, role, is_active, joined_at) values
+  -- দুটি সক্রিয় ক্যাশিয়ার: আসন ফুল
+  ('60000000-0000-4000-8000-0000000000d1', 'Seat D1', 'cashier', true,  date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000d2', 'Seat D2', 'cashier', true,  date '2026-01-01'),
+  -- তৃতীয়জন নিষ্ক্রিয় ক্যাশিয়ার: জাগিয়ে তুললে সীমা ভাঙবে
+  ('60000000-0000-4000-8000-0000000000d3', 'Seat D3', 'cashier', false, date '2026-01-01')
+on conflict (id) do update set role = excluded.role, is_active = excluded.is_active;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+
+do $test$
+declare
+  v_active boolean;
+  v_err    text;
+begin
+  -- (ক) নিষ্ক্রিয় ক্যাশিয়ার ফের চালু করা যাবে না — আসন ইতিমধ্যে পূর্ণ
+  v_err := null;
+  begin
+    perform public.set_member_status('60000000-0000-4000-8000-0000000000d3', true);
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: reactivated a third active cashier';
+  end if;
+  select is_active into v_active
+    from public.profiles where id = '60000000-0000-4000-8000-0000000000d3';
+  if v_active then
+    raise exception 'seats: reactivation failed but the account is active anyway';
+  end if;
+
+  -- (খ) নিষ্ক্রিয় করা সবসময় অনুমোদিত — তাহলে আসন খালি হয়
+  perform public.set_member_status('60000000-0000-4000-8000-0000000000d2', false);
+  select count(*) into v_active from public.profiles
+   where role = 'cashier' and is_active;
+  if v_active <> 1 then
+    raise exception 'seats: expected 1 active cashier after deactivation';
+  end if;
+
+  -- (গ) এখন আসন খালি, তাই ফেরানো যাবে
+  perform public.set_member_status('60000000-0000-4000-8000-0000000000d3', true);
+  select count(*) into v_active from public.profiles
+   where role = 'cashier' and is_active;
+  if v_active <> 2 then
+    raise exception 'seats: expected 2 active cashiers after refilling, found %', v_active;
+  end if;
+
+  -- (ঘ) প্রতিষ্ঠাতাকে নিষ্ক্রিয় করা যায় না (পদ-হস্তান্তর প্রক্রিয়া লাগে)
+  -- §১২-এর পরে c1 হয়তো অন্য পদে; তাই আগে নিশ্চিতভাবে প্রতিষ্ঠাতা বানানো হয়।
+  perform public.set_member_role_scoped(
+    '60000000-0000-4000-8000-0000000000d1', 'founder', null
+  );
+  v_err := null;
+  begin
+    perform public.set_member_status('60000000-0000-4000-8000-0000000000d1', false);
+  exception when insufficient_privilege then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: deactivated a founder account';
+  end if;
+end;
+$test$;
+reset role;
+
 -- কিছুই টেকানো হয় না — লাইভ ডেটা অপরিবর্তিত
 rollback;
