@@ -76,11 +76,15 @@ for (const file of files) {
 const rows = [...found.entries()].sort(([a], [b]) => a.localeCompare(b));
 
 if (process.argv.includes("--sql")) {
-  // ডেটাবেসে চালানোর জন্য — প্রতিটি ফাংশনের সংরক্ষিত body-র md5
+  // ডেটাবেসে চালানোর একক কুয়েরি — তিনটি স্তরের md5 একসাথে ফেরে।
+  // ⚠️ এখানে regex-এর `$` একক backslash দিয়ে escaped; দ্বিগুণ করলে
+  //    PostgreSQL আক্ষরিক backslash খোঁজে আর কিছুই মেলে না।
   const list = rows.map(([n]) => `'${n}'`).join(",");
-  console.log(`-- রিপোতে থাকা ${rows.length}টি ফাংশন`);
+  const body = "substring(pg_get_functiondef(p.oid) from '\\$function\\$(.*)\\$function\\$')";
+  console.log(`-- রিপোতে থাকা ${rows.length}টি ফাংশন — ওই সংখ্যক সারি ফেরা উচিত`);
   console.log("select p.proname,");
-  console.log("       md5(trim(both from substring(pg_get_functiondef(p.oid) from '\\\\$function\\\\$(.*)\\\\$function\\\\$'))) as live_md5");
+  console.log(`       md5(btrim(trim(both from ${body}))) as stored,`);
+  console.log(`       md5(btrim(regexp_replace(regexp_replace(regexp_replace(trim(both from ${body}), '--[^\\n]*', '', 'gn'), '\\s+', ' ', 'gn'), '\\s*([(),=<>])\\s*', '\\1', 'gn'))) as code`);
   console.log("  from pg_proc p");
   console.log("  join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'public'");
   console.log(` where p.proname in (${list})`);
