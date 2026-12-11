@@ -30,9 +30,10 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { bnDate } from "@/lib/format";
 import {
   canInviteRoles,
+  invitationBlocker,
   isSeatRole,
   roleLabelBn,
-  seatLabel,
+  roleOptions as roleOptionsFor,
   seatStatuses,
   type SeatOccupant,
   type SeatStatus,
@@ -69,7 +70,7 @@ export default function InvitationsPage() {
   const [role, setRole] = useState<string>("");
   const [rows, setRows] = useState<Invitation[]>([]);
   const [orgs, setOrgs] = useState<OrgOption[]>([]);
-  const [seats, setSeats] = useState<SeatStatus[]>([]);
+  const [people, setPeople] = useState<SeatOccupant[]>([]);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -110,10 +111,10 @@ export default function InvitationsPage() {
       supabase.rpc("get_staff_permissions"),
     ]);
     if (!staff.error) {
-      const people = (staff.data as SeatOccupant[] | null) ?? [];
-      setSeats(seatStatuses(people));
+      setPeople((staff.data as SeatOccupant[] | null) ?? []);
     } else {
-      setSeats([]);
+      // আসন-সংখ্যা না পেলে পর্দা আগের মতোই চলবে — কোনো পদ নিষ্ক্রিয় হবে না
+      setPeople([]);
     }
 
     if (invitations.error) {
@@ -154,19 +155,17 @@ export default function InvitationsPage() {
     }
   };
 
+  // নিয়মগুলো `lib/roles.ts`-এ — পর্দার JSX-এ থাকলে পরীক্ষা করা যায় না
+  const seats = seatStatuses(people);
   const seatOf = (role: string): SeatStatus | undefined =>
     isSeatRole(role) ? seats.find((s) => s.role === role) : undefined;
 
-  const roleOptions = allowedRoles.map((r) => {
-    const seat = seatOf(r);
-    return { role: r, seat, full: seat?.full === true };
-  });
+  const options = roleOptionsFor(allowedRoles, people, lang);
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const chosen = seatOf(form.role);
-    if (chosen?.full) {
+    if (invitationBlocker(form.role, people) === "seat_full") {
       // ডেটাবেসও প্রত্যাখ্যান করবে, কিন্তু আগেই বলা ভালো
       setStatus({
         kind: "error",
@@ -277,10 +276,10 @@ export default function InvitationsPage() {
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                {roleOptions.map(({ role: r, seat, full }) => (
+                {options.map(({ role: r, full, suffix }) => (
                   <option key={r} value={r} disabled={full}>
                     {roleLabelBn(r)}
-                    {seat && full ? ` — ${seatLabel(seat, lang)}` : ""}
+                    {suffix}
                   </option>
                 ))}
               </select>

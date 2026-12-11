@@ -213,6 +213,54 @@ export function fullSeatRoles(
 }
 
 /**
+ * ড্রপডাউনে দেখানোর মতো অপশন — কোন পদটি নিষ্ক্রিয়, আর তার পাশে কী লেখা।
+ *
+ * এই দুটি নিয়ম আগে পর্দার JSX-এর ভেতরে ছিল, তাই কোনো পরীক্ষা ছুঁতে পারত না।
+ * অথচ এখানেই ব্যবহারকারীর অভিজ্ঞতা ঠিক হয়: পূর্ণ পদটি **নিষ্ক্রিয়** দেখাতে
+ * হবে, আর কারণটি লেখা থাকতে হবে — শুধু নিষ্ক্রিয় করলে ব্যবহারকারী ভাববেন
+ * ত্রুটি হয়েছে।
+ */
+export type RoleOption = {
+  role: string;
+  seat: SeatStatus | undefined;
+  full: boolean;
+  /** পূর্ণ হলে "— ১/১ (পূর্ণ)", নইলে খালি */
+  suffix: string;
+};
+
+export function roleOptions(
+  allowed: readonly string[],
+  people: readonly SeatOccupant[],
+  lang: Lang = "bn",
+): RoleOption[] {
+  const seats = seatStatuses(people);
+  return allowed.map((role) => {
+    const seat = isSeatRole(role) ? seats.find((s) => s.role === role) : undefined;
+    const full = seat?.full === true;
+    return {
+      role,
+      seat,
+      full,
+      suffix: seat && full ? ` — ${seatLabel(seat, lang)}` : "",
+    };
+  });
+}
+
+/**
+ * আমন্ত্রণ পাঠানোর আগেই আটকানোর নিয়ম।
+ *
+ * ডেটাবেসও প্রত্যাখ্যান করবে (`accept_invitation()`-এ ২৩৫১৪), কিন্তু ততক্ষণে
+ * আমন্ত্রণ-লিংকটি তৈরি হয়ে গেছে আর ব্যবহারকারী ভাবেন কাজ হয়েছে। পর্দায় আগেই
+ * বলা ভালো। ব্যর্থ হলে কারণটি ফেরত আসে, নইলে `null`।
+ */
+export function invitationBlocker(
+  role: string,
+  people: readonly SeatOccupant[],
+): "seat_full" | null {
+  return isSeatFull(role, people) ? "seat_full" : null;
+}
+
+/**
  * আসন-সীমার বর্ণনা, যেমন "৩/৪" বা "১/১ (পূর্ণ)"।
  * `lang` অনুযায়ী সংখ্যা বাংলা বা ইংরেজি আকারে আসে (`num()` দিয়ে)।
  */

@@ -3,8 +3,10 @@ import {
   SEAT_LIMITS,
   canInviteRoles,
   fullSeatRoles,
+  invitationBlocker,
   isSeatFull,
   isSeatRole,
+  roleOptions,
   seatLabel,
   seatLabelBn,
   seatStatuses,
@@ -146,5 +148,88 @@ describe("invitation options agree with the seat limits", () => {
     for (const role of ["president", "cashier", "founder"]) {
       expect(offered).not.toContain(role);
     }
+  });
+});
+
+// ---------------------------------------------------------------
+//  পর্দার নিয়ম — যা আগে শুধু JSX-এ ছিল, তাই কোনো পরীক্ষা ছুঁতে পারত না
+// ---------------------------------------------------------------
+
+describe("the dropdown tells you a seat is full before you waste an invitation", () => {
+  const people: SeatOccupant[] = [
+    { role: "founder", is_active: true },
+    { role: "admin", is_active: true }, // লিগ্যাসি ভূমিকা, একই আসন ভাগ করে
+    { role: "founder", is_active: true },
+    { role: "founder", is_active: true },
+    { role: "general_secretary", is_active: true },
+    { role: "cashier", is_active: true },
+    { role: "member", is_active: true },
+  ];
+
+  it("disables a full post and says why, in Bangla", () => {
+    const opts = roleOptions(["founder", "general_secretary", "cashier", "member"], people, "bn");
+    const founder = opts.find((o) => o.role === "founder")!;
+    expect(founder.full).toBe(true);
+    expect(founder.suffix).toContain("পূর্ণ");
+    expect(founder.suffix).toContain("৪/৪");
+
+    const gs = opts.find((o) => o.role === "general_secretary")!;
+    expect(gs.full).toBe(true);
+    expect(gs.suffix).toContain("১/১");
+  });
+
+  it("leaves a post with room enabled and unlabelled", () => {
+    const opts = roleOptions(["cashier", "member"], people, "bn");
+    const cashier = opts.find((o) => o.role === "cashier")!;
+    expect(cashier.full).toBe(false);
+    expect(cashier.suffix).toBe("");
+
+    const member = opts.find((o) => o.role === "member")!;
+    expect(member.seat).toBeUndefined(); // আসন-বিহীন ভূমিকা
+    expect(member.full).toBe(false);
+  });
+
+  it("says ১/২ for cashier, not ২/২ — one is taken, not two", () => {
+    const cashier = roleOptions(["cashier"], people, "bn")[0];
+    expect(cashier.seat?.taken).toBe(1);
+    expect(cashier.seat?.limit).toBe(2);
+  });
+
+  it("uses English digits and wording when the page is in English", () => {
+    const founder = roleOptions(["founder"], people, "en")[0];
+    expect(founder.suffix).toContain("4/4");
+    expect(founder.suffix).toContain("full");
+  });
+
+  it("degrades quietly when the seat RPC failed and nobody was loaded", () => {
+    // `get_staff_permissions()` ব্যর্থ হলে সব পদ খোলা থাকে — পর্দা ভাঙে না
+    const opts = roleOptions(["founder", "president", "cashier"], [], "bn");
+    expect(opts.every((o) => o.full === false)).toBe(true);
+    expect(opts.every((o) => o.suffix === "")).toBe(true);
+  });
+
+  it("blocks the invitation before it is sent, not after", () => {
+    expect(invitationBlocker("founder", people)).toBe("seat_full");
+    expect(invitationBlocker("general_secretary", people)).toBe("seat_full");
+    expect(invitationBlocker("cashier", people)).toBeNull(); // একটি আসন খালি
+    expect(invitationBlocker("member", people)).toBeNull();
+  });
+
+  it("counts an inactive member as holding a founder seat", () => {
+    // ডেটাবেসের নিয়ম: নিষ্ক্রিয় প্রতিষ্ঠাতাও আসনটি ধরে রাখেন
+    const fourIncludingInactive: SeatOccupant[] = [
+      { role: "founder", is_active: true },
+      { role: "founder", is_active: true },
+      { role: "founder", is_active: true },
+      { role: "founder", is_active: false },
+    ];
+    expect(invitationBlocker("founder", fourIncludingInactive)).toBe("seat_full");
+  });
+
+  it("frees a president seat when that president goes inactive", () => {
+    // কো-এর বিপরীত নিয়ম: অন্য পদ নিষ্ক্রিয় হলে আসন খালি হয়
+    const people: SeatOccupant[] = [{ role: "president", is_active: false }];
+    expect(invitationBlocker("president", people)).toBeNull();
+    expect(invitationBlocker("president", [{ role: "president", is_active: true }])).toBe("seat_full");
   });
 });
