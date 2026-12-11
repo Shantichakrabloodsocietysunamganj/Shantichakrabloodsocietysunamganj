@@ -42,6 +42,8 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 6 | `phase3-roles-finance.sql` | Role schema, organizations, dues/finance and approval workflow (Phase 3). |
 | 7 | `phase4-public-ledger-permissions.sql` | Additive scoped capabilities, consent-only donor projection, private finance ledger, atomic dues and audit. **Applied live as version `20261207100316`.** |
 | 8 | `phase5-privilege-hardening.sql` | Revokes inherited `anon`/`authenticated` write grants, makes consent views read-only, and removes permissive `postgres` default privileges. **Applied live 2026-12-07; verify with `supabase/tests/audit-privileges.sql`.** |
+| 9 | `phase6-2-partner-organizations.sql` | Partner organization profile updates and status changes; slug kept in sync with the name. |
+| 10 | `phase6-12-suspended-partner-write.sql` | **Supersedes the `update_organization_profile()` definition from #9.** A suspended partner organization can no longer be edited by its own representative — the function now requires `status = 'active'`, matching `has_permission()`. **Applied live 2026-12-09.** |
 
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The

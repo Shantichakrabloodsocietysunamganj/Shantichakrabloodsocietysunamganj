@@ -665,7 +665,13 @@ $test$;
 reset role;
 -- টেম্প টেবিলটি postgres হিসেবেই বানানো হয় (SET ROLE করার পরে তৈরি করলে
 -- `authenticated`-এর অধীনে সেটি বানানো-পড়া যেত না)
+--
+-- ⚠️ বানানো-মাত্রই মালিক postgres — তাই `authenticated`-কে আলাদা করে
+-- অনুমতি দিতে হয়, নইলে পরের `insert`-টাই `42501`-এ থেমে যায় (আর
+-- `ON_ERROR_STOP`-এ পুরো সুইট abort)। `seat_invites`-এ এই grant আছে,
+-- এখানে ছিল না — লাইভ চালিয়ে ধরা পড়েছে।
 create temp table rel_invites (label text primary key, token uuid not null) on commit drop;
+grant select, insert on rel_invites to authenticated;
 
 select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
 set local role authenticated;
@@ -686,7 +692,11 @@ on conflict (id) do nothing;
 insert into public.profiles (id, full_name, role) values
   ('60000000-0000-4000-8000-000000000010', 'Release Invitee',     'member'),
   ('60000000-0000-4000-8000-000000000011', 'Release Invitee Two', 'member')
-on conflict (id) do update set role = 'member';
+-- ⚠️ `on conflict do nothing` নয়: `auth.users`-এ সারি ঢোকালেই
+-- `handle_new_user` একটি `member` প্রোফাইল বানিয়ে দেয়, তাই "do nothing"-
+-- এ উপরের `role` কখনোই বসত না। `do update` ছাড়া ভবিষ্যতে কেউ এমন ভুলে
+-- আবার পড়লে সুইট নীরবে ভুল ভূমিকা নিয়ে "পাস" করত।
+on conflict (id) do update set role = excluded.role;
 
 -- (ক) ভুল অ্যাকাউন্ট
 set local role authenticated;
@@ -772,6 +782,13 @@ $test$;
 -- আর ভিউতে ফোন/ঠিকানা/এজেন্টের কোনো কলামই নেই।
 -- ---------------------------------------------------------------
 reset role;
+-- ⚠️ §১০ থেকে `request.jwt.claim.sub` এখনো সেট করা আছে (ইনভাইটির আইডি)।
+-- `scbs_guard_donor_registration` তখন সম্মতি-সারিটি "অন্যের হয়ে দেওয়া"
+-- ভেবে `42501` ছোড়ে (`user_id` ওই ইনভাইটির, `auth.uid()`-এর নয়)।
+-- এটি ট্রিগারের **সঠিক** আচরণ — সুইটের দিক থেকেই পরিচয় মুছে দিতে হয়।
+-- সেটি মুছলে সারিটি "সিস্টেম/স্টাফ কর্তৃক" গোনা হয়, ঠিক যেমন লাইভে
+-- অ্যাডমিন প্যানেল থেকে দাতা যোগ করার সময় হয়।
+select set_config('request.jwt.claim.sub', '', true);
 insert into public.donors (id, full_name, phone, blood_group, upazila, public_visible) values
   ('90000000-0000-4000-8000-000000000001', 'Release Hidden Donor', '+8801900000001', 'A+', 'সুনামগঞ্জ সদর', false),
   ('90000000-0000-4000-8000-000000000002', 'Release Public Donor', '+8801900000002', 'B+', 'সুনামগঞ্জ সদর', true)
@@ -824,6 +841,106 @@ $test$;
 reset role;
 
 -- ---------------------------------------------------------------
+-- ১১-ক) পাবলিক-ডিরেক্টরিতে সম্মতি কেবল দাতার নিজের
+--
+-- এটি এই ধাপের সবচেয়ে সহজে-ভাঙা সীমা: স্টাফ-প্যানেল থেকে এক ক্লিকে অন্যের
+-- নম্বর পাবলিক তালিকায় তুলে দেওয়া। তিন স্তরে তা বন্ধ, আর তিনটিই এখানে
+-- আচরণ দিয়ে যাচাই করা হয়:
+--
+--   ১. ইন্সার্ট-ট্রিগার: নিজের নামে না হলে `public_visible = true` → 42501
+--   ২. সদস্য-শাখা: ইনপুট `user_id` উপেক্ষিত, সারি সর্বদা নিজের
+--   ৩. `set_donor_public_consent()`: স্টাফের ডাকেও "Only the donor can
+--      opt in" — অর্থাৎ পরে opted-in করার পথও বন্ধ
+--
+-- ⚠️ স্টাফ নিজে "walk-in দাতা" যোগ করে তাকে পাবলিক করতে পারেন না; কেবল
+-- প্রাইভেট হিসেবে যোগ করতে পারেন, আর দাতা নিজে ড্যাশবোর্ড থেকে সম্মতি দেন।
+-- ---------------------------------------------------------------
+insert into public.donors (id, full_name, phone, blood_group, upazila, user_id) values
+  ('90000000-0000-4000-8000-000000000003', 'Release Consent Donor', '+8801900000003', 'AB+', 'সুনামগঞ্জ সদর',
+   '60000000-0000-4000-8000-000000000002')
+on conflict (id) do nothing;
+
+-- (ক) সদস্য: নিজের সম্মতি অনুমোদিত, আর পরিচয় জোর করে নিজেরটাই হয়
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000001', true);
+do $test$
+declare v_uid uuid; v_by uuid;
+begin
+  insert into public.donors (full_name, phone, blood_group, upazila, user_id, public_visible)
+  values ('Member Own Consent', '+8801900000021', 'A-', 'সুনামগঞ্জ সদর', null, true);
+
+  select user_id, public_consent_by into v_uid, v_by
+    from public.donors where full_name = 'Member Own Consent';
+  if v_uid is distinct from auth.uid() then
+    raise exception 'consent: member registration was not attached to the caller (%)', v_uid;
+  end if;
+  if v_by is distinct from auth.uid() then
+    raise exception 'consent: public_consent_by recorded % instead of the caller', v_by;
+  end if;
+
+  -- অন্যের নাম লেখার চেষ্টা করেও নিজেরই হয়ে যায় (ট্রিগার ইনপুট উপেক্ষা করে)
+  insert into public.donors (full_name, phone, blood_group, upazila, user_id, public_visible)
+  values ('Member Forged Owner', '+8801900000022', 'A-', 'সুনামগঞ্জ সদর',
+          '60000000-0000-4000-8000-000000000002', true);
+  select user_id into v_uid from public.donors where full_name = 'Member Forged Owner';
+  if v_uid is distinct from auth.uid() then
+    raise exception 'consent: a member attached a donor to another account (%)', v_uid;
+  end if;
+end;
+$test$;
+reset role;
+
+-- (খ) স্টাফ: অন্যের হয়ে সম্মতি দেওয়া 42501-এ বন্ধ
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+declare v_blocked boolean := false; v_id uuid;
+begin
+  begin
+    insert into public.donors (full_name, phone, blood_group, upazila, user_id, public_visible)
+    values ('Staff Proxy Consent', '+8801900000023', 'A-', 'সুনামগঞ্জ সদর',
+            '60000000-0000-4000-8000-000000000002', true);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'consent: a staff member consented on another member behalf';
+  end if;
+  if exists (select 1 from public.donors where full_name = 'Staff Proxy Consent') then
+    raise exception 'consent: the rejected proxy consent still left a row behind';
+  end if;
+
+  -- স্টাফের হাতে তোলা walk-in দাতাকে পাবলিক করা যায় না — কেবল প্রাইভেট
+  v_blocked := false;
+  begin
+    insert into public.donors (full_name, phone, blood_group, upazila, public_visible)
+    values ('Staff Walkin Public', '+8801900000024', 'A-', 'সুনামগঞ্জ সদর', true);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'consent: staff published a walk-in donor to the public directory';
+  end if;
+
+  insert into public.donors (full_name, phone, blood_group, upazila, public_visible)
+  values ('Staff Walkin Private', '+8801900000025', 'A-', 'সুনামগঞ্জ সদর', false)
+  returning id into v_id;
+
+  -- আর পরে opt-in করার পথও নেই
+  v_blocked := false;
+  begin
+    perform public.set_donor_public_consent(v_id, true);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'consent: staff opted a donor in through set_donor_public_consent';
+  end if;
+  if exists (select 1 from public.donors where id = v_id and public_visible) then
+    raise exception 'consent: the donor is public even though the opt-in was refused';
+  end if;
+end;
+$test$;
+reset role;
+
+-- ---------------------------------------------------------------
 -- ১২) পদ-সীমা (seat limits) — ৪ প্রতিষ্ঠাতা, ১ সভাপতি, ১ সাধারণ সম্পাদক,
 --     ২ ক্যাশিয়ার; আমন্ত্রণ গ্রহণের সময়ও আবার যাচাই হয়
 --
@@ -859,7 +976,9 @@ insert into public.profiles (id, full_name, role, is_active, joined_at) values
   ('60000000-0000-4000-8000-0000000000c6', 'Seat C6', 'member', true, date '2026-01-01'),
   ('60000000-0000-4000-8000-0000000000c7', 'Seat C7', 'member', true, date '2026-01-01'),
   ('60000000-0000-4000-8000-0000000000c8', 'Seat C8', 'member', true, date '2026-01-01')
-on conflict (id) do update set role = 'member', is_active = true;
+on conflict (id) do update set
+  full_name = excluded.full_name, role = excluded.role,
+  is_active = excluded.is_active, joined_at = excluded.joined_at;
 
 -- প্রতিষ্ঠাতা-অভিনেতা
 set local role authenticated;
@@ -1070,9 +1189,21 @@ begin
   if v_role <> 'member' then
     raise exception 'seats: failed GS accept changed the role to %', v_role;
   end if;
-  if (select count(*) from public.profiles where role = 'general_secretary' and is_active) <> 1 then
-    raise exception 'seats: there are now % active general secretaries',
-      (select count(*) from public.profiles where role = 'general_secretary' and is_active);
+end;
+$test$;
+reset role;
+
+-- ⚠️ এই গণনাটি `reset role`-এর **পরে**: উপরের ব্লকে চলছে `seat-c3`, যিনি
+-- সাধারণ সদস্য, আর `profiles`-এর RLS (`id = auth.uid() or is_staff()`)
+-- তাকে অন্যের সারি দেখায় না — ফলে সেখানে গুনলে সবসময় `0` আসে আর সুইট
+-- ভুলভাবে ব্যর্থ হয় ("০ জন সাধারণ সম্পাদক"), অথচ আসনটি পূর্ণই ছিল।
+do $test$
+declare v_gs bigint;
+begin
+  select count(*) into v_gs from public.profiles
+   where role = 'general_secretary' and is_active;
+  if v_gs <> 1 then
+    raise exception 'seats: there are now % active general secretaries', v_gs;
   end if;
 end;
 $test$;
@@ -1113,6 +1244,7 @@ select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003
 do $test$
 declare
   v_active boolean;
+  v_count  bigint;
   v_err    text;
 begin
   -- (ক) নিষ্ক্রিয় ক্যাশিয়ার ফের চালু করা যাবে না — আসন ইতিমধ্যে পূর্ণ
@@ -1132,18 +1264,18 @@ begin
 
   -- (খ) নিষ্ক্রিয় করা সবসময় অনুমোদিত — তাহলে আসন খালি হয়
   perform public.set_member_status('60000000-0000-4000-8000-0000000000d2', false);
-  select count(*) into v_active from public.profiles
+  select count(*) into v_count from public.profiles
    where role = 'cashier' and is_active;
-  if v_active <> 1 then
-    raise exception 'seats: expected 1 active cashier after deactivation';
+  if v_count <> 1 then
+    raise exception 'seats: expected 1 active cashier after deactivation, found %', v_count;
   end if;
 
   -- (গ) এখন আসন খালি, তাই ফেরানো যাবে
   perform public.set_member_status('60000000-0000-4000-8000-0000000000d3', true);
-  select count(*) into v_active from public.profiles
+  select count(*) into v_count from public.profiles
    where role = 'cashier' and is_active;
-  if v_active <> 2 then
-    raise exception 'seats: expected 2 active cashiers after refilling, found %', v_active;
+  if v_count <> 2 then
+    raise exception 'seats: expected 2 active cashiers after refilling, found %', v_count;
   end if;
 
   -- (ঘ) প্রতিষ্ঠাতাকে নিষ্ক্রিয় করা যায় না (পদ-হস্তান্তর প্রক্রিয়া লাগে)
@@ -1187,7 +1319,9 @@ on conflict (id) do nothing;
 
 insert into public.profiles (id, full_name, role, org_id, is_active, joined_at) values
   ('60000000-0000-4000-8000-0000000000e1', 'Lifecycle Rep', 'member', null, true, date '2026-01-01')
-on conflict (id) do update set role = 'member', org_id = null, is_active = true;
+on conflict (id) do update set
+  full_name = excluded.full_name, role = excluded.role, org_id = excluded.org_id,
+  is_active = excluded.is_active, joined_at = excluded.joined_at;
 
 insert into public.donors (id, full_name, phone, blood_group, upazila, org_id) values
   ('90000000-0000-4000-8000-0000000000e1', 'Lifecycle Donor', '+8801700000001', 'O+', 'সুনামগঞ্জ সদর',
@@ -1229,6 +1363,15 @@ begin
   if not public.has_permission('donors.manage', '70000000-0000-4000-8000-0000000000e1'::uuid) then
     raise exception 'lifecycle: active representative lacks donors.manage on their own org';
   end if;
+
+  -- ইতিবাচক নিয়ন্ত্রণ: সক্রিয় থাকা অবস্থায় নাম বদলানো **যায়**। এই ধাপটি
+  -- না থাকলে নিচের "সাসপেন্ডে বন্ধ" পরীক্ষাটি এমন একটি ফাংশনেও পাস করত
+  -- যেটি সবসময় ব্যর্থ হয়।
+  if not public.update_organization_profile(
+    '70000000-0000-4000-8000-0000000000e1'::uuid, 'Lifecycle Org Active Edit', null
+  ) then
+    raise exception 'lifecycle: active representative could not rename their own organization';
+  end if;
 end;
 $test$;
 
@@ -1246,9 +1389,13 @@ begin
 end;
 $test$;
 
--- ভূমিকা বদলাতে হবে — তাই আগে reset role
+-- ⚠️ `reset role` একাই যথেষ্ট নয়: সেটি করলে আবার **টেবিলের মালিক**
+-- (postgres) হয়ে যাওয়া যায়, আর মালিক RLS এড়িয়ে যায় (`force row level
+-- security` নেই)। তাই `set local role authenticated` আবার দিতে হয় —
+-- নইলে সাসপেন্ডেড প্রতিনিধি "সব দাতা দেখছেন" বলে মিথ্যা ব্যর্থতা আসে,
+-- আর `update_organization_profile`-ও মালিকের অধীনে চলায় ফলাফল এলোমেলো হয়।
 reset role;
-
+set local role authenticated;
 select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-0000000000e1', true);
 do $test$
 declare v_own bigint; v_blocked boolean := false;
@@ -1282,6 +1429,34 @@ begin
   end if;
 end;
 $test$;
+
+-- বাতিল হওয়া নাম-বদলটি **সত্যিই** কিছু বদলায়নি, আর স্টাফ তখনও পারমিট রাখেন
+-- (`organizations.manage` সাসপেন্ডের সাথে যায় না — ঠিকই আছে, কারণ স্টাফকেই
+-- সাসপেন্ড করা সংগঠন শুধরে দেওয়ার ক্ষমতা রাখতে হয়)।
+reset role;
+do $test$
+declare v_name text;
+begin
+  select name into v_name from public.organizations
+   where id = '70000000-0000-4000-8000-0000000000e1';
+  if v_name <> 'Lifecycle Org Active Edit' then
+    raise exception 'lifecycle: the refused rename still changed the name to %', v_name;
+  end if;
+end;
+$test$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+begin
+  if not public.update_organization_profile(
+    '70000000-0000-4000-8000-0000000000e1'::uuid, 'Lifecycle Org Staff Edit', null
+  ) then
+    raise exception 'lifecycle: staff could not correct a suspended organization';
+  end if;
+end;
+$test$;
+reset role;
 
 -- (ঘ) আবার চালু → সব ফিরে আসে
 reset role;
