@@ -133,11 +133,14 @@ Supabase ড্যাশবোর্ড → **Database → Backups** থেক�
   substate `STAGED` (প্রোডাকশন অ্যালিয়াস পায়নি, ঠিকই আছে)।
 - প্রিভিউ URL: `shantichakrablo-git-b52ef5-shantichakra-blood-society-sunamganj.vercel.app`
 
-## ৫. লোকাল পরীক্ষা (HEAD `cb43952`)
+## ৫. লোকাল পরীক্ষা (HEAD `0f6b49c`)
 
 | কমান্ড | ফল |
 |---|---|
-| `npm run test` (vitest) | ১৯৪ পাস / ১ স্কিপ |
+| `npm run test` (vitest) | ২০৬ পাস / ১ স্কিপ (২৬ ফাইল) |
 | `tsc --noEmit` | পরিষ্কার |
 | `next lint` | ০ সতর্কতা |
 | `next build` | সফল |
+
+> এই সংখ্যাগুলো ডেটাবেস-সুইটের সাথে বাড়ে না — সুইট SQL-এ চলে। উপরের
+> ২০৬টি ফ্রন্টএন্ড ইউনিট টেস্ট।

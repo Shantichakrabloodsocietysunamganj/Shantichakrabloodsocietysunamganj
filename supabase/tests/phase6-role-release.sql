@@ -988,8 +988,13 @@ end;
 $test$;
 
 -- (ছ) আমন্ত্রণ গ্রহণের সময় পদ-সীমা আবার যাচাই হয়
--- এখন সভাপতি-আসন পূর্ণ; প্রতিষ্ঠাতা একজন সদস্যকে সভাপতি-আমন্ত্রণ দিতেই পারেন,
--- কিন্তু গ্রহণের মুহূর্তে তা ব্যর্থ হওয়া উচিত।
+-- এখন সভাপতি, সাধারণ সম্পাদক ও ক্যাশিয়ার — তিনটি আসনই পূর্ণ। প্রতিষ্ঠাতা
+-- এই তিন পদের আমন্ত্রণ দিতেই পারেন (আসন খালি হওয়ার অপেক্ষায়), কিন্তু
+-- গ্রহণের মুহূর্তে তিনটিই ব্যর্থ হওয়া উচিত।
+--
+-- সাধারণ সম্পাদকের সারিটি স্থায়ী: এই সুইটের আগে `accept_invitation()`
+-- কেবল সভাপতি ও ক্যাশিয়ার গুনত, ফলে আমন্ত্রণপথে দ্বিতীয় সাধারণ সম্পাদক
+-- তৈরি হয়েই যেত। ভবিষ্যতে কেউ সীমা সরালে এখানেই ধরা পড়বে।
 reset role;
 create temp table seat_invites (label text primary key, token uuid not null) on commit drop;
 -- SET ROLE করার পরে অস্থায়ী টেবিলে লেখার অনুমতি লাগে
@@ -1008,9 +1013,17 @@ begin
   select 'cashier', token from public.create_invitation(
     'cashier', 'seat-c3@example.invalid', null, null, 'seat overflow test', 7
   );
+  -- সাধারণ সম্পাদক: এই আসনটিই একদিন বাদ পড়েছিল — `accept_invitation()`
+  -- কেবল সভাপতি ও ক্যাশিয়ার গুনত, তাই আমন্ত্রণপথে দ্বিতীয় সাধারণ
+  -- সম্পাদক তৈরি হয়ে যেত (phase6-11-এ সারানো হয়েছে)।
+  insert into seat_invites (label, token)
+  select 'general_secretary', token from public.create_invitation(
+    'general_secretary', 'seat-c3@example.invalid', null, null, 'seat overflow test', 7
+  );
   -- আমন্ত্রণ তৈরি হওয়া নিজেই ঠিক আছে (আসন খালি থাকতে পারে)
-  if (select count(*) from seat_invites) <> 2 then
-    raise exception 'seats: could not create the overflow invitations';
+  if (select count(*) from seat_invites) <> 3 then
+    raise exception 'seats: could not create the overflow invitations (found %)',
+      (select count(*) from seat_invites);
   end if;
 end;
 $test$;
@@ -1043,6 +1056,23 @@ begin
   select role into v_role from public.profiles where id = auth.uid();
   if v_role <> 'member' then
     raise exception 'seats: failed cashier accept changed the role to %', v_role;
+  end if;
+
+  v_err := null;
+  begin
+    perform * from public.accept_invitation((select token from seat_invites where label = 'general_secretary'));
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: accepted a general secretary invitation past the seat limit';
+  end if;
+  select role into v_role from public.profiles where id = auth.uid();
+  if v_role <> 'member' then
+    raise exception 'seats: failed GS accept changed the role to %', v_role;
+  end if;
+  if (select count(*) from public.profiles where role = 'general_secretary' and is_active) <> 1 then
+    raise exception 'seats: there are now % active general secretaries',
+      (select count(*) from public.profiles where role = 'general_secretary' and is_active);
   end if;
 end;
 $test$;
