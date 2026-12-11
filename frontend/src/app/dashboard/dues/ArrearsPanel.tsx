@@ -1,17 +1,28 @@
 "use client";
 
 // বকেয়া তালিকা, CSV এক্সপোর্ট ও রিমাইন্ডার কপি — ক্যাশিয়ার/ব্যবস্থাপনার জন্য।
-// dashboard/dues/page.tsx থেকে আলাদা করা; হিসাব ও কপি-লজিক পেজেই থাকে।
+// dashboard/dues/page.tsx থেকে আলাদা করা; হিসাব ডেটাবেসের
+// `get_dues_arrears()`-এ হয়, এখানে শুধু দেখানো ও কপি করা।
 import { AlertTriangle, CircleCheck, Copy, Download } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
+import { monthListText } from "@/lib/dues";
+import { roleLabelBn } from "@/lib/roles";
 
 export type ArrearRow = {
-  member: { id: string; full_name: string | null; member_no: string | null };
+  member: {
+    id: string;
+    full_name: string | null;
+    member_no: string | null;
+    role: string | null;
+    is_active: boolean;
+  };
   dueCount: number;
   dueAmount: number;
   unknownRateCount: number;
   paidCount: number;
+  dueMonths: number[];
+  outOfWindowPaid: number;
 };
 
 type Props = {
@@ -19,13 +30,15 @@ type Props = {
   t: (key: string) => string;
   rows: ArrearRow[];
   throughMonth: number;
+  totalAmount: number;
   onExport: () => void;
-  onCopyReminder: (
-    name: string,
-    dueCount: number,
-    dueAmount: number,
-    estimated: boolean,
-  ) => void;
+  onCopyReminder: (row: {
+    full_name: string | null;
+    due_count: number;
+    due_amount: number;
+    unknown_rate_count: number;
+    due_months: number[];
+  }) => void;
 };
 
 export default function ArrearsPanel({
@@ -33,6 +46,7 @@ export default function ArrearsPanel({
   t,
   rows: arrears,
   throughMonth,
+  totalAmount,
   onExport,
   onCopyReminder,
 }: Props) {
@@ -43,10 +57,19 @@ export default function ArrearsPanel({
         <h2 className="font-display text-lg font-bold text-ink">
           {t("বকেয়া তালিকা ও রিমাইন্ডার")}
         </h2>
-        <span className="rounded-full bg-blood-50 dark:bg-blood-950 px-2.5 py-0.5 text-xs font-semibold text-blood dark:text-blood-300">
+        <span className="rounded-full bg-blood-50 px-2.5 py-0.5 text-xs font-semibold text-blood dark:bg-blood-950 dark:text-blood-300">
           {num(arrears.length, lang)} {t("জন বকেয়াদার")}
         </span>
-        <button onClick={onExport} className="btn-ghost btn-sm ml-auto text-xs">
+        {arrears.length > 0 && (
+          <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-ink-2">
+            {t("মোট বকেয়া")} ৳{num(totalAmount, lang)}
+          </span>
+        )}
+        <button
+          onClick={onExport}
+          className="btn-ghost btn-sm ml-auto text-xs"
+          disabled={arrears.length === 0}
+        >
           <Download className="h-3.5 w-3.5" />
           {t("Excel/CSV")}
         </button>
@@ -60,9 +83,20 @@ export default function ArrearsPanel({
                 {r.member.full_name ?? t("সদস্য")}
               </p>
               <p className="text-xs text-ink-3">
-                {r.member.member_no ?? "—"} · {t("পরিশোধিত")} {num(r.paidCount, lang)}/
-                {num(throughMonth, lang)} {t("মাস")}
+                {r.member.member_no ?? "—"} · {roleLabelBn(r.member.role)} · {t("পরিশোধিত")}{" "}
+                {num(r.paidCount, lang)}/{num(throughMonth, lang)} {t("মাস")}
               </p>
+              {r.dueMonths.length > 0 && (
+                <p className="mt-0.5 text-xs text-ink-2">
+                  {t("বকেয়া মাস")}: {monthListText(r.dueMonths, lang, "short")}
+                </p>
+              )}
+              {r.outOfWindowPaid > 0 && (
+                <p className="mt-0.5 text-xs font-medium text-warning">
+                  {num(r.outOfWindowPaid, lang)}{" "}
+                  {t("মাসের চাঁদা যোগদানের আগে জমা — সমন্বয় দরকার")}
+                </p>
+              )}
             </div>
             <div className="text-right">
               <p className="text-sm font-bold text-blood">৳{num(r.dueAmount, lang)}</p>
@@ -78,12 +112,13 @@ export default function ArrearsPanel({
             <button
               type="button"
               onClick={() =>
-                onCopyReminder(
-                  r.member.full_name ?? t("সদস্য"),
-                  r.dueCount,
-                  r.dueAmount,
-                  r.unknownRateCount > 0,
-                )
+                onCopyReminder({
+                  full_name: r.member.full_name,
+                  due_count: r.dueCount,
+                  due_amount: r.dueAmount,
+                  unknown_rate_count: r.unknownRateCount,
+                  due_months: r.dueMonths,
+                })
               }
               className="btn-ghost btn-sm text-xs"
             >
@@ -102,7 +137,7 @@ export default function ArrearsPanel({
 
       <p className="text-xs text-ink-3">
         {t(
-          "রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। পুরোনো হার অনুপস্থিত থাকলে বকেয়ার অঙ্ক বর্তমান হার ধরে আনুমানিক দেখানো হয়।",
+          "রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। হিসাব যোগদানের মাস থেকে শুরু — তার আগের মাস কখনো বকেয়া হয় না। পুরোনো হার অনুপস্থিত থাকলে বকেয়ার অঙ্ক আনুমানিক দেখানো হয়।",
         )}
       </p>
     </section>

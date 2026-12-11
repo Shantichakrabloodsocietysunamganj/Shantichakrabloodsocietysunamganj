@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  ReceiptText,
   CalendarCheck,
   Wallet,
   Shield,
@@ -63,6 +64,7 @@ export default function DashboardShell({
   const nav: { href: string; key: string; Icon: typeof Home; badge?: string }[] = [
     { href: "/dashboard", key: "ড্যাশবোর্ড", Icon: LayoutDashboard },
     { href: "/dashboard/dues", key: "আমার চাঁদা", Icon: CalendarCheck },
+    { href: "/dashboard/dues/receipts", key: "চাঁদার রসিদ", Icon: ReceiptText },
   ];
   if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });

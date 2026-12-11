@@ -3,27 +3,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search,
   CheckCircle2,
   CircleDollarSign,
-  Users,
   AlertCircle,
-  AlertTriangle,
-  Copy,
-  Download,
+  ChevronRight,
+  ReceiptText,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
 import DuesMarkingPanel, { type MemberRow } from "./DuesMarkingPanel";
-import ArrearsPanel, { type ArrearRow } from "./ArrearsPanel";
+import ArrearsPanel from "./ArrearsPanel";
+import { duesWindowLimit, reminderText } from "@/lib/dues";
 import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
-import { Pointer } from "lucide-react";
-import { CircleCheck } from "lucide-react";
+import Link from "next/link";
 
 // =============================================================
 // চাঁদা মডিউল
@@ -41,6 +38,34 @@ type DuesRow = {
   paid_on: string;
 };
 
+/** `get_dues_arrears()`-এর এক সারি — হিসাব ডেটাবেসেই হয়। */
+type ApiArrear = {
+  member_id: string;
+  full_name: string | null;
+  member_no: string | null;
+  member_role: string | null;
+  billing_start: string | null;
+  due_count: number;
+  due_amount: number | string;
+  paid_count: number;
+  due_months: number[] | null;
+  unknown_rate_months: number[] | null;
+  out_of_window_paid: number;
+};
+
+/** উপরের সারিগুলো সংখ্যায় রূপান্তরিত করে — null আর string বাদ। */
+type Arrear = Omit<
+  ApiArrear,
+  "due_months" | "unknown_rate_months" | "due_amount" | "due_count" | "paid_count" | "out_of_window_paid"
+> & {
+  due_months: number[];
+  unknown_rate_months: number[];
+  due_amount: number;
+  due_count: number;
+  paid_count: number;
+  out_of_window_paid: number;
+};
+
 export default function DuesPage() {
   const { lang, t } = useTr();
   const askReason = usePrompt();
@@ -49,6 +74,7 @@ export default function DuesPage() {
 
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState<string>("member");
+  const [selfId, setSelfId] = useState<string | null>(null);
   const [year, setYear] = useState<number>(new Date().getFullYear());
   const [defaultAmount, setDefaultAmount] = useState<number>(50);
   const [monthlyRates, setMonthlyRates] = useState<Record<number, number | null>>({});
@@ -65,6 +91,7 @@ export default function DuesPage() {
   // ক্যাশিয়ার/ব্যবস্থাপনা
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [allDues, setAllDues] = useState<DuesRow[]>([]);
+  const [apiArrears, setApiArrears] = useState<Arrear[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [busyMonth, setBusyMonth] = useState<number | null>(null);
@@ -83,6 +110,7 @@ export default function DuesPage() {
       router.push("/login");
       return;
     }
+    setSelfId(user.id);
     const [{ data: profile }, { data: settings }] = await Promise.all([
       supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
       supabase.from("site_settings").select("monthly_dues_amount").maybeSingle(),
@@ -102,6 +130,27 @@ export default function DuesPage() {
     const map: Record<number, DuesMonth> = {};
     for (const d of (mine ?? []) as (DuesMonth & { month: number })[]) map[d.month] = d;
     setMyDues(map);
+
+    const { data: arrearsData, error: arrearsError } = await supabase.rpc(
+      "get_dues_arrears",
+      { p_year: year, p_through_month: null },
+    );
+    if (arrearsError) {
+      setStatus({ kind: "error", text: dbErrorMessage(arrearsError, lang) });
+      setApiArrears([]);
+    } else {
+      setApiArrears(
+        ((arrearsData ?? []) as ApiArrear[]).map((r) => ({
+          ...r,
+          due_count: Number(r.due_count),
+          due_amount: Number(r.due_amount),
+          paid_count: Number(r.paid_count),
+          due_months: r.due_months ?? [],
+          unknown_rate_months: r.unknown_rate_months ?? [],
+          out_of_window_paid: Number(r.out_of_window_paid ?? 0),
+        })),
+      );
+    }
 
     if (isFinanceRole(myRole)) {
       const [{ data: profs }, { data: dues }, { data: rates }] = await Promise.all([
@@ -140,7 +189,7 @@ export default function DuesPage() {
     }
 
     setLoading(false);
-  }, [supabase, router, year, thisMonth, thisYear]);
+  }, [supabase, router, year, thisMonth, thisYear, lang]);
 
   useEffect(() => {
     load();
@@ -176,55 +225,66 @@ export default function DuesPage() {
     [paidCountByMember],
   );
 
-  // বকেয়া হিসাব — চলতি বছরের ক্ষেত্রে শুধু চলতি মাস পর্যন্ত; অতীত বছরের পুরোটা
-  const arrears = useMemo(() => {
-    const limit = year < thisYear ? 12 : year === thisYear ? thisMonth : 0;
-    return members
-      .filter((m) => m.is_active)
-      .map((m) => {
-        const paid = new Set(allDues.filter((d) => d.member_id === m.id).map((d) => d.month));
-        let dueCount = 0;
-        let dueAmount = 0;
-        let unknownRateCount = 0;
-        for (let mo = 1; mo <= limit; mo++) {
-          if (!paid.has(mo)) {
-            dueCount++;
-            const rate = monthlyRates[mo];
-            if (rate === undefined || rate === null) {
-              dueAmount += defaultAmount;
-              unknownRateCount++;
-            } else {
-              dueAmount += rate;
-            }
-          }
-        }
-        return {
-          member: m,
-          dueCount,
-          dueAmount,
-          unknownRateCount,
-          paidCount: paid.size,
-        };
-      })
-      .filter((r) => r.dueCount > 0)
-      .sort((a, b) => b.dueCount - a.dueCount);
-  }, [members, allDues, defaultAmount, monthlyRates, year, thisYear, thisMonth]);
+  // =============================================================
+  // বকেয়া — এখন ডেটাবেসের `get_dues_arrears()` থেকেই আসে।
+  //
+  // আগে এখানে জানুয়ারি থেকে গোনা হতো, সদস্য কবে যোগ দিয়েছেন তা না
+  // দেখে। লাইভে সব সদস্যের যোগদান ৫ ডিসেম্বর ২০২৬, তবু প্রত্যেকের
+  // নামে ১১ মাসের (৳৫৫০) ভুয়া বকেয়া দেখাত — আর "রিমাইন্ডার কপি"-তে
+  // সেই ভুল অঙ্কই যেত। এখন বিলিং-শুরু = যোগদানের মাস (ডেটাবেসে)।
+  // =============================================================
+  const arrears = useMemo(
+    () =>
+      apiArrears
+        .filter((r) => r.due_count > 0)
+        .map((r) => ({
+          member: {
+            id: r.member_id,
+            full_name: r.full_name,
+            member_no: r.member_no,
+            role: r.member_role,
+            is_active: true,
+          },
+          dueCount: r.due_count,
+          dueAmount: r.due_amount,
+          unknownRateCount: r.unknown_rate_months.length,
+          paidCount: r.paid_count,
+          dueMonths: r.due_months,
+          outOfWindowPaid: r.out_of_window_paid,
+        })),
+    [apiArrears],
+  );
+
+  const myArrear = apiArrears.find((r) => r.member_id === selfId) ?? null;
+  const totalArrearsAmount = arrears.reduce((sum, r) => sum + r.dueAmount, 0);
+  const windowLimit = duesWindowLimit(year, new Date());
 
   const exportArrears = () => {
-    const rows = [
-      ["নাম", "সদস্য নং", "পরিশোধিত মাস", "বকেয়া মাস", "বকেয়া টাকা", "অজানা হারের মাস"],
-      ...arrears.map((r) => [
-        r.member.full_name ?? "",
-        r.member.member_no ?? "",
-        String(r.paidCount),
-        String(r.dueCount),
-        String(r.dueAmount),
-        String(r.unknownRateCount),
-      ]),
+    const header = [
+      "নাম",
+      "সদস্য নং",
+      "পদ",
+      "বকেয়া মাস",
+      "বকেয়া মাসগুলো",
+      "বকেয়া টাকা",
+      "আনুমানিক",
+      "আগে-পরিশোধিত",
     ];
+    const body = arrears.map((r) => [
+      r.member.full_name ?? "",
+      r.member.member_no ?? "",
+      roleLabelBn(r.member.role),
+      String(r.dueCount),
+      r.dueMonths.join(" "),
+      String(r.dueAmount),
+      r.unknownRateCount > 0 ? "হ্যাঁ" : "না",
+      String(r.outOfWindowPaid),
+    ]);
     const csv =
       "\uFEFF" +
-      rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+      [header, ...body]
+        .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -233,17 +293,29 @@ export default function DuesPage() {
     URL.revokeObjectURL(a.href);
   };
 
-  const copyReminder = async (
-    name: string,
-    dueCount: number,
-    dueAmount: number,
-    estimated: boolean,
-  ) => {
-    const estimateNote = estimated ? " (আনুমানিক; পুরোনো হার নথিভুক্ত নেই)" : "";
-    const text = `প্রিয় ${name}, শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের ${year} সালের ${dueCount} মাসের চাঁদা (মোট ৳${dueAmount.toLocaleString("bn-BD")}${estimateNote}) এখনো পরিশোধ হয়নি। অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`;
+  const copyReminder = async (row: {
+    full_name: string | null;
+    due_count: number;
+    due_amount: number;
+    unknown_rate_count: number;
+    due_months: number[];
+  }) => {
+    const text = reminderText(
+      {
+        name: row.full_name || t("সদস্য"),
+        year,
+        dueMonths: row.due_months,
+        dueAmount: row.due_amount,
+        approx: row.unknown_rate_count > 0,
+      },
+      lang,
+    );
     try {
       await navigator.clipboard.writeText(text);
-      setStatus({ kind: "ok", text: t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।") });
+      setStatus({
+        kind: "ok",
+        text: t("রিমাইন্ডার বার্তা কপি হয়েছে — SMS/হোয়াটসঅ্যাপে পাঠান।"),
+      });
     } catch {
       setStatus({ kind: "error", text: t("কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি।") });
     }
@@ -399,9 +471,28 @@ export default function DuesPage() {
         </form>
       )}
 
+      {/* রসিদ — সবার জন্য (সদস্য নিজের, পদাধিকারী সবার) */}
+      <Link
+        href="/dashboard/dues/receipts"
+        className="card flex items-center gap-3 p-3.5 transition-colors hover:border-brand-300"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-brand">
+          <ReceiptText className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-ink">{t("চাঁদার রসিদ")}</span>
+          <span className="block text-xs text-ink-3">
+            {t("প্রতিটি পরিশোধের রসিদ — প্রিন্ট, PDF বা যাচাইয়ের জন্য")}
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+      </Link>
+
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 
       {/* ===== সদস্য: নিজের সামারি + ক্যালেন্ডার ===== */}
+      {/* সংখ্যাগুলো ডেটাবেসের বকেয়া-হিসাব থেকেই আসে — যোগদানের আগের
+          মাসগুলো আর বকেয়া হিসেবে গোনা হয় না। */}
       <div className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={<CheckCircle2 className="h-5 w-5" />}
@@ -415,19 +506,32 @@ export default function DuesPage() {
         <SummaryCard
           icon={<CircleDollarSign className="h-5 w-5" />}
           label={t("পরিশোধিত মাস")}
-          value={`${num(Object.keys(myDues).length, lang)} / ${num(12, lang)}`}
+          value={`${num(myArrear?.paid_count ?? Object.keys(myDues).length, lang)} / ${num(
+            (myArrear?.paid_count ?? 0) + (myArrear?.due_count ?? 0) || windowLimit,
+            lang,
+          )}`}
           tone="brand"
         />
         <SummaryCard
           icon={<AlertCircle className="h-5 w-5" />}
-          label={t("বকেয়া মাস")}
-          value={num(
-            Math.max(0, (year < thisYear ? 12 : thisMonth) - Object.keys(myDues).length),
-            lang,
-          )}
-          tone="warning"
+          label={t("বকেয়া")}
+          value={`৳${num(myArrear?.due_amount ?? 0, lang)}`}
+          hint={
+            (myArrear?.due_count ?? 0) > 0
+              ? `${num(myArrear?.due_count ?? 0, lang)} ${t("মাসের বকেয়া")}`
+              : t("কোনো বকেয়া নেই")
+          }
+          tone={(myArrear?.due_count ?? 0) > 0 ? "warning" : "success"}
         />
       </div>
+
+      {myArrear && myArrear.out_of_window_paid > 0 && (
+        <p className="rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300">
+          {t(
+            "আপনার যোগদানের আগের মাসের চাঁদা জমা পড়েছে — হিসাব সমন্বয়ের জন্য ক্যাশিয়ারের সঙ্গে যোগাযোগ করুন।",
+          )}
+        </p>
+      )}
 
       <DuesCalendar lang={lang} year={year} dues={myDues} onYearChange={setYear} />
 
@@ -459,6 +563,7 @@ export default function DuesPage() {
           t={t}
           rows={arrears}
           throughMonth={year === thisYear ? thisMonth : 12}
+          totalAmount={totalArrearsAmount}
           onExport={exportArrears}
           onCopyReminder={copyReminder}
         />
@@ -471,11 +576,13 @@ function SummaryCard({
   icon,
   label,
   value,
+  hint,
   tone,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  hint?: string;
   tone: "success" | "brand" | "warning";
 }) {
   const tones = {
@@ -491,6 +598,7 @@ function SummaryCard({
       <div>
         <p className="text-xs text-ink-3">{label}</p>
         <p className="font-display text-xl font-bold text-ink">{value}</p>
+        {hint && <p className="text-xs text-ink-3">{hint}</p>}
       </div>
     </div>
   );

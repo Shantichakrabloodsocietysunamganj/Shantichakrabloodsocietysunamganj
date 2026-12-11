@@ -12,6 +12,7 @@
 import Link from "next/link";
 import {
   CalendarCheck,
+  ReceiptText,
   Droplet,
   KeyRound,
   ShieldCheck,
@@ -59,6 +60,14 @@ export default function QuickActions({
     label: tx("আমার চাঁদা"),
     hint: tx("১২ মাসের হিসাব ও বকেয়া"),
     Icon: CalendarCheck,
+    tone: "neutral",
+  });
+
+  actions.push({
+    href: "/dashboard/dues/receipts",
+    label: tx("চাঁদার রসিদ"),
+    hint: tx("প্রিন্ট ও যাচাই"),
+    Icon: ReceiptText,
     tone: "neutral",
   });
 
