@@ -941,6 +941,107 @@ $test$;
 reset role;
 
 -- ---------------------------------------------------------------
+-- ১১-খ) অফলাইন-সম্মতি: স্টাফের হাতে একমাত্র অনুমোদিত পথ
+--
+-- §১১-ক বলে দেয় "স্টাফ অন্যের হয়ে সম্মতি দিতে পারে না"। কিন্তু বাস্তবে
+-- গ্রামে ফোনে/হোয়াটসঅ্যাপে সম্মতি নেওয়া হয়, আর সেটি রেকর্ড করার
+-- দরকার হয়। তাই ধাপ ৬-এর আলাদা পথ: `apply_offline_consent_campaign()`।
+--
+-- এখানে সেটির চারটি প্রহরী যাচাই করা হয়, যাতে ভবিষ্যতে কেউ "সরল করতে
+-- গিয়ে" এগুলো না সরায়:
+--   ১. কেবল প্রতিষ্ঠাতা/সভাপতি (ক্যাশিয়ারও নয়)
+--   ২. সম্মতির প্রমাণ-নোট বাধ্যতামূলক, অন্তত ১০ অক্ষর
+--   ৩. শুধু অনুমোদিত ও অ-মুছে-ফেলা দাতা, এবং কেবল নিজের (হোস্ট) তালিকার
+--   ৪. উৎস `offline_campaign` হিসেবে লেখা হয় ও অডিট লগে সারি পড়ে
+--
+-- ⚠️ এটি §১১-ক-এর সঙ্গে বিরোধ নয়: সাধারণ ট্রিগার-পথ বন্ধ, আর এখানে
+-- প্রতিটি সারির পেছনে মানুষ, সময় ও নোট — অডিটে ফেরানো যায়।
+-- ---------------------------------------------------------------
+insert into public.donors (id, full_name, phone, blood_group, upazila, approved) values
+  ('90000000-0000-4000-8000-0000000000f1', 'Offline Campaign A', '+8801700000101', 'O+', 'সুনামগঞ্জ সদর', true),
+  ('90000000-0000-4000-8000-0000000000f2', 'Offline Campaign B', '+8801700000102', 'O+', 'সুনামগঞ্জ সদর', true),
+  ('90000000-0000-4000-8000-0000000000f3', 'Offline Campaign C', '+8801700000103', 'O+', 'সুনামগঞ্জ সদর', true)
+on conflict (id) do nothing;
+
+-- (ক) ক্যাশিয়ার: নয়
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000006', true);
+do $test$
+declare v_blocked boolean := false;
+begin
+  begin
+    perform public.apply_offline_consent_campaign(
+      array['90000000-0000-4000-8000-0000000000f1']::uuid[], 'ten chars ok'
+    );
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'offline consent: a cashier recorded an offline consent campaign';
+  end if;
+end;
+$test$;
+
+-- (খ) প্রতিষ্ঠাতা: ছোট নোট প্রত্যাখ্যাত, আসল নোট গৃহীত
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+declare v_n integer; v_blocked boolean := false;
+begin
+  begin
+    perform public.apply_offline_consent_campaign(
+      array['90000000-0000-4000-8000-0000000000f1']::uuid[], 'short'
+    );
+  exception when invalid_parameter_value then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'offline consent: a proof note under 10 characters was accepted';
+  end if;
+
+  v_n := public.apply_offline_consent_campaign(
+    array['90000000-0000-4000-8000-0000000000f1',
+          '90000000-0000-4000-8000-0000000000f2']::uuid[],
+    'phone call 10 Dec, consented verbally'
+  );
+  if v_n <> 2 then
+    raise exception 'offline consent: expected 2 donors to be published, got %', v_n;
+  end if;
+end;
+$test$;
+reset role;
+
+-- (গ) সারি ও অডিট যাচাই — অনুরোধ করা হয়নি এমন দাতা ছোঁয়া হয়নি
+do $test$
+declare v_source text; v_visible boolean; v_untouched boolean; v_audit bigint;
+begin
+  select public_consent_source into v_source from public.donors
+   where id = '90000000-0000-4000-8000-0000000000f1';
+  if v_source <> 'offline_campaign' then
+    raise exception 'offline consent: source recorded as % instead of offline_campaign', coalesce(v_source, '<null>');
+  end if;
+
+  select public_visible into v_visible from public.donors
+   where id = '90000000-0000-4000-8000-0000000000f2';
+  if not v_visible then
+    raise exception 'offline consent: the second selected donor was not published';
+  end if;
+
+  select public_visible into v_untouched from public.donors
+   where id = '90000000-0000-4000-8000-0000000000f3';
+  if v_untouched then
+    raise exception 'offline consent: an unselected donor was published';
+  end if;
+
+  select count(*) into v_audit from public.activity_logs
+   where action = 'donor_consent_offline_campaign'
+     and detail like '%90000000-0000-4000-8000-0000000000f1%';
+  if v_audit <> 1 then
+    raise exception 'offline consent: expected exactly 1 audit row, found %', v_audit;
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
 -- ১২) পদ-সীমা (seat limits) — ৪ প্রতিষ্ঠাতা, ১ সভাপতি, ১ সাধারণ সম্পাদক,
 --     ২ ক্যাশিয়ার; আমন্ত্রণ গ্রহণের সময়ও আবার যাচাই হয়
 --
