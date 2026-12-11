@@ -1104,5 +1104,157 @@ end;
 $test$;
 reset role;
 
+-- ---------------------------------------------------------------
+-- ১৩) সহযোগী সংগঠনের পুরো জীবনচক্র
+--
+-- ধাপ ৩-এ সংগঠন, প্রতিনিধি ও সাসপেনশন এসেছে, কিন্তু "শুরু থেকে শেষ" একসঙ্গে
+-- কোথাও যাচাই হয়নি। এখানে তা-ই: প্রতিষ্ঠাতা সংগঠন বানান → প্রতিনিধি নিয়োগ →
+-- প্রাপ্ত ডেটা সীমিত → সাসপেন্ড → সব বন্ধ → আবার চালু → সব ফিরে আসে।
+--
+-- সাসপেনশনের আসল প্রহরী `has_permission()`: সেখানে
+-- `organizations.status = 'active'` শর্ত আছে। `my_org_id()` শুধু
+-- `profiles.org_id` ফেরায় — তাই সংগঠনের সারি পড়া গেলেও
+-- `has_permission('donors.manage', org)` মিথ্যা হয়ে যায়, আর
+-- `Own or permitted donor read` নীতি তখন কোনো সারি দেয় না।
+-- ---------------------------------------------------------------
+reset role;
+insert into public.organizations (id, name, slug, type, status) values
+  ('70000000-0000-4000-8000-0000000000e1', 'Lifecycle Org', 'lifecycle-org', 'partner', 'active')
+on conflict (id) do nothing;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('60000000-0000-4000-8000-0000000000e1', 'lifecycle-rep@example.invalid', '{"full_name":"Lifecycle Rep"}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.profiles (id, full_name, role, org_id, is_active, joined_at) values
+  ('60000000-0000-4000-8000-0000000000e1', 'Lifecycle Rep', 'member', null, true, date '2026-01-01')
+on conflict (id) do update set role = 'member', org_id = null, is_active = true;
+
+insert into public.donors (id, full_name, phone, blood_group, upazila, org_id) values
+  ('90000000-0000-4000-8000-0000000000e1', 'Lifecycle Donor', '+8801700000001', 'O+', 'সুনামগঞ্জ সদর',
+   '70000000-0000-4000-8000-0000000000e1')
+on conflict (id) do nothing;
+
+-- (ক) প্রতিষ্ঠাতা প্রতিনিধি নিয়োগ দেন
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+begin
+  if not public.set_member_role_scoped(
+    '60000000-0000-4000-8000-0000000000e1', 'partner_org',
+    '70000000-0000-4000-8000-0000000000e1'::uuid
+  ) then
+    raise exception 'lifecycle: could not appoint the partner representative';
+  end if;
+end;
+$test$;
+
+-- (খ) সক্রিয় অবস্থায় প্রতিনিধি নিজের সংগঠনের দাতা দেখেন, অন্যের নয়
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-0000000000e1', true);
+do $test$
+declare v_own bigint; v_others bigint;
+begin
+  select count(*) into v_own from public.donors
+   where org_id = '70000000-0000-4000-8000-0000000000e1';
+  if v_own < 1 then
+    raise exception 'lifecycle: active representative cannot see their own donors';
+  end if;
+
+  select count(*) into v_others from public.donors
+   where org_id is not null
+     and org_id <> '70000000-0000-4000-8000-0000000000e1';
+  if v_others <> 0 then
+    raise exception 'lifecycle: representative saw % rows from other organizations', v_others;
+  end if;
+
+  if not public.has_permission('donors.manage', '70000000-0000-4000-8000-0000000000e1'::uuid) then
+    raise exception 'lifecycle: active representative lacks donors.manage on their own org';
+  end if;
+end;
+$test$;
+
+-- (গ) প্রতিষ্ঠাতা সংগঠনটি সাসপেন্ড করেন → প্রতিনিধির সব বন্ধ
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+begin
+  if not public.set_partner_organization_status(
+    '70000000-0000-4000-8000-0000000000e1'::uuid, 'suspended'
+  ) then
+    raise exception 'lifecycle: could not suspend the organization';
+  end if;
+end;
+$test$;
+
+-- ভূমিকা বদলাতে হবে — তাই আগে reset role
+reset role;
+
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-0000000000e1', true);
+do $test$
+declare v_own bigint; v_blocked boolean := false;
+begin
+  select count(*) into v_own from public.donors
+   where org_id = '70000000-0000-4000-8000-0000000000e1';
+  if v_own <> 0 then
+    raise exception 'lifecycle: suspended representative still sees % donor rows', v_own;
+  end if;
+
+  if public.has_permission('donors.manage', '70000000-0000-4000-8000-0000000000e1'::uuid) then
+    raise exception 'lifecycle: suspended representative still holds donors.manage';
+  end if;
+
+  begin
+    perform public.update_organization_profile(
+      '70000000-0000-4000-8000-0000000000e1'::uuid, 'Renamed While Suspended', null
+    );
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'lifecycle: suspended representative renamed their organization';
+  end if;
+
+  -- সংগঠন-নির্বাচক তালিকা থেকেও বাদ
+  if exists (
+    select 1 from public.get_partner_org_picker()
+     where id = '70000000-0000-4000-8000-0000000000e1'
+  ) then
+    raise exception 'lifecycle: suspended organization still appears in the picker';
+  end if;
+end;
+$test$;
+
+-- (ঘ) আবার চালু → সব ফিরে আসে
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+begin
+  if not public.set_partner_organization_status(
+    '70000000-0000-4000-8000-0000000000e1'::uuid, 'active'
+  ) then
+    raise exception 'lifecycle: could not reactivate the organization';
+  end if;
+end;
+$test$;
+
+reset role;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-0000000000e1', true);
+set local role authenticated;
+do $test$
+declare v_own bigint;
+begin
+  select count(*) into v_own from public.donors
+   where org_id = '70000000-0000-4000-8000-0000000000e1';
+  if v_own < 1 then
+    raise exception 'lifecycle: donors did not come back after reactivation';
+  end if;
+  if not public.has_permission('donors.manage', '70000000-0000-4000-8000-0000000000e1'::uuid) then
+    raise exception 'lifecycle: donors.manage did not come back after reactivation';
+  end if;
+end;
+$test$;
+reset role;
+
 -- কিছুই টেকানো হয় না — লাইভ ডেটা অপরিবর্তিত
 rollback;
