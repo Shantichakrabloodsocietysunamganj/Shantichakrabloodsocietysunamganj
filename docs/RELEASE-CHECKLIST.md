@@ -201,8 +201,14 @@ Supabase ড্যাশবোর্ড → **Database → Backups** থেক�
 
 ## ৪. ডিপ্লয় নোট
 
-- সর্বশেষ প্রিভিউ ডিপ্লয় `dpl_5NkCA8B5D4dcBdKDGz7oNJZUHGmL` (`cb43952`) — **READY**,
+- সর্বশেষ প্রিভিউ ডিপ্লয় `dpl_GGXAhWXhFQ2LAhCNtJG2kGyjR47Z` (`88a9f75`) — **READY**,
   substate `STAGED` (প্রোডাকশন অ্যালিয়াস পায়নি, ঠিকই আছে)।
+- ⚠️ **এর আগে টানা কয়েকটি ডিপ্লয় ব্যর্থ হয়েছিল** (`BUILD_UTILS_SPAWN_1`)। কারণ
+  `vercel-build`-এ `vitest` চলত `next build`-এর **আগে**, অথচ
+  `touch-targets.test.ts` মাপে `.next`-এর বানানো CSS থেকে — ক্লিন চেকআউটে যা
+  তখনো তৈরি হয়নি, তাই টেস্ট ইচ্ছাকৃতভাবে ব্যর্থ হতো। লোকালে পুরোনো `.next` পড়ে
+  থাকায় ধরা পড়েনি। ক্রম এখন `tsc → check:suite → next build → vitest`; Vercel-এর
+  লগে ৩০ ফাইল পাস / ১ স্কিপ (i18n মাইগ্রেশন — shallow clone-এ ঠিকভাবে skip হয়)।
 - প্রিভিউ URL: `shantichakrablo-git-b52ef5-shantichakra-blood-society-sunamganj.vercel.app`
 
 ## ৫. লোকাল পরীক্ষা (HEAD `2d05368`)
