@@ -570,10 +570,16 @@ begin
   end if;
 
   -- শান্তিচক্র (host): নয়
+  --
+  -- ⚠️ সংগঠনের আইডি **literals** দিতে হয়: `partner_org`-এর
+  -- `public.organizations`-এ SELECT গ্র্যান্টই নেই, তাই ভেতরে সাবসিলেক্ট
+  -- লিখলে সেটি অনুমতি-ত্রুটিতে পড়ে — আর সেটাও `insufficient_privilege`,
+  -- ফলে পরীক্ষাটি "ভুল কারণে" পাস করে যেত (পড়তে না পারা ≠ বদলাতে না পারা)।
   v_blocked := false;
   begin
     perform public.update_organization_profile(
-      (select id from public.organizations where slug = 'shantichakra'), 'Hijacked Self', null
+      -- হোস্ট সংগঠনের আসল আইডি (slug 'shantichakra', type 'own')
+      '1f825abc-06a3-4c07-92d7-0e97d400cac6'::uuid, 'Hijacked Self', null
     );
   exception when insufficient_privilege then v_blocked := true;
   end;
@@ -609,10 +615,17 @@ begin
   if v_rows <> 0 then
     raise exception 'partner A: partner B organization name actually changed';
   end if;
+  -- হোস্ট সংগঠন (slug 'shantichakra') — নাম বদলায়নি কি না
   select count(*) into v_rows from public.organizations
    where slug = 'shantichakra' and name like '%Hijacked%';
   if v_rows <> 0 then
     raise exception 'partner A: host organization name actually changed';
+  end if;
+  if not exists (
+    select 1 from public.organizations
+     where id = '1f825abc-06a3-4c07-92d7-0e97d400cac6' and slug = 'shantichakra'
+  ) then
+    raise exception 'fixture: host organization id changed — update the literal in §9';
   end if;
 end;
 $test$;
@@ -776,6 +789,231 @@ begin
   end;
   if not v_blocked then
     raise exception 'anon: selected the donors table directly';
+  end if;
+end;
+$test$;
+reset role;
+
+-- ---------------------------------------------------------------
+-- ১২) পদ-সীমা (seat limits) — ৪ প্রতিষ্ঠাতা, ১ সভাপতি, ১ সাধারণ সম্পাদক,
+--     ২ ক্যাশিয়ার; আমন্ত্রণ গ্রহণের সময়ও আবার যাচাই হয়
+--
+-- ⚠️ সীমা গোনা হয় **পুরো টেবিলে** (শুধু সুইটের সারিতে নয়), তাই এই ধারায়
+-- প্রথমে সুইটের সব দাগি-সারি `member`-এ নামিয়ে একটি জানা-বেসলাইন বানানো
+-- হয়। লাইভ সারি (৮৯৭c… প্রতিষ্ঠাতা) ছোঁয়া হয় না — সে-ই একমাত্র বহিরাগত
+-- প্রতিষ্ঠাতা, ফলে খালি আসন = ৪ − (১ লাইভ + ১ সুইট) = ২।
+-- ---------------------------------------------------------------
+reset role;
+update public.profiles
+   set role = 'member', org_id = null, updated_at = now()
+ where id::text like '60000000-%'
+   and id <> '60000000-0000-4000-8000-000000000003'
+   and role <> 'member';
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('60000000-0000-4000-8000-0000000000c1', 'seat-c1@example.invalid', '{"full_name":"Seat C1"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c2', 'seat-c2@example.invalid', '{"full_name":"Seat C2"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c3', 'seat-c3@example.invalid', '{"full_name":"Seat C3"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c4', 'seat-c4@example.invalid', '{"full_name":"Seat C4"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c5', 'seat-c5@example.invalid', '{"full_name":"Seat C5"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c6', 'seat-c6@example.invalid', '{"full_name":"Seat C6"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c7', 'seat-c7@example.invalid', '{"full_name":"Seat C7"}'::jsonb),
+  ('60000000-0000-4000-8000-0000000000c8', 'seat-c8@example.invalid', '{"full_name":"Seat C8"}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.profiles (id, full_name, role, is_active, joined_at) values
+  ('60000000-0000-4000-8000-0000000000c1', 'Seat C1', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c2', 'Seat C2', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c3', 'Seat C3', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c4', 'Seat C4', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c5', 'Seat C5', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c6', 'Seat C6', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c7', 'Seat C7', 'member', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-0000000000c8', 'Seat C8', 'member', true, date '2026-01-01')
+on conflict (id) do update set role = 'member', is_active = true;
+
+-- প্রতিষ্ঠাতা-অভিনেতা
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+
+do $test$
+declare
+  v_count integer;
+  v_err   text;
+begin
+  -- (ক) প্রতিষ্ঠাতা: ২টি খালি আসন ভরে, তৃতীয়টি আর নয়
+  perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c1', 'founder', null);
+  perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c2', 'founder', null);
+  select count(*) into v_count from public.profiles where role in ('admin','founder');
+  if v_count <> 4 then
+    raise exception 'seats: expected 4 founders after filling, found %', v_count;
+  end if;
+
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c3', 'founder', null);
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: a fifth founder was accepted';
+  end if;
+  select count(*) into v_count from public.profiles where role in ('admin','founder');
+  if v_count <> 4 then
+    raise exception 'seats: founder count drifted to % after the rejected attempt', v_count;
+  end if;
+
+  -- (খ) সভাপতি: একটিই
+  perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c4', 'president', null);
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c5', 'president', null);
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: a second president was accepted';
+  end if;
+  select count(*) into v_count from public.profiles where role = 'president' and is_active;
+  if v_count <> 1 then
+    raise exception 'seats: expected 1 president, found %', v_count;
+  end if;
+
+  -- (গ) সাধারণ সম্পাদক: একটিই
+  perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c6', 'general_secretary', null);
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c7', 'general_secretary', null);
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: a second general secretary was accepted';
+  end if;
+
+  -- (ঘ) ক্যাশিয়ার: দুটি, তৃতীয়টি নয়
+  perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c7', 'cashier', null);
+  perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c8', 'cashier', null);
+  select count(*) into v_count from public.profiles where role = 'cashier' and is_active;
+  if v_count <> 2 then
+    raise exception 'seats: expected 2 cashiers, found %', v_count;
+  end if;
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c3', 'cashier', null);
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: a third cashier was accepted';
+  end if;
+
+  -- (ঙ) ভুল পদ এবং নিজের পদ
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c3', 'king', null);
+  exception when invalid_parameter_value then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: an invalid role was accepted';
+  end if;
+
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped(auth.uid(), 'member', null);
+  exception when insufficient_privilege then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: a founder changed their own role';
+  end if;
+
+  -- (চ) সহযোগী-প্রতিনিধিত্ব: সংগঠন ছাড়া নয়, সহযোগী-নয় এমন সংগঠনেও নয়
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-0000000000c3', 'partner_org', null);
+  exception when invalid_parameter_value then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: partner_org accepted without an organization';
+  end if;
+
+  -- সহযোগী-নয় এমন সংগঠন §৯-এ যাচাই হয় (সেখানে partner নিজেই হোস্ট সংগঠন
+  -- ছুঁতে পারে না)। এখানে কেবল অস্তিত্বহীন সংগঠনের কথা বলা হয়।
+  v_err := null;
+  begin
+    perform public.set_member_role_scoped(
+      '60000000-0000-4000-8000-0000000000c3', 'partner_org',
+      '00000000-0000-4000-8000-0000000000ff'::uuid
+    );
+  exception when no_data_found then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: partner_org accepted an unknown organization';
+  end if;
+
+  -- সঠিক সহযোগী সংগঠন: অনুমোদিত
+  if not public.set_member_role_scoped(
+    '60000000-0000-4000-8000-0000000000c3', 'partner_org',
+    -- literals: এই রোলের `public.organizations`-এ SELECT নেই
+    '70000000-0000-4000-8000-000000000001'::uuid
+  ) then
+    raise exception 'seats: a valid partner_org assignment was refused';
+  end if;
+end;
+$test$;
+
+-- (ছ) আমন্ত্রণ গ্রহণের সময় পদ-সীমা আবার যাচাই হয়
+-- এখন সভাপতি-আসন পূর্ণ; প্রতিষ্ঠাতা একজন সদস্যকে সভাপতি-আমন্ত্রণ দিতেই পারেন,
+-- কিন্তু গ্রহণের মুহূর্তে তা ব্যর্থ হওয়া উচিত।
+reset role;
+create temp table seat_invites (label text primary key, token uuid not null) on commit drop;
+-- SET ROLE করার পরে অস্থায়ী টেবিলে লেখার অনুমতি লাগে
+grant select, insert on seat_invites to authenticated;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+do $test$
+declare v_ok boolean;
+begin
+  insert into seat_invites (label, token)
+  select 'president', token from public.create_invitation(
+    'president', 'seat-c3@example.invalid', null, null, 'seat overflow test', 7
+  );
+  insert into seat_invites (label, token)
+  select 'cashier', token from public.create_invitation(
+    'cashier', 'seat-c3@example.invalid', null, null, 'seat overflow test', 7
+  );
+  -- আমন্ত্রণ তৈরি হওয়া নিজেই ঠিক আছে (আসন খালি থাকতে পারে)
+  if (select count(*) from seat_invites) <> 2 then
+    raise exception 'seats: could not create the overflow invitations';
+  end if;
+end;
+$test$;
+
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-0000000000c3', true);
+do $test$
+declare v_role text; v_err text;
+begin
+  v_err := null;
+  begin
+    perform * from public.accept_invitation((select token from seat_invites where label = 'president'));
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: accepted a president invitation past the seat limit';
+  end if;
+  select role into v_role from public.profiles where id = auth.uid();
+  if v_role <> 'member' then
+    raise exception 'seats: failed accept still changed the role to %', v_role;
+  end if;
+
+  v_err := null;
+  begin
+    perform * from public.accept_invitation((select token from seat_invites where label = 'cashier'));
+  exception when check_violation then v_err := sqlerrm;
+  end;
+  if v_err is null then
+    raise exception 'seats: accepted a cashier invitation past the seat limit';
+  end if;
+  select role into v_role from public.profiles where id = auth.uid();
+  if v_role <> 'member' then
+    raise exception 'seats: failed cashier accept changed the role to %', v_role;
   end if;
 end;
 $test$;
