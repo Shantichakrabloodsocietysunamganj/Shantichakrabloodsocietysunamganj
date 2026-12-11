@@ -119,7 +119,7 @@
 | **৪. আমন্ত্রণ ও পদ ব্যবস্থাপনা** | `invitations` + গ্রহণ-ফ্লো; পদ দেওয়ার পর্দায় capability-চেকবক্স; ব্যক্তি-ভিত্তিক নম্বর-অনুমতি (মেয়াদসহ); 2FA বাধ্যতা | ২–৩ দিন | SQL ছাড়াই পুরো টিম সাজানো যায় |
 | **৫. অ্যাপ-স্টাইল UI** | একটাই token সিস্টেম ও একটাই ডার্ক-মোড; shared `PageHeader`/`FormField`; মোবাইলে নিচের নেভ; table→card; skeleton/empty/error/retry সব জায়গায় | ৪–৫ দিন | ৩২০px থেকে ১৪৪০px, কীবোর্ড ও স্ক্রিন-রিডার পাস |
 | **৬. অর্থ ও স্বচ্ছতা polish** | মাসিক/বাৎসরিক রিপোর্ট প্রিন্ট ও CSV; বকেয়া ড্যাশবোর্ড; পাবলিক স্বচ্ছতা পেজে লিংক; digitale রসিদ | ২ দিন | মোট আয়/ব্যয় মেলে, চাঁদা দুইবার গোনে না |
-| **৭. রিলিজ** | role-by-role নেগেটিভ টেস্ট, RLS সুইট, backup/restore ড্রিল, smoke | ২ দিন | চেকলিস্ট পাস + rollback নোট |
+| **৭. রিলিজ** ✅ | role-by-role নেগেটিভ টেস্ট, RLS সুইট, backup/restore ড্রিল, smoke | ২ দিন | চেকলিস্ট পাস + rollback নোট → [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) |
 
 **মোট:** প্রায় ১৭–২০ কার্যদিবস। **প্রথম রিলিজ (ধাপ ০–২) ~৪ দিনে** — এতেই আপনার ১ ও ২ নম্বর চাহিদা (দাতা তালিকা + সদস্য প্রোফাইল) লাইভ হয়ে যাবে।
 
@@ -404,8 +404,24 @@
 > ব্যবহার করেছিলাম — রেপোর নিজের `theme-tokens.test.ts` তা ধরে ফেলে,
 > এখন `text-warning` + `dark:` ভ্যারিয়েন্ট।
 
+### ধাপ ৭ — সম্পন্ন (২০২৬-১২-১০)
+
+- `supabase/tests/phase6-role-release.sql` — ১১টি ধারা, প্রতিটিতে আসল রোলে
+  ঢুকে (`set local role` + `request.jwt.claim.sub`) নেতিবাচক শর্ত যাচাই।
+  একই transaction, শেষে `rollback`। প্রতিটি ধারা লাইভ প্রকল্পে আলাদা করে
+  চালিয়ে দেখা হয়েছে; পথে চারটি ভুল প্রত্যাশা ধরা পড়ে ঠিক করা হয়েছে
+  (`dues_rate_history`-র লাইভ সারি, `authenticated`-এ দেওয়া বকেয়া RPC,
+  ভেতরে-সুরক্ষিত গ্র্যান্ট RPC, `partner_org`-এর organisations-এ GRANT নেই)।
+- `supabase/tests/backup-restore-drill.sql` — প্ল্যাটফর্ম-স্তর
+  (`archive_mode`, `wal_level`, `data_checksums`), লজিক্যাল রিস্টোর
+  (আসল `donors` কপি → ইচ্ছাকৃত ক্ষতি → ফেরানো → কলাম+FK মিলিয়ে দেখা),
+  ও DDL পুনর্নির্মাণ (identity/check/default/index/RLS/policy)।
+- বিস্তারিত রেকর্ড, রিস্টোর-প্রক্রিয়া ও রোলব্যাক নীতি:
+  [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md)।
+
 ### এখনো বাকি
 
-- ধাপ ৭ — রোল-ভিত্তিক রিলিজ-পরীক্ষা (নেগেটিভ টেস্ট, backup/restore ড্রিল)।
 - ভিজ্যুয়াল QA (৩২০px–১৪৪০px) এই sandbox-এ সম্ভব নয় — Vercel preview-তে
   চোখে দেখে যাচাই দরকার।
+- স্টেজিং-এ প্রয়োগ: বর্তমান প্ল্যানে database branching (`entitlement_required`)
+  নেই, তাই সুইটগুলি লাইভে transaction-এর ভেতরেই চালানো হয়।
