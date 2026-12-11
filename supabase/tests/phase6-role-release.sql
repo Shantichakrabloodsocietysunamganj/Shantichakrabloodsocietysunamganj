@@ -1,0 +1,785 @@
+-- =====================================================================
+--  ধাপ ৭ — রোল-বাই-রোল রিলিজ-পরীক্ষা (Phase 6.10)
+--
+--  কী যাচাই করে: প্রতিটি রোলে **আসলেই** ঢুকে (`set local role`) দেখা হয়
+--  "যা করা উচিত নয়" তা ব্যর্থ হয় কি না। সব কিছু একটিই transaction-এ,
+--  শেষে `rollback` — তাই লাইভ ডেটা ছোঁয়া হয় না।
+--
+--  আগের দুটি সুইট (phase4-role-boundaries.sql, audit-privileges.sql) RLS ও
+--  GRANT দেখে। এই সুইট তার উপরের স্তর: ধাপ ৩–৬-এ যোগ হওয়া পাবলিক
+--  ডিরেক্টরি, সহযোগী সংগঠন, আমন্ত্রণ, মেয়াদসহ নম্বর-অনুমতি, বকেয়ার
+--  হিসাব ও রসিদ — প্রতিটি রোলে ঠিক আচরণ করছে কি না।
+--
+--  চালান (কিছুই বদলায় না):
+--    psql -v ON_ERROR_STOP=1 -f supabase/tests/phase6-role-release.sql
+--
+--  ব্যর্থ হলে যে `raise exception`-টা আসে, তার লেখাই বলে দেয় কোন রোলে
+--  কোন সীমা ভেঙেছে। নীরব-পাস নেই: প্রতিটি শর্তে `raise`, আর শেষে একটাই
+--  `rollback`।
+--
+--  ⚠️ ফাইলটি `begin;` দিয়ে শুরু, `rollback;` দিয়ে শেষ — মাঝখানে কোনো
+--  `commit` নেই, তাই ভুল করে লাইভ ডেটাবেসেও চালালে কিছুই টেকে না।
+--
+--  ⚠️ চাঁদার প্রত্যাশিত সংখ্যা "আজকের তারিখ"-এর উপর নির্ভর করে না:
+--  `get_dues_arrears(p_through_month)` দিয়ে ১২ মাস পর্যন্ত গোনা হয়।
+-- =====================================================================
+
+begin;
+
+-- ---------------------------------------------------------------------
+-- ০) দৃষ্টান্ত (fixture)
+-- ---------------------------------------------------------------------
+insert into auth.users (id, email, phone, phone_confirmed_at, raw_user_meta_data) values
+  ('60000000-0000-4000-8000-000000000001', 'rel-member@example.invalid',    '+8801800000001', now(), '{"full_name":"Release Member"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000002', 'rel-member2@example.invalid',   '+8801800000002', now(), '{"full_name":"Release Member Two"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000003', 'rel-founder@example.invalid',   null, null, '{"full_name":"Release Founder"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000004', 'rel-president@example.invalid', null, null, '{"full_name":"Release President"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000005', 'rel-gs@example.invalid',        null, null, '{"full_name":"Release GS"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000006', 'rel-cashier@example.invalid',   null, null, '{"full_name":"Release Cashier"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000007', 'rel-moderator@example.invalid', null, null, '{"full_name":"Release Moderator"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000008', 'rel-partner-a@example.invalid', null, null, '{"full_name":"Release Partner A"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000009', 'rel-partner-b@example.invalid', null, null, '{"full_name":"Release Partner B"}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.organizations (id, name, slug, type, status) values
+  ('70000000-0000-4000-8000-000000000001', 'Release Partner Org A', 'release-partner-a', 'partner', 'active'),
+  ('70000000-0000-4000-8000-000000000002', 'Release Partner Org B', 'release-partner-b', 'partner', 'active')
+on conflict (id) do nothing;
+
+insert into public.profiles (id, full_name, role, org_id, is_active, joined_at) values
+  ('60000000-0000-4000-8000-000000000001', 'Release Member',     'member',            null, true, date '2026-01-10'),
+  ('60000000-0000-4000-8000-000000000002', 'Release Member Two', 'member',            null, true, date '2026-03-15'),
+  ('60000000-0000-4000-8000-000000000003', 'Release Founder',    'founder',           null, true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-000000000004', 'Release President',  'president',         null, true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-000000000005', 'Release GS',         'general_secretary', null, true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-000000000006', 'Release Cashier',    'cashier',           null, true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-000000000007', 'Release Moderator',  'moderator',         null, true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-000000000008', 'Release Partner A',  'partner_org',       '70000000-0000-4000-8000-000000000001', true, date '2026-01-01'),
+  ('60000000-0000-4000-8000-000000000009', 'Release Partner B',  'partner_org',       '70000000-0000-4000-8000-000000000002', true, date '2026-01-01')
+on conflict (id) do update set
+  full_name = excluded.full_name, role = excluded.role, org_id = excluded.org_id,
+  is_active = excluded.is_active, joined_at = excluded.joined_at;
+
+-- প্রতিষ্ঠাতা-সীমা ইতিমধ্যেই পূর্ণ (লাইভে ১ জন, সুইটে ১ জন) — তাই সীমা
+-- যাচাই আলাদা করে করা হচ্ছে না; সেটি phase4-role-boundaries.sql-এ আছে।
+
+-- চাঁদার হার-ইতিহাস: ২০২৬-০১ থেকে ৳৫০, ২০২৬-০৭ থেকে ৳৮০
+--
+-- লাইভে ইতিমধ্যে একটি হার-সারি থাকতে পারে (আজ ২০২৬-১২-০১, ৳৫০) — সেটি
+-- থাকলে ডিসেম্বরের হিসাব বদলে যেত, আর সুইটের প্রত্যাশা লাইভ ডেটার উপর
+-- নির্ভরশীল হয়ে পড়ত। তাই transaction-এর ভেতরে হার-ইতিহাস পুরোটা
+-- নিজের হাতে নেওয়া হলো; `rollback`-এ লাইভ সারিগুলো ফিরে আসে।
+delete from public.dues_rate_history;
+insert into public.dues_rate_history (effective_from, monthly_amount) values
+  (date '2026-01-01', 50),
+  (date '2026-07-01', 80);
+
+-- সদস্য ২০২৬-০১-১০ এ যোগ দিলেন, ফেব্রুয়ারি ও জুলাই দিয়েছেন।
+-- জানু–জুন: ৳৫০/মাস, জুলাই–ডিসে: ৳৮০/মাস।
+-- বকেয়া = জানু, মার্চ, এপ্রিল, মে, জুন (৫ × ৫০ = ২৫০)
+--        + আগস্ট, সেপ্টে, অক্টো, নভে, ডিসে (৫ × ৮০ = ৪০০) = ১০ মাস, ৳৬৫০
+insert into public.dues_payments (id, member_id, year, month, amount, paid_on, method, recorded_by) values
+  ('80000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 2026, 2, 50, date '2026-02-05', 'cash',  '60000000-0000-4000-8000-000000000006'),
+  ('80000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000001', 2026, 7, 80, date '2026-07-05', 'bkash', '60000000-0000-4000-8000-000000000006'),
+  -- সদস্য-২-এর একটি রসিদ থাকুক — নইলে "অন্যের রসিদ পড়া যায় না" পরীক্ষাটি
+  -- ফাঁকা-ফাঁকা পাস হয়ে যেত (আইডি-ই পাওয়া যেত না)
+  ('80000000-0000-4000-8000-000000000003', '60000000-0000-4000-8000-000000000002', 2026, 3, 50, date '2026-03-20', 'cash', '60000000-0000-4000-8000-000000000006')
+on conflict (member_id, year, month) do nothing;
+
+-- ---------------------------------------------------------------
+-- ১) anon — পাবলিক তালিকা পড়ে, বাকি কিছু নয়
+-- ---------------------------------------------------------------
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+
+do $test$
+declare v_groups bigint;
+begin
+  select count(*) into v_groups from public.get_blood_group_counts();
+  if v_groups < 1 then
+    raise exception 'anon: blood-group aggregate returned nothing';
+  end if;
+
+  -- ধাপ ৩: পাবলিক সংগঠন-তালিকা চলবে
+  perform * from public.get_public_organizations();
+
+  -- ধাপ ৬: বকেয়া/রসিদ anon-এর জন্য বন্ধ
+  if has_function_privilege(current_user, 'public.get_dues_arrears(integer,integer)', 'execute')
+     or has_function_privilege(current_user, 'public.get_dues_receipts(integer)', 'execute')
+     or has_function_privilege(current_user, 'public.get_dues_receipt(uuid)', 'execute')
+     or has_function_privilege(current_user, 'public.dues_billing_start(uuid)', 'execute') then
+    raise exception 'anon: executed a dues/receipt RPC';
+  end if;
+
+  -- ধাপ ৪: আমন্ত্রণ বানানো/গ্রহণ করা anon-এর নয়
+  if has_function_privilege(current_user, 'public.create_invitation(text,text,text,uuid,text,integer)', 'execute')
+     or has_function_privilege(current_user, 'public.accept_invitation(uuid)', 'execute') then
+    raise exception 'anon: executed a staff invitation RPC';
+  end if;
+
+  if has_column_privilege(current_user, 'public.donors', 'phone', 'select') then
+    raise exception 'anon: can select donors.phone';
+  end if;
+  if has_function_privilege(current_user, 'public.get_donor_phone(uuid)', 'execute') then
+    raise exception 'anon: executed get_donor_phone';
+  end if;
+  if has_table_privilege(current_user, 'public.dues_payments', 'select')
+     or has_table_privilege(current_user, 'public.finance_transactions', 'select') then
+    raise exception 'anon: can select dues or the finance ledger';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ২) সদস্য — নিজেরটা সব, অন্যেরটা কিছুই নয়
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000001', true);
+
+do $test$
+declare
+  v_rows bigint;
+  v_due_count integer;
+  v_amount numeric;
+  v_start date;
+  v_receipts bigint;
+  v_other bigint;
+  v_blocked boolean;
+begin
+  select count(*) into v_rows from public.get_dues_arrears(2026, 12);
+  if v_rows <> 1 then
+    raise exception 'member: get_dues_arrears returned % rows, expected only their own', v_rows;
+  end if;
+
+  select due_count, due_amount, billing_start
+    into v_due_count, v_amount, v_start
+  from public.get_dues_arrears(2026, 12);
+  if v_start <> date '2026-01-01' then
+    raise exception 'member: billing should start at the join month, got %', v_start;
+  end if;
+  if v_due_count <> 10 or v_amount <> 650 then
+    raise exception 'member: expected 10 months / ৳650, got % months / %', v_due_count, v_amount;
+  end if;
+
+  select count(*) into v_receipts from public.get_dues_receipts(2026);
+  if v_receipts <> 2 then
+    raise exception 'member: expected 2 receipts, got %', v_receipts;
+  end if;
+
+  -- অন্যের রসিদ: আইডি জানা থাকলেও কিছু ফেরে না (নিজে পড়ে খুঁজে পাওয়াও
+  -- যায় না — দুটোই সীমা)।
+  select count(*) into v_other
+    from public.get_dues_receipt('80000000-0000-4000-8000-000000000003'::uuid);
+  if v_other <> 0 then
+    raise exception 'member: read another member receipt by guessing its id';
+  end if;
+
+  -- নিজের রসিদ: ঠিক একটি
+  select count(*) into v_other from public.get_dues_receipt(
+    '80000000-0000-4000-8000-000000000001'::uuid
+  );
+  if v_other <> 1 then
+    raise exception 'member: could not open their own receipt';
+  end if;
+
+  -- স্টাফ-শুধু ফাংশন: EXECUTE সবাইকে দেওয়া (ভেতরে has_permission দেখে),
+  -- তাই পরীক্ষা আচরণে — সদস্য নিজেকে গ্র্যান্ট করতে পারে না।
+  v_blocked := false;
+  begin
+    perform public.grant_donor_contact_permission(auth.uid(), 30, 'self grant');
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'member: granted themselves donor-contact permission';
+  end if;
+
+  -- নিজের role বদলানো: RLS সারিটাই আটকায় (42501), তাই ফেরত সারি নয় —
+  -- ব্যতিক্রমটাই প্রত্যাশা।
+  v_blocked := false;
+  begin
+    update public.profiles set role = 'founder' where id = auth.uid();
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'member: updated their own role';
+  end if;
+
+  -- নিজের চাঁদা নিজে মার্ক করা — ক্যাশিয়ারের কাজ
+  v_blocked := false;
+  begin
+    perform public.record_dues_payment(
+      auth.uid(), 2026, 9, 80, date '2026-09-01', 'cash', null
+    );
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'member: recorded their own dues (self-marking must be cashier-only)';
+  end if;
+  v_blocked := false;
+  begin
+    perform public.void_dues_payment(
+      (select id from public.dues_payments where member_id = auth.uid() limit 1),
+      'self void attempt'
+    );
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'member: voided their own dues';
+  end if;
+
+  -- GRANT টেবিল-স্তরে `authenticated`-কেই দেওয়া (RLS সারি ছাঁটে), তাই
+  -- "privilege আছে কি না" নয় — **কত সারি দেখা যায়** সেটাই আসল পরীক্ষা।
+  select count(*) into v_rows from public.finance_transactions;
+  if v_rows <> 0 then
+    raise exception 'member: read % rows from the finance ledger', v_rows;
+  end if;
+  select count(*) into v_rows from public.dues_payments where member_id <> auth.uid();
+  if v_rows <> 0 then
+    raise exception 'member: read another member dues row';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ৩) মডারেটর — দাতা হ্যাঁ, নম্বর/অর্থ/সাইট-পরিচয় না
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000007', true);
+
+do $test$
+declare v_rows bigint; v_blocked boolean := false;
+begin
+  if not public.has_permission('donors.manage', null) then
+    raise exception 'moderator: lost donors.manage';
+  end if;
+  if public.has_permission('donor.contact.read', null)
+     or public.has_permission('finance.read', null)
+     or public.has_permission('site.identity.manage', null) then
+    raise exception 'moderator: holds a capability reserved for higher roles';
+  end if;
+
+  -- ধাপ ৬: বকেয়া/রসিদের ফাংশনগুলো `authenticated`-এ খোলা, কিন্তু ভেতরে
+  -- নিজের সারিতে সীমিত (has_permission দিয়ে v_self_only)। তাই পরীক্ষাটা
+  -- "বন্ধ কি না" নয় — **অন্যের কিছু আসে কি না**।
+  select count(*) into v_rows from public.get_dues_arrears(2026, 12)
+   where member_id <> auth.uid();
+  if v_rows <> 0 then
+    raise exception 'moderator: get_dues_arrears returned % rows for other members', v_rows;
+  end if;
+  select count(*) into v_rows from public.get_dues_receipts(2026)
+   where member_id <> auth.uid();
+  if v_rows <> 0 then
+    raise exception 'moderator: read another member receipt';
+  end if;
+
+  -- নম্বর (গ্র্যান্ট ছাড়া): "পাওয়া গেল না" — কেবল ত্রুটি নয়, নাল/খালিও
+  -- গ্রহণযোগ্য, কিন্তু **নম্বরটি** ফেরত এলে পরীক্ষা ব্যর্থ।
+  v_blocked := false;
+  begin
+    if coalesce(public.get_donor_phone((select id from public.donors limit 1)), '') <> '' then
+      raise exception 'moderator: revealed a donor phone without a grant';
+    end if;
+    v_blocked := true;
+  exception when insufficient_privilege or sqlstate 'P0002' then
+    v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'moderator: phone check did not resolve';
+  end if;
+
+  v_blocked := false;
+  begin
+    perform public.grant_donor_contact_permission(auth.uid(), 365, 'self');
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'moderator: granted themselves donor-contact permission';
+  end if;
+  v_blocked := false;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-000000000001', 'cashier', null);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'moderator: assigned a role';
+  end if;
+
+  -- মডারেটর স্টাফ-টিয়ারের, তাই প্রোফাইল-সারি পড়তে পারে ("Own or staff
+  -- profile read" পলিসি) — কিন্তু **ফোন কলাম** নয়। সীমাটা কলামে, সারিতে নয়।
+  select count(*) into v_rows from public.profiles
+   where id = '60000000-0000-4000-8000-000000000001';
+  if v_rows <> 1 then
+    raise exception 'moderator: expected to read staff-visible profile rows, got %', v_rows;
+  end if;
+  if has_column_privilege(current_user, 'public.profiles', 'phone', 'select') then
+    raise exception 'moderator: can select profiles.phone';
+  end if;
+  v_blocked := false;
+  begin
+    perform phone from public.profiles limit 1;
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'moderator: selected profiles.phone';
+  end if;
+  v_blocked := false;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ৪) ক্যাশিয়ার — আর্থিক সব, পদ/হার নয়
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000006', true);
+
+do $test$
+declare v_rows bigint; v_blocked boolean := false;
+begin
+  if not public.has_permission('dues.manage', null) then
+    raise exception 'cashier: missing dues.manage';
+  end if;
+
+  select count(*) into v_rows from public.get_dues_arrears(2026, 12);
+  if v_rows < 2 then
+    raise exception 'cashier: expected the full arrears list, got % rows', v_rows;
+  end if;
+
+  select count(*) into v_rows from public.get_dues_receipts(2026);
+  if v_rows < 2 then
+    raise exception 'cashier: expected all receipts, got %', v_rows;
+  end if;
+
+  v_blocked := false;
+  begin
+    perform public.set_member_role_scoped(auth.uid(), 'founder', null);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'cashier: promoted themselves';
+  end if;
+  v_blocked := false;
+  begin
+    perform public.set_monthly_dues_amount(999, date_trunc('month', current_date)::date);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'cashier: changed the protected dues rate';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ৫) সাধারণ সম্পাদক — অর্থ/চাঁদা হ্যাঁ; প্রতিষ্ঠাতা/সভাপতি/ক্যাশিয়ার
+--    আমন্ত্রণ নয়
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000005', true);
+
+do $test$
+declare v_blocked boolean := false;
+begin
+  if not public.has_permission('finance.read', null)
+     or not public.has_permission('dues.manage', null) then
+    raise exception 'general secretary: missing finance/dues capability';
+  end if;
+  if public.has_permission('members.manage', null)
+     or public.has_permission('site.identity.manage', null) then
+    raise exception 'general secretary: holds a reserved capability';
+  end if;
+
+  v_blocked := false;
+  begin
+    perform 1 from public.create_invitation('founder', 'x@example.invalid', null, null, 'n', 7);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'general secretary: invited a founder';
+  end if;
+  v_blocked := false;
+  begin
+    perform 1 from public.create_invitation('president', 'x@example.invalid', null, null, 'n', 7);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'general secretary: invited a president';
+  end if;
+  v_blocked := false;
+  begin
+    perform 1 from public.create_invitation('cashier', 'x@example.invalid', null, null, 'n', 7);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'general secretary: invited a cashier';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ৬) সভাপতি — প্রায় সব, কিন্তু প্রতিষ্ঠাতা বা নিজের পদ নয়
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000004', true);
+
+do $test$
+declare v_blocked boolean := false;
+begin
+  if not public.has_permission('members.manage', null)
+     or not public.has_permission('site.identity.manage', null) then
+    raise exception 'president: missing an assigned capability';
+  end if;
+
+  v_blocked := false;
+  begin
+    perform public.set_member_role_scoped('60000000-0000-4000-8000-000000000001', 'founder', null);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'president: assigned founder status';
+  end if;
+  v_blocked := false;
+  begin
+    perform public.set_member_role_scoped(auth.uid(), 'member', null);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'president: changed their own role';
+  end if;
+  v_blocked := false;
+  begin
+    perform 1 from public.create_invitation('founder', 'x@example.invalid', null, null, 'n', 7);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'president: invited a founder';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ৭) প্রতিষ্ঠাতা — সব, তবু প্রতিষ্ঠাতা-পদ আমন্ত্রণে নয়; গ্র্যান্ট ৩৬৫ দিনে সীমিত
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+
+do $test$
+declare v_exp timestamptz; v_blocked boolean := false;
+begin
+  if not public.has_permission('members.manage', null)
+     or not public.has_permission('site.identity.manage', null)
+     or not public.has_permission('finance.manage', null) then
+    raise exception 'founder: missing an assigned capability';
+  end if;
+
+  v_blocked := false;
+  begin
+    perform 1 from public.create_invitation('founder', 'x@example.invalid', null, null, 'n', 7);
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'founder: invited a founder (seat transfer must be a separate flow)';
+  end if;
+
+  v_exp := public.grant_donor_contact_permission(
+    '60000000-0000-4000-8000-000000000007', 9999, 'release test grant'
+  );
+  if v_exp > now() + interval '366 days' then
+    raise exception 'founder: grant expiry was not clamped to 365 days';
+  end if;
+end;
+$test$;
+
+-- মডারেটর এখন নম্বর দেখতে পান — কেবল প্রতিষ্ঠাতার দেওয়া মেয়াদসহ গ্র্যান্টে
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000007', true);
+do $test$
+begin
+  if not public.has_permission('donor.contact.read', null) then
+    raise exception 'moderator: time-boxed grant did not take effect';
+  end if;
+end;
+$test$;
+reset role;
+
+-- ---------------------------------------------------------------
+-- ৮) মেয়াদ শেষ = অনুমতি শেষ
+-- ---------------------------------------------------------------
+update public.user_permission_grants
+   set expires_at = now() - interval '1 day'
+ where user_id = '60000000-0000-4000-8000-000000000007'
+   and permission_key = 'donor.contact.read';
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000007', true);
+do $test$
+begin
+  if public.has_permission('donor.contact.read', null) then
+    raise exception 'expired grant still grants donor-contact access';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ৯) সহযোগী সংগঠন — নিজেরটা, অন্যের বা শান্তিচক্রের নয়
+-- ---------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000008', true);
+
+do $test$
+declare v_rows bigint; v_blocked boolean := false;
+begin
+  if public.has_permission('finance.read', null)
+     or public.has_permission('dues.manage', null)
+     or public.has_permission('members.manage', null) then
+    raise exception 'partner: holds an internal capability';
+  end if;
+
+  select count(*) into v_rows from public.get_dues_arrears(2026, 12);
+  if v_rows <> 0 then
+    raise exception 'partner: get_dues_arrears returned % rows', v_rows;
+  end if;
+  select count(*) into v_rows from public.get_dues_receipts(2026);
+  if v_rows <> 0 then
+    raise exception 'partner: read % internal receipts', v_rows;
+  end if;
+
+  -- নিজের সংগঠন বদলানো: অনুমোদিত
+  if not public.update_organization_profile(
+    '70000000-0000-4000-8000-000000000001', 'Release Partner Org A Renamed', null
+  ) then
+    raise exception 'partner A: could not update its own organization';
+  end if;
+
+  -- অন্যের সংগঠন: নয়
+  v_blocked := false;
+  begin
+    perform public.update_organization_profile(
+      '70000000-0000-4000-8000-000000000002', 'Hijacked', null
+    );
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'partner A: renamed partner B organization';
+  end if;
+
+  -- শান্তিচক্র (host): নয়
+  v_blocked := false;
+  begin
+    perform public.update_organization_profile(
+      (select id from public.organizations where slug = 'shantichakra'), 'Hijacked Self', null
+    );
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'partner A: renamed the host organization';
+  end if;
+
+  -- অন্যের দাতা-সারি পড়া
+  select count(*) into v_rows from public.donors
+   where org_id is not null
+     and org_id <> '70000000-0000-4000-8000-000000000001';
+  if v_rows <> 0 then
+    raise exception 'partner A: read another organization donors';
+  end if;
+  -- organisations টেবিলে partner-এর SELECT গ্র্যান্টই নেই, তাই উপরোক্ত
+  -- "বদলায়নি" প্রমাণগুলো ব্লকের পরে postgres হিসেবে দেখা হয়।
+end;
+$test$;
+
+-- সহযোগী-ব্লকের প্রমাণ: কে কী বদলাতে পেরেছিল (postgres হিসেবে পড়া)
+reset role;
+do $test$
+declare v_rows bigint;
+begin
+  select count(*) into v_rows from public.organizations
+   where id = '70000000-0000-4000-8000-000000000001'
+     and name = 'Release Partner Org A Renamed';
+  if v_rows <> 1 then
+    raise exception 'partner A: rename returned true but the name did not change';
+  end if;
+  select count(*) into v_rows from public.organizations
+   where id = '70000000-0000-4000-8000-000000000002' and name <> 'Release Partner Org B';
+  if v_rows <> 0 then
+    raise exception 'partner A: partner B organization name actually changed';
+  end if;
+  select count(*) into v_rows from public.organizations
+   where slug = 'shantichakra' and name like '%Hijacked%';
+  if v_rows <> 0 then
+    raise exception 'partner A: host organization name actually changed';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ১০) আমন্ত্রণ — ভুল অ্যাকাউন্টে নয়, দুবার নয়, মেয়াদ শেষে নয়
+-- ---------------------------------------------------------------
+reset role;
+-- টেম্প টেবিলটি postgres হিসেবেই বানানো হয় (SET ROLE করার পরে তৈরি করলে
+-- `authenticated`-এর অধীনে সেটি বানানো-পড়া যেত না)
+create temp table rel_invites (label text primary key, token uuid not null) on commit drop;
+
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000003', true);
+set local role authenticated;
+insert into rel_invites (label, token)
+select 'cashier', token from public.create_invitation(
+  'cashier', 'rel-invitee@example.invalid', null, null, 'release test', 7
+);
+insert into rel_invites (label, token)
+select 'expired', token from public.create_invitation(
+  'moderator', 'rel-invitee2@example.invalid', null, null, 'expiry test', 1
+);
+reset role;
+
+insert into auth.users (id, email, phone, phone_confirmed_at, raw_user_meta_data) values
+  ('60000000-0000-4000-8000-000000000010', 'rel-invitee@example.invalid',  null, null, '{"full_name":"Release Invitee"}'::jsonb),
+  ('60000000-0000-4000-8000-000000000011', 'rel-invitee2@example.invalid', null, null, '{"full_name":"Release Invitee Two"}'::jsonb)
+on conflict (id) do nothing;
+insert into public.profiles (id, full_name, role) values
+  ('60000000-0000-4000-8000-000000000010', 'Release Invitee',     'member'),
+  ('60000000-0000-4000-8000-000000000011', 'Release Invitee Two', 'member')
+on conflict (id) do update set role = 'member';
+
+-- (ক) ভুল অ্যাকাউন্ট
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000001', true);
+do $test$
+declare v_role text;
+begin
+  begin
+    perform * from public.accept_invitation((select token from rel_invites where label = 'cashier'));
+    raise exception 'invitation: accepted by the wrong account';
+  exception when others then
+    if sqlerrm like 'invitation:%' then raise; end if;
+  end;
+  select role into v_role from public.profiles where id = auth.uid();
+  if v_role <> 'member' then
+    raise exception 'invitation: wrong-account accept changed the role to %', v_role;
+  end;
+end;
+$test$;
+reset role;
+
+-- (খ) সঠিক অ্যাকাউন্ট → cashier
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000010', true);
+do $test$
+declare v_role text;
+begin
+  perform * from public.accept_invitation((select token from rel_invites where label = 'cashier'));
+  select role into v_role from public.profiles where id = auth.uid();
+  if v_role <> 'cashier' then
+    raise exception 'invitation: accept did not set the invited role (got %)', v_role;
+  end if;
+end;
+$test$;
+
+-- (গ) দ্বিতীয়বার নয়
+do $test$
+declare v_ok boolean;
+begin
+  v_ok := true;
+  begin
+    select ok into v_ok from public.accept_invitation((select token from rel_invites where label = 'cashier'));
+  exception when others then
+    v_ok := false;
+  end;
+  if v_ok then
+    raise exception 'invitation: token was accepted twice';
+  end if;
+end;
+$test$;
+reset role;
+
+-- (ঘ) মেয়াদোত্তীর্ণ
+update public.invitations
+   set expires_at = now() - interval '1 hour'
+ where token = (select token from rel_invites where label = 'expired');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000011', true);
+do $test$
+declare v_role text; v_ok boolean;
+begin
+  v_ok := true;
+  begin
+    select ok into v_ok from public.accept_invitation((select token from rel_invites where label = 'expired'));
+  exception when others then
+    v_ok := false;
+  end;
+  if v_ok then
+    raise exception 'invitation: expired token was accepted';
+  end if;
+  select role into v_role from public.profiles where id = auth.uid();
+  if v_role <> 'member' then
+    raise exception 'invitation: expired accept changed the role to %', v_role;
+  end;
+end;
+$test$;
+
+-- ---------------------------------------------------------------
+-- ১১) পাবলিক দাতা তালিকা — ৫ কলামের allow-list, ফোন কখনো নয়
+--
+-- ধাপ ৩-এর সম্মতি-নীতি: `public_visible` ছাড়া কেউ পাবলিক ভিউতে ওঠে না,
+-- আর ভিউতে ফোন/ঠিকানা/এজেন্টের কোনো কলামই নেই।
+-- ---------------------------------------------------------------
+reset role;
+insert into public.donors (id, full_name, phone, blood_group, upazila, public_visible) values
+  ('90000000-0000-4000-8000-000000000001', 'Release Hidden Donor', '+8801900000001', 'A+', 'সুনামগঞ্জ সদর', false),
+  ('90000000-0000-4000-8000-000000000002', 'Release Public Donor', '+8801900000002', 'B+', 'সুনামগঞ্জ সদর', true)
+on conflict (id) do nothing;
+
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+do $test$
+declare v_cols bigint; v_rows bigint; v_blocked boolean := false;
+begin
+  select count(*) into v_cols
+    from information_schema.columns
+   where table_schema = 'public' and table_name = 'public_donors';
+  if v_cols <> 5 then
+    raise exception 'public_donors: expected the 5-column allow-list, found % columns', v_cols;
+  end if;
+  if exists (
+    select 1 from information_schema.columns
+     where table_schema = 'public' and table_name = 'public_donors'
+       and (column_name ilike '%phone%' or column_name ilike '%mobile%'
+            or column_name ilike '%contact%' or column_name ilike '%address%'
+            or column_name ilike '%age%' or column_name ilike '%note%')
+  ) then
+    raise exception 'public_donors: a private column leaked into the public view';
+  end if;
+
+  -- সম্মতি ছাড়া কেউ ওঠে না
+  select count(*) into v_rows from public.public_donors
+   where id = '90000000-0000-4000-8000-000000000001';
+  if v_rows <> 0 then
+    raise exception 'public_donors: showed a donor who never consented';
+  end if;
+  select count(*) into v_rows from public.public_donors
+   where id = '90000000-0000-4000-8000-000000000002';
+  if v_rows <> 1 then
+    raise exception 'public_donors: hid a consenting donor';
+  end if;
+
+  -- ভিউয়ের বাইরে আসল টেবিলে হাত দেওয়া যায় না
+  v_blocked := false;
+  begin
+    perform 1 from public.donors limit 1;
+  exception when insufficient_privilege then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'anon: selected the donors table directly';
+  end if;
+end;
+$test$;
+reset role;
+
+-- কিছুই টেকানো হয় না — লাইভ ডেটা অপরিবর্তিত
+rollback;
