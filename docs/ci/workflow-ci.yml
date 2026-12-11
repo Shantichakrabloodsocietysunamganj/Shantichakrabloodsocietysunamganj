@@ -43,3 +43,9 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      # SQL-সুইট ভাঙা ধরা পড়ে কেবল তখনই, যখন কেউ সেটি ডেটাবেসে চালান। এই ধাপটি
+      # তার আগেই গঠন দেখে: একটি begin, একটি rollback, কোনো commit নেই,
+      # dollar-quote জোড়ে, প্রতিটি চলক declare করা, প্রতিটি raise-এ ধারার নাম।
+      - name: Release suite structure
+        run: npm run check:suite

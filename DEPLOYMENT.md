@@ -1,6 +1,6 @@
 # ডিপ্লয়মেন্ট — শান্তিচক্র ব্লাড সোসাইটি
 
-**সর্বশেষ যাচাই:** ২০২৬-১২-০৮
+**সর্বশেষ যাচাই:** ২০২৬-১২-১০ (HEAD `e7ba66f`)
 
 **প্রোডাকশন:** https://shantichakrabloodsociety.rahatahmed.site
 
@@ -13,13 +13,14 @@
 ```bash
 cd frontend
 npm ci
-node --version                      # Node 20+
-./node_modules/.bin/tsc --noEmit    # টাইপ চেক
-./node_modules/.bin/vitest run      # ৮৭টি টেস্ট
-rm -rf .next && ./node_modules/.bin/next build   # ৭১টি স্ট্যাটিক পেজ
+node --version                                   # Node 20+
+./node_modules/.bin/tsc --noEmit                 # টাইপ চেক
+./node_modules/.bin/vitest run                   # ২২১টি টেস্ট (২৭ ফাইল)
+node ../scripts/check-release-suite.mjs          # SQL সুইটের গঠন
+rm -rf .next && ./node_modules/.bin/next build
 ```
 
-> অথবা একসাথে: `npm run vercel-build` — এটাই Vercel চালায়, তাই টেস্ট ফেল করলে deploy-ই হবে না।
+> অথবা একসাথে: `npm run vercel-build` — এটাই Vercel চালায় (টাইপ চেক → টেস্ট → সুইট-গঠন → বিল্ড), তাই যেকোনো একটি ফেল করলে deploy-ই হবে না।
 > `next build` চালানোর আগে dev server বন্ধ রাখুন (`rm -rf .next` করলে চলমান dev server-এর cache নষ্ট হয়)।
 > workflow ফাইল এখনো সক্রিয় নয় — কারণ ও চালু করার ধাপ: [`docs/ci/README.md`](docs/ci/README.md)।
 

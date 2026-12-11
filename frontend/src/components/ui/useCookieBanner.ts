@@ -36,7 +36,7 @@ export function useCookieBannerVisible(): boolean {
   return visible;
 }
 
-/** ব্যানার বন্ধ/দেখানো হলে অন্য组件গুলোকে জানিয়ে দাও */
+/** ব্যানার বন্ধ/দেখানো হলে অন্য কম্পোনেন্টগুলোকে জানিয়ে দাও */
 export function broadcastCookieBanner() {
   try {
     window.dispatchEvent(new Event(EVENT));

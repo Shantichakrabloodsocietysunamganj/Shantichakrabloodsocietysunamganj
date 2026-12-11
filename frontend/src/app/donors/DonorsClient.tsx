@@ -17,6 +17,8 @@ import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
 import { canViewDonorPhone } from "@/lib/roles";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
+import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
+import { emptyOverview, totalOf, toOverview, type OverviewMap } from "@/components/donors/BloodGroupOverview";
 import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
@@ -79,8 +81,7 @@ function DonorsContent() {
   const [error, setError] = useState(false);
 
   // Public aggregate counts only; donor query below reads the privacy-safe view.
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [totalDonors, setTotalDonors] = useState(0);
+  const [overview, setOverview] = useState<OverviewMap>(emptyOverview);
 
   // Phone access stays governed by the existing role + scoped permission checks.
   const [canContact, setCanContact] = useState(false);
@@ -90,20 +91,30 @@ function DonorsContent() {
     let cancelled = false;
     const loadCounts = async () => {
       try {
-        const { data } = await supabase.rpc("get_blood_group_counts");
-        if (!cancelled && Array.isArray(data)) {
-          const map: Record<string, number> = {};
-          let total = 0;
-          for (const row of data as {
-            blood_group: string;
-            donor_count: number | string;
-          }[]) {
-            const count = Number(row.donor_count) || 0;
-            map[row.blood_group] = count;
-            total += count;
+        // এক কলে মোট + প্রস্তুত + প্রকাশ্য — তিন ধরনের সংখ্যা।
+        const { data, error } = await supabase.rpc("get_donor_group_overview");
+        if (cancelled) return;
+        if (error) {
+          // পুরোনো RPC fallback — মাইগ্রেশন প্রয়োগের আগেও পেজ কাজ করবে।
+          // সংখ্যা কার্ড ব্যর্থ হলেও নিচের দাতা-অনুসন্ধান পুরোপুরি কাজ করে,
+          // এবং ফলাফল অংশই ত্রুটি/retry দেখায়।
+          const { data: legacy } = await supabase.rpc("get_blood_group_counts");
+          if (!cancelled) {
+            setOverview(
+              toOverview(
+                ((legacy as { blood_group: string; donor_count: number | string }[] | null) ?? []).map(
+                  (row) => ({
+                    blood_group: row.blood_group,
+                    total_count: Number(row.donor_count) || 0,
+                    available_count: Number(row.donor_count) || 0,
+                    public_count: 0,
+                  }),
+                ),
+              ),
+            );
           }
-          setCounts(map);
-          setTotalDonors(total);
+        } else {
+          setOverview(toOverview(data as Parameters<typeof toOverview>[0]));
         }
       } catch {
         // The search still works if aggregate counts cannot be loaded.
@@ -217,6 +228,9 @@ function DonorsContent() {
     });
   }, [fetchDonors, group, district, upazila, q, page, router]);
 
+  const totals = useMemo(() => totalOf(overview), [overview]);
+  const publicListingCount = totals.publicCount;
+
   const grouped = useMemo(() => {
     const map = new Map<string, PublicDonor[]>();
     for (const donor of donors) {
@@ -253,48 +267,36 @@ function DonorsContent() {
         </p>
       </header>
 
-      {totalDonors > 0 && (
-        <section className="mt-7" aria-labelledby="donor-groups-heading">
-          <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h2
-              id="donor-groups-heading"
-              className="text-sm font-bold text-ink"
-            >
-              {tx("Choose a blood group")}
-            </h2>
-            <span className="rounded-full bg-tint px-3 py-1 text-xs font-semibold text-on-tint">
-              {tx("All registered donors")}:{" "}
-              {totalDonors.toLocaleString(locale)}
-            </span>
-          </div>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3">
-            {BLOOD_GROUPS.map((bloodGroup) => {
-              const active = group === bloodGroup;
-              return (
-                <button
-                  key={bloodGroup}
-                  type="button"
-                  onClick={() => {
-                    setGroup(active ? "" : bloodGroup);
-                    setPage(1);
-                  }}
-                  className={`focus-ring border border-line bg-surface shadow-xs flex min-h-[5.5rem] flex-col items-center justify-center rounded-2xl p-2 text-center transition-colors hover:border-brand-300 hover:bg-tint sm:min-h-24 sm:p-3 ${active ? "border-blood-300 bg-blood-50 dark:bg-blood-950 ring-2 ring-blood-400 " : ""}`}
-                  aria-pressed={active}
-                  aria-label={`${bloodGroup} ${tx("দাতা দিয়ে ফিল্টার করুন")}`}
-                >
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold ${active ? "bg-blood-600 text-white" : "bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300 "}`}
-                  >
-                    {bloodGroup}
-                  </span>
-                  <span className="mt-1 text-xs font-bold text-ink-2">
-                    {(counts[bloodGroup] ?? 0).toLocaleString(locale)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+      <div className="mt-7">
+        <BloodGroupOverview
+          overview={overview}
+          activeGroup={group}
+          onSelectGroup={(next) => {
+            setGroup(next);
+            setPage(1);
+          }}
+        />
+      </div>
+
+      {/* সম্মতি campaign — শুধু পদাধিকারীদের কাছে; কে সম্মতি দেননি তা দেখিয়ে
+          এক ক্লিকে bulk চালু করার সুযোগ, ফলে তালিকা বাস্তবে ভরে ওঠে। */}
+      {permissionResolved && canContact && publicListingCount < totals.total && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning-200 bg-warning-50 p-4 dark:border-warning-500/30 dark:bg-warning-500/10">
+          <p className="text-sm leading-6 text-ink-2">
+            <span className="font-bold text-ink">
+              {totals.total - publicListingCount} {tx("জন দাতা এখনো প্রকাশ্য তালিকায় আসেননি")}
+            </span>{" "}
+            {tx(
+              "সম্মতি ছাড়া তাঁদের নাম দেখানো হয় না — তবে গ্রুপভিত্তিক সংখ্যায় তাঁরা আছেন।",
+            )}
+          </p>
+          <Link
+            href="/dashboard/donors/consent"
+            className="btn-primary btn-sm min-h-11 shrink-0"
+          >
+            {tx("সম্মতি পরিচালনা করুন")}
+          </Link>
+        </div>
       )}
 
       <section

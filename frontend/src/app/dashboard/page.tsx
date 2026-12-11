@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import MyProfileCard from "@/components/dashboard/MyProfileCard";
+import QuickActions from "@/components/dashboard/QuickActions";
+import { roleLabelBn } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
 import { Heart } from "lucide-react";
@@ -29,7 +32,7 @@ export default function DashboardPage() {
   const [donor, setDonor] = useState<Donor | null>(null);
   const [requests, setRequests] = useState<BloodRequest[]>([]);
   const [donations, setDonations] = useState<any[]>([]);
-  const [tab, setTab] = useState<"profile" | "requests" | "donations">("profile");
+  const [tab, setTab] = useState<"profile" | "account" | "requests" | "donations">("profile");
 
   const load = useCallback(async () => {
     const {
@@ -119,6 +122,8 @@ export default function DashboardPage() {
         </div>
       </header>
 
+      <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />
+
       <div className="grid gap-6 lg:grid-cols-3">
         <aside className="space-y-3">
           <div className="card p-5">
@@ -129,7 +134,7 @@ export default function DashboardPage() {
               <div>
                 <p className="font-semibold text-ink">{profile?.full_name}</p>
                 <p className="text-xs text-ink-3">
-                  {profile?.role === "admin" ? tx("অ্যাডমিন") : tx("রক্তদাতা")}
+                  {tx(roleLabelBn(profile?.role))}
                 </p>
                 {(() => {
                   const b = badgeOf(donations.length, lang);
@@ -164,6 +169,9 @@ export default function DashboardPage() {
             <TabBtn active={tab === "profile"} onClick={() => setTab("profile")}>
               {tx("আমার প্রোফাইল")}
             </TabBtn>
+            <TabBtn active={tab === "account"} onClick={() => setTab("account")}>
+              {tx("আমার তথ্য")}
+            </TabBtn>
             <TabBtn active={tab === "donations"} onClick={() => setTab("donations")}>
               {tx("আমার রক্তদান")}{" "}
               {donations.length > 0 && (
@@ -184,6 +192,19 @@ export default function DashboardPage() {
         </aside>
 
         <div className="lg:col-span-2">
+          {tab === "account" && (
+            <MyProfileCard
+              profile={{
+                full_name: profile?.full_name ?? null,
+                blood_group: profile?.blood_group ?? null,
+                address: profile?.address ?? null,
+                upazila: profile?.upazila ?? null,
+                member_no: profile?.member_no ?? null,
+                role: profile?.role ?? null,
+              }}
+              onSaved={load}
+            />
+          )}
           {tab === "profile" &&
             (donor ? (
               <DonorProfile donor={donor} donations={donations} onChanged={load} />

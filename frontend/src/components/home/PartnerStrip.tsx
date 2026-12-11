@@ -6,15 +6,17 @@ import { type Lang, trFor } from "@/lib/i18n";
 export default async function PartnerStrip({ lang }: { lang: Lang }) {
   const tx = (text: string) => trFor("app/page", text, lang);
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("partners")
-    .select("name, logo_url")
-    .order("order", { ascending: true })
-    .limit(8);
-  const partners = (data ?? []) as Array<{
+  // `organizations` টেবিল সরাসরি পড়া হয় না — নিরাপদ RPC থেকে
+  // কেবল সক্রিয় সহযোগী সংগঠনগুলো নেওয়া হয়।
+  const { data } = await supabase.rpc("get_public_organizations");
+  const partners = ((data ?? []) as Array<{
     name: string;
     logo_url: string | null;
-  }>;
+    slug: string;
+    type: string;
+  }>)
+    .filter((org) => org.type === "partner")
+    .slice(0, 8);
   if (partners.length === 0) return null;
 
   return (
@@ -25,9 +27,10 @@ export default async function PartnerStrip({ lang }: { lang: Lang }) {
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           {partners.map((p, i) => (
-            <span
+            <a
               key={i}
-              className="inline-flex items-center gap-2 text-ui-sm font-semibold text-ink-2"
+              href={`/organizations/${p.slug}`}
+              className="inline-flex items-center gap-2 text-ui-sm font-semibold text-ink-2 hover:text-brand"
             >
               {p.logo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -45,7 +48,7 @@ export default async function PartnerStrip({ lang }: { lang: Lang }) {
                 />
               )}
               {p.name}
-            </span>
+            </a>
           ))}
         </div>
       </div>

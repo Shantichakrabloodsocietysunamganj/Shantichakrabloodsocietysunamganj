@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  ReceiptText,
   CalendarCheck,
   Wallet,
   Shield,
@@ -13,11 +14,20 @@ import {
   ClipboardList,
   Droplet,
   ShieldCheck,
+  UserPlus,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
-import { isAdminRole, isFinanceRole, isPartnerRole, isStaffRole, roleLabelBn } from "@/lib/roles";
+import {
+  canInviteRoles,
+  canReadDonorDirectory,
+  isAdminRole,
+  isFinanceRole,
+  isPartnerRole,
+  isStaffRole,
+  roleLabelBn,
+} from "@/lib/roles";
 
 // =============================================================
 // DashboardShell — রোল-ভিত্তিক ড্যাশবোর্ড কাঠামো
@@ -54,11 +64,19 @@ export default function DashboardShell({
   const nav: { href: string; key: string; Icon: typeof Home; badge?: string }[] = [
     { href: "/dashboard", key: "ড্যাশবোর্ড", Icon: LayoutDashboard },
     { href: "/dashboard/dues", key: "আমার চাঁদা", Icon: CalendarCheck },
+    { href: "/dashboard/dues/receipts", key: "চাঁদার রসিদ", Icon: ReceiptText },
   ];
   if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
-  if (staff || partner)
+  if (canInviteRoles(role).length > 0)
+    nav.push({ href: "/dashboard/invitations", key: "আমন্ত্রণ", Icon: UserPlus });
+  // মডারেটরের ডিফল্টে দাতার মূল তালিকা নেই (RLS-এ donors.manage লাগে) —
+  // তাই তাকে ফাঁকা পাতা না দেখিয়ে শুধু সম্মতি/অডিট পর্দা দেওয়া হচ্ছে।
+  if (partner || canReadDonorDirectory(role)) {
     nav.push({ href: "/dashboard/donors", key: "ডোনার ব্যবস্থাপনা", Icon: Droplet });
+  }
+  if (staff && !partner)
+    nav.push({ href: "/dashboard/donors/consent", key: "সম্মতি ও গোপনীয়তা", Icon: ShieldCheck });
   if (staff) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
   nav.push({ href: "/dashboard/settings", key: "নিরাপত্তা", Icon: ShieldCheck });
   if (staff) nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });

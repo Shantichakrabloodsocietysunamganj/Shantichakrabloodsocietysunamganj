@@ -59,8 +59,13 @@ const BASE = "f0dbae0";
  *
  * CI-তে checkout স্বাভাবিকভাবে shallow (depth=1) হয়, ফলে `git show f0dbae0`
  * ব্যর্থ হয়। আগে সেটা হতো "silent skip": checked == 0 → গার্ডটা লাল হতো,
- * অথবা unchecked পাশ করত। এখন shallow হলে টেস্ট स्पষ্টভাবে skip হয় —
- * আর `full-history` job-এ shallow: false দেওয়া আছে বলে আসল যাচাই ওখানেই চলে।
+ * অথবা unchecked পাশ করত। এখন shallow হলে টেস্ট স্পষ্টভাবে skip হয় —
+ * আর CI-র `check` job-এ `fetch-depth: 0` দেওয়া আছে বলে আসল যাচাই ওখানেই চলে।
+ *
+ * ⚠️ আগে এখানে একটি `full-history` job-এর কথা লেখা ছিল, যেটি কখনো ছিলই না —
+ * বাস্তবে একটি job-ই আছে (`check`), আর সেটিই `fetch-depth: 0` নেয়।
+ * সঠিকভাবে যাচাই করা হয়েছে (২০২৬-১২-১০): রিপো unshallow করে
+ * `f0dbae0` আনার পর টেস্টটি skip না হয়ে চলে এবং ৩৯৩টি স্ট্রিং মেলায়।
  */
 function hasMigrationBase(): boolean {
   // `git` নিজেই উপরের ফোল্ডারে রিপো খুঁজে নেয়, তাই ".git" নিজে খোঁজার দরকার নেই।

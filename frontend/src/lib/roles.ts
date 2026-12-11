@@ -8,6 +8,9 @@
 //  ("staff" is NOT a database role — it is the staff tier below.)
 // =============================================================
 
+import { num } from "./format";
+import type { Lang } from "./i18n";
+
 export const ADMIN_ROLE = "admin" as const; // legacy, founder-level
 export const FOUNDER_ROLE = "founder" as const;
 export const PRESIDENT_ROLE = "president" as const;
@@ -94,9 +97,182 @@ export function isPartnerRole(role: string | null | undefined): boolean {
   return role === PARTNER_ROLE;
 }
 
+/**
+ * দাতার মূল তালিকা (নাম, ফোন, ঠিকানা) পড়ার অনুমতি।
+ * মডারেটরের ডিফল্টে নেই — RLS-এ `donors.manage` চেক করে, যেটি রোলে
+ * ব্যক্তি-ভিত্তিক grant দিয়েই কেবল পাওয়া যায়। তাই মেনু দেখানোর আগে
+ * এখানেও একই সীমা রাখা হচ্ছে, যাতে মডারেটর ফাঁকা পাতা না দেখেন।
+ */
+export function canReadDonorDirectory(role: string | null | undefined): boolean {
+  return (STAFF_ROLES as readonly string[]).includes(role ?? "") && role !== MODERATOR_ROLE;
+}
+
 /** ডিফল্ট ফোন-অ্যাক্সেস; পার্টনার/বিশেষ গ্র্যান্টে DB permission check লাগবে। */
 export function canViewDonorPhone(role: string | null | undefined): boolean {
   return includes(PHONE_ACCESS_ROLES, role);
+}
+
+/**
+ * কে কোন পদ আমন্ত্রণ করতে পারবেন — ডেটাবেসের `create_invitation()`
+ * নিয়মের হুবহু প্রতিচ্ছবি, যাতে ভুল অপশন দেখিয়ে ভুল বার্তা না আসে।
+ * প্রতিষ্ঠাতা-পদ কখনোই আমন্ত্রণযোগ্য নয়।
+ */
+export const INVITABLE_ROLES = [
+  PRESIDENT_ROLE,
+  GENERAL_SECRETARY_ROLE,
+  CASHIER_ROLE,
+  MODERATOR_ROLE,
+  PARTNER_ROLE,
+  MEMBER_ROLE,
+] as const;
+
+export function canInviteRoles(actorRole: string | null | undefined): string[] {
+  if (actorRole === ADMIN_ROLE || actorRole === FOUNDER_ROLE) {
+    return [...INVITABLE_ROLES];
+  }
+  if (actorRole === PRESIDENT_ROLE) {
+    return [GENERAL_SECRETARY_ROLE, CASHIER_ROLE, MODERATOR_ROLE, PARTNER_ROLE, MEMBER_ROLE];
+  }
+  if (actorRole === GENERAL_SECRETARY_ROLE) {
+    return [MEMBER_ROLE, MODERATOR_ROLE];
+  }
+  return [];
+}
+
+// ---------------------------------------------------------------
+//  পদ-সীমা (seat limits) — ডেটাবেসের নিয়মের হুবহু প্রতিচ্ছবি
+//
+//  `set_member_role_scoped()` ও `accept_invitation()` এই সংখ্যাগুলোই
+//  গোনে (phase4 / phase6-6)। পর্দা আগেই বলতে পারলে প্রতিষ্ঠাতা অকারণে
+//  একটি আমন্ত্রণ বিলি করে পরে ব্যর্থ হন না।
+//
+//  ⚠️ প্রতিষ্ঠাতা-গণনায় `admin` **এবং** `founder` — লিগ্যাসি ভূমিকা
+//  একই আসন ভাগ করে। সভাপতি/সম্পাদক/ক্যাশিয়ার গণনায় কেবল সক্রিয় সদস্য।
+// ---------------------------------------------------------------
+
+export const SEAT_LIMITS = {
+  founder: 4, // admin + founder মিলিয়ে
+  president: 1,
+  general_secretary: 1,
+  cashier: 2,
+} as const;
+
+export type SeatRole = keyof typeof SEAT_LIMITS;
+
+export type SeatOccupant = { role: string; is_active?: boolean | null };
+
+export type SeatStatus = {
+  role: SeatRole;
+  taken: number;
+  limit: number;
+  full: boolean;
+};
+
+/** কোন ভূমিকাগুলোর আসন-সীমা আছে (এগুলোই "আসন")। */
+export function isSeatRole(role: string | null | undefined): role is SeatRole {
+  return !!role && role in SEAT_LIMITS;
+}
+
+/**
+ * বর্তমান সদস্য-তালিকা থেকে প্রতিটি আসনের দখল গোনে।
+ *
+ * সভাপতি, সাধারণ সম্পাদক ও ক্যাশিয়ারের ক্ষেত্রে **নিষ্ক্রিয়** সদস্য
+ * আসন দখল করে না (ডেটাবেসও `is_active` ফিল্টার করে); প্রতিষ্ঠাতার
+ * ক্ষেত্রে ডেটাবেস ফিল্টার করে না, তাই এখানেও করা হয় না।
+ */
+export function seatStatuses(people: readonly SeatOccupant[]): SeatStatus[] {
+  const active = people.filter((p) => p.is_active !== false);
+
+  return (Object.keys(SEAT_LIMITS) as SeatRole[]).map((role) => {
+    const taken =
+      role === "founder"
+        ? // প্রতিষ্ঠাতা: নিষ্ক্রিয় হলেও আসন ধরে থাকে
+          people.filter((p) => p.role === "founder" || p.role === "admin").length
+        : active.filter((p) => p.role === role).length;
+    const limit = SEAT_LIMITS[role];
+    return { role, taken, limit, full: taken >= limit };
+  });
+}
+
+/** এই ভূমিকার আসনটি কি এখন পূর্ণ? (আসন-বিহীন ভূমিকা কখনোই "পূর্ণ" নয়) */
+export function isSeatFull(
+  role: string | null | undefined,
+  people: readonly SeatOccupant[],
+): boolean {
+  if (!isSeatRole(role)) return false;
+  return seatStatuses(people).some((s) => s.role === role && s.full);
+}
+
+/** যেসব আমন্ত্রণযোগ্য ভূমিকার আসন পূর্ণ — পর্দায় নিষ্ক্রিয় করার জন্য। */
+export function fullSeatRoles(
+  people: readonly SeatOccupant[],
+): string[] {
+  return seatStatuses(people)
+    .filter((s) => s.full)
+    .map((s) => s.role);
+}
+
+/**
+ * ড্রপডাউনে দেখানোর মতো অপশন — কোন পদটি নিষ্ক্রিয়, আর তার পাশে কী লেখা।
+ *
+ * এই দুটি নিয়ম আগে পর্দার JSX-এর ভেতরে ছিল, তাই কোনো পরীক্ষা ছুঁতে পারত না।
+ * অথচ এখানেই ব্যবহারকারীর অভিজ্ঞতা ঠিক হয়: পূর্ণ পদটি **নিষ্ক্রিয়** দেখাতে
+ * হবে, আর কারণটি লেখা থাকতে হবে — শুধু নিষ্ক্রিয় করলে ব্যবহারকারী ভাববেন
+ * ত্রুটি হয়েছে।
+ */
+export type RoleOption = {
+  role: string;
+  seat: SeatStatus | undefined;
+  full: boolean;
+  /** পূর্ণ হলে "— ১/১ (পূর্ণ)", নইলে খালি */
+  suffix: string;
+};
+
+export function roleOptions(
+  allowed: readonly string[],
+  people: readonly SeatOccupant[],
+  lang: Lang = "bn",
+): RoleOption[] {
+  const seats = seatStatuses(people);
+  return allowed.map((role) => {
+    const seat = isSeatRole(role) ? seats.find((s) => s.role === role) : undefined;
+    const full = seat?.full === true;
+    return {
+      role,
+      seat,
+      full,
+      suffix: seat && full ? ` — ${seatLabel(seat, lang)}` : "",
+    };
+  });
+}
+
+/**
+ * আমন্ত্রণ পাঠানোর আগেই আটকানোর নিয়ম।
+ *
+ * ডেটাবেসও প্রত্যাখ্যান করবে (`accept_invitation()`-এ ২৩৫১৪), কিন্তু ততক্ষণে
+ * আমন্ত্রণ-লিংকটি তৈরি হয়ে গেছে আর ব্যবহারকারী ভাবেন কাজ হয়েছে। পর্দায় আগেই
+ * বলা ভালো। ব্যর্থ হলে কারণটি ফেরত আসে, নইলে `null`।
+ */
+export function invitationBlocker(
+  role: string,
+  people: readonly SeatOccupant[],
+): "seat_full" | null {
+  return isSeatFull(role, people) ? "seat_full" : null;
+}
+
+/**
+ * আসন-সীমার বর্ণনা, যেমন "৩/৪" বা "১/১ (পূর্ণ)"।
+ * `lang` অনুযায়ী সংখ্যা বাংলা বা ইংরেজি আকারে আসে (`num()` দিয়ে)।
+ */
+export function seatLabel(status: SeatStatus, lang: Lang = "bn"): string {
+  const base = `${num(status.taken, lang)}/${num(status.limit, lang)}`;
+  if (!status.full) return base;
+  return lang === "en" ? `${base} (full)` : `${base} (পূর্ণ)`;
+}
+
+/** @deprecated `seatLabel(status, "bn")` ব্যবহার করুন — ভাষা স্পষ্ট রাখা ভালো। */
+export function seatLabelBn(status: SeatStatus): string {
+  return seatLabel(status, "bn");
 }
 
 /** রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য) */

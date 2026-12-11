@@ -281,7 +281,7 @@ function Choice({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+      className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${
         active ? "bg-brand-600 text-white" : "bg-surface-2 text-ink "
       }`}
     >

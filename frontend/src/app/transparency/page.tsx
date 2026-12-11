@@ -378,6 +378,53 @@ export default async function TransparencyPage({
           )}
         </section>
 
+        {/* ---- চাঁদা কীভাবে হিসাব হয় (সদস্যদের জন্য) ---- */}
+        <section
+          aria-labelledby="dues-how-heading"
+          className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5"
+        >
+          <h2
+            id="dues-how-heading"
+            className="font-display text-ui-lg font-bold text-ink"
+          >
+            {tx("How monthly dues are counted")}
+          </h2>
+          <ul className="mt-2 space-y-1.5 text-ui-sm text-ink-2">
+            <li>
+              •{" "}
+              {tx(
+                "Billing starts from the month a member joins — months before that are never charged.",
+              )}
+            </li>
+            <li>
+              •{" "}
+              {tx(
+                "Each month uses the rate that was in force that month, not today's rate.",
+              )}
+            </li>
+            <li>
+              •{" "}
+              {tx(
+                "Every recorded payment creates exactly one ledger entry, and its receipt is verifiable by voucher number.",
+              )}
+            </li>
+            <li>
+              •{" "}
+              {tx(
+                "A voided payment is never deleted: a reversing entry stays in the ledger.",
+              )}
+            </li>
+          </ul>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-ui-xs">
+            <Link href="/dashboard/dues" className="font-semibold text-brand hover:underline">
+              {tx("See my dues →")}
+            </Link>
+            <Link href="/dashboard/dues/receipts" className="font-semibold text-brand hover:underline">
+              {tx("My receipts →")}
+            </Link>
+          </p>
+        </section>
+
         {/* ---- প্রাইভেসি নোট ---- */}
         <section className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-4">
           <Info

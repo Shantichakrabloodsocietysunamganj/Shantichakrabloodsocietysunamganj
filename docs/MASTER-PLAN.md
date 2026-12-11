@@ -108,7 +108,11 @@
 
 **Phase 4 database status:** চাঁদা–লেজার atomic link/void flow, public-safe finance RPC, aggregate donor counts, consent-scoped donor projection, named capability/scoped grants, contact/audit controls ও সংশ্লিষ্ট RLS boundary Phase 4 migration-এ যোগ করে live প্রয়োগ করা হয়েছে।
 
-**এখনো roadmap-এ:** founder/president/cashier seat-limit enforcement, invitation/bootstrap flow, প্রতিটি UI action-এর role-by-role end-to-end test, partner onboarding workflow এবং backup/restore drill আলাদাভাবে যাচাই করতে হবে; UI-তে কোনো permission লুকানো থাকাই যথেষ্ট নয়।
+**২০২৬-১২-১০:** role-by-role নেগেটিভ সুইট ও backup/restore ড্রিল সম্পন্ন —
+[`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md)। বাকি: প্রতিটি **UI action**-এর
+end-to-end যাচাই (সুইট এখন ডেটাবেস-স্তরে), seat-limit enforcement, partner
+onboarding workflow, এবং ৩২০–১৪৪০px ভিজ্যুয়াল QA। UI-তে কোনো permission
+লুকানো থাকাই যথেষ্ট নয়।
 
 ## ৮. UI/UX — ওয়েবপেজ নয়, অ্যাপের মতো ব্যবহার
 
