@@ -1,0 +1,368 @@
+-- =====================================================================
+--  ধাপ ৭ — প্রতিষ্ঠাতার সিদ্ধান্তের রিলিজ-পরীক্ষা (Phase 7)
+--
+--  কী যাচাই করে (১২ ডিসেম্বর ২০২৬-এর সিদ্ধান্ত):
+--    ১. মডারেটর ডোনার তালিকা **ও** ফোন দেখতে পারে; সাধারণ সদস্য পারে না।
+--    ২. সাধারণ সম্পাদকের আসন সীমাহীন, কিন্তু প্রতিষ্ঠাতা ৪ / সভাপতি ১ /
+--       ক্যাশিয়ার ২ — এই সীমা অটুট।
+--    ৩. ফোন বদল শুধু অনুমোদনের মাধ্যমে: নিজের জন্য আবেদন চলে, দ্বিতীয়
+--       আবেদন আটকায়, অনুমোদনে প্রোফাইল+দাতা দুই জায়গায় নম্বর বদলায়,
+--       পুনরায় অনুমোদন ব্যর্থ হয়, আর পুরোনো self-service RPC বন্ধ।
+--    ৪. পাবলিক counter তিনটি একই সংখ্যা দেয় (এবং পার্টনার-দাতা বাদ দেয়)।
+--
+--  সব কিছু একটিই transaction-এ, শেষে `rollback` — লাইভ ডেটা ছোঁয়া হয় না।
+--
+--  চালান (কিছুই বদলায় না):
+--    psql -v ON_ERROR_STOP=1 -f supabase/tests/phase7-founder-decisions.sql
+-- =====================================================================
+
+begin;
+
+-- ---------------------------------------------------------------------
+-- প্রস্তুতি: একজন বাস্তব সদস্য বেছে নিই।
+--
+-- ⚠️ `profiles.id` সরাসরি `auth.users(id)`-এ Foreign Key — তাই পরীক্ষার জন্য
+--    কৃত্রিম প্রোফাইল বানানো যায় না। বরং লাইভে থাকা একজন **সাধারণ সদস্য**
+--    নেওয়া হয়, আর সব পরিবর্তন শেষের `rollback`-এ ফিরে যায়। আগে থেকেই
+--    নিশ্চিত করা হয় যে ওই সদস্যের কোনো ফোন-আবেদন ঝুলে নেই, নইলে "দ্বিতীয়
+--    আবেদন আটকায়" পরীক্ষাটি মিথ্যা কারণেই পাস করত।
+-- ---------------------------------------------------------------------
+do $setup$
+declare
+  v_member uuid;
+  v_pending bigint;
+begin
+  select id into v_member from public.profiles
+   where role = 'member' and is_active
+   order by id limit 1;
+
+  if v_member is null then
+    raise exception 'phase7 suite: no active member to test with';
+  end if;
+
+  select count(*) into v_pending from public.approval_requests
+   where requested_by = v_member and request_type = 'phone_change' and status = 'pending';
+  if v_pending > 0 then
+    raise exception 'phase7 suite: the probe member already has a pending phone request';
+  end if;
+
+  -- পরের ধাপগুলো এই আইডি ধরে চলে
+  perform set_config('phase7.probe_member', v_member::text, true);
+end;
+$setup$;
+
+-- ---------------------------------------------------------------------
+-- ১) অনুমতি: moderator-এ donor.contact.read আছে, member/anon-এ নেই
+-- ---------------------------------------------------------------------
+do $test$
+begin
+  if not exists (
+    select 1 from public.role_permissions
+     where role = 'moderator' and permission_key = 'donor.contact.read'
+  ) then
+    raise exception 'permission: moderator lost donor.contact.read';
+  end if;
+
+  if exists (
+    select 1 from public.role_permissions
+     where role in ('member') and permission_key = 'donor.contact.read'
+  ) then
+    raise exception 'permission: a plain member was granted donor.contact.read';
+  end if;
+
+  -- প্রতিষ্ঠাতা-সীমার চিহ্ন: admin+founder একসাথে গোনা হয়
+  if (select count(*) from public.profiles where role in ('admin','founder')) > 4 then
+    raise exception 'permission: more than four founder seats are assigned';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------------
+-- ২) আসন-সীমা: সাধারণ সম্পাদক সীমাহীন, কিন্তু অন্য সীমা অটুট
+-- ---------------------------------------------------------------------
+-- পদ বদলাতে `members.manage` লাগে, তাই প্রতিষ্ঠাতার পরিচয়ে কাজ করা হয়।
+reset role;
+select set_config('request.jwt.claims', json_build_object(
+  'sub', (select id from public.profiles
+           where role in ('admin','founder') and is_active order by id limit 1),
+  'role', 'authenticated')::text, true);
+-- ⚠️ ফাংশনের লেখা (text) মিলিয়ে পরীক্ষা করা যায় না: `'general_secretary'`
+--    শব্দটি অনুমোদিত পদের তালিকাতেও থাকে, তাই সীমা থাকুক বা না থাকুক
+--    মিলে যায়। তাই আসল আচরণ পরীক্ষা করা হয় — পদ বদলে দেখা হয় কে আটকায়।
+do $test$
+declare
+  v_a uuid; v_b uuid; v_c uuid; v_blocked boolean;
+begin
+  select id into v_a from public.profiles
+   where role = 'moderator' and is_active order by id limit 1;
+  select id into v_b from public.profiles
+   where role = 'moderator' and is_active and id <> v_a order by id limit 1;
+  if v_a is null or v_b is null then
+    raise exception 'seats: need two active moderators to test the general secretary';
+  end if;
+
+  -- ২-ক) দুই সাধারণ সম্পাদক — সীমা নেই, তাই দুজনই গ্রহণযোগ্য
+  perform public.set_member_role_scoped(v_a, 'general_secretary');
+  perform public.set_member_role_scoped(v_b, 'general_secretary');
+  if (select count(*) from public.profiles where role = 'general_secretary') < 2 then
+    raise exception 'seats: a second general secretary was not accepted';
+  end if;
+
+  -- ২-খ) ক্যাশিয়ার — দুজন চলবে, তৃতীয়জন আটকাবে
+  -- (আগে থেকে ক্যাশিয়ার থাকলে এই ধাপটি বাদ পড়বে, নাহয় সীমা আরও কম)
+  perform public.set_member_role_scoped(v_a, 'cashier');
+  perform public.set_member_role_scoped(v_b, 'cashier');
+  select id into v_c from public.profiles
+   where role = 'member' and is_active and id not in (v_a, v_b) order by id limit 1;
+  if v_c is null then
+    raise exception 'seats: need a third active member to test the cashier limit';
+  end if;
+  v_blocked := false;
+  begin
+    perform public.set_member_role_scoped(v_c, 'cashier');
+  exception when others then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'seats: a THIRD cashier was accepted — the two-seat limit is gone';
+  end if;
+
+  -- ২-গ) প্রতিষ্ঠাতা — ৪ সিট পূর্ণ থাকলে নতুন প্রতিষ্ঠাতা অসম্ভব
+  if (select count(*) from public.profiles where role in ('admin','founder')) >= 4 then
+    v_blocked := false;
+    begin
+      perform public.set_member_role_scoped(v_c, 'founder');
+    exception when others then v_blocked := true;
+    end;
+    if not v_blocked then
+      raise exception 'seats: a fifth founder was accepted';
+    end if;
+  end if;
+end;
+$test$;
+
+-- ২-ঘ) নিষ্ক্রিয় ক্যাশিয়ার ফের সক্রিয় করার পথটিও একই সীমা মানে
+do $test$
+declare
+  v_a uuid;
+  v_c uuid;
+  v_blocked boolean := false;
+begin
+  -- ২-খ থেকে দুজন সক্রিয় ক্যাশিয়ার আছে। একজনকে নিষ্ক্রিয় করলে সক্রিয়
+  -- ক্যাশিয়ার একজন হয় (তাই তাকে ফের সক্রিয় করা উচিত)। কিন্তু তার
+  -- জায়গা অন্য একজন নিয়ে নিলে আবার দুজন হয় — তখন সক্রিয় করা আটকাবে।
+  select id into v_a from public.profiles
+   where role = 'cashier' and is_active order by id limit 1;
+  perform public.set_member_status(v_a, false);
+
+  -- নিষ্ক্রিয় ক্যাশিয়ারের জায়গা নিতে আরেকজন সক্রিয় সদস্যকে ক্যাশিয়ার করি;
+  -- তখন আবার দুজন সক্রিয় ক্যাশিয়ার থাকে।
+  select id into v_c from public.profiles
+   where role = 'general_secretary' and is_active order by id limit 1;
+  if v_c is null then
+    raise exception 'seats: no general secretary left to promote';
+  end if;
+  perform public.set_member_role_scoped(v_c, 'cashier');
+
+  begin
+    perform public.set_member_status(v_a, true);
+  exception when others then v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'seats: reactivation ignored the two-cashier limit';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------------
+-- ৩) ফোন-পরিবর্তন: অনুমোদনের প্রবাহ, শুরু থেকে শেষ
+-- ---------------------------------------------------------------------
+-- ৩-ক) সদস্য নিজের জন্য আবেদন করলে চলে (RLS নীতিও পরীক্ষা হয়)
+reset role;
+select set_config('request.jwt.claims',
+  json_build_object('sub', current_setting('phase7.probe_member')::uuid,
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+
+do $test$
+declare v_id uuid;
+begin
+  v_id := public.request_phone_change('01700000002');
+  if v_id is null then
+    raise exception 'phone: request_phone_change returned no id';
+  end if;
+end;
+$test$;
+
+-- ৩-খ) একই সদস্যের দ্বিতীয় আবেদন আটকায়
+do $test$
+declare v_threw boolean := false;
+begin
+  begin
+    perform public.request_phone_change('01700000003');
+  exception when sqlstate '23505' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'phone: a second pending request was allowed';
+  end if;
+end;
+$test$;
+
+-- ৩-গ) নিজের বর্তমান নম্বর চাওয়া যায় না
+do $test$
+declare v_threw boolean := false;
+begin
+  begin
+    perform public.request_phone_change('01700000001');
+  exception when sqlstate '22023' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'phone: requesting the current number was allowed';
+  end if;
+end;
+$test$;
+
+-- ৩-ঘ) পুরোনো self-service RPC আর কাজ করে না
+do $test$
+declare v_threw boolean := false;
+begin
+  begin
+    perform public.update_my_profile_phone('01700000009');
+  exception when sqlstate '42501' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'phone: the retired self-service RPC still succeeds';
+  end if;
+end;
+$test$;
+
+reset role;
+
+-- ৩-ঙ) সাধারণ সদস্য অনুমোদন দিতে পারে না
+select set_config('request.jwt.claims',
+  json_build_object('sub', current_setting('phase7.probe_member')::uuid,
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+do $test$
+declare v_id uuid; v_threw boolean := false;
+begin
+  select id into v_id from public.approval_requests
+   where requested_by = current_setting('phase7.probe_member')::uuid
+     and request_type = 'phone_change' and status = 'pending';
+  begin
+    perform public.review_phone_change(v_id, true, null);
+  exception when sqlstate '42501' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'phone: a plain member was allowed to approve a phone change';
+  end if;
+end;
+$test$;
+reset role;
+
+-- ৩-চ) প্রতিষ্ঠাতা অনুমোদন দিলে প্রোফাইল ও দাতা — দুই জায়গাতেই নম্বর বদলায়
+do $test$
+declare
+  v_id uuid;
+  v_profile text;
+  v_donor text;
+  v_status text;
+  v_logs bigint;
+  v_double boolean;
+begin
+  select id into v_id from public.approval_requests
+   where requested_by = current_setting('phase7.probe_member')::uuid
+     and request_type = 'phone_change' and status = 'pending';
+  if v_id is null then
+    raise exception 'phone: the pending request from step 3-ক is missing';
+  end if;
+
+  -- প্রতিষ্ঠাতার পরিচয় ধরে অনুমোদন
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', (select id from public.profiles where role in ('admin','founder') and is_active limit 1),
+    'role', 'authenticated')::text, true);
+
+  perform public.review_phone_change(v_id, true, 'phase7 suite');
+
+  select phone into v_profile from public.profiles
+   where id = current_setting('phase7.probe_member')::uuid;
+  select phone into v_donor from public.donors
+   where user_id = current_setting('phase7.probe_member')::uuid and deleted_at is null;
+  select status into v_status from public.approval_requests where id = v_id;
+
+  if v_profile is distinct from '01700000002' then
+    raise exception 'phone: profiles.phone is %, expected 01700000002', v_profile;
+  end if;
+  if v_donor is distinct from '01700000002' then
+    raise exception 'phone: donors.phone is %, expected 01700000002', v_donor;
+  end if;
+  if v_status <> 'approved' then
+    raise exception 'phone: request status is %, expected approved', v_status;
+  end if;
+
+  select count(*) into v_logs from public.activity_logs
+   where action = 'phone_change_reviewed' and detail like '%' || v_id::text || '%';
+  if v_logs < 1 then
+    raise exception 'phone: no audit row was written for the approval';
+  end if;
+
+  -- ৩-ছ) পুনরায় অনুমোদন ব্যর্থ হয় (বাইরের সুযোগে রাখা, যাতে নিজের
+  --       `raise` ভুল করে ধরা না পড়ে)
+  begin
+    perform public.review_phone_change(v_id, true, null);
+    v_double := true;
+  exception when sqlstate '23514' then
+    v_double := false;
+  end;
+  if v_double then
+    raise exception 'phone: the same request was approved twice';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------------
+-- ৪) পাবলিক counter তিনটি একই সংখ্যা দেয়
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  v_overview bigint;
+  v_legacy bigint;
+  v_truth bigint;
+  v_partner_before bigint;
+begin
+  select coalesce(sum(total_count), 0) into v_overview from public.get_donor_group_overview();
+  select coalesce(sum(donor_count), 0) into v_legacy from public.get_blood_group_counts();
+  select count(*) into v_truth from public.donors
+   where approved and deleted_at is null and org_id is null;
+
+  if v_overview <> v_legacy then
+    raise exception 'counters: overview says %, the legacy counter says %', v_overview, v_legacy;
+  end if;
+  if v_overview <> v_truth then
+    raise exception 'counters: % totals but the table has % own-org donors', v_overview, v_truth;
+  end if;
+
+  -- পার্টনার-দাতা পাবলিক মোটে ঢোকে না — আগের দুই ফাংশনের আসল ফাঁস এখানে
+  v_partner_before := v_overview;
+  insert into public.donors (full_name, blood_group, phone, approved, is_available, org_id, upazila)
+  values ('Partner Probe', 'B+', '01700000010', true, true,
+          (select id from public.organizations order by id limit 1),
+          'সুনামগঞ্জ সদর');
+
+  select coalesce(sum(total_count), 0) into v_overview from public.get_donor_group_overview();
+  select coalesce(sum(donor_count), 0) into v_legacy from public.get_blood_group_counts();
+
+  if v_overview <> v_partner_before then
+    raise exception 'counters: a partner-org donor leaked into the public total (%)', v_overview;
+  end if;
+  if v_legacy <> v_partner_before then
+    raise exception 'counters: a partner-org donor leaked into the legacy total (%)', v_legacy;
+  end if;
+end;
+$test$;
+
+-- কিছুই টেকানো হয় না — লাইভ ডেটা অপরিবর্তিত
+rollback;
