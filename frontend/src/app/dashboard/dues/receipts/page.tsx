@@ -108,7 +108,7 @@ export default function ReceiptsPage() {
           </h1>
           <p className="text-sm text-ink-2">
             {tx(
-              "প্রতিটি পরিশোধের ডিজিটাল রসিদ — প্রিন্ট বা PDF করে রাখতে পারেন, ভাউচার নং দিয়ে লেজারে যাচাই করা যায়।",
+              "Receipt records shown here come from site finance queries; completeness and consistency with the ledger have not been independently verified. Confirm payment details with an authorized finance officer.",
             )}
           </p>
         </div>
@@ -172,10 +172,10 @@ export default function ReceiptsPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<ReceiptIcon className="h-6 w-6" />}
-          title={rows.length === 0 ? tx("এই বছরে কোনো রসিদ নেই") : tx("কিছু পাওয়া যায়নি")}
+          title={rows.length === 0 ? tx("No receipt records were returned for this year") : tx("কিছু পাওয়া যায়নি")}
           description={
             rows.length === 0
-              ? tx("চাঁদা রেকর্ড হলে এখানে রসিদ তৈরি হবে — প্রতিটি রসিদের নিজস্ব কোড থাকবে।")
+              ? tx("No receipt record was returned for this year. This does not confirm whether a payment occurred; verify with an authorized finance officer.")
               : tx("অন্য নাম, রসিদ কোড বা বছর দিয়ে খুঁজুন।")
           }
           action={{ href: "/dashboard/dues", label: tx("চাঁদার পর্দায় যান"), variant: "outline" }}
@@ -220,7 +220,7 @@ export default function ReceiptsPage() {
       <p className="flex items-start gap-2 text-xs text-ink-3">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         {tx(
-          "বাতিল করা রসিদ মুছে ফেলা হয় না — লেজারে বিপরীত এন্ট্রি থাকে, তাই পুরোনো কাগজের রসিদও মিলিয়ে দেখা যায়।",
+          "A voided or reversal status shown here reflects the record returned by the site; verify corrections and ledger entries with an authorized finance officer. Production ledger behavior has not been independently verified.",
         )}
       </p>
     </div>

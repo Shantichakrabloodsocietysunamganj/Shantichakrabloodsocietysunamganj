@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
+import { normalizeGa4MeasurementId } from "@/lib/analytics-consent";
 import AdminGate from "@/components/admin/AdminGate";
 import { Search } from "lucide-react";
 
@@ -81,11 +82,21 @@ export default function AdminSeoPage() {
     e.preventDefault();
     setSaving(true);
     setSaveError(null);
+    const gaId = normalizeGa4MeasurementId(form.ga_id);
+    if (form.ga_id.trim() && !gaId) {
+      setSaveError(
+        lang === "en"
+          ? "Enter a valid GA4 ID in the format G- followed by 10 letters or numbers."
+          : "সঠিক GA4 ID দিন: G- এর পরে ১০টি ইংরেজি অক্ষর বা সংখ্যা।",
+      );
+      setSaving(false);
+      return;
+    }
     // আগে ফলাফল না দেখেই "সংরক্ষিত হয়েছে" দেখানো হতো — RLS বা নেটওয়ার্ক
     // ব্যর্থ হলেও সবুজ বার্তা আসত, অথচ কিছুই সেভ হতো না।
     const { error } = await supabase
       .from("site_settings")
-      .update({ ...form, og_image: ogImage })
+      .update({ ...form, ga_id: gaId ?? "", og_image: ogImage })
       .eq("id", 1);
     setSaving(false);
     if (error) {
@@ -193,11 +204,15 @@ export default function AdminSeoPage() {
             id="seo-ga-id"
             className="input"
             placeholder="G-XXXXXXXXXX"
+            maxLength={12}
+            autoCapitalize="characters"
             value={form.ga_id}
             onChange={(e) => setForm({ ...form, ga_id: e.target.value })}
           />
           <p className="mt-1 text-xs text-ink-3">
-            {tx("GA4 measurement ID। খালি রাখলে tracking বন্ধ থাকবে।")}
+            {lang === "en"
+              ? "Only a valid GA4 ID is accepted; analytics loads only after browser consent."
+              : "শুধু সঠিক GA4 ID গ্রহণ করা হয়; ব্রাউজারে analytics অনুমোদনের পরেই এটি লোড হয়।"}
           </p>
         </div>
         <button disabled={saving} className="btn-primary">

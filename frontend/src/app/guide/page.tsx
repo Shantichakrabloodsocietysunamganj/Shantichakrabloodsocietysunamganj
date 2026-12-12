@@ -12,12 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: lang === "en" ? "Donation Guide" : "রক্তদান গাইড — আগে, দিনে ও পরে (Donation Guide)",
     description:
-      "Before, during and after blood donation guide from Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ): food, checklist and next eligible date.",
+      "General information and a self-checklist about blood donation. This page is not medical advice or eligibility clearance; follow your blood service's screening and professional guidance.",
     alternates: { canonical: "/guide" },
     openGraph: {
       title: lang === "en" ? "Donation Guide | Shantichakra Blood Society Sunamganj" : "রক্তদান গাইড | Shantichakra Blood Society Sunamganj",
       description:
-        "What to eat, what to avoid, a printable checklist and your next eligible donation date.",
+        "General information only. A blood service determines donor eligibility and the appropriate donation interval.",
       url: absoluteUrl("/guide"),
       type: "website",
     },

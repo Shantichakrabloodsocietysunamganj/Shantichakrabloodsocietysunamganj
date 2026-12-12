@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-const KEY = "cookie-ok";
-const EVENT = "cookie-banner-change";
+import {
+  COOKIE_CONSENT_CHANGE_EVENT,
+  COOKIE_CONSENT_KEY,
+  COOKIE_PREFERENCES_OPEN_EVENT,
+  parseCookieConsent,
+} from "@/lib/analytics-consent";
 
 /**
  * কুকি-ব্যানার দেখানো হচ্ছে কি না — এক জায়গা থেকে জানা যায়।
  *
- * কেন দরকার: ব্যানারটা `bottom-20`-এ বসে আর Shanti AI-এর বাটন `bottom-24`-এ।
- * দুটো একসাথে থাকলে বাটনটা ব্যানারের "গ্রহণ"/"শুধু প্রয়োজনীয়" বাটনের ঠিক
- * উপরেই চলে আসত — অর্থাৎ লেখা একটার উপর আরেকটা, আর ক্লিকও আটকে যেত।
- * এখন ব্যানার খোলা থাকলে AI-বাটন তার উপরে সরে যায়।
+ * Cookie prompt ও floating tools দুটোই fixed position-এ থাকে। Prompt খোলা
+ * থাকলে shared offset helper ভাসমান নিয়ন্ত্রণগুলো সরায়; prompt-এর layout
+ * বদলালে ছোট পর্দায় overlap আবার পরীক্ষা করতে হবে।
  */
 export function useCookieBannerVisible(): boolean {
   const [visible, setVisible] = useState(false);
@@ -19,16 +21,19 @@ export function useCookieBannerVisible(): boolean {
   useEffect(() => {
     const sync = () => {
       try {
-        setVisible(!localStorage.getItem(KEY));
+        setVisible(!parseCookieConsent(localStorage.getItem(COOKIE_CONSENT_KEY)));
       } catch {
         setVisible(false);
       }
     };
+    const open = () => setVisible(true);
     sync();
-    window.addEventListener(EVENT, sync);
+    window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, sync);
+    window.addEventListener(COOKIE_PREFERENCES_OPEN_EVENT, open);
     window.addEventListener("storage", sync);
     return () => {
-      window.removeEventListener(EVENT, sync);
+      window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, sync);
+      window.removeEventListener(COOKIE_PREFERENCES_OPEN_EVENT, open);
       window.removeEventListener("storage", sync);
     };
   }, []);
@@ -39,7 +44,13 @@ export function useCookieBannerVisible(): boolean {
 /** ব্যানার বন্ধ/দেখানো হলে অন্য কম্পোনেন্টগুলোকে জানিয়ে দাও */
 export function broadcastCookieBanner() {
   try {
-    window.dispatchEvent(new Event(EVENT));
+    window.dispatchEvent(new Event(COOKIE_CONSENT_CHANGE_EVENT));
+  } catch {}
+}
+
+export function openCookiePreferences() {
+  try {
+    window.dispatchEvent(new Event(COOKIE_PREFERENCES_OPEN_EVENT));
   } catch {}
 }
 

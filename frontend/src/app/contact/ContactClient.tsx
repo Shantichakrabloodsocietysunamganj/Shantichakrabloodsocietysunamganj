@@ -63,6 +63,9 @@ export default function ContactPage() {
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("Questions, suggestions or partnership? Reach out.")}
         </p>
+        <p role="note" className="mx-auto mt-3 max-w-xl rounded-xl bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-3">
+          {tx("Phone, email, and address details listed here have not been independently verified. Contact availability and response are not guaranteed; do not send sensitive personal or medical information.")}
+        </p>
       </div>
 
       <div className="mx-auto mt-10 grid max-w-4xl gap-8 lg:grid-cols-5">
@@ -92,7 +95,7 @@ export default function ContactPage() {
               </div>
               <h2 className="text-xl font-bold text-ink">{tx("Thank you!")}</h2>
               <p className="mt-1 text-ink-2">
-                {tx("Your message has been received.")}
+                {tx("The website accepted your message; a reply is not guaranteed.")}
               </p>
             </div>
           ) : (

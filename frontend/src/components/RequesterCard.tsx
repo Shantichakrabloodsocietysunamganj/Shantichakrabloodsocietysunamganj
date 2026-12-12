@@ -76,7 +76,7 @@ export default function RequesterCard({
             </span>
           </p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-blood">
-            {ti("Needs blood")}
+            {ti("Listed as needing blood")}
           </p>
         </div>
 

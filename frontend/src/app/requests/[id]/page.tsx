@@ -20,6 +20,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const lang = await getLang();
   const supabase = await createClient();
   const { data: req } = await supabase
     .from("public_blood_requests")
@@ -28,8 +29,14 @@ export async function generateMetadata({
     .maybeSingle();
   if (!req) return { title: "রক্তের অনুরোধ | শান্তিচক্র ব্লাড সোসাইটি" };
 
-  const title = "রক্তের অনুরোধ | শান্তিচক্র ব্লাড সোসাইটি";
-  const description = "শান্তিচক্র ব্লাড সোসাইটির মাধ্যমে রক্তের অনুরোধ যাচাই করুন।";
+  const title =
+    lang === "en"
+      ? "Listed blood request | Shantichakra Blood Society"
+      : "তালিকাভুক্ত রক্তের অনুরোধ | শান্তিচক্র ব্লাড সোসাইটি";
+  const description =
+    lang === "en"
+      ? "This request record's details and status may be outdated; donor availability and response are not guaranteed."
+      : "এই অনুরোধের তথ্য ও অবস্থা পুরোনো হতে পারে; দাতা পাওয়া বা সাড়া নিশ্চিত নয়।";
 
   return {
     title,
@@ -69,12 +76,15 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const urgent = diffH < 24 && diffH > -24;
 
   // Share text keeps only public-safe fields — never phone or medical details.
-  const shareText = `${tx("*জরুরি রক্তের অনুরোধ*")}\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n— ${tx(site.name)}`;
+  const shareHeading = urgent
+    ? tx("জরুরি রক্তের অনুরোধ")
+    : tx("রক্তের অনুরোধ");
+  const shareText = `*${shareHeading}*\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n— ${tx(site.name)}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   const steps = [
-    { key: "approved", label: tx("লাইভ") },
-    { key: "completed", label: tx("সম্পন্ন") },
+    { key: "approved", label: tx("সক্রিয় হিসেবে চিহ্নিত") },
+    { key: "completed", label: tx("সম্পন্ন হিসেবে চিহ্নিত") },
   ];
   const order: Record<string, number> = { pending: 0, approved: 0, completed: 1 };
 
@@ -141,6 +151,10 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               </div>
             )}
 
+            <p className="mt-5 rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-6 text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
+              {tx("This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.")}
+            </p>
+
             {/* status timeline */}
             <div className="mt-6 flex items-center border-t border-line pt-5">
               {steps.map((s, i) => {
@@ -175,15 +189,15 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 href={`/api/requests/${id}/contact?channel=whatsapp`}
                 className="btn bg-[#25D366] text-white hover:opacity-90"
               >
-                {tx("WhatsApp")}
+                {tx("WhatsApp-এ যোগাযোগ করুন")}
               </a>
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn bg-[#0084FF] text-white hover:opacity-90"
+                className="btn bg-[#25D366] text-white hover:opacity-90"
               >
-                {tx("Facebook শেয়ার")}
+                {tx("WhatsApp-এ শেয়ার করুন")}
               </a>
             </div>
           </div>
@@ -202,9 +216,9 @@ function StatusPill({ status, lang }: { status: string; lang: Lang }) {
     cancelled: "bg-surface-20",
   };
   const labels: Record<string, string> = {
-    pending: tx("লাইভ"),
-    approved: tx("লাইভ"),
-    completed: tx("সম্পন্ন"),
+    pending: tx("সক্রিয় হিসেবে চিহ্নিত"),
+    approved: tx("সক্রিয় হিসেবে চিহ্নিত"),
+    completed: tx("সম্পন্ন হিসেবে চিহ্নিত"),
     cancelled: tx("বাতিল"),
   };
   const label = labels[status];

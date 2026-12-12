@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useFocusTrap } from "./useFocusTrap";
+import { useTr } from "@/lib/useLang";
 
 /**
  * Sheet — মোবাইলে নিচ থেকে ওঠা প্যানেল, ডেস্কটপে মাঝখানে dialog।
@@ -26,6 +27,7 @@ export default function Sheet({
   labelledBy?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const { t: tx } = useTr();
   // একই পেজে দুইটা শিট থাকলে `sheet-title` দুইবার বসত — useId তাতে বাধা দেয়
   const titleId = useId();
   const headingId = labelledBy ?? (title ? `sheet-title-${titleId}` : undefined);
@@ -76,7 +78,7 @@ export default function Sheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label="বন্ধ করুন"
+            aria-label={tx("Close dialog")}
             className="btn-icon -mr-1 -mt-1 h-11 w-11 min-h-11 shrink-0 text-ink-2 hover:bg-surface-2"
           >
             <X className="h-4.5 w-4.5" aria-hidden="true" />

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { absoluteUrl } from "@/lib/site-url";
+import { tr } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 
 export interface BreadcrumbItem {
   name: string;
@@ -18,9 +20,10 @@ export interface BreadcrumbItem {
  * সার্ভার কম্পোনেন্ট হিসেবে ব্যবহারযোগ্য (কোনো state নেই); ক্রমটি
  * হোম → … → বর্তমান পেজ, শেষটি লিংক নয় বরং `aria-current="page"`।
  */
-export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export default async function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   if (items.length === 0) return null;
 
+  const lang = await getLang();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -38,7 +41,7 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="mb-5">
+      <nav aria-label={tr("Breadcrumb", lang)} className="mb-5">
         <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-ui-sm text-ink-3">
           {items.map((item, index) => {
             const last = index === items.length - 1;

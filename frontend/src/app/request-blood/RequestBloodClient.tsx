@@ -290,17 +290,17 @@ export default function RequestBloodPage() {
           </span>
           <span className="eyebrow mt-5">{tx("Request submitted")}</span>
           <h1 className="mt-3 font-display text-2xl font-bold text-ink sm:text-3xl">
-            {tx("Your request is now posted")}
+            {tx("The website accepted your request submission")}
           </h1>
           <p className="mx-auto mt-3 max-w-xl leading-7 text-ink-2">
             {tx(
-              "The public request list can help donors find the details they need. Please keep your phone available for follow-up.",
+              "Some request details may appear in a public list. Follow-up, donor availability, and response are not guaranteed; if you want follow-up, keep the number you provided reachable.",
             )}
           </p>
           {followUpEnabled && (
             <p className="mt-5 rounded-2xl bg-tint p-4 text-sm leading-6 text-on-tint">
               {tx(
-                "After the needed date, this browser will ask whether you received blood.",
+                "If this browser keeps the reminder, it checks while you use the site. It may ask after 6 p.m. local time on the needed date, but not before 12 hours after submission. Choosing “still looking” schedules another check about 24 hours later; dismissing snoozes it for 6 hours. No SMS is sent, and the reminder does not confirm the request status.",
               )}
             </p>
           )}
@@ -326,7 +326,7 @@ export default function RequestBloodPage() {
           <h1 className="page-title mt-3">{tx("Request blood")}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
             {tx(
-              "Share the essential details in a few clear steps. The request is published as soon as you submit.",
+              "Submit only necessary details. Some request information may appear in a public list; production visibility rules have not been independently verified.",
             )}
           </p>
         </header>
@@ -338,7 +338,7 @@ export default function RequestBloodPage() {
           />
           <p className="text-sm leading-6 text-ink-2">
             {tx(
-              "The request list may show the patient's name, blood group, units, hospital, area, needed date, contact name, and optional note. Phone number and medical fields are not part of the public request feed. Do not put private details in the optional note.",
+              "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. Display shortening is not an access control. Production view, permissions, and contact-access behavior have not been independently verified. Submit only necessary details; do not put phone numbers, private health details, or other sensitive information in the note.",
             )}
           </p>
         </aside>

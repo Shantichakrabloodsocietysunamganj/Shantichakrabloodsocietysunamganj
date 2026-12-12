@@ -134,11 +134,11 @@ export default function BecomeDonorPage() {
           <p className="mt-3 leading-7 text-ink-2">
             {en
               ? publicVisible
-                ? "Your donor listing preference has been saved. Your phone number remains private."
-                : "Your record is saved privately. You can opt into the public donor directory later."
+                ? "Your submission included a request for public listing. Production consent, listing, and phone-privacy behavior have not been independently verified."
+                : "Your submission did not request public listing. Production listing and privacy behavior have not been independently verified."
               : publicVisible
-                ? "আপনার তথ্য ও প্রকাশ্য তালিকায় দেখানোর সম্মতি সংরক্ষিত হয়েছে। ফোন নম্বর ব্যক্তিগতই থাকবে।"
-                : "আপনার তথ্য ব্যক্তিগতভাবে সংরক্ষিত হয়েছে; চাইলে পরে পাবলিক তালিকায় দেখানোর সম্মতি দিতে পারবেন।"}
+                ? "আপনার ফর্মে প্রকাশ্য তালিকায় দেখানোর পছন্দ পাঠানো হয়েছে। চালু সাইটে সম্মতি, তালিকা ও ফোন-গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি।"
+                : "আপনার ফর্মে প্রকাশ্য তালিকা নির্বাচন করা হয়নি। চালু সাইটে তালিকা ও গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি।"}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/donors" className="btn-primary min-h-12">
@@ -178,16 +178,16 @@ export default function BecomeDonorPage() {
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
                 {tx(
-                  "Join the Sylhet blood donation network. Every registration can help save a life.",
+                  "Join the Sylhet donor-information network. Your registration may support volunteer coordination; donor availability and patient outcomes cannot be guaranteed.",
                 )}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/15 px-3 text-xs font-semibold text-white">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {tx("Private by default")}
+                  {tx("Public listing is optional in this form")}
                 </span>
                 <span className="inline-flex min-h-8 items-center rounded-full bg-white/15 px-3 text-xs font-semibold text-white">
-                  {tx("You control public listing")}
+                  {tx("Public listing preference")}
                 </span>
               </div>
             </div>

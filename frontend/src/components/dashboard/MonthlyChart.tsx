@@ -47,7 +47,7 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
         viewBox={`0 0 ${W} ${H}`}
         className="h-56 w-full min-w-[35rem]"
         role="img"
-        aria-label="মাসিক আয়-ব্যয় চার্ট"
+        aria-label={tr("মাসিক আয়-ব্যয় চার্ট", lang)}
       >
         {/* গ্রিড লাইন */}
         {[0, 0.25, 0.5, 0.75, 1].map((f) => {

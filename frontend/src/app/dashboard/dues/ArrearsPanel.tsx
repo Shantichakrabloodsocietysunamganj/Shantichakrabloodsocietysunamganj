@@ -130,14 +130,14 @@ export default function ArrearsPanel({
         {arrears.length === 0 && (
           <p className="p-8 text-center text-sm text-ink-3">
             <CircleCheck className="mx-auto mb-1 h-5 w-5 text-success" aria-hidden />
-            {t("কোনো বকেয়া নেই — সবাই চাঁদা দিয়েছেন!")}
+            {t("No unpaid months were found in the loaded records.")}
           </p>
         )}
       </div>
 
       <p className="text-xs text-ink-3">
         {t(
-          "রিমাইন্ডার বার্তা কপি করে SMS বা হোয়াটসঅ্যাপে পাঠান। হিসাব যোগদানের মাস থেকে শুরু — তার আগের মাস কখনো বকেয়া হয় না। পুরোনো হার অনুপস্থিত থাকলে বকেয়ার অঙ্ক আনুমানিক দেখানো হয়।",
+          "Copy the reminder and send it by SMS or WhatsApp. Dues shown here come from site records and may be incomplete or approximate; confirm the join month, historical rates, and payment entries with the cashier.",
         )}
       </p>
     </section>

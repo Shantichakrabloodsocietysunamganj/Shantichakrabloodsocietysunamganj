@@ -73,8 +73,11 @@ export default function TrackClient() {
       <header className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("অনুরোধ ট্র্যাক করুন")}</span>
         <h1 className="page-title mt-3">
-          {tx("রক্ত পেয়েছেন কি না, অনুরোধ এখনো লাইভ কি না — দেখে নিন।")}
+          {tx("Search for a request record")}
         </h1>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-ink-2">
+          {tx("This page shows site-listed status only; details may be outdated, and a completed mark does not confirm blood receipt or patient outcome.")}
+        </p>
       </header>
 
       <form
@@ -100,9 +103,7 @@ export default function TrackClient() {
         </button>
       </form>
       <p className="mx-auto mt-2 max-w-xl text-center text-xs text-ink-3">
-        {tx(
-          "নাম বা হাসপাতাল একটু অন্যভাবে লিখে দেখুন। ফোন নম্বর দিয়ে খোঁজা যায় না — গোপনীয়তার জন্য।",
-        )}
+        {tx("Search by patient name, hospital, or request ID. Phone search is not available here; this does not verify other privacy filters.")}
       </p>
 
       {owned.length > 0 && (
@@ -126,7 +127,10 @@ export default function TrackClient() {
           <div className="card p-10 text-center">
             <Radar className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
             <p className="mt-3 font-semibold text-ink">
-              {tx("কোনো অনুরোধ পাওয়া যায়নি")}
+              {tx("No matching request record was found")}
+            </p>
+            <p className="mt-2 text-sm text-ink-2">
+              {tx("Search results may be incomplete or delayed; no match does not mean no one needs blood. For urgent needs, contact a hospital or blood bank.")}
             </p>
             <Link href="/request-blood" className="btn-primary mt-4">
               {tx("নতুন অনুরোধ পোস্ট করুন")}
@@ -155,15 +159,15 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
   const label =
     r.status === "completed"
       ? lang === "en"
-        ? "Completed"
-        : "সম্পন্ন"
+        ? "Marked completed"
+        : "সম্পন্ন হিসেবে চিহ্নিত"
       : r.status === "cancelled"
         ? lang === "en"
-          ? "Cancelled"
-          : "বাতিল"
+          ? "Marked cancelled"
+          : "বাতিল হিসেবে চিহ্নিত"
         : lang === "en"
-          ? "Live"
-          : "লাইভ";
+          ? "Marked active"
+          : "সক্রিয় হিসেবে চিহ্নিত";
   const tone = live
     ? "bg-brand-500"
     : r.status === "completed"

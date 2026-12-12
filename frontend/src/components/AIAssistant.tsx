@@ -47,7 +47,7 @@ export default function AIAssistant() {
   const greet: Msg = {
     from: "bot",
     text: tr(
-      "Assalamu Alaikum! I'm Shanti, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts.",
+      "Assalamu Alaikum! I'm Shanti, an AI helper. I can try to answer questions about blood requests, donors, and the site. Type / for shortcuts.",
       lang,
     ),
     time: Date.now(),

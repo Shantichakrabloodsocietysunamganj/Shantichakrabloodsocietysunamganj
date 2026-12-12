@@ -131,8 +131,8 @@ export default function LiveRequestAlert() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-ink">
               {en
-                ? `${maskName(item.patient_name)} needs blood`
-                : `${maskName(item.patient_name)}-এর রক্ত দরকার`}
+                ? `${maskName(item.patient_name)} is listed in a blood request`
+                : `${maskName(item.patient_name)}-এর নামে রক্তের অনুরোধ তালিকাভুক্ত`}
             </p>
             <p className="mt-0.5 truncate text-xs text-ink-3">
               {item.units_needed} {tr("unit(s)", lang)} • {item.hospital}

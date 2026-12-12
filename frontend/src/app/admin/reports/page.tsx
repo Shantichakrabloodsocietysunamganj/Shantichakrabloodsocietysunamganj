@@ -132,7 +132,7 @@ export default function AdminReportsPage() {
           <Box label={tx("মোট রক্তদাতা")} value={donors.length} />
           <Box label={tx("মোট অনুরোধ")} value={requests.length} />
           <Box label={tx("সম্পন্ন অনুরোধ")} value={completed} />
-          <Box label={tx("মোট বাঁচানো জীবন")} value={completed} suffix="+" />
+          <Box label={tx("Requests marked completed")} value={completed} />
         </div>
 
         <div className="mt-8">

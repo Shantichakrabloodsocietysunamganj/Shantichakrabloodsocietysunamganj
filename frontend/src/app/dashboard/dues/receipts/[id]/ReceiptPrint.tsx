@@ -179,8 +179,8 @@ export default function ReceiptPrint({ id }: { id: string }) {
           <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
           <p>
             {en
-              ? `This receipt is verifiable against voucher number ${row.voucher_no ?? "—"} in the society ledger. Keep the receipt code to confirm payment later.`
-              : `এই রসিদটি সংগঠনের লেজারে ভাউচার নং ${row.voucher_no ?? "—"} এর বিপরীতে যাচাই করা যায়। পরে যাচাইয়ের জন্য রসিদ কোডটি রেখে দিন।`}
+              ? `This page displays the receipt record returned for voucher number ${row.voucher_no ?? "—"}. Production ledger and RPC behavior have not been independently verified; confirm the amount and payment status with an authorized finance officer.`
+              : `এই পাতায় ভাউচার নং ${row.voucher_no ?? "—"}-এর জন্য সাইট থেকে ফেরত আসা রসিদ-রেকর্ড দেখানো হয়েছে। production ledger ও RPC স্বাধীনভাবে যাচাই করা হয়নি; অঙ্ক ও পরিশোধের অবস্থা অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে নিশ্চিত করুন।`}
           </p>
         </footer>
       </article>

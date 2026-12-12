@@ -125,7 +125,7 @@ function SeekersContent() {
     <div className="container-page py-8 sm:py-12">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="max-w-2xl">
-          <span className="eyebrow">{tx("Live requests")}</span>
+          <span className="eyebrow">{tx("Listed requests")}</span>
           <h1 className="page-title mt-3">{t("seekers.title", lang)}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
             {t("seekers.desc", lang)}
@@ -343,9 +343,13 @@ function SeekersContent() {
                 : tx("No blood requests listed right now")}
             </h2>
             <p className="mt-2 text-sm text-ink-2">
-              {tx(
-                "Try a different area or blood group, or create a new request.",
-              )}
+              {hasFilter
+                ? en
+                  ? "No request matches these filters. The list may be incomplete or delayed; no result here does not mean no one needs blood. For urgent needs, contact a hospital or blood bank."
+                  : "এই ফিল্টারে কোনো অনুরোধ মেলেনি। তালিকা অসম্পূর্ণ বা দেরিতে হালনাগাদ হতে পারে; ফল না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।"
+                : en
+                  ? "The list may be incomplete or delayed; no listed request does not mean no one needs blood. For urgent needs, contact a hospital or blood bank."
+                  : "তালিকা অসম্পূর্ণ বা দেরিতে হালনাগাদ হতে পারে; কোনো অনুরোধ তালিকাভুক্ত না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।"}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {hasFilter && (

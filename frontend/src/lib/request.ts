@@ -33,7 +33,7 @@ export function getRequestStatus(
   if (req.status === "completed") {
     return {
       key: "closed",
-      label: en ? "Fulfilled" : "রক্ত পাওয়া গেছে",
+      label: en ? "Marked completed" : "সম্পন্ন হিসেবে চিহ্নিত",
       color: "text-emerald-600",
       dot: "bg-emerald-500",
       pulse: false,

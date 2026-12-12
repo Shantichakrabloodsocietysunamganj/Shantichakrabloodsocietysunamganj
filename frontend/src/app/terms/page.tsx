@@ -46,13 +46,13 @@ export default async function TermsPage() {
         <h2 className="text-lg font-bold text-ink">{tx("স্বেচ্ছাসেবী পরিষেবা")}</h2>
         <p>
           {tx(
-            "এই প্ল্যাটফর্ম সম্পূর্ণ স্বেচ্ছাসেবী ও অলাভজনক। রক্তদান বা সমন্বয়ের জন্য কোনো আর্থিক লেনদেন হয় না।",
+            "The site may help coordinate donor information and requests; it does not guarantee donor availability, contact access, response times, or medical outcomes. Follow hospital or blood-bank guidance. Support methods are listed separately; verify the recipient and payment details independently before sending money.",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">{tx("দায়বদ্ধতা")}</h2>
         <p>
           {tx(
-            "সংগঠন রক্তদাতা ও গ্রহীতার মধ্যে সমন্বয় সাহায্য করে মাত্র; রক্তের গুণগত মান বা চিকিৎসা সম্পর্কিত বিষয়ে দায়বদ্ধ নয়।",
+            "The site is not a substitute for clinical assessment, transfusion testing, or treatment. A hospital or blood bank determines suitability and care.",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">{tx("সঠিক তথ্য")}</h2>

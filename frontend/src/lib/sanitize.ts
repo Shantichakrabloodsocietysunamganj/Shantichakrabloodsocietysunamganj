@@ -21,9 +21,9 @@ export function maskName(name: string | null | undefined): string {
 }
 
 /**
- * Strip every sensitive field from a full BloodRequest, returning the safe
- * public projection. Use this before a request object ever touches
- * client storage or a public response.
+ * Strip request fields omitted from the public view. The returned object still
+ * contains names and an optional message; it is a field projection, not
+ * anonymization. Use this before passing request data to public UI components.
  */
 export function toPublicRequest(req: BloodRequest): PublicBloodRequest {
   return {

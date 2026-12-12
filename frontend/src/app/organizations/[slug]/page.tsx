@@ -114,18 +114,18 @@ export default async function OrganizationPage({
         <section className="card p-5 lg:col-span-2" aria-labelledby="org-donors">
           <h2 id="org-donors" className="flex items-center gap-2 text-sm font-bold text-ink">
             <Droplet className="h-4 w-4 text-blood" aria-hidden="true" />
-            {tx("রক্তদাতার সংখ্যা")}
+            {tx("দাতা-রেকর্ডের সংখ্যা")}
           </h2>
           {totalDonors === 0 ? (
             <p className="mt-4 text-sm text-ink-2">
-              {tx("এই সংগঠনের তালিকায় এখনো কোনো যাচাইকৃত রক্তদাতা নেই।")}
+              {tx("এই সংগঠনের সারাংশে বর্তমানে কোনো দাতা-রেকর্ড নেই।")}
             </p>
           ) : (
             <>
               <p className="mt-1 text-xs text-ink-3">
                 {tx("মোট")}{" "}
                 <span className="font-bold text-ink">{totalDonors}</span>{" "}
-                {tx("জন — কোনো নাম বা ফোন নম্বর এখানে প্রকাশ করা হয় না।")}
+                {tx("দাতা-রেকর্ড — এই পৃষ্ঠায় শুধু সমষ্টিগত সংখ্যা দেখানো হয়; চালু সাইটের query ও privacy filter স্বাধীনভাবে যাচাই করা হয়নি।")}
               </p>
               <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {ordered.map(([group, count]) => (
@@ -176,7 +176,7 @@ export default async function OrganizationPage({
 
       <p className="mt-6 rounded-xl bg-tint/60 p-4 text-xs leading-relaxed text-ink-2">
         {tx(
-          "গোপনীয়তা: এই পাতায় কেবল গ্রুপভিত্তিক সংখ্যা দেখা যায়। রক্তদাতার নাম, ফোন বা ঠিকানা কোনো ভিজিটর দেখতে পান না — রক্তের প্রয়োজনে আমাদের রক্তের অনুরোধ ফর্ম ব্যবহার করুন।",
+          "Contact details shown on this page come from the site's records and have not been independently verified. Contact availability or response is not guaranteed; avoid sharing sensitive personal or medical information.",
         )}{" "}
         <Link href="/request-blood" className="font-bold text-brand underline">
           {tx("রক্তের অনুরোধ করুন")}

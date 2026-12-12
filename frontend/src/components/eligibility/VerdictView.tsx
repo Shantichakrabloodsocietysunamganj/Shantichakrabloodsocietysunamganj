@@ -40,7 +40,7 @@ export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
         {verdict.eligibleFrom && (
           <div className="mx-auto mt-5 inline-block rounded-2xl bg-surface px-6 py-4 shadow-sm ring-1 ring-amber-200">
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">
-              {tx("আপনি আবার রক্ত দিতে পারবেন")}
+              {tx("আনুমানিক তারিখ — এটি চিকিৎসাগত ছাড়পত্র নয়")}
             </p>
             <p className="mt-1 font-display text-2xl font-extrabold text-brand">
               {bnDate(verdict.eligibleFrom, lang)}
@@ -85,7 +85,7 @@ export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
         {verdict.status === "eligible" && (
           <div className="mx-auto mt-6 max-w-md rounded-xl bg-surface p-4 text-left text-sm leading-relaxed text-ink ring-1 ring-black/5">
             <p className="font-semibold">
-              {tx("রক্তদানের আগে মনে রাখুন:")}
+              {tx("🩸 রক্তদানের আগে মনে রাখুন:")}
             </p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink">
               <li>{tx("আগের রাতে পর্যাপ্ত ঘুম ও হালকা বেলা খাবার খান")}</li>
@@ -123,7 +123,7 @@ export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
 
       <p className="mt-5 text-center text-xs leading-relaxed text-ink-3">
         {tx(
-          "এই যাচাই সাধারণ নির্দেশিকার ভিত্তিতে তৈরি — চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের চিকিৎসক/টেকনিশিয়ান নেবেন।",
+          "এই প্রাথমিক self-check চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; সাধারণ নিয়ম ব্যক্তির অবস্থা বা স্থানীয় নীতি পুরোপুরি ধরতে নাও পারে। চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের প্রশিক্ষিত কর্মী বা চিকিৎসক নেবেন।",
         )}
       </p>
     </div>

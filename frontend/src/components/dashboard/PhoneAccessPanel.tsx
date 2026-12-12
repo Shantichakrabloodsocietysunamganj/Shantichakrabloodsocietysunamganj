@@ -94,7 +94,7 @@ export default function PhoneAccessPanel() {
     }
     setStatus({
       kind: "ok",
-      text: `${row.full_name ?? ""} — ${tx("কে")} ${days} ${tx("দিনের জন্য অনুমতি দেওয়া হয়েছে।")}`,
+      text: `${row.full_name ?? ""} — ${tx("{days} দিনের জন্য অনুমতি দেওয়া হয়েছে।").replace("{days}", String(days))}`,
     });
     await load();
   };

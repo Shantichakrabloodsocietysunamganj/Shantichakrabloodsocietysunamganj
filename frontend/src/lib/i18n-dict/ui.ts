@@ -72,6 +72,16 @@ export const UI: Record<string, string> = {
   "টি।": "items.",
   মেনু: "Menu",
   বাং: "BN",
+  ধন্যবাদ: "Thank you",
+  পদ: "Role",
+  মোট: "Total",
+  অটো: "Auto",
+  স্টাফ: "Staff",
+  "মেয়াদ": "Expires",
+  "মেনু বন্ধ করুন": "Close menu",
+  "ছবিটি বড় করে দেখুন": "View image at full size",
+  "ছবির পূর্বরূপ": "Image preview",
+  "WhatsApp-এ যোগাযোগ করুন": "Contact via WhatsApp",
 
   // Upload
   "আপলোড…": "Uploading…",
@@ -228,7 +238,6 @@ export const UI: Record<string, string> = {
   "WhatsApp গ্রুপ": "WhatsApp group",
   "Messenger গ্রুপ": "Messenger group",
   "WhatsApp-এ শেয়ার করুন": "Share on WhatsApp",
-  "🩸 *জরুরি রক্তের অনুরোধ*": "🩸 *Emergency blood request*",
   "🔍 দেখুন": "🔍 View",
 
   // Validation / empty states
@@ -244,8 +253,8 @@ export const UI: Record<string, string> = {
   "খোঁজ আরও নির্দিষ্ট করুন": "Refine your search",
   "নাম বা এলাকা লিখুন": "Name or area",
   "দাতার গোপনীয়তা": "Donor privacy",
-  "দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।":
-    "Donor phone numbers are protected. Only people with the required organization permission can access contact details.",
+  "প্রকাশ্য তালিকায় ফোন নম্বর না দেখানোর নকশা আছে; আলাদা যোগাযোগ-প্রক্রিয়া অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।":
+    "The public listing is designed not to show phone numbers; separate contact access may depend on permissions and availability. Not every production flow has been independently tested.",
   "রক্তের প্রয়োজন? অনুরোধ করুন।": "Need blood? Post a request.",
   "রক্তদাতার ফলাফল": "Donor search results",
   "রক্তদাতার ফলাফলের পৃষ্ঠা": "Donor result pages",

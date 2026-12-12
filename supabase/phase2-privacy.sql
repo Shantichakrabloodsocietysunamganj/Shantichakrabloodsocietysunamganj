@@ -51,7 +51,9 @@ create policy "Own or staff request read" on public.blood_requests
   for select
   using (requested_by = auth.uid() or public.is_staff());
 
--- Tighten the public request view (drop medical fields).
+-- Public request projection omits phone and medical fields, but still exposes
+-- patient/contact names and the optional message; UI masking is presentation
+-- only, not an API privacy boundary.
 -- (DROP first: removing patient_age/patient_gender from the existing view
 --  needs a fresh CREATE, not CREATE OR REPLACE.)
 drop view if exists public.public_blood_requests cascade;

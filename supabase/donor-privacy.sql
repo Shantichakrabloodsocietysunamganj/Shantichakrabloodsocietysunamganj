@@ -13,10 +13,14 @@ where approved and deleted_at is null;
 
 grant select on public.public_donors to anon, authenticated;
 
+-- Public request projection. Patient/contact names and the optional message
+-- remain publicly queryable (UI masking is presentation only). Keep
+-- contact_phone, hemoglobin, disease, patient_age, patient_gender, and
+-- requested_by out of this view.
 create or replace view public.public_blood_requests as
 select id, patient_name, blood_group, units_needed, hospital, district, upazila,
-  needed_date, contact_name, message, patient_age, patient_gender,
-  blood_component, request_type, status, created_at
+  needed_date, contact_name, message, blood_component, request_type, status,
+  created_at
 from public.blood_requests
 where deleted_at is null;
 grant select on public.public_blood_requests to anon, authenticated;

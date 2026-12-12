@@ -8,21 +8,22 @@ export const PAGES: Record<string, string> = {
   মানবিকতা: "Humanity",
   "ধর্ম, বর্ণ বা পেশা ভেদে নয় — প্রতিটি জীবনের পাশে দাঁড়াই।":
     "Regardless of religion, race or profession — we stand beside every life.",
-  দ্রুততা: "Speed",
-  "জরুরি মুহূর্তে সবচেয়ে কম সময়ে সঠিক দাতায় পৌঁছাই।":
-    "In an emergency we reach the right donor in the shortest possible time.",
+  দায়িত্বশীলতা: "Responsibility",
+  "দাতা বা সাড়া নিশ্চিত নয়—এই সীমাবদ্ধতা স্পষ্ট করে জানাই।":
+    "We state clearly that donor availability and response cannot be guaranteed.",
   নিরাপত্তা: "Safety",
-  "দাতা ও গ্রহীতার তথ্য সুরক্ষিত ও দায়িত্বশীলভাবে ব্যবহৃত হয়।":
-    "Donor and recipient information is kept secure and used responsibly.",
+  "গোপনীয়তা-সচেতনতা": "Privacy-conscious design",
+  "প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে; সব বাস্তব যোগাযোগ-প্রবাহ যাচাই করা হয়নি।":
+    "The public donor listing is designed not to show phone numbers; not every production contact flow has been independently tested.",
   স্বেচ্ছাসেবা: "Volunteering",
-  "কোনো আর্থিক লেনদেন নেই — পুরোপুরি স্বেচ্ছাসেবী নেটওয়ার্ক।":
-    "No money changes hands — this is an entirely voluntary network.",
+  "সাইটে সমন্বয়সেবাকে স্বেচ্ছামূলক বলা হয়েছে; আর্থিক সহযোগিতা আলাদা প্রক্রিয়া।":
+    "The site describes its coordination as voluntary; financial support is a separate process.",
   স্থানীয়তা: "Local roots",
   "সিলেট বিভাগের মানুষের জন্য, সিলেটের মানুষের দ্বারা।":
     "For the people of Sylhet Division, by the people of Sylhet.",
-  নিরবচ্ছিন্নতা: "Always on",
-  "২৪/৭ অনুরোধ গ্রহণ ও সমন্বয় — কখনো থামি না।":
-    "We take and coordinate requests 24/7 — we never stop.",
+  "জরুরি সমন্বয়": "Emergency coordination",
+  "জরুরি অনুরোধে সমন্বয়ের চেষ্টা করি; সহায়তা ও সাড়া পরিস্থিতি অনুযায়ী ভিন্ন হতে পারে।":
+    "We try to coordinate urgent requests; assistance and response vary by circumstances.",
   "২৭ জুন ২০২৬": "27 June 2026",
   "২৬ আগস্ট ২০২৫": "26 August 2025",
   "শান্তিচক্র ব্লাড সোসাইটির প্রতিষ্ঠাবার্ষিকীতে নতুন কমিটি ঘোষণা":
@@ -48,46 +49,62 @@ export const PAGES: Record<string, string> = {
 
   // ---- Donate / support ----
   "রক্তদান শিবির": "Blood camps",
-  "শিবির আয়োজন, পিন-ব্যানার ও দাতাদের জন্য পুষ্টিকর খাবারের খরচ":
-    "Costs of running camps, banners and nutritious food for donors",
-  "ফ্রি গ্রুপ টেস্ট": "Free group testing",
-  "মানুষের রক্তের গ্রুপ বিনামূল্যে নির্ধারণের কিট কেনা":
-    "Buying kits to determine people's blood groups free of charge",
-  "জরুরি সংগ্রহ": "Emergency outreach",
-  "হাওর অঞ্চলসহ দূরবর্তী এলাকায় দাতা সংগ্রহের যাতায়াত":
-    "Travel to reach donors in remote areas including the haor region",
+  "সম্ভাব্য সহায়তার ক্ষেত্র: শিবির আয়োজন ও সংশ্লিষ্ট উপকরণ।":
+    "Possible support area: camp organization and related materials.",
+  "রক্তের গ্রুপ নির্ধারণ": "Blood-group testing",
+  "সম্ভাব্য সহায়তার ক্ষেত্র: রক্তের গ্রুপ নির্ধারণের কিট।":
+    "Possible support area: blood-grouping kits.",
+  "দূরবর্তী এলাকায় সমন্বয়": "Coordination in remote areas",
+  "সম্ভাব্য সহায়তার ক্ষেত্র: দূরবর্তী এলাকায় সমন্বয়ের যাতায়াত।":
+    "Possible support area: travel for coordination in remote areas.",
   সচেতনতা: "Awareness",
-  "স্বেচ্ছায় রক্তদান নিয়ে প্রচারণা ও সচেতনতামূলক অনুষ্ঠান":
-    "Campaigns and awareness events about voluntary blood donation",
+  "সম্ভাব্য সহায়তার ক্ষেত্র: স্বেচ্ছায় রক্তদান নিয়ে সচেতনতা কার্যক্রম।":
+    "Possible support area: awareness activities about voluntary blood donation.",
   "আর্থিক সহযোগিতা": "Financial support",
   সহযোগিতা: "Support",
   "আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ": "Let this initiative move forward with your support",
-  "রক্তদান সম্পূর্ণ বিনামূল্যে — তবে শিবির আয়োজন, রক্তের গ্রুপ টেস্ট কিট ও প্রচারণার খরচ চলে শুধু আপনাদের ভালোবাসায়।":
-    "Blood donation is completely free — but camps, blood group testing kits and campaigns run purely on your generosity.",
   "অনুদান পাঠানোর মাধ্যম": "Ways to send a donation",
   "সরাসরি সহযোগিতা করতে চান?": "Want to contribute directly?",
-  "আমাদের স্বেচ্ছাসেবকদের সাথে সরাসরি কথা বলে সহায়তার মাধ্যম জেনে নিন —":
-    "Talk to our volunteers directly and they will explain how to help —",
-  "আমাদের অঙ্গীকার": "Our commitment",
-  "সম্পূর্ণ স্বেচ্ছাসেবী ও অলাভজনক সংগঠন। আর্থিক সহযোগিতার প্রতিটি টাকা খরচ হয় শুধুমাত্র রক্তদান শিবির ও সচেতনতামূলক কার্যক্রমে। প্রতিষ্ঠানের আয়-ব্যয়ের হিসাব কমিটির কাছে সংরক্ষিত থাকে।":
-    "We are a fully voluntary, non-profit organisation. Every taka donated is spent only on blood camps and awareness activities, and the accounts are kept with the committee.",
+  "সাইটে দেওয়া যোগাযোগের তথ্য স্বাধীনভাবে যাচাই করা হয়নি; সাড়া বা পেমেন্ট নির্দেশনা নিশ্চিত নয়। অর্থ পাঠানোর আগে প্রাপক ও অ্যাকাউন্ট আলাদাভাবে যাচাই করুন —":
+    "The contact details listed on the site have not been independently verified; response or payment instructions are not guaranteed. Before sending money, verify the recipient and account separately —",
   "সবচেয়ে বড় দান: আপনার রক্ত": "The greatest gift: your blood",
-  "টাকার চেয়েও মূল্যবান হলো আপনার এক ব্যাগ রক্ত — যা বাঁচাতে পারে তিনটি প্রাণ।":
-    "One bag of your blood is worth more than money — it can save three lives.",
+  "স্বেচ্ছায় রক্তদান রোগীর চিকিৎসায় সহায়তা করতে পারে; রক্তের উপযুক্ততা ও চিকিৎসার ফল হাসপাতাল বা blood bank নির্ধারণ করে।":
+    "Voluntary donation may support patient care; a hospital or blood bank determines suitability and treatment outcomes.",
 
   // ---- Emergency directory ----
   "🩸 ব্লাড ব্যাংক": "🩸 Blood bank",
+  "ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত": "Listed as a blood bank",
+  "এই সংগঠনের সারাংশে বর্তমানে কোনো দাতা-রেকর্ড নেই।":
+    "No donor records are currently included in this organization summary.",
+  "জন — এই পৃষ্ঠায় শুধু সমষ্টিগত সংখ্যা দেখানো হয়; চালু সাইটের query ও privacy filter স্বাধীনভাবে যাচাই করা হয়নি।":
+    "donors — this page displays aggregate counts only; the production query and privacy filters have not been independently verified.",
+  "• প্রকাশ্য দাতা-তালিকার রেকর্ড": "• Public donor listing record",
+  "প্রকাশ্য দাতা-তালিকার QR কোড": "Public donor listing QR code",
+  "এই পাতায় public listing query থেকে নাম, রক্তের গ্রুপ ও এলাকা দেখানো হয়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।":
+    "This page shows name, blood group and area returned by the public listing query. Production consent and privacy filters have not been independently verified.",
+  "সাইটে তালিকাভুক্ত সহযোগী সংগঠন ও দাতা-রেকর্ড। চালু সাইটে প্রবেশাধিকার সীমা ও রেকর্ড-ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।":
+    "Partner organizations and donor records listed on the site. Production access boundaries and record filters have not been independently verified.",
+  "সহযোগী সংগঠন ও তাদের জন্য ফেরত আসা দাতা-রেকর্ড এখানে দেখানো হয়। চালু সাইটে সংগঠনগুলোর প্রবেশাধিকার সীমা, ফিল্টার ও অনুমতি স্বাধীনভাবে যাচাই করা হয়নি। কোনো সংগঠন অন্য সংগঠন বা সোসাইটির তথ্য দেখতে পারে না—এমন ধারণা করবেন না।":
+    "This page lists partner organizations and donor records returned for them. Production organization access boundaries, filters and permissions have not been independently verified. Do not assume one organization cannot access another organization's or the society's information.",
+  "তালিকাভুক্ত দাতা-রেকর্ড": "Listed donor records",
   "জরুরি ডিরেক্টরি": "Emergency directory",
   "জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক": "Emergency numbers, hospitals and blood banks",
-  "জরুরি মুহূর্তে প্রয়োজনীয় সব ফোন নম্বর এক জায়গায়। যেকোনো নম্বরে চাপ দিলেই কল যাবে।":
-    "Every phone number you need in an emergency, in one place. Tap any number to call.",
-  "প্রাণঘাতী জরুরি অবস্থায় দেরি না করে সরাসরি":
-    "In a life-threatening emergency, without delay call",
+  "সুনামগঞ্জ জেলা": "Sunamganj district",
+  "সিলেটের হাসপাতাল ও ব্লাড ব্যাংক": "Hospitals and blood banks in Sylhet",
+  "অ্যাম্বুলেন্স কীভাবে পাবেন?": "How to get an ambulance",
+  "জরুরি রক্ত প্রয়োজন?": "Need blood urgently?",
+  "এই ডিরেক্টরির নম্বরগুলো জনস্বার্থে উন্মুক্ত উৎস থেকে সংগৃহীত। কোনো নম্বর পরিবর্তিত বা ভুল মনে হলে অনুগ্রহ করে":
+    "These numbers were collected from public sources in the public interest. If a number has changed or appears incorrect, please",
+  "জনস্বার্থে সংগৃহীত যোগাযোগের তথ্য এখানে তালিকাভুক্ত; প্রতিটি নম্বর বা প্রতিষ্ঠানের তথ্য স্বাধীনভাবে যাচাই করা হয়নি। নির্ভর করার আগে বর্তমান সেবা নিশ্চিত করুন।":
+    "Public-source contact details are listed for reference; not every number or facility detail has been independently verified. Confirm current services before relying on them.",
+  "ডিরেক্টরিতে তালিকাভুক্ত জরুরি নম্বর (স্বাধীনভাবে যাচাই করা নয়):":
+    "Listed emergency number (not independently verified):",
   "৯৯৯": "999",
-  "-এ কল করুন।": "directly.",
-  "রক্তের প্রয়োজনে আমাদের দাতা নেটওয়ার্কের সাহায্য নিতে হলে":
-    "To get help from our donor network for blood, contact",
-  "-এ যোগাযোগ করুন।": ".",
+  "— নির্ভর করার আগে বর্তমান সরকারি নির্দেশনা যাচাই করুন।":
+    "— check current official guidance before relying on it.",
+  "রক্ত-অনুরোধ সমন্বয়ের জন্য তালিকাভুক্ত সংগঠনের যোগাযোগ:":
+    "Organization contact listed for blood-request coordination:",
+  "— দাতা পাওয়া বা সাড়া নিশ্চিত নয়।": "— donor availability and response are not guaranteed.",
   "☎️ জাতীয় জরুরি হটলাইন": "☎️ National emergency hotlines",
   "🏥 সুনামগঞ্জ জেলা": "🏥 Sunamganj district",
   "🏘️ উপজেলা স্বাস্থ্য কমপ্লেক্স": "🏘️ Upazila health complexes",
@@ -96,16 +113,16 @@ export const PAGES: Record<string, string> = {
   "🚑 অ্যাম্বুলেন্স কীভাবে পাবেন?": "🚑 How to get an ambulance",
   "🩸 জরুরি রক্ত প্রয়োজন?": "🩸 Need blood urgently?",
   "হাসপাতালে রক্ত না পেলে আমাদের ওয়েবসাইটে অনুরোধ পোস্ট করুন — নিবন্ধিত দাতারা দ্রুত সাড়া দেন।":
-    "If the hospital has no blood, post a request on our website — registered donors respond quickly.",
+    "You can submit a request on our website, but donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.",
   "⚠️ এই ডিরেক্টরির নম্বরগুলো জনস্বার্থে উন্মুক্ত উৎস থেকে সংগৃহীত। কোনো নম্বর পরিবর্তিত বা ভুল মনে হলে অনুগ্রহ করে":
     "⚠️ These numbers were collected from public sources in the public interest. If a number has changed or looks wrong, please",
   "আমাদের জানান": "let us know",
-  "— দ্রুত সংশোধন করা হবে।": "— we will correct it quickly.",
+  "— তথ্য যাচাই করে তারপর সংশোধন করা হবে।": "— we will verify the information before updating it.",
 
   // ---- Eligibility landing ----
   "আমি কি এখন রক্ত দিতে পারব?": "Can I donate blood right now?",
-  "কয়েকটি সহজ প্রশ্নের উত্তর দিয়ে মুহূর্তেই জেনে নিন — কোনো তথ্য সেভ হয় না।":
-    "Answer a few simple questions and find out instantly — nothing is saved.",
+  "এই self-check চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা রক্তদান কেন্দ্র নির্ধারণ করে।":
+    "This self-check is not medical advice or clinical clearance; a blood service makes the final eligibility decision.",
 
   // ---- Contact ----
   "আমাদের পেজ দেখুন →": "Visit our page →",
@@ -121,23 +138,23 @@ export const PAGES: Record<string, string> = {
 
   // Home FAQ entries
   "রক্তদাতা হিসেবে নিবন্ধন করতে কী লাগে?": "What do I need to register as a donor?",
-  "শুধু আপনার নাম, সক্রিয় মোবাইল নম্বর, রক্তের গ্রুপ ও এলাকা প্রয়োজন। 'রক্তদাতা হোন' ফর্ম পূরণ করলেই হবে। সম্পূর্ণ ফ্রি।":
-    "Just your name, an active mobile number, your blood group and your area. Fill in the 'Become a donor' form — it is completely free.",
+  "রক্তদাতা নিবন্ধন ফর্মে প্রয়োজনীয় তথ্য ও প্রকাশ্য তালিকার পছন্দ দেওয়া যায়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; শুধু প্রয়োজনীয় তথ্য দিন। দাতা পাওয়া বা সাড়া নিশ্চিত নয়।":
+    "The donor registration form includes required information and a public-listing preference. Production consent and privacy filters have not been independently verified; submit only necessary information. Donor availability and response are not guaranteed.",
   "রক্ত দিতে বয়সের সীমা কত?": "What is the age limit for donating blood?",
-  "সাধারণত ১৮ থেকে ৬০ বছর, ওজন কমপক্ষে ৪৫ কেজি এবং সুস্থ থাকলে রক্ত দেওয়া নিরাপদ।":
-    "Generally 18 to 60 years, weighing at least 45 kg and in good health, is safe for donating.",
+  "রক্তদানের যোগ্যতা ব্যক্তির স্বাস্থ্য, স্থানীয় নীতি ও রক্তকেন্দ্রের screening-এর ওপর নির্ভর করে। এই সাইট যোগ্যতা নির্ধারণ করে না; রক্তদানের আগে রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।":
+    "Donation eligibility depends on personal health, local rules, and screening by a blood service. This site does not determine eligibility; consult a blood service or clinician before donating.",
   "কতদিন পর পর রক্ত দেওয়া যায়?": "How often can I donate blood?",
-  "সুস্থ পুরুষ ৩ মাস এবং নারী ৪ মাস পর পর রক্ত দিতে পারেন। বছরে সর্বোচ্চ ৪ বার।":
-    "A healthy man can donate every 3 months and a woman every 4 months — at most 4 times a year.",
+  "পরবর্তী দানের উপযুক্ত সময় ব্যক্তির স্বাস্থ্য ও রক্তকেন্দ্রের নীতির ওপর নির্ভর করে। শেষ দানের তারিখসহ রক্তকেন্দ্র বা চিকিৎসকের কাছ থেকে পরামর্শ নিন; এখানে নির্দিষ্ট বিরতির নির্দেশনা দেওয়া হচ্ছে না।":
+    "The appropriate time before another donation depends on personal health and blood-service rules. Ask a blood service or clinician, and share the date of your last donation; this site does not give a specific interval.",
   "জরুরি রক্ত লাগলে কীভাবে অনুরোধ করব?": "How do I request blood in an emergency?",
-  "'রক্ত লাগবে?' পেজে রোগীর তথ্য দিয়ে অনুরোধ পোস্ট করুন। তাৎক্ষণিকভাবে সারা সিলেটের দাতাদের কাছে তা পৌঁছে যাবে।":
-    "Post a request with the patient's details on the 'Need Blood?' page. It instantly reaches donors across Sylhet.",
+  "'রক্ত লাগবে?' পেজে শুধু প্রয়োজনীয় তথ্য দিয়ে অনুরোধ জমা দিন; অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। সাড়া নিশ্চিত নয়—জরুরি অবস্থায় হাসপাতাল বা ব্লাড ব্যাংকের সঙ্গে সরাসরি যোগাযোগ করুন।":
+    "Submit only the information needed on the 'Need Blood?' page; some request details may appear in a public list. A response is not guaranteed. For urgent needs, contact a hospital or blood bank directly.",
   "আমার তথ্য কি নিরাপদ?": "Is my information safe?",
-  "হ্যাঁ। শুধু রক্তদান সমন্বয়ের জন্য আপনার তথ্য ব্যবহৃত হয়। কেউ আপনার তথ্য মুছতে বা পরিবর্তন করতে পারবে না।":
-    "Yes. Your information is used only to coordinate blood donation, and nobody else can edit or delete it.",
+  "এই FAQ থেকে তথ্যের নিরাপত্তা যাচাই করা যায় না। কী তথ্য সংগ্রহ ও ব্যবহার হয় জানতে গোপনীয়তা নীতি পড়ুন এবং ফর্মে প্রয়োজনের অতিরিক্ত বা সংবেদনশীল তথ্য দেবেন না।":
+    "This FAQ cannot verify how information is protected. Read the Privacy Policy to learn what is collected and how it is used; do not submit unnecessary or sensitive details in forms.",
   "এই পরিষেবা কি ফ্রি?": "Is this service free?",
-  "সম্পূর্ণ ফ্রি ও স্বেচ্ছাসেবী। কোনো আর্থিক লেনদেন এই প্ল্যাটফর্মে নেই।":
-    "Completely free and voluntary. No money changes hands on this platform.",
+  "এই ফর্মগুলোর জন্য কোনো ফি দেখানো হয়নি; আর্থিক সহায়তার পদ্ধতি আলাদা পৃষ্ঠায় তালিকাভুক্ত। অর্থ পাঠানোর আগে প্রাপক ও হিসাব যাচাই করুন। দাতা পাওয়া বা সাড়া নিশ্চিত নয়।":
+    "No fee is shown for these forms; financial support methods are listed on a separate page. Verify the recipient and account before sending money. Donor availability and response are not guaranteed.",
 
   // ---- Gallery / blog / events landing ----
   "আমাদের মুহূর্তগুলো": "Our moments",
@@ -154,16 +171,14 @@ export const PAGES: Record<string, string> = {
   "গোপনীয়তা": "Privacy",
   "গোপনীয়তা নীতি": "Privacy policy",
   "সর্বশেষ আপডেট: ২০২৬": "Last updated: 2026",
-  "আপনার গোপনীয়তা সম্মান করে। এই নীতিটি ব্যাখ্যা করে আমরা কী তথ্য সংগ্রহ করি এবং কীভাবে ব্যবহার করি।":
-    "respects your privacy. This policy explains what information we collect and how we use it.",
+  "এই নীতিতে সাইটে কী তথ্য সংগ্রহ হতে পারে এবং কীভাবে ব্যবহার হতে পারে তা বলা হয়েছে; production data handling স্বাধীনভাবে যাচাই করা হয়নি।":
+    "This notice describes information the site may collect and how it may be used; production data handling has not been independently verified.",
   "আমরা যা সংগ্রহ করি": "What we collect",
-  "রক্তদাতা হিসেবে নিবন্ধন বা রক্তের অনুরোধ করার সময় আপনার নাম, ফোন নম্বর, রক্তের গ্রুপ ও এলাকার তথ্য সংগ্রহ করা হয়।":
-    "When you register as a donor or post a blood request we collect your name, phone number, blood group and area.",
+  "কোন ফর্ম ব্যবহার করছেন তার ওপর নির্ভর করে নাম, যোগাযোগের তথ্য, রক্তের গ্রুপ, এলাকা, অনুরোধের বিবরণ বা আপনার দেওয়া অন্য তথ্য সংগ্রহ হতে পারে। শুধু ফর্মে প্রয়োজনীয় তথ্য দিন; অপ্রয়োজনীয় ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।":
+    "Depending on the form you use, we may collect your name, contact details, blood group, area, request details, or other information you provide. Submit only what the form requires; do not add unnecessary personal or medical details.",
   "তথ্য ব্যবহার ও সংরক্ষণ": "Use and storage of information",
-  "আপনার তথ্য শুধুমাত্র রক্তদান সমন্বয় ও জরুরি মুহূর্তে রক্তের প্রয়োজনে যোগাযোগের উদ্দেশ্যে ব্যবহৃত হয়। আমরা কোনো বাণিজ্যিক বা তৃতীয় পক্ষের কাছে আপনার তথ্য বিক্রি বা হস্তান্তর করি না।":
-    "Your information is used only to coordinate blood donation and to contact you when blood is urgently needed. We never sell or hand your data to any commercial or third party.",
-  "তথ্য Supabase-এ Row Level Security (RLS) দিয়ে সুরক্ষিতভাবে সংরক্ষিত থাকে। সাধারণ ব্যবহারকারী অন্যের তথ্য মুছতে বা পরিবর্তন করতে পারে না।":
-    "Data is stored securely in Supabase with Row Level Security (RLS). Ordinary users cannot edit or delete anyone else's data.",
+  "সাইটের ডেটা Supabase-এ রাখা হয়। কিছু ডেটা-অ্যাক্সেস নীতি দিয়ে সীমিত করার ব্যবস্থা আছে, তবে সব role ও production flow স্বাধীনভাবে পরীক্ষা করা হয়নি। প্রয়োজনের অতিরিক্ত ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।":
+    "Site data is hosted on Supabase. Some access is intended to be limited by database policies, but not every production role or flow has been independently tested. Do not submit more personal or medical information than necessary.",
   "তথ্য সংশোধন বা মুছে ফেলার অনুরোধ": "Requesting correction or deletion",
   "আপনি যেকোনো সময় আপনার নিবন্ধিত তথ্য সংশোধন, আপডেট অথবা আমাদের ডেটাবেস থেকে মুছে ফেলার অনুরোধ করতে পারেন। এ জন্য আমাদের ইমেইল (":
     "You may at any time ask us to correct, update or delete your registered information. Just email us (",
@@ -182,12 +197,12 @@ export const PAGES: Record<string, string> = {
   "সম্পন্ন/বাতিল রক্তের অনুরোধ: ৩৬৫ দিন পর আর্কাইভ হয়":
     "Completed/cancelled blood requests: archived after 365 days",
   "দাতার opt-out (তালিকা থেকে লুকানো)": "Donor opt-out (hidden from directory)",
-  "রক্তদাতা বা অনুরোধকারীর ফোন নম্বর ওয়েবপেজের প্রাথমিক HTML-এ রাখা হয় না। 'কল' বা 'WhatsApp' বাটনে ক্লিক করলেই নম্বরটি একটি সুরক্ষিত প্রক্রিয়ায় দেখা যায়।":
-    "Donor and requester phone numbers are never placed in the initial page HTML. The number is revealed through a secure process only after you click the 'Call' or 'WhatsApp' button.",
+  "পাবলিক দাতা তালিকায় ফোন নম্বর সরাসরি প্রকাশ না করার নকশা আছে; যোগাযোগের অনুরোধ আলাদা প্রক্রিয়ায় পরিচালিত হয় এবং সম্মতি, অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব production role ও যোগাযোগ-প্রবাহ স্বাধীনভাবে পরীক্ষা করা হয়নি।":
+    "The public donor listing is designed not to expose phone numbers directly; contact requests use a separate process and may depend on consent, permissions, and availability. Not every production role and contact flow has been independently tested.",
   "অপব্যবহার রোধে প্রতিটি 'কল' বা 'WhatsApp' ক্লিক লগ করা হয়। এই লগে আপনার IP ঠিকানা সরাসরি সংরক্ষিত হয় না — বরং একটি one-way hash (SHA-256) হিসেবে রাখা হয়, যা থেকে আসল IP উদ্ধার করা যায় না।":
     "To prevent abuse, every 'Call' or 'WhatsApp' click is logged. Your IP address is not stored directly — it is kept as a one-way hash (SHA-256) from which the original IP cannot be recovered.",
-  "রক্তদাতা চাইলে তাঁর নাম/রক্তের গ্রুপ/উপজেলা প্রকাশ্য ডিরেক্টরি থেকে লুকিয়ে রাখতে পারেন। এর জন্য আমাদের ইমেইলে অনুরোধ করলেই তা কার্যকর করা হয়।":
-    "A donor may choose to hide their name, blood group and upazila from the public directory. Just email us and it will be done.",
+  "রক্তদাতা প্রকাশ্য ডিরেক্টরি থেকে নিজের তথ্য সরানোর অনুরোধ করতে পারেন। ইমেইলে বা যোগাযোগ পৃষ্ঠায় অনুরোধ পাঠান; প্রক্রিয়াকরণ ও নিশ্চিতকরণের জন্য আমাদের সঙ্গে অনুসরণ করুন।":
+    "Donors may request removal of their information from the public directory. Send a request by email or through the contact page; follow up with us for processing and confirmation.",
   "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।": "Please fill in all required fields correctly.",
 
   // ---- Terms ----
@@ -222,7 +237,6 @@ export const PAGES: Record<string, string> = {
   "✕ বাতিল": "✕ Cancel",
   "📞 কল করুন": "📞 Call now",
   "💬 WhatsApp শেয়ার": "💬 Share on WhatsApp",
-  "📘 Facebook শেয়ার": "📘 Share on Facebook",
 
   // ---- Donor profile / QR ----
   "যাচাই প্রয়োজন": "Verification needed",
@@ -255,55 +269,26 @@ export const PAGES: Record<string, string> = {
   শান্তিচক্র: "Shantichakra",
   "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ": "Shantichakra Blood Society, Sunamganj",
   "সুনামগঞ্জের স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক": "Sunamganj's voluntary blood donation network",
-  "রক্ত দিন, জীবন বাঁচান": "Donate blood, save lives",
-  "এমন এক সিলেট বিভাগ গড়ে তোলা, যেখানে কেউ রক্তের অভাবে চিকিৎসা থেকে বঞ্চিত হবে না।":
-    "To build a Sylhet Division where nobody is denied treatment for want of blood.",
-  "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ একটি স্বেচ্ছাসেবী ও অলাভজনক রক্তদান সংগঠন। ২০২৪ সালে প্রতিষ্ঠিত এই সংগঠনের মূল লক্ষ্য হলো নিরাপদ ও স্বেচ্ছায় রক্তদানকে উৎসাহিত করা, জরুরি মুহূর্তে রক্তের প্রয়োজন এমন মানুষের পাশে দাঁড়ানো এবং মানবিক সেবার মাধ্যমে একটি সচেতন ও সহযোগিতাপূর্ণ সমাজ গড়ে তোলা। বর্তমানে এটি সিলেট বিভাগের চার জেলায় (সুনামগঞ্জ, সিলেট, হবিগঞ্জ, মৌলভীবাজার) তার কার্যক্রম বিস্তৃত করছে। সংগঠনটি নিয়মিত রক্তদান শিবির, বিনামূল্যে রক্তের গ্রুপ নির্ধারণ ও সচেতনতামূলক কর্মসূচির আয়োজন করে আসছে।":
-    "Shantichakra Blood Society, Sunamganj is a voluntary, non-profit blood donation organisation. Founded in 2024, its mission is to encourage safe and voluntary blood donation, to stand beside people who urgently need blood, and to build an aware and supportive community through humanitarian service. It now works across four districts of Sylhet Division (Sunamganj, Sylhet, Habiganj and Moulvibazar), regularly organising blood camps, free blood group testing and awareness programmes.",
+  "রক্তের প্রয়োজনে স্বেচ্ছাসেবী সমন্বয়": "Community blood-request coordination",
+  "এমন এক সিলেট বিভাগ গড়ে তোলা, যেখানে রক্তের প্রয়োজনে কেউ একা না থাকে।":
+    "A vision for a Sylhet Division where no one facing a blood need is left without support.",
+  "শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জ নিজেকে স্বেচ্ছাসেবী ও অলাভজনক রক্তদান-সমন্বয় সংগঠন হিসেবে পরিচয় দেয়; সাইটে প্রতিষ্ঠাবর্ষ ২০২৪ বলা হয়েছে। ঘোষিত লক্ষ্য নিরাপদ ও স্বেচ্ছায় রক্তদানকে উৎসাহিত করা এবং জরুরি অনুরোধে তথ্য সমন্বয়ে সহায়তা করা। সাইটে সিলেট বিভাগের চার জেলায় কার্যক্রম, রক্তদান শিবির, রক্তের গ্রুপ নির্ধারণ ও সচেতনতা কর্মসূচির উল্লেখ আছে; বর্তমান কার্যক্রম স্বাধীনভাবে যাচাই করা হয়নি।":
+    "Shantichakra Blood Society, Sunamganj describes itself as a voluntary, non-profit blood-donation coordination organization; the site lists 2024 as its founding year. Its stated aims are to encourage safe, voluntary donation and help coordinate information for urgent requests. The site describes activities in four Sylhet Division districts, including blood camps, blood-group testing and awareness events; current operations have not been independently verified.",
 
-  // Testimonials (site data)
-  "জরুরি মুহূর্তে রক্তের প্রয়োজন হওয়ায় শান্তিচক্র ব্লাড সোসাইটির স্বেচ্ছাসেবকরা দ্রুত রক্তদাতা সংগ্রহ করেন। সময়মতো রক্ত সরবরাহের মাধ্যমে রোগীর জীবন রক্ষা করা সম্ভব হয় — এটি সংগঠনের মানবিক সেবার এক অনুপ্রেরণামূলক উদাহরণ।":
-    "When blood was urgently needed, Shantichakra volunteers found a donor quickly. Delivering blood on time saved the patient's life — an inspiring example of this organisation's humanitarian service.",
-  "সুনামগঞ্জ সদর হাসপাতালে এক রোগীর জরুরি O+ রক্তের প্রয়োজন হলে সংগঠনের কল পেয়েই আমি ছুটে যাই। দাতা হিসেবে এত সহজে কাউকে খুঁজে পাওয়া যায় না — শান্তিচক্রের নেটওয়ার্ক সত্যিই সময়মতো কাজ করে।":
-    "When a patient at Sunamganj Sadar Hospital needed O+ blood urgently, I rushed over as soon as the society called. Donors are rarely found this easily — the Shantichakra network really does work on time.",
-  "মাঝরাতে ছেলের জন্য B− রক্তের দরকার হয়েছিল। ফোন করার ২০ মিনিটের মধ্যে স্বেচ্ছাসেবকরা দাতা নিয়ে হাসপাতালে পৌঁছে যান। সেদিনের সেই সাহায্য কখনো ভুলব না — আল্লাহ তাদের মঙ্গল করুন।":
-    "My son needed B− blood in the middle of the night. Within 20 minutes of my call, volunteers reached the hospital with a donor. I will never forget that help — may God bless them.",
-  "শিবির থেকে রক্ত গ্রুপ নির্ধারণ, জরুরি অনুরোধের সমন্বয় — সবকিছু এত সুশৃঙ্খলভাবে হয় যে স্বেচ্ছাসেবক হিসেবে যুক্ত হওয়ার পর থেকেই গর্ব বোধ করি। সিলেট বিভাগে এ রকম নির্ভরযোগ্য রক্তদান নেটওয়ার্ক বিরল।":
-    "From blood group testing at camps to coordinating urgent requests, everything runs so smoothly that I have felt proud since the day I joined as a volunteer. Such a dependable blood network is rare in Sylhet Division.",
   "ধর্ম-বর্ণ ভেদে প্রতিটি জীবনের পাশে।": "Beside every life, regardless of religion or race.",
-  "জরুরি মুহূর্তে সবচেয়ে কম সময়ে দাতায় পৌঁছাই।":
-    "We reach a donor in the shortest time in an emergency.",
-  "দাতা-গ্রহীতার তথ্য সুরক্ষিত।": "Donor and recipient data stays secure.",
-  "কোনো আর্থিক লেনদেন নেই — পুরোপুরি স্বেচ্ছাসেবী।": "No money changes hands — entirely voluntary.",
 
-  // ---- Home donation section / map ----
-  "সিলেট বিভাগ জুড়ে নিবন্ধিত দাতাদের এক ছাদে — রোগীর প্রয়োজনে তাৎক্ষণিক যুক্ত করি।":
-    "Registered donors from across Sylhet under one roof — connected instantly when a patient needs them.",
-  "মাঝরাতেও রক্তের প্রয়োজন হলে আমরা পাশে — কোনো বিরতি নেই।":
-    "Even at midnight we are here when blood is needed — without a break.",
-  "সিলেট বিভাগের ৪ জেলা ও বিভিন্ন উপজেলায় আমাদের স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক বিস্তার লাভ করছে।":
-    "Our voluntary donor network keeps expanding across the 4 districts and many upazilas of Sylhet Division.",
-  "কোনো অর্থের লেনদেন নেই — পুরোটাই মানবিক, স্বেচ্ছাসেবী।":
-    "No money is involved — it is entirely humanitarian and voluntary.",
-  "১০০% সম্পূর্ণ সক্রিয় (রক্ত সেবা চালু)": "100% active (blood service running)",
-  "রাজধানী বিভাগ (পরবর্তী লক্ষ্য)": "Capital division (next target)",
-  "চট্টগ্রাম বিভাগ (আসন্ন কভারেজ)": "Chattogram Division (coverage coming)",
-  "রাজশাহী বিভাগ (আসন্ন কভারেজ)": "Rajshahi Division (coverage coming)",
-  "খুলনা বিভাগ (আসন্ন কভারেজ)": "Khulna Division (coverage coming)",
-  "বরিশাল বিভাগ (আসন্ন কভারেজ)": "Barishal Division (coverage coming)",
-  "রংপুর বিভাগ (আসন্ন কভারেজ)": "Rangpur Division (coverage coming)",
-  "ময়মনসিংহ বিভাগ (আসন্ন কভারেজ)": "Mymensingh Division (coverage coming)",
+  // ---- Home map ----
   "বাংলাদেশের ৮টি বিভাগ (Division Map)": "The 8 divisions of Bangladesh",
   "বাংলাদেশের ৩ডি ম্যাপ ও বিভাগসমূহ": "3D map of Bangladesh and its divisions",
   "বিভাগ (": "divisions (",
-  "✅ সিলেট বিভাগ সম্পূর্ণ সক্রিয় (৮টি বিভাগ চিহ্নিত)":
-    "✅ Sylhet Division fully active (8 divisions marked)",
-  "🔜 পরবর্তী লক্ষ্য: সারা বাংলাদেশে রক্তসেবা সম্প্রসারণ":
-    "🔜 Next goal: expand blood services across Bangladesh",
 
   // ---- Blood group facts ----
-  "Universal Donor — যে কাউকে দিতে পারে, বিশেষ করে জরুরি প্রয়োজনে।":
-    "Universal donor — can give to anyone, especially in emergencies.",
+  "O−-কে সরলীকৃত ABO/Rh red-cell chart-এ কখনো universal donor বলা হয়; এটি সব transfusion-এর সাধারণ অনুমতি নয়।":
+    "O-negative is sometimes called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule.",
+  "দিতে পারেন": "Shown as compatible in this simplified red-cell chart",
+  "দিতে পারেন না": "Not shown as compatible in this simplified red-cell chart",
+  "প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা":
+    "Plasma compatibility guidance differs from red-cell guidance.",
   "সবচেয়ে সাধারণ গ্রুপ — জনসংখ্যার প্রায় ৩৭%।":
     "The most common group — about 37% of the population.",
   "বিরল; A ও AB গ্রুপের রোগীদের কাজে লাগে।": "Rare; useful for patients with group A and AB.",
@@ -311,10 +296,62 @@ export const PAGES: Record<string, string> = {
   "বিরল; নিয়মিত মজুত রাখা প্রয়োজন।": "Rare; needs to be kept in stock regularly.",
   "দক্ষিণ এশিয়ায় বেশি প্রচলিত।": "More common in South Asia.",
   "অত্যন্ত বিরল গ্রুপ।": "An extremely rare group.",
-  "Universal Recipient — সব গ্রুপের রক্ত গ্রহণ করতে পারে।":
-    "Universal recipient — can receive blood from every group.",
+  "সরলীকৃত ABO/Rh red-cell chart-এ AB+ সব তালিকাভুক্ত গ্রুপ থেকে লোহিত রক্তকণিকা নিতে পারে হিসেবে দেখানো হয়; নির্দিষ্ট উপযুক্ততা blood bank নিশ্চিত করবে।":
+    "Simplified ABO/Rh red-cell charts show AB-positive as able to receive red cells from the listed groups; a blood bank must confirm specific suitability.",
 
-  // ---- Misc small strings ----
+  // ---- Public-page translation coverage ----
+  "নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।":
+    "Registration could not be completed. Check your connection or details, then try again.",
+  "সার্টিফিকেট ডাউনলোড/প্রিন্ট": "Download or print certificate",
+  "এখনো কোনো ছবি যোগ করা হয়নি": "No photos have been added yet.",
+  "অ্যাডমিন ড্যাশবোর্ড থেকে ছবি যোগ করা হবে।":
+    "Photos can be added from the admin dashboard.",
+  "আপনার পদ সক্রিয় হয়েছে। ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…":
+    "Your role has been activated. Redirecting to the dashboard…",
+  "আপনাকে আমন্ত্রণ জানানো হয়েছে": "You have been invited",
+  "এই আমন্ত্রণ লিংকটি বৈধ নয় বা আর পাওয়া যাচ্ছে না।":
+    "This invitation link is invalid or no longer available.",
+  "আমন্ত্রণ পাঠিয়েছেন": "Invited by",
+  "যাকে পাঠানো হয়েছে": "Sent to",
+  "এই আমন্ত্রণ ইতিমধ্যে গ্রহণ করা হয়েছে।":
+    "This invitation has already been accepted.",
+  "এই আমন্ত্রণের মেয়াদ শেষ হয়েছে — নতুন লিংক চেয়ে নিন।":
+    "This invitation has expired — ask for a new link.",
+  "এই আমন্ত্রণ বাতিল করা হয়েছে।": "This invitation has been revoked.",
+  "লগইন করা আছে": "Signed in",
+  "গ্রহণ করলে আপনার অ্যাকাউন্টে এই পদ সক্রিয় হবে।":
+    "Accepting will activate this role on your account.",
+  "সক্রিয় হচ্ছে…": "Accepting…",
+  "আমন্ত্রণ গ্রহণ করুন": "Accept invitation",
+  "ভুল অ্যাকাউন্টে লগইন করেছেন? আগে লগআউট করে সঠিক অ্যাকাউন্টে ঢুকুন।":
+    "Signed in to the wrong account? Sign out, then sign in with the account invited.",
+  "গ্রহণ করতে আগে লগইন করুন। অ্যাকাউন্ট না থাকলে আমন্ত্রণে দেওয়া ইমেইল/ফোন দিয়ে নিবন্ধন করুন। গ্রহণের সময় আমন্ত্রণের যোগাযোগের তথ্য অ্যাকাউন্টের সঙ্গে মিলতে হবে।":
+    "Sign in to accept. If you do not have an account, register with the email or phone listed in the invitation. The account's contact details must match the invitation when you accept.",
+  "নতুন অ্যাকাউন্ট খুলুন": "Create an account",
+  "এই লিংকটি একবার ব্যবহারের জন্য তৈরি। গ্রহণের সময় অ্যাকাউন্টের যোগাযোগের তথ্য আমন্ত্রণে দেওয়া তথ্যের সঙ্গে মিলতে হবে। লিংকটি গোপন রাখুন।":
+    "This link is intended for one-time use. When accepting, the account's contact details must match the invitation. Keep the link private.",
+  "রক্তদান কর্মসূচি": "Blood donation programs",
+  "কোনো নোটিফিকেশন নেই": "No notifications",
+  "সাইটে তালিকাভুক্ত সংগঠন": "Organizations listed on this site",
+  "মূল সংগঠন": "Primary organization",
+  "দাতা-রেকর্ডের সংখ্যা": "Donor-record count",
+  "দাতা-রেকর্ড — এই পৃষ্ঠায় শুধু সমষ্টিগত সংখ্যা দেখানো হয়; চালু সাইটের query ও privacy filter স্বাধীনভাবে যাচাই করা হয়নি।":
+    "donor records — this page displays aggregate counts only; the production query and privacy filters have not been independently verified.",
+  "এই সংগঠনের জন্য এখনো কোনো যোগাযোগের তথ্য দেওয়া হয়নি।":
+    "No contact details are currently listed for this organization.",
+  "সব সংগঠন": "All organizations",
+  "আমাদের সংগঠন": "Our organization",
+  "সহযোগী তালিকা": "Partner organizations",
+  "এখনো কোনো সহযোগী সংগঠন যুক্ত হয়নি।":
+    "No partner organizations are currently listed.",
+  "আপনার সংগঠনকে যুক্ত করতে আমাদের সঙ্গে যোগাযোগ করুন।":
+    "Contact us to ask about listing your organization.",
+  "এই বছরের কোনো আয় বা ব্যয়-রেকর্ড এই query-তে ফেরত আসেনি। নিচের তালিকা কেবল ফেরত আসা এন্ট্রি দেখায়; ৳০ বা ফাঁকা তালিকা শূন্য খরচের প্রমাণ নয়। পূর্ণতা ও ledger-এর সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি।":
+    "No income or expense records for this year were returned by this query. The list below shows only returned entries; ৳0 or an empty list is not evidence of zero expenses. Completeness and reconciliation with the ledger have not been independently verified.",
+  "এই মানচিত্রটি দৃষ্টান্তমূলক; চিহ্নগুলো যাচাইকৃত সেবা-এলাকা বা দাতা-প্রাপ্যতা দেখায় না।":
+    "This map is illustrative; its markers do not show verified service areas or donor availability.",
+  "সাইটে সিলেট বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত; বর্তমান কার্যক্রম যাচাই করা হয়নি।":
+    "The site lists blood-request coordination information for Sylhet Division; current operations have not been verified.",
   "টি জরুরি রক্তের অনুরোধ অপেক্ষমাণ — দেখুন →": "urgent blood requests are waiting — view →",
   "সুনামগঞ্জে জরুরি রক্তের প্রয়োজন হলে কী করবেন":
     "What to do when you need blood urgently in Sunamganj",

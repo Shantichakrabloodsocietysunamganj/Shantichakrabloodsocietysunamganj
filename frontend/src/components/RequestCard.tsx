@@ -59,8 +59,8 @@ export default function RequestCard({
           <div className="min-w-0 flex-1">
             <h2 className="line-clamp-2 break-words font-display text-base font-bold leading-snug text-ink">
               {en
-                ? `Blood needed for ${patientName}`
-                : `${patientName}-এর জন্য রক্ত দরকার`}
+                ? `Blood request listed for ${patientName}`
+                : `${patientName}-এর জন্য রক্তের অনুরোধ তালিকাভুক্ত`}
             </h2>
             <p className="mt-1.5 break-words text-sm leading-5 text-ink-2">
               {req.units_needed} {ti("units")} · {req.hospital}

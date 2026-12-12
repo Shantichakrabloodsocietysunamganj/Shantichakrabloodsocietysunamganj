@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { STATIC_BLOG_ARTICLES } from "@/data/blog-articles";
+import {
+  getReviewedStaticBlogArticle,
+  STATIC_BLOG_ARTICLES,
+} from "@/data/blog-articles";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -44,11 +47,28 @@ export default async function BlogPage() {
     }
   } catch {}
 
-  // Combine database blog posts and static educational articles without duplication by slug
+  // Prefer the copy-reviewed static version for known legacy slugs without
+  // changing any database records. Unmatched database content remains marked
+  // as unverified on its detail page.
+  const reviewedDbPosts = dbPosts.map((post: any) => {
+    const reviewed = getReviewedStaticBlogArticle(post.slug || post.id);
+    return reviewed
+      ? {
+          ...post,
+          title: reviewed.title,
+          title_en: reviewed.title_en,
+          excerpt: reviewed.excerpt,
+          excerpt_en: reviewed.excerpt_en,
+        }
+      : post;
+  });
   const allPosts = [
-    ...dbPosts,
+    ...reviewedDbPosts,
     ...STATIC_BLOG_ARTICLES.filter(
-      (sa) => !dbPosts.some((dp: any) => (dp.slug || dp.id) === sa.slug),
+      (article) =>
+        !reviewedDbPosts.some(
+          (post: any) => (post.slug || post.id) === article.slug,
+        ),
     ),
   ];
 
@@ -69,6 +89,15 @@ export default async function BlogPage() {
         )}
       />
 
+      <p
+        role="note"
+        className="mx-auto mt-6 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-6 text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10"
+      >
+        {lang === "en"
+          ? "Articles may be outdated or unverified for current services, consent and privacy filters, donor availability, contact access, response, patient outcomes, or clinical accuracy. Confirm current operational details with the relevant service and medical guidance with a hospital or blood bank."
+          : "নিবন্ধের তথ্য বর্তমান সেবা, সম্মতি ও গোপনীয়তার ফিল্টার, দাতার প্রাপ্যতা, যোগাযোগ, সাড়া, রোগীর ফলাফল বা চিকিৎসাগত নির্ভুলতার জন্য পুরোনো বা স্বাধীনভাবে যাচাই না-করা হতে পারে। বর্তমান সেবার তথ্য সংশ্লিষ্ট সেবাদাতা এবং চিকিৎসা নির্দেশনা হাসপাতাল বা ব্লাড ব্যাংকের কাছে নিশ্চিত করুন।"}
+      </p>
+
       <div className="mt-10">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {allPosts.map((p) => (
@@ -81,7 +110,7 @@ export default async function BlogPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={p.cover_url}
-                  alt={tx(p.title)}
+                  alt={lang === "en" ? p.title_en || tx(p.title) : tx(p.title)}
                   className="h-44 w-full object-cover"
                   loading="lazy"
                 />
@@ -97,9 +126,15 @@ export default async function BlogPage() {
                     },
                   )}
                 </p>
-                <h2 className="mt-1 font-bold text-ink">{tx(p.title)}</h2>
-                {p.excerpt && (
-                  <p className="mt-2 text-sm text-ink-2">{tx(p.excerpt)}</p>
+                <h2 className="mt-1 font-bold text-ink">
+                  {lang === "en" ? p.title_en || tx(p.title) : tx(p.title)}
+                </h2>
+                {(lang === "en" ? p.excerpt_en || p.excerpt : p.excerpt) && (
+                  <p className="mt-2 text-sm text-ink-2">
+                    {lang === "en"
+                      ? p.excerpt_en || tx(p.excerpt)
+                      : tx(p.excerpt)}
+                  </p>
                 )}
               </div>
             </Link>

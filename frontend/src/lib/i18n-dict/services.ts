@@ -44,22 +44,18 @@ export const SERVICES_UI: Record<string, string> = {
   "পূর্ণ সামঞ্জস্যতা সারণি": "Full compatibility chart",
   "সারি = দাতা, কলাম = গ্রহীতা। ✓ মানে দিতে পারে।":
     "Rows = donor, columns = recipient. ✓ means they can give.",
-  "সর্বজনীন দাতা": "Universal donor",
-  "সর্বজনীন গ্রহীতা": "Universal recipient",
-  "O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।":
-    "O− can give red cells to any group — the most precious emergency stock.",
-  "AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।": "AB+ can receive red cells from any group.",
-  "প্লাজমা সামঞ্জস্যতা উল্টো": "Plasma compatibility is reversed",
+  "দিতে পারেন": "Shown as compatible in this simplified red-cell chart",
+  "দিতে পারেন না": "Not shown as compatible in this simplified red-cell chart",
+  "প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা":
+    "Plasma compatibility guidance differs from red-cell guidance.",
   "প্লাজমার ক্ষেত্রে AB সর্বজনীন দাতা এবং O সর্বজনীন গ্রহীতা। প্লেটলেটের নিয়ম আলাদা — হাসপাতাল বলবে কী লাগবে।":
     "For plasma, AB is the universal donor and O the universal recipient. Platelet rules differ — the hospital will say what is needed.",
-  "⚠️ এটি শিক্ষামূলক তথ্য — রক্ত সঞ্চালনের আগে অবশ্যই ক্রস-ম্যাচ করতে হবে।":
-    "⚠️ This is educational — blood must always be cross-matched before transfusion.",
 
   // Guide
   "রক্তদান গাইড": "Donation guide",
   "আগে, দিনে ও পরে যা জানা দরকার": "What to know before, during and after",
-  "প্রথমবার বা নিয়মিত — নিরাপদ রক্তদানের ছোট ছোট অভ্যাস।":
-    "Whether it is your first time or a regular habit — small steps for a safe donation.",
+  "এই গাইড সাধারণ তথ্য; চিকিৎসা পরামর্শ বা ছাড়পত্র নয়। যোগ্যতা, বিরতি ও পরবর্তী যত্নের জন্য রক্তদান কেন্দ্র বা চিকিৎসকের নির্দেশনা অনুসরণ করুন।":
+    "This guide is general information, not medical advice or clearance. Follow your blood service or clinician for eligibility, intervals and aftercare.",
   আগে: "Before",
   দিনে: "During",
   পরে: "After",
@@ -69,20 +65,21 @@ export const SERVICES_UI: Record<string, string> = {
   "মুছে ফেলুন": "Clear",
   "চেকলিস্ট প্রিন্ট করুন": "Print checklist",
   "শেষ রক্তদানের তারিখ": "Date of last donation",
-  "কখন আবার দিতে পারবেন?": "When can you donate again?",
-  "তারিখ দিন — ৯০ দিন পর আপনি আবার যোগ্য।":
-    "Enter the date — you are eligible again after 90 days.",
-  "আপনি এখনই রক্ত দিতে পারবেন": "You can donate right now",
-  "পরবর্তী যোগ্য তারিখ": "Next eligible date",
+  "শেষ দানের পর প্রাথমিক হিসাব": "Preliminary estimate since your last donation",
+  "শেষ দানের তারিখ দিলে এই টুল ৯০ দিনের একটি সরল অনুমান দেখায়; এটি যোগ্যতা নির্ধারণ করে না।":
+    "With a last-donation date, this tool shows a simplified 90-day estimate; it does not determine eligibility.",
+  "এই হিসাব অনুযায়ী বিরতি পূর্ণ; রক্তকেন্দ্রে যাচাই করুন":
+    "The estimate has passed; confirm with a blood service",
+  "প্রাথমিক আনুমানিক তারিখ (চূড়ান্ত নয়)": "Preliminary estimated date (not final)",
+  "তারিখ না দিলে এই টুল সময়ের অনুমান দিতে পারে না; রক্তকেন্দ্রের screening-ই যোগ্যতা নির্ধারণ করে।":
+    "Without a date, this tool cannot estimate an interval; a blood service determines eligibility.",
   "দিন বাকি": "days left",
-  "কখনো দেননি? তাহলে আজই যোগ্য — শুধু স্বাস্থ্য যাচাই বাকি।":
-    "Never donated? Then you are eligible today — just the health check remains.",
-  "কী খাবেন": "What to eat",
-  "কী এড়াবেন": "What to avoid",
+  "কেন্দ্রের পরামর্শ": "Guidance from the donation centre",
+  "মনে রাখুন": "Keep in mind",
   "যোগ্যতা যাচাই করুন": "Check eligibility",
   "রক্তদাতা হিসেবে নিবন্ধন করুন": "Register as a donor",
-  "🔒 চেকলিস্ট শুধু এই ডিভাইসে থাকে — সার্ভারে যায় না।":
-    "🔒 The checklist stays on this device — nothing is sent to a server.",
+  "চেকলিস্টের নির্বাচন এই ব্রাউজারের local storage-এ থাকে; অন্য ব্রাউজার বা ডিভাইসে নাও থাকতে পারে। সংবেদনশীল তথ্য দেবেন না।":
+    "Checklist selections are stored in this browser's local storage and may not appear on another browser or device. Do not enter sensitive details.",
 
   // Track
   "অনুরোধ ট্র্যাক করুন": "Track a request",
@@ -158,5 +155,7 @@ export const SERVICES_UI: Record<string, string> = {
   // Home preview
   "নতুন সেবা": "New services",
   "যা জীবন বাঁচাতে সময় কমায়": "Built to save time when a life is on the line",
+  "জরুরি প্রয়োজনে প্রাসঙ্গিক তথ্য ও পৃষ্ঠা খুঁজুন":
+    "Find relevant information and pages for urgent needs",
   "সব সেবা দেখুন →": "See all services →",
 };

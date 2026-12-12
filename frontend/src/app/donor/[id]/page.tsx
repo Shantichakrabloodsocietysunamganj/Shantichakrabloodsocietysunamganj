@@ -7,7 +7,7 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site-url";
 
-// Public reads use only the consent-scoped `public_donors` allow-list view.
+// Reads use the `public_donors` projection; its deployed consent/privacy filters are not verified here.
 
 export async function generateMetadata({
   params,
@@ -15,6 +15,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const lang = await getLang();
   const supabase = await createClient();
   const { data: donor } = await supabase
     .from("public_donors")
@@ -22,11 +23,14 @@ export async function generateMetadata({
     .eq("id", id)
     .maybeSingle();
 
-  if (!donor) return { title: "রক্তদাতা যাচাই | শান্তিচক্র ব্লাড সোসাইটি" };
+  const title = lang === "en"
+    ? "Public donor listing record | Shantichakra Blood Society"
+    : "রক্তদাতার তালিকার তথ্য | শান্তিচক্র ব্লাড সোসাইটি";
+  if (!donor) return { title };
 
-  const title = "রক্তদাতা যাচাই | শান্তিচক্র ব্লাড সোসাইটি";
-  const description =
-    "QR কোডের মাধ্যমে শান্তিচক্র ব্লাড সোসাইটির সম্মতিসাপেক্ষ পাবলিক তালিকার রক্তদাতা যাচাই করুন।";
+  const description = lang === "en"
+    ? "A public donor-listing record. Production consent and privacy filters have not been independently verified."
+    : "প্রকাশ্য দাতা-তালিকার রেকর্ড। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।";
 
   return {
     title,
@@ -65,7 +69,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
         <div className="card overflow-hidden">
           <div className="bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-5 text-center text-white">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-100">
-              {tx(site.shortName)} {tx("• সম্মতিসাপেক্ষ পাবলিক তালিকা")}
+              {tx(site.shortName)} {tx("• প্রকাশ্য দাতা-তালিকার রেকর্ড")}
             </p>
             <h1 className="mt-1 text-xl font-bold">{donor.full_name}</h1>
           </div>
@@ -74,7 +78,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <div className="rounded-2xl bg-surface p-3 ring-1 ring-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={tx("পাবলিক তালিকা যাচাই QR")} width={150} height={150} />
+                <img src={qr} alt={tx("প্রকাশ্য দাতা-তালিকার QR কোড")} width={150} height={150} />
               </div>
 
               <div className="flex-1 space-y-4">
@@ -96,7 +100,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
 
             <p className="mt-5 rounded-xl bg-surface-2 p-4 text-center text-sm text-ink-2">
               {tx(
-                "এই পাতায় শুধু দাতার সম্মতিসাপেক্ষে প্রকাশ করা নাম, রক্তের গ্রুপ ও এলাকা দেখানো হয়েছে।",
+                "এই পাতায় public listing query থেকে নাম, রক্তের গ্রুপ ও এলাকা দেখানো হয়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।",
               )}
             </p>
           </div>

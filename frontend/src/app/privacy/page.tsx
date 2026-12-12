@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
@@ -43,7 +44,7 @@ export default async function PrivacyPage() {
         <p>
           {tx(site.name)}{" "}
           {tx(
-            "আপনার গোপনীয়তা সম্মান করে। এই নীতিটি ব্যাখ্যা করে আমরা কী তথ্য সংগ্রহ করি এবং কীভাবে ব্যবহার করি।",
+            "এই নীতিতে সাইটে কী তথ্য সংগ্রহ হতে পারে এবং কীভাবে ব্যবহার হতে পারে তা বলা হয়েছে; production data handling স্বাধীনভাবে যাচাই করা হয়নি।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
@@ -51,19 +52,30 @@ export default async function PrivacyPage() {
         </h2>
         <p>
           {tx(
-            "রক্তদাতা হিসেবে নিবন্ধন বা রক্তের অনুরোধ করার সময় আপনার নাম, ফোন নম্বর, রক্তের গ্রুপ ও এলাকার তথ্য সংগ্রহ করা হয়।",
+            "কোন ফর্ম ব্যবহার করছেন তার ওপর নির্ভর করে নাম, যোগাযোগের তথ্য, রক্তের গ্রুপ, এলাকা, অনুরোধের বিবরণ বা আপনার দেওয়া অন্য তথ্য সংগ্রহ হতে পারে। শুধু ফর্মে প্রয়োজনীয় তথ্য দিন; অপ্রয়োজনীয় ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
           {tx("তথ্য ব্যবহার ও সংরক্ষণ")}
         </h2>
         <p>{lang === "en" ? "Information is used for blood-donation coordination and running the service. Hosting, database and configured AI providers may process information needed to operate their services." : "তথ্য রক্তদান সমন্বয় ও সেবা পরিচালনায় ব্যবহৃত হয়। হোস্টিং, ডেটাবেস এবং কনফিগার করা AI সরবরাহকারীরা তাঁদের সেবা চালাতে প্রয়োজনীয় তথ্য প্রক্রিয়া করতে পারেন।"}</p>
+        <h2 className="text-lg font-bold text-ink">{lang === "en" ? "Optional analytics" : "ঐচ্ছিক অ্যানালিটিক্স"}</h2>
+        <p>{lang === "en" ? "If a Google Analytics measurement ID is configured, its script loads only after you choose Allow analytics. Choosing Essential only prevents analytics from loading. Your choice is stored in this browser and can be changed below. If you withdraw permission after the script has loaded, analytics collection is disabled for this browser, but data already sent cannot be recalled." : "Google Analytics ID কনফিগার করা থাকলে, আপনি ‘অ্যানালিটিক্স অনুমোদন’ বেছে নেওয়ার পরেই এর script লোড হয়। ‘শুধু প্রয়োজনীয়’ বেছে নিলে অ্যানালিটিক্স লোড হয় না। পছন্দটি এই ব্রাউজারে সংরক্ষিত থাকে এবং নিচে পরিবর্তন করা যায়। script লোড হওয়ার পর অনুমতি প্রত্যাহার করলে এই ব্রাউজারে অ্যানালিটিক্স সংগ্রহ বন্ধ হয়, তবে ইতিমধ্যে পাঠানো তথ্য ফিরিয়ে নেওয়া যায় না।"}</p>
+        <CookiePreferencesButton />
         <h2 className="text-lg font-bold text-ink">{lang === "en" ? "AI assistant and voice" : "AI সহকারী ও ভয়েস"}</h2>
         <p>{lang === "en" ? "Chat messages are saved in your browser and may be sent to a configured AI provider. Use the clear-chat control to remove the local conversation. Voice recognition may be processed by your browser provider. Playback uses voices reported as local by the browser, but their privacy depends on your device and browser. Do not include personal or medical details in the chat or voice input." : "চ্যাট বার্তা আপনার ব্রাউজারে সংরক্ষিত হয় এবং কনফিগার করা AI সরবরাহকারীর কাছে পাঠানো হতে পারে। স্থানীয় কথোপকথন মুছতে চ্যাট মুছুন নিয়ন্ত্রণ ব্যবহার করুন। ভয়েস শনাক্তকরণ ব্রাউজার সরবরাহকারীর মাধ্যমে প্রক্রিয়াকৃত হতে পারে। শোনানোর জন্য ব্রাউজারে স্থানীয় হিসেবে চিহ্নিত ভয়েস ব্যবহৃত হয়; এর গোপনীয়তা ডিভাইস ও ব্রাউজারের ওপর নির্ভর করে। চ্যাট বা ভয়েসে ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।"}</p>
         <h2 className="text-lg font-bold text-ink">{tx("নিরাপত্তা")}</h2>
         <p>
           {tx(
-            "তথ্য Supabase-এ Row Level Security (RLS) দিয়ে সুরক্ষিতভাবে সংরক্ষিত থাকে। সাধারণ ব্যবহারকারী অন্যের তথ্য মুছতে বা পরিবর্তন করতে পারে না।",
+            "সাইটের ডেটা Supabase-এ রাখা হয়। কিছু ডেটা-অ্যাক্সেস নীতি দিয়ে সীমিত করার ব্যবস্থা আছে, তবে সব role ও production flow স্বাধীনভাবে পরীক্ষা করা হয়নি। প্রয়োজনের অতিরিক্ত ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।",
+          )}
+        </p>
+        <h2 className="text-lg font-bold text-ink">
+          {tx("Public request listings")}
+        </h2>
+        <p>
+          {tx(
+            "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. This display formatting is not an access control. Production view, permissions, and contact-access controls have not been independently verified. Treat request details as public; provide only necessary information and do not put phone numbers or private health details in the note.",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
@@ -71,7 +83,7 @@ export default async function PrivacyPage() {
         </h2>
         <p>
           {tx(
-            "রক্তদাতা বা অনুরোধকারীর ফোন নম্বর ওয়েবপেজের প্রাথমিক HTML-এ রাখা হয় না। 'কল' বা 'WhatsApp' বাটনে ক্লিক করলেই নম্বরটি একটি সুরক্ষিত প্রক্রিয়ায় দেখা যায়।",
+            "দাতা-তালিকায় ফোন নম্বর সরাসরি দেখানোর নকশা নেই। রক্তের অনুরোধ ফর্মে যোগাযোগ নম্বর নেওয়া হয়; অনুরোধের কল/WhatsApp বোতাম আলাদা প্রক্রিয়ায় তা ব্যবহার করতে পারে। production access ও rate-limit আচরণ স্বাধীনভাবে যাচাই করা হয়নি। অনুরোধের যোগাযোগের জন্য ব্যবহার করতে সম্মত এমন নম্বর দিন এবং ঐচ্ছিক নোটে নম্বর দেবেন না।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
@@ -98,7 +110,7 @@ export default async function PrivacyPage() {
         </h2>
         <p>
           {tx(
-            "রক্তদাতা চাইলে তাঁর নাম/রক্তের গ্রুপ/উপজেলা প্রকাশ্য ডিরেক্টরি থেকে লুকিয়ে রাখতে পারেন। এর জন্য আমাদের ইমেইলে অনুরোধ করলেই তা কার্যকর করা হয়।",
+            "রক্তদাতা প্রকাশ্য ডিরেক্টরি থেকে নিজের তথ্য সরানোর অনুরোধ করতে পারেন। ইমেইলে বা যোগাযোগ পৃষ্ঠায় অনুরোধ পাঠান; প্রক্রিয়াকরণ ও নিশ্চিতকরণের জন্য আমাদের সঙ্গে অনুসরণ করুন।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">

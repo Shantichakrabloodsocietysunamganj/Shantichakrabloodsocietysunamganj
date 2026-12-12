@@ -58,7 +58,7 @@ export default function VolunteerPage() {
             {tx("ধন্যবাদ")}
           </h1>
           <p className="mt-2 text-ink-2">
-            {tx("আপনার স্বেচ্ছাসেবক আবেদন গৃহীত হয়েছে। অ্যাডমিন অনুমোদন করলে যোগাযোগ করা হবে।")}
+            {tx("The website accepted your volunteer application. Review, approval, or follow-up contact is not guaranteed.")}
           </p>
           <Link href="/" className="btn-primary mt-6">
             {tx("হোমে ফিরুন")}
@@ -75,7 +75,10 @@ export default function VolunteerPage() {
           <span className="eyebrow">{tx("স্বেচ্ছাসেবক হোন")}</span>
           <h1 className="page-title mt-3">{tx("স্বেচ্ছাসেবক হিসেবে যুক্ত হোন")}</h1>
           <p className="mx-auto mt-4 max-w-xl text-ink-2">
-            {tx("রক্তদান কার্যক্রমে সরাসরি অংশ নিন, জীবন বাঁচানোর এই মিশনের অংশীদার হোন।")}
+            {tx("Volunteer participation may support community coordination; outcomes and responses are not guaranteed.")}
+          </p>
+          <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-ink-3">
+            {tx("This form collects contact details. Production storage and privacy behavior have not been independently verified; provide only necessary information.")}
           </p>
         </header>
 

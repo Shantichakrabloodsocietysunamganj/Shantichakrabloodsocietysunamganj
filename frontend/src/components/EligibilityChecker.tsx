@@ -2,15 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { bnDate, num } from "@/lib/format";
 import { scrollToPageTop } from "@/lib/motion";
 import { useTr } from "@/lib/useLang";
 import VerdictView from "@/components/eligibility/VerdictView";
 
 /* ----------------------------------------------------------
- রক্তদান যোগ্যতা যাচাই — সাধারণ চিকিৎসা নির্দেশিকা অনুযায়ী
- (বয়স, ওজন, শেষ রক্তদানের ব্যবধান ও স্বাস্থ্য প্রশ্ন)
- (এটি চিকিৎসা পরামর্শের বিকল্প নয়।)
+ This is a non-clinically-reviewed screening heuristic, not a medical assessment.
+ Its thresholds and health prompts must be verified by a qualified reviewer.
 ---------------------------------------------------------- */
 
 type Gender = "" | "পুরুষ" | "নারী" | "অন্যান্য";
@@ -50,7 +48,7 @@ export default function EligibilityChecker() {
           q: tx("এই মুহূর্তে কি জ্বর, সর্দি-কাশি বা কোনো সংক্রমণ আছে?"),
           onYes: {
             kind: "temp" as const,
-            msg: tx("সম্পূর্ণ সুস্থ হওয়ার পর রক্ত দিন।"),
+            msg: tx("এই উত্তরটি রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন; এই self-check চিকিৎসা নির্দেশনা দেয় না।"),
           },
         },
         {
@@ -58,7 +56,7 @@ export default function EligibilityChecker() {
           q: tx("গত ৭২ ঘণ্টায় কি দাঁত তোলা বা কোনো ডেন্টাল সার্জারি হয়েছে?"),
           onYes: {
             kind: "temp" as const,
-            msg: tx("ছোটখাটো ডেন্টাল চিকিৎসার কয়েক দিন পর রক্ত দেওয়া যায়।"),
+            msg: tx("ডেন্টাল চিকিৎসার পর কবে রক্তদান করা যাবে তা রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।"),
           },
         },
         ...(gender === "নারী"
@@ -68,7 +66,7 @@ export default function EligibilityChecker() {
                 q: "আপনি কি গর্ভবতী অথবা বুকের দুধ পান করছেন?",
                 onYes: {
                   kind: "temp" as const,
-                  msg: "গর্ভাবস্থায় ও স্তন্যদানকালে রক্তদান নিরাপদ নয় — পরে আবার চেষ্টা করুন।",
+                  msg: "এই self-check গর্ভাবস্থা বা স্তন্যদানের ক্ষেত্রে যোগ্যতা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।",
                 },
               },
             ]
@@ -80,7 +78,7 @@ export default function EligibilityChecker() {
           ),
           onYes: {
             kind: "temp" as const,
-            msg: tx("ঘটনার অন্তত ৬ মাস পর চিকিৎসকের পরামর্শে রক্ত দিন।"),
+            msg: tx("শল্যচিকিৎসা বা রক্ত গ্রহণের পরের যোগ্যতা এই self-check নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে যাচাই করুন।"),
           },
         },
         {
@@ -90,7 +88,7 @@ export default function EligibilityChecker() {
           ),
           onYes: {
             kind: "temp" as const,
-            msg: tx("ঘটনার অন্তত ৬ মাস পর রক্তদান করা যাবে।"),
+            msg: tx("ট্যাটু, পিয়ার্সিং বা ব্যবহৃত সূঁচের ঘটনার পরের যোগ্যতা এই self-check নির্ধারণ করতে পারে না; রক্তকেন্দ্রের সঙ্গে যাচাই করুন।"),
           },
         },
         {
@@ -101,7 +99,7 @@ export default function EligibilityChecker() {
           onYes: {
             kind: "permanent" as const,
             msg: tx(
-              "এই অবস্থাগুলো থাকলে চিকিৎসকের সুনির্দিষ্ট পরামর্শ ছাড়া রক্তদান করবেন না — অনেক ক্ষেত্রে এটি স্থায়ীভাবে নিষেধ।",
+              "এই স্বাস্থ্য-অবস্থা থাকলে self-check যোগ্যতা নির্ধারণ করতে পারে না; আপনার অবস্থা ও ওষুধ রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে আলোচনা করুন।",
             ),
           },
         },
@@ -139,28 +137,24 @@ export default function EligibilityChecker() {
     const ageNum = parseInt(age, 10);
     const weightNum = parseFloat(weight);
 
-    // ১) বয়স
+    // ১) Legacy age categories are retained as preliminary flags, not verified rules.
     if (isNaN(ageNum) || ageNum < 18) {
       status = "ineligible";
       reasons.push(
-        tx(
-          "রক্তদানের ন্যূনতম বয়স ১৮ বছর। আগ্রহের জন্য অসংখ্য ধন্যবাদ — ১৮ পূর্ণ হলে আবার আসুন!",
-        ),
+        tx("এই self-check বয়সের ভিত্তিতে যোগ্যতা নিশ্চিত করতে পারে না; বয়সের নিয়ম রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।"),
       );
     } else if (ageNum > 65) {
       status = "doctor";
       reasons.push(
-        tx(
-          "৬৫ বছরের বেশি বয়সে নিয়মিত দাতা হিসেবে চিকিৎসকের পরামর্শে রক্তদান করা যেতে পারে।",
-        ),
+        tx("এই self-check বয়সের ভিত্তিতে যোগ্যতা নিশ্চিত করতে পারে না; বয়সের নিয়ম রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।"),
       );
     }
 
-    // ২) ওজন
+    // ২) Legacy weight category retained as a preliminary flag, not a verified rule.
     if (!isNaN(weightNum) && weightNum < 50 && status === "eligible") {
       status = "wait";
       reasons.push(
-        `রক্তদানের জন্য ন্যূনতম ওজন ৫০ কেজি প্রয়োজন (আপনার ওজন ${num(weightNum, lang)} কেজি)। ওজন ৫০ কেজি হলে আবার যাচাই করুন।`,
+        tx("এই self-check-এর ৫০ কেজি সীমা চিকিৎসাগতভাবে যাচাই করা নয়; আপনার যোগ্যতা রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে নিশ্চিত করুন।"),
       );
     }
 
@@ -180,10 +174,10 @@ export default function EligibilityChecker() {
       }
     }
     if (hasTemp && status === "wait" && reasons.length === 0) {
-      reasons.push(tx("সাময়িক কারণে এই মুহূর্তে রক্তদানে বিরত থাকুন।"));
+      reasons.push(tx("এই self-check স্বাস্থ্য-উত্তরের ভিত্তিতে যোগ্যতা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন।"));
     }
 
-    // ৪) শেষ রক্তদানের ব্যবধান (পুরুষ ৯০ দিন, নারী ১২০ দিন)
+    // ৪) Keep the legacy interval calculation, but label it as unverified.
     if (donatedBefore === "yes" && lastDate) {
       const last = new Date(`${lastDate}T00:00:00`);
       if (!isNaN(last.getTime())) {
@@ -201,24 +195,24 @@ export default function EligibilityChecker() {
             Math.ceil((next.getTime() - today.getTime()) / DAY),
           );
           reasons.push(
-            `শেষ রক্তদানের পর ${gender === "নারী" ? tx("৪ মাস (১২০ দিন)") : tx("৩ মাস (৯০ দিন)")} না হওয়া পর্যন্ত পুনরায় রক্তদান নিরাপদ নয়।`,
+            tx("শেষ রক্তদানের ব্যবধানের ৯০/১২০ দিনের হিসাবটি কেবল প্রাথমিক অনুমান; রক্তকেন্দ্রের সঙ্গে নিশ্চিত করুন।"),
           );
         } else {
-          notes.push(tx("শেষ রক্তদানের নিরাপদ ব্যবধান পূর্ণ হয়েছে। ✓"));
+          notes.push(tx("শেষ রক্তদানের ব্যবধানের প্রাথমিক হিসাব পূর্ণ হয়েছে; রক্তকেন্দ্রে যাচাই করুন।"));
         }
       }
     }
 
     const title =
       status === "eligible"
-        ? tx("অভিনন্দন! আপনি রক্তদানের যোগ্য")
+        ? tx("প্রাথমিক self-check অনুযায়ী আপনি সম্ভাব্যভাবে উপযুক্ত হতে পারেন")
         : status === "wait"
           ? eligibleFrom
-            ? tx("⏳ একটু অপেক্ষা করুন — তারিখ ঠিক আছে")
-            : tx("⏳ এই মুহূর্তে একটু অপেক্ষা করুন")
+            ? tx("⏳ এই তারিখটি কেবল প্রাথমিক অনুমান")
+            : tx("⏳ আপনার উত্তরগুলো রক্তকেন্দ্রে যাচাই করুন")
           : status === "doctor"
-            ? tx("‍⚕️ আগে চিকিৎসকের পরামর্শ নিন")
-            : tx("এখন সম্ভব নয়, তবে আপনার ইচ্ছাটাই অনুপ্রেরণা");
+            ? tx("👨‍⚕️ আগে চিকিৎসকের পরামর্শ নিন")
+            : tx("এই self-check চূড়ান্ত যোগ্যতা নির্ধারণ করে না");
 
     setVerdict({
       status,
@@ -329,7 +323,7 @@ export default function EligibilityChecker() {
                 setLastDate("");
               }}
             >
-              {tx("এটাই প্রথম")}
+              {tx("না, এটাই প্রথম 😊")}
             </ChoiceBtn>
             <ChoiceBtn
               active={donatedBefore === "yes"}
@@ -392,14 +386,14 @@ export default function EligibilityChecker() {
           className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
         >
           {formComplete
-            ? tx("ফলাফল দেখুন")
-            : tx("সবগুলো প্রশ্নের উত্তর দিন")}
+            ? tx("🔍 ফলাফল দেখুন")
+            : tx("👆 সবগুলো প্রশ্নের উত্তর দিন")}
         </button>
       </div>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-3">
         {tx(
-          "আপনার কোনো তথ্য সার্ভারে পাঠানো হয় না — হিসাবটা আপনার ব্রাউজারেই হয়।",
+          "এই self-check-এ ব্যক্তিগত শনাক্তকারী তথ্য দেবেন না; এর গোপনীয়তা আচরণ স্বাধীনভাবে যাচাই করা হয়নি।",
         )}
       </p>
     </div>

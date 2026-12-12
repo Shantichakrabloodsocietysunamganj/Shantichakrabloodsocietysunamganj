@@ -7,7 +7,6 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Newsletter from "@/components/Newsletter";
 import PartnerStrip from "@/components/home/PartnerStrip";
 import EventCard from "@/components/home/EventCard";
-import { site } from "@/data/site";
 import { t, tr, type Lang } from "@/lib/i18n";
 
 type Props = {
@@ -21,18 +20,18 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
 
   return (
     <>
-  {/* ---- সাফল্যের গল্প ---- */}
-  <section className="border-y border-line bg-surface py-10 sm:py-14">
-    <div className="container-page">
-      <SectionHeading
-        align="center"
-        eyebrow={tx("Success stories")}
-        title={tx("Experiences from our community")}
-        subtitle={tx("Lives this network has touched.")}
-      />
-      <div className="mt-6 grid gap-3 md:grid-cols-3">
-        {(testimonials.length > 0 ? testimonials : site.successStories).map(
-          (s: any, i: number) => (
+  {/* Do not substitute unverifiable static names or quotes when no records are fetched. */}
+  {testimonials.length > 0 && (
+    <section className="border-y border-line bg-surface py-10 sm:py-14">
+      <div className="container-page">
+        <SectionHeading
+          align="center"
+          eyebrow={tx("Success stories")}
+          title={tx("Experiences from our community")}
+          subtitle={tx("Published stories are not independently verified for source, consent, or patient outcomes.")}
+        />
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {testimonials.map((s: any, i: number) => (
             <figure
               key={s.id ?? i}
               className="rounded-2xl border border-line bg-surface-2 p-5"
@@ -60,11 +59,11 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
                 </span>
               </figcaption>
             </figure>
-          ),
-        )}
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   {/* ---- FAQ ---- */}
   <section className="container-page py-10 sm:py-14">

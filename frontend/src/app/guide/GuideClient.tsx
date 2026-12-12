@@ -15,92 +15,84 @@ const CHECKLIST: CheckItem[] = [
   {
     id: "sleep",
     phase: "before",
-    bn: "আগের রাতে ৬–৮ ঘণ্টা ঘুমিয়েছেন",
-    en: "Slept 6–8 hours the night before",
+    bn: "রক্তদান কেন্দ্রের কাছ থেকে প্রস্তুতির নির্দেশনা জেনে নিন",
+    en: "Ask the donation centre about preparation guidance",
   },
   {
     id: "meal",
     phase: "before",
-    bn: "হালকা খাবার খেয়ে এসেছেন — খালি পেটে নন",
-    en: "Had a light meal — not on an empty stomach",
+    bn: "খাবার ও পানীয় সম্পর্কে কেন্দ্রের নির্দেশনা অনুসরণ করুন",
+    en: "Follow the centre's guidance about food and fluids",
   },
   {
     id: "water",
     phase: "before",
-    bn: "রক্তদানের আগে ২–৩ গ্লাস পানি পান করেছেন",
-    en: "Drank 2–3 glasses of water before donating",
+    bn: "ওষুধ বা স্বাস্থ্য-অবস্থা সম্পর্কে কর্মীদের জানান",
+    en: "Tell staff about medicines or health conditions",
   },
   {
     id: "id",
     phase: "before",
-    bn: "জাতীয় পরিচয়পত্র বা ফটো আইডি সঙ্গে আছে",
-    en: "Brought national ID or photo ID",
+    bn: "কেন্দ্র চাইলে পরিচয়পত্র সঙ্গে রাখুন",
+    en: "Bring identification if the centre requests it",
   },
   {
     id: "well",
     phase: "before",
-    bn: "জ্বর, সর্দি বা অসুস্থ বোধ করছেন না",
-    en: "No fever, cold or feeling unwell",
+    bn: "অসুস্থ বোধ করলে দানের আগে কেন্দ্রকে জানান",
+    en: "Tell the centre before donating if you feel unwell",
   },
   {
     id: "tell",
     phase: "during",
-    bn: "ঔষধ বা অসুস্থতার কথা স্টাফকে বলেছেন",
-    en: "Told staff about medicines or illness",
+    bn: "ওষুধ বা প্রাসঙ্গিক স্বাস্থ্য-তথ্য কর্মীদের জানান",
+    en: "Tell staff about medicines or relevant health information",
   },
   {
     id: "relax",
     phase: "during",
-    bn: "আরাম করে বসে আছেন, মাথা ঘুরলে বলবেন",
-    en: "Sitting comfortably; will speak up if dizzy",
+    bn: "অস্বস্তি বা মাথা ঘোরা অনুভব করলে কর্মীকে জানান",
+    en: "Tell staff if you feel uncomfortable or dizzy",
   },
   {
     id: "rest",
     phase: "after",
-    bn: "দানের পর অন্তত ১০–১৫ মিনিট বিশ্রাম নিয়েছেন",
-    en: "Rested at least 10–15 minutes after donating",
+    bn: "দানের পর কেন্দ্রের যত্নের নির্দেশনা অনুসরণ করুন",
+    en: "Follow the donation centre's aftercare instructions",
   },
   {
     id: "drink",
     phase: "after",
-    bn: "পানি বা মিষ্টি পানীয় খেয়েছেন",
-    en: "Had water or a sweet drink",
+    bn: "পানীয় ও বিশ্রাম সম্পর্কে কর্মীদের পরামর্শ নিন",
+    en: "Ask staff about fluids and rest after donation",
   },
   {
     id: "lift",
     phase: "after",
-    bn: "আজ ভারী জিনিস তুলবেন না / কঠিন ব্যায়াম নয়",
-    en: "No heavy lifting or hard exercise today",
+    bn: "স্বাভাবিক কাজে কখন ফিরবেন, কেন্দ্রের কাছে জেনে নিন",
+    en: "Ask the centre when to resume normal activities",
   },
 ];
 
 const EAT = {
   before: {
     bn: [
-      "পানি, ডাবের পানি",
-      "আয়রনসমৃদ্ধ খাবার — কচুশাক, কলিজা, মাছ, ডাল",
-      "হালকা ভাত-ডাল বা রুটি",
-      "ভিটামিন সি (লেবু, আমলকী) — আয়রন শোষণে সাহায্য",
+      "খাবার ও পানীয় সম্পর্কে রক্তদান কেন্দ্রের নির্দেশনা নিন",
+      "ওষুধ বা স্বাস্থ্য-অবস্থা সম্পর্কে কর্মীদের জানান",
     ],
     en: [
-      "Water or coconut water",
-      "Iron-rich food — greens, liver, fish, lentils",
-      "A light rice or bread meal",
-      "Vitamin C (lemon, amla) to help absorb iron",
+      "Ask the donation centre about food and fluids",
+      "Tell staff about medicines or health conditions",
     ],
   },
   after: {
     bn: [
-      "প্রচুর পানি সারাদিন",
-      "লবণাক্ত হালকা নাস্তা",
-      "ফল ও জুস",
-      "আয়রনসমৃদ্ধ রাতের খাবার",
+      "কেন্দ্রের পরবর্তী যত্নের নির্দেশনা অনুসরণ করুন",
+      "পানীয় ও বিশ্রাম সম্পর্কে কর্মীদের পরামর্শ নিন",
     ],
     en: [
-      "Plenty of water all day",
-      "A light salty snack",
-      "Fruit and juice",
-      "An iron-rich evening meal",
+      "Follow the centre's aftercare instructions",
+      "Ask staff about fluids and rest",
     ],
   },
 };
@@ -108,30 +100,22 @@ const EAT = {
 const AVOID = {
   before: {
     bn: [
-      "খালি পেটে যাওয়া",
-      "মদ / ধূমপান (কমপক্ষে ১২ ঘণ্টা আগে বাদ)",
-      "অতিরিক্ত তেল-মসলা",
-      "রাত জাগা",
+      "এই তালিকাকে যোগ্যতার চূড়ান্ত সিদ্ধান্ত হিসেবে নেবেন না",
+      "অসুস্থ বোধ করলে দানের আগে কেন্দ্রকে জানান",
     ],
     en: [
-      "Going on an empty stomach",
-      "Alcohol or smoking (stop at least 12 hours before)",
-      "Very oily or spicy food",
-      "Staying up all night",
+      "Do not use this checklist as final eligibility clearance",
+      "Tell the centre before donating if you feel unwell",
     ],
   },
   after: {
     bn: [
-      "২ ঘণ্টা ধূমপান নয়",
-      "আজ কঠিন ব্যায়াম / ভারী বোঝা নয়",
-      "রাতে মদ নয়",
-      "ব্যান্ডেজ তাড়াতাড়ি খুলে ফেলা নয়",
+      "সাধারণ অনলাইন পরামর্শকে ব্যক্তিগত নির্দেশনার বিকল্প ভাববেন না",
+      "গুরুতর উপসর্গে জরুরি চিকিৎসা নিন",
     ],
     en: [
-      "No smoking for 2 hours",
-      "No hard exercise or heavy loads today",
-      "No alcohol tonight",
-      "Don’t peel the bandage off early",
+      "Do not treat general online advice as personal instructions",
+      "Seek urgent medical care for serious symptoms",
     ],
   },
 };
@@ -177,7 +161,7 @@ export default function GuideClient() {
           {tx("আগে, দিনে ও পরে যা জানা দরকার")}
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
-          {tx("প্রথমবার বা নিয়মিত — নিরাপদ রক্তদানের ছোট ছোট অভ্যাস।")}
+          {tx("এই গাইড সাধারণ তথ্য; চিকিৎসা পরামর্শ বা ছাড়পত্র নয়। যোগ্যতা, বিরতি ও পরবর্তী যত্নের জন্য রক্তদান কেন্দ্র বা চিকিৎসকের নির্দেশনা অনুসরণ করুন।")}
         </p>
       </header>
 
@@ -252,7 +236,7 @@ export default function GuideClient() {
               </button>
             </div>
             <p className="mt-3 text-xs text-ink-3">
-              {tx("চেকলিস্ট শুধু এই ডিভাইসে থাকে — সার্ভারে যায় না।")}
+              {tx("চেকলিস্টের নির্বাচন এই ব্রাউজারের local storage-এ থাকে; অন্য ব্রাউজার বা ডিভাইসে নাও থাকতে পারে। সংবেদনশীল তথ্য দেবেন না।")}
             </p>
           </section>
 
@@ -260,7 +244,7 @@ export default function GuideClient() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="card p-5">
                 <h3 className="font-semibold text-success">
-                  {tx("কী খাবেন")}
+                  {tx("কেন্দ্রের পরামর্শ")}
                 </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
                   {(en ? eat.en : eat.bn).map((x) => (
@@ -270,7 +254,7 @@ export default function GuideClient() {
               </div>
               <div className="card p-5">
                 <h3 className="font-semibold text-blood">
-                  {tx("কী এড়াবেন")}
+                  {tx("মনে রাখুন")}
                 </h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
                   {(en ? avoid!.en : avoid!.bn).map((x) => (
@@ -285,10 +269,10 @@ export default function GuideClient() {
         <aside className="lg:col-span-2 space-y-5">
           <div className="card p-6">
             <h2 className="font-display text-lg font-bold text-ink">
-              {tx("কখন আবার দিতে পারবেন?")}
+              {tx("শেষ দানের পর প্রাথমিক হিসাব")}
             </h2>
             <p className="mt-1 text-sm text-ink-3">
-              {tx("তারিখ দিন — ৯০ দিন পর আপনি আবার যোগ্য।")}
+              {tx("শেষ দানের তারিখ দিলে এই টুল ৯০ দিনের একটি সরল অনুমান দেখায়; এটি যোগ্যতা নির্ধারণ করে না।")}
             </p>
             <label htmlFor="guide-last-date" className="label mt-4">{tx("শেষ রক্তদানের তারিখ")}</label>
             <input
@@ -303,17 +287,17 @@ export default function GuideClient() {
               {!lastDate ? (
                 <p className="text-sm text-ink-2">
                   {tx(
-                    "কখনো দেননি? তাহলে আজই যোগ্য — শুধু স্বাস্থ্য যাচাই বাকি।",
+                    "তারিখ না দিলে এই টুল সময়ের অনুমান দিতে পারে না; রক্তকেন্দ্রের screening-ই যোগ্যতা নির্ধারণ করে।",
                   )}
                 </p>
               ) : elig.eligible ? (
                 <p className="font-semibold text-success">
-                  {tx("আপনি এখনই রক্ত দিতে পারবেন")}
+                  {tx("এই হিসাব অনুযায়ী বিরতি পূর্ণ; রক্তকেন্দ্রে যাচাই করুন")}
                 </p>
               ) : (
                 <>
                   <p className="text-xs uppercase tracking-wide text-ink-3">
-                    {tx("পরবর্তী যোগ্য তারিখ")}
+                    {tx("প্রাথমিক আনুমানিক তারিখ (চূড়ান্ত নয়)")}
                   </p>
                   <p className="mt-1 font-display text-2xl font-extrabold text-brand">
                     {fmtDateOnly(elig.nextEligibleDate, localeOf(lang))}
@@ -326,8 +310,8 @@ export default function GuideClient() {
             </div>
             <p className="mt-3 text-xs text-ink-3">
               {en
-                ? `This site uses a single ${ELIGIBLE_DAYS}-day interval for every donor.`
-                : `এই সাইটে সবার জন্য ${num(ELIGIBLE_DAYS, lang)} দিনের একটি নিয়ম ব্যবহার হয়।`}
+                ? `This tool uses a simplified ${ELIGIBLE_DAYS}-day estimate; local rules and personal circumstances may differ. A blood service makes the final decision.`
+                : `এই টুলে সবার জন্য ${num(ELIGIBLE_DAYS, lang)} দিনের সরল অনুমান ব্যবহার হয়; স্থানীয় নিয়ম ও ব্যক্তিগত অবস্থা ভিন্ন হতে পারে। চূড়ান্ত সিদ্ধান্ত রক্তকেন্দ্র নেবে।`}
             </p>
           </div>
 

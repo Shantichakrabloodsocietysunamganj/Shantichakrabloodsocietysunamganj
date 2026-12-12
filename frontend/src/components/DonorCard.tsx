@@ -2,7 +2,7 @@ import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import BloodGroupBadge from "./BloodGroupBadge";
 import Link from "next/link";
-import { MapPin, ShieldCheck } from "lucide-react";
+import { MapPin, UsersRound } from "lucide-react";
 
 import { tr, trFor } from "@/lib/i18n";
 export default function DonorCard({
@@ -42,11 +42,11 @@ export default function DonorCard({
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
         <span className="inline-flex items-center gap-1 text-ui-xs font-medium text-ink-3">
-          <ShieldCheck
-            className="h-3.5 w-3.5 text-success"
+          <UsersRound
+            className="h-3.5 w-3.5 text-ink-3"
             aria-hidden="true"
           />
-          {tr("Verified public card", lang)}
+          {tr("Public donor listing", lang)}
         </span>
         <div className="flex items-center gap-1.5">
           <Link href={`/donor/${donor.id}`} className="btn-ghost btn-sm">

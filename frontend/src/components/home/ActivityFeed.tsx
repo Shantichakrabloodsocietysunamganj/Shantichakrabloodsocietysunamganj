@@ -103,12 +103,17 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success-500" />
             </span>
             <h2 className="font-display text-xl font-bold tracking-tight text-ink">
-              {tr("Live Activity", lang)}
+              {tr("Recent activity", lang)}
             </h2>
             <span className="text-xs text-ink-3">
-              {tr("updates automatically", lang)}
+              {tr("Refreshes periodically", lang)}
             </span>
           </div>
+          <p className="-mt-4 mb-5 text-xs text-ink-3">
+            {en
+              ? "Entries come from site records and may be delayed or inaccurate; source and privacy filters have not been independently verified."
+              : "এন্ট্রিগুলো সাইটের রেকর্ড থেকে আসে; তথ্য দেরিতে বা ভুলভাবে আসতে পারে, আর উৎস ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।"}
+          </p>
         </Reveal>
         <div className="space-y-2">
           {loading

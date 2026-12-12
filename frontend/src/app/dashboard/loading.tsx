@@ -1,4 +1,6 @@
 import { GridSkeleton } from "@/components/ui/Skeleton";
+import { tr } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 
 // =============================================================
 // ড্যাশবোর্ডের রুট লোডিং অবস্থা।
@@ -10,9 +12,10 @@ import { GridSkeleton } from "@/components/ui/Skeleton";
 //
 // এখন নেভিগেশনের সঙ্গে সঙ্গে shell-এর ভেতরে skeleton দেখায়।
 // =============================================================
-export default function DashboardLoading() {
+export default async function DashboardLoading() {
+  const lang = await getLang();
   return (
-    <div className="space-y-5" role="status" aria-label="ড্যাশবোর্ড লোড হচ্ছে">
+    <div className="space-y-5" role="status" aria-label={tr("ড্যাশবোর্ড লোড হচ্ছে", lang)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
           <div className="h-7 w-48 animate-pulse rounded-lg bg-surface-2" />
@@ -26,7 +29,7 @@ export default function DashboardLoading() {
         ))}
       </div>
       <GridSkeleton count={4} />
-      <span className="sr-only">লোড হচ্ছে…</span>
+      <span className="sr-only">{tr("লোড হচ্ছে…", lang)}</span>
     </div>
   );
 }

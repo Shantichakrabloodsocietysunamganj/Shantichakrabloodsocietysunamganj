@@ -27,14 +27,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
     title: lang === "en" ? "Financial Support & Donate" : "আর্থিক সহযোগিতা (Financial Support & Donate)",
-    description:
-      "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
+    description: lang === "en"
+      ? "Review financial-support methods and possible uses listed by Shantichakra Blood Society Sunamganj. Verify recipient and payment details independently before sending money."
+      : "শান্তিচক্র ব্লাড সোসাইটির তালিকাভুক্ত আর্থিক সহযোগিতার পদ্ধতি ও সম্ভাব্য ব্যবহার দেখুন। অর্থ পাঠানোর আগে প্রাপক ও পেমেন্টের তথ্য স্বাধীনভাবে যাচাই করুন.",
     alternates: { canonical: "/donate" },
     openGraph: {
       title:
         lang === "en" ? "Financial Support & Donate | Shantichakra Blood Society Sunamganj" : "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
-      description:
-        "Support voluntary blood donation campaigns and community services of Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). স্বেচ্ছাসেবী রক্তদান কার্যক্রমে সহযোগিতা করুন।",
+      description: lang === "en"
+        ? "Review financial-support methods and possible uses listed by Shantichakra Blood Society Sunamganj. Verify recipient and payment details independently before sending money."
+        : "শান্তিচক্র ব্লাড সোসাইটির তালিকাভুক্ত আর্থিক সহযোগিতার পদ্ধতি ও সম্ভাব্য ব্যবহার দেখুন। অর্থ পাঠানোর আগে প্রাপক ও পেমেন্টের তথ্য স্বাধীনভাবে যাচাই করুন।",
       url: absoluteUrl("/donate"),
       type: "website",
     },
@@ -59,22 +61,22 @@ const supports = [
   {
     icon: Droplets,
     title: "রক্তদান শিবির",
-    desc: "শিবির আয়োজন, পিন-ব্যানার ও দাতাদের জন্য পুষ্টিকর খাবারের খরচ",
+    desc: "সম্ভাব্য সহায়তার ক্ষেত্র: শিবির আয়োজন ও সংশ্লিষ্ট উপকরণ।",
   },
   {
     icon: FlaskConical,
-    title: "ফ্রি গ্রুপ টেস্ট",
-    desc: "মানুষের রক্তের গ্রুপ বিনামূল্যে নির্ধারণের কিট কেনা",
+    title: "রক্তের গ্রুপ নির্ধারণ",
+    desc: "সম্ভাব্য সহায়তার ক্ষেত্র: রক্তের গ্রুপ নির্ধারণের কিট।",
   },
   {
     icon: Truck,
-    title: "জরুরি সংগ্রহ",
-    desc: "হাওর অঞ্চলসহ দূরবর্তী এলাকায় দাতা সংগ্রহের যাতায়াত",
+    title: "দূরবর্তী এলাকায় সমন্বয়",
+    desc: "সম্ভাব্য সহায়তার ক্ষেত্র: দূরবর্তী এলাকায় সমন্বয়ের যাতায়াত।",
   },
   {
     icon: Megaphone,
     title: "সচেতনতা",
-    desc: "স্বেচ্ছায় রক্তদান নিয়ে প্রচারণা ও সচেতনতামূলক অনুষ্ঠান",
+    desc: "সম্ভাব্য সহায়তার ক্ষেত্র: স্বেচ্ছায় রক্তদান নিয়ে সচেতনতা কার্যক্রম।",
   },
 ];
 
@@ -107,9 +109,9 @@ export default async function DonatePage() {
         as="h1"
         eyebrow={tx("সহযোগিতা")}
         title={tx("আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ")}
-        subtitle={tx(
-          "রক্তদান সম্পূর্ণ বিনামূল্যে — তবে শিবির আয়োজন, রক্তের গ্রুপ টেস্ট কিট ও প্রচারণার খরচ চলে শুধু আপনাদের ভালোবাসায়।",
-        )}
+        subtitle={lang === "en"
+          ? "The support methods and possible uses shown here are site-provided, not independently verified. Confirm the recipient and payment details independently before sending money."
+          : "এখানে দেখানো সহযোগিতার পদ্ধতি ও সম্ভাব্য ব্যবহার সাইটে দেওয়া তথ্য; স্বাধীনভাবে যাচাই করা হয়নি। অর্থ পাঠানোর আগে প্রাপক ও পেমেন্টের তথ্য স্বাধীনভাবে নিশ্চিত করুন।"}
       />
 
       {/* কোন কাজে ব্যয় হয় */}
@@ -131,6 +133,11 @@ export default async function DonatePage() {
 
       {/* অনুদানের মাধ্যম */}
       <div className="mt-14">
+        <p role="note" className="mx-auto mb-5 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
+          {lang === "en"
+            ? "Payment details and recipient identity have not been independently verified. Confirm the recipient, account number, and purpose through a separately verified channel before sending money. This page does not confirm payment receipt or use of funds."
+            : "পেমেন্টের তথ্য ও প্রাপকের পরিচয় স্বাধীনভাবে যাচাই করা হয়নি। অর্থ পাঠানোর আগে অন্য কোনো নির্ভরযোগ্য মাধ্যমে প্রাপক, অ্যাকাউন্ট নম্বর ও উদ্দেশ্য নিশ্চিত করুন। এই পৃষ্ঠা পেমেন্ট পাওয়া বা অর্থের ব্যবহার নিশ্চিত করে না।"}
+        </p>
         <h2 className="flex items-center justify-center gap-2 text-center font-display text-xl font-bold text-ink">
           <CreditCard className="h-5 w-5 text-brand" />{" "}
           {tx("অনুদান পাঠানোর মাধ্যম")}
@@ -203,7 +210,7 @@ export default async function DonatePage() {
             </p>
             <p className="mt-1 text-sm text-ink-2">
               {tx(
-                "আমাদের স্বেচ্ছাসেবকদের সাথে সরাসরি কথা বলে সহায়তার মাধ্যম জেনে নিন —",
+                "সাইটে দেওয়া যোগাযোগের তথ্য স্বাধীনভাবে যাচাই করা হয়নি; সাড়া বা পেমেন্ট নির্দেশনা নিশ্চিত নয়। অর্থ পাঠানোর আগে প্রাপক ও অ্যাকাউন্ট আলাদাভাবে যাচাই করুন —",
               )}{" "}
               <a
                 href={`tel:${site.phone}`}
@@ -221,13 +228,12 @@ export default async function DonatePage() {
         <div className="card p-6">
           <p className="flex items-center gap-2 font-display font-bold text-ink">
             <ShieldCheck className="h-5 w-5 text-brand" />{" "}
-            {tx("আমাদের অঙ্গীকার")}
+            {lang === "en" ? "Verify before sending money" : "অর্থ পাঠানোর আগে যাচাই করুন"}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
-            {tx(site.name)}{" "}
-            {tx(
-              "সম্পূর্ণ স্বেচ্ছাসেবী ও অলাভজনক সংগঠন। আর্থিক সহযোগিতার প্রতিটি টাকা খরচ হয় শুধুমাত্র রক্তদান শিবির ও সচেতনতামূলক কার্যক্রমে। প্রতিষ্ঠানের আয়-ব্যয়ের হিসাব কমিটির কাছে সংরক্ষিত থাকে।",
-            )}
+            {lang === "en"
+              ? "The possible uses and payment methods on this page are published by the organization and have not been independently verified. This page does not establish where any particular payment went or confirm that a payment was received. Verify the recipient and account through a separately verified channel before sending money."
+              : "এই পৃষ্ঠার সম্ভাব্য ব্যবহার ও পেমেন্ট পদ্ধতি সংগঠন-প্রদত্ত তথ্য; স্বাধীনভাবে যাচাই করা হয়নি। কোনো নির্দিষ্ট অর্থ কোথায় ব্যয় হয়েছে বা পেমেন্ট পাওয়া গেছে কি না—এই পৃষ্ঠা তা নিশ্চিত করে না। অর্থ পাঠানোর আগে অন্য কোনো নির্ভরযোগ্য মাধ্যমে প্রাপক ও অ্যাকাউন্ট যাচাই করুন।"}
           </p>
         </div>
         <div className="card bg-gradient-to-br from-blood-500 to-blood-600 p-6 text-white">
@@ -236,7 +242,7 @@ export default async function DonatePage() {
           </p>
           <p className="mt-2 text-sm leading-relaxed text-white/85">
             {tx(
-              "টাকার চেয়েও মূল্যবান হলো আপনার এক ব্যাগ রক্ত — যা বাঁচাতে পারে তিনটি প্রাণ।",
+              "স্বেচ্ছায় রক্তদান রোগীর চিকিৎসায় সহায়তা করতে পারে; রক্তের উপযুক্ততা ও চিকিৎসার ফল হাসপাতাল বা blood bank নির্ধারণ করে।",
             )}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">

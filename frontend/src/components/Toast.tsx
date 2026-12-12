@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { CircleCheck, Info, TriangleAlert, type LucideIcon } from "lucide-react";
+import { useTr } from "@/lib/useLang";
 
 type ToastType = "success" | "error" | "info";
 type Toast = { id: number; type: ToastType; msg: string };
@@ -14,6 +15,7 @@ export function useToast() {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const { t: tx } = useTr();
 
   const push = useCallback((type: ToastType, msg: string) => {
     const id = Date.now() + Math.random();
@@ -40,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       */}
       <div
         role="region"
-        aria-label="নোটিফিকেশন"
+        aria-label={tx("Notifications")}
         className="pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-toast flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col items-center gap-2 lg:bottom-6"
       >
         {toasts.map((t) => (
