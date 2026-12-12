@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { useTr } from "@/lib/useLang";
 import { authErrorMessage } from "@/lib/authError";
+import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-policy";
 
 /**
  * /reset-password — নতুন পাসওয়ার্ড বসানোর পাতা।
@@ -45,8 +46,9 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     if (busy) return;
     setError(null);
-    if (password.length < 6) {
-      setError(tx("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"));
+    const pwProblem = passwordProblem(password);
+    if (pwProblem) {
+      setError(tx(pwProblem));
       return;
     }
     if (password !== confirm) {
@@ -119,11 +121,12 @@ export default function ResetPasswordPage() {
               id="new-password"
               type="password"
               required
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
               className="input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={tx("কমপক্ষে ৬ অক্ষর")}
+              placeholder={tx("কমপক্ষে ৮ অক্ষর")}
             />
           </div>
           <div>

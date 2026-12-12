@@ -35,8 +35,8 @@ const M = {
     en: "An account with this email already exists. Log in, or reset your password.",
   },
   weakPassword: {
-    bn: "পাসওয়ার্ড খুব ছোট — কমপক্ষে ৬ অক্ষর দিন।",
-    en: "That password is too short — use at least 6 characters.",
+    bn: "পাসওয়ার্ড খুব ছোট — কমপক্ষে ৮ অক্ষর দিন।",
+    en: "That password is too short — use at least 8 characters.",
   },
   samePassword: {
     bn: "নতুন পাসওয়ার্ডটি আগেরটার মতোই। ভিন্ন একটি পাসওয়ার্ড দিন।",
