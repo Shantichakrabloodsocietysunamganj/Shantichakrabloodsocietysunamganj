@@ -57,16 +57,17 @@ export default async function ImpactPage() {
   try {
     const { data: rpc } = await supabase.rpc("impact_stats");
     if (rpc && rpc[0]) s = rpc[0] as any;
-    const { data: donorCounts } = await supabase.rpc("get_blood_group_counts");
+    // মোট সংখ্যা; canonical aggregate থেকে (approved + not deleted + our org).
+    const { data: donorCounts } = await supabase.rpc("get_donor_group_overview");
     groups = (
       (donorCounts ?? []) as Array<{
         blood_group: string;
-        donor_count: number | string;
+        total_count: number | string;
       }>
     )
       .map((row) => ({
         label: row.blood_group,
-        value: Number(row.donor_count) || 0,
+        value: Number(row.total_count) || 0,
       }))
       .sort((a, b) => b.value - a.value);
   } catch {}

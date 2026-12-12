@@ -68,7 +68,8 @@ async function getData() {
       faqItems,
       impact,
     ] = await Promise.all([
-      supabase.rpc("get_blood_group_counts"),
+      // একটাই canonical aggregate: total + available + public সব একসাথে।
+      supabase.rpc("get_donor_group_overview"),
       supabase
         .from("public_blood_requests")
         .select("id", { count: "exact", head: true })
@@ -92,8 +93,9 @@ async function getData() {
     ]);
 
     const donorCount = groupCountOrUnknown(
-      donorCounts.data as Array<{ donor_count: number | string }> | null,
+      donorCounts.data as Array<{ total_count: number | string }> | null,
       donorCounts.error,
+      "total_count",
     );
     const stats = (impact.data?.[0] ?? {}) as {
       completed?: number;

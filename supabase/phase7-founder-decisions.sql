@@ -363,8 +363,43 @@ create policy "Own phone change request" on public.approval_requests
 grant select, insert on public.approval_requests to authenticated;
 
 -- ---------------------------------------------------------------------
+-- ৫) পুরোনো কাউন্টার-ফাংশন canonical নিয়মে আনা
+-- ---------------------------------------------------------------------
+-- `get_blood_group_counts()` ও `get_available_blood_group_counts()` ছিল
+-- security definer এবং anon-এর জন্য খোলা, কিন্তু এদের কোনো org-filter ছিল
+-- না — অর্থাৎ কোনো পার্টনার-সংস্থার দাতা যোগ হলেই তার সংখ্যা পাবলিক মোটে
+-- চলে আসত। `get_donor_group_overview()` সঠিকভাবে `org_id is null` দেখে।
+-- এখন তিনটি একই নিয়ম মানে; পুরোনো দুইটি deprecated (কিন্তু ভাঙা নয়)।
+comment on function public.get_donor_group_overview() is
+  'Canonical public donor aggregate: approved, not deleted, org_id IS NULL (own-org donors only).';
+
+create or replace function public.get_blood_group_counts()
+returns table (blood_group text, donor_count bigint)
+language sql stable security definer set search_path = public, extensions as $$
+  select d.blood_group, count(*)::bigint
+    from public.donors d
+   where d.approved and d.deleted_at is null and d.org_id is null
+   group by d.blood_group;
+$$;
+
+create or replace function public.get_available_blood_group_counts()
+returns table (blood_group text, donor_count bigint)
+language sql stable security definer set search_path = public, extensions as $$
+  select d.blood_group, count(*)::bigint
+    from public.donors d
+   where d.approved and d.is_available and d.deleted_at is null and d.org_id is null
+   group by d.blood_group;
+$$;
+
+comment on function public.get_blood_group_counts() is
+  'DEPRECATED 2026-12-12: use get_donor_group_overview(). Totals now match it (partner-org donors excluded).';
+comment on function public.get_available_blood_group_counts() is
+  'DEPRECATED 2026-12-12: use get_donor_group_overview().available_count. Partner-org donors excluded.';
+
+-- ---------------------------------------------------------------------
 -- শেষে: যাচাইয়ের জন্য মনে রাখুন
 -- ---------------------------------------------------------------------
 -- • moderator-এর donor.contact.read আছে কি:  select has_permission(...) as a moderator
 -- • general_secretary-এর একাধিক সক্রিয় সদস্য: seat limit আর বাধা দেবে না
 -- • ফোন বদল: request_phone_change() → review_phone_change()
+-- • কাউন্টার: get_donor_group_overview() = get_blood_group_counts() (org_id is null)
