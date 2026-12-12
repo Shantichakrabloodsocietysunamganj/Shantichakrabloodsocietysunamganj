@@ -34,6 +34,9 @@ export const EN_COPY: Record<string, string> = {
   "No donors match these filters": "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি",
   "Try changing a blood group or location.": "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।",
   "No donor records are currently listed": "বর্তমানে কোনো দাতা-রেকর্ড তালিকাভুক্ত নেই",
+  "No donor has agreed to be listed publicly yet": "এখনো কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হতে সম্মতি দেননি",
+  "The society has registered donors, but names are only listed with each donor's written consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.":
+    "সংগঠনে নিবন্ধিত দাতা আছেন, কিন্তু প্রত্যেকের লিখিত সম্মতি ছাড়া নাম প্রকাশ করা হয় না — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। রক্তের প্রয়োজনে “রক্তের অনুরোধ” দিয়ে ব্লাড ডেস্কে যোগাযোগ করুন।",
   Notifications: "বিজ্ঞপ্তি",
   "Listing filters and donor availability have not been independently verified.":
     "তালিকাভুক্তির ফিল্টার ও দাতার প্রাপ্যতা স্বাধীনভাবে যাচাই করা হয়নি।",
@@ -814,6 +817,9 @@ export const CODEX: Record<string, string> = {
   "সব নিবন্ধিত দাতা": "All registered donors",
   "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি": "No donors match these filters",
   "বর্তমানে কোনো দাতা-রেকর্ড তালিকাভুক্ত নেই": "No donor records are currently listed",
+  "এখনো কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হতে সম্মতি দেননি": "No donor has agreed to be listed publicly yet",
+  "সংগঠনে নিবন্ধিত দাতা আছেন, কিন্তু প্রত্যেকের লিখিত সম্মতি ছাড়া নাম প্রকাশ করা হয় না — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। রক্তের প্রয়োজনে “রক্তের অনুরোধ” দিয়ে ব্লাড ডেস্কে যোগাযোগ করুন।":
+    "The society has registered donors, but names are only listed with each donor's written consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
   "তালিকাভুক্তির ফিল্টার ও দাতার প্রাপ্যতা স্বাধীনভাবে যাচাই করা হয়নি।":
     "Listing filters and donor availability have not been independently verified.",
   "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।":
