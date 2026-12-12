@@ -7,6 +7,7 @@ import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalenda
 import { roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
+import { PAYMENT_METHODS, methodLabel, type PaymentMethod } from "@/data/payment";
 
 export type MemberRow = {
   id: string;
@@ -33,6 +34,9 @@ type Props = {
   onYearChange: (year: number) => void;
   busyMonth: number | null;
   onToggleMonth: (month: number) => void;
+  /** চাঁদা কোন মাধ্যমে এল — আগে সবসময় cash ধরা হতো। */
+  payMethod: PaymentMethod;
+  onPayMethodChange: (method: PaymentMethod) => void;
 };
 
 export default function DuesMarkingPanel({
@@ -50,17 +54,36 @@ export default function DuesMarkingPanel({
   onYearChange,
   busyMonth,
   onToggleMonth,
+  payMethod,
+  onPayMethodChange,
 }: Props) {
   return (
     <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-brand" />
-          <h2 className="font-display text-lg font-bold text-ink">
-            {t("সদস্যদের চাঁদা মার্কিং")}
-          </h2>
-          <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-on-tint">
-            {num(filtered.length, lang)} {t("জন")}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-brand" />
+            <h2 className="font-display text-lg font-bold text-ink">
+              {t("সদস্যদের চাঁদা মার্কিং")}
+            </h2>
+            <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-on-tint">
+              {num(filtered.length, lang)} {t("জন")}
+            </span>
+          </div>
+          {/* চাঁদা কোন মাধ্যমে এল — মাসে চাপ দেওয়ার আগেই বেছে নেওয়া যায় */}
+          <label className="flex items-center gap-2 text-xs text-ink-2">
+            <span className="font-medium">{t("মাধ্যম")}</span>
+            <select
+              className="input w-auto py-1.5 text-xs"
+              value={payMethod}
+              onChange={(e) => onPayMethodChange(e.target.value as PaymentMethod)}
+            >
+              {PAYMENT_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {methodLabel(m, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[20rem_1fr]">

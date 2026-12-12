@@ -3,7 +3,10 @@
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
-export const GENDERS = ["পুরুষ", "নারী", "অন্যান্য"] as const;
+// লিঙ্গের মান ও অনুবাদ এখন `data/payment.ts`-এ (একটাই উৎস)।
+// পুরোনো import যাতে না ভাঙে, এখান থেকে re-export করা হচ্ছে।
+export { GENDERS, genderLabel } from "./payment";
+export type { Gender } from "./payment";
 
 // কে কাকে রক্ত দিতে পারে / কার কাছ থেকে নিতে পারে
 export const BLOOD_COMPATIBILITY: Record<

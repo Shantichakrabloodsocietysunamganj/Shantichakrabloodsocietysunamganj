@@ -20,6 +20,7 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
+import { PAYMENT_METHODS, methodLabel, type PaymentMethod } from "@/data/payment";
 import Link from "next/link";
 
 // =============================================================
@@ -95,6 +96,11 @@ export default function DuesPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [busyMonth, setBusyMonth] = useState<number | null>(null);
+  /**
+   * চাঁদা কোন মাধ্যমে এল। আগে এটি সবসময় `"cash"` পাঠানো হতো, তাই কেউ
+   * bKash/Nagad-এ চাঁদা দিলেও রসিদে "নগদ" লেখা হতো — হিসাব ভুল হতো।
+   */
+  const [payMethod, setPayMethod] = useState<PaymentMethod>("cash");
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const finance = isFinanceRole(role);
@@ -361,7 +367,7 @@ export default function DuesPage() {
           p_month: month,
           p_amount: amount,
           p_paid_on: new Date().toISOString().slice(0, 10),
-          p_method: "cash",
+          p_method: payMethod,
           p_note: null,
         });
         if (error) throw error;
@@ -553,6 +559,8 @@ export default function DuesPage() {
           onYearChange={setYear}
           busyMonth={busyMonth}
           onToggleMonth={toggleMonth}
+          payMethod={payMethod}
+          onPayMethodChange={setPayMethod}
         />
       )}
 

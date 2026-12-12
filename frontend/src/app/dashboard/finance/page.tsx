@@ -22,6 +22,7 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
+import { PAYMENT_METHODS, methodLabel } from "@/data/payment";
 import { LockKeyhole } from "lucide-react";
 
 // =============================================================
@@ -438,10 +439,11 @@ export default function FinancePage() {
                   value={form.method}
                   onChange={(e) => setForm({ ...form, method: e.target.value })}
                 >
-                  <option value="cash">{t("নগদ")}</option>
-                  <option value="bkash">bKash</option>
-                  <option value="nagad">Nagad</option>
-                  <option value="bank">{t("ব্যাংক")}</option>
+                  {PAYMENT_METHODS.map((m) => (
+                    <option key={m} value={m}>
+                      {methodLabel(m, lang)}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

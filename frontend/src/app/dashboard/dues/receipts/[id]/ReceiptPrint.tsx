@@ -22,6 +22,7 @@ import { fmtDate, num } from "@/lib/format";
 import { MONTH_NAMES } from "@/lib/dues";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { methodLabel } from "@/data/payment";
 
 export type Receipt = {
   id: string;
@@ -39,14 +40,6 @@ export type Receipt = {
   recorded_by: string | null;
   receipt_code: string;
   voided: boolean;
-};
-
-const METHOD_BY_KEY: Record<string, { bn: string; en: string }> = {
-  cash: { bn: "নগদ", en: "Cash" },
-  bkash: { bn: "বিকাশ", en: "bKash" },
-  nagad: { bn: "নগদ (Nagad)", en: "Nagad" },
-  bank: { bn: "ব্যাংক", en: "Bank" },
-  other: { bn: "অন্যান্য", en: "Other" },
 };
 
 export default function ReceiptPrint({ id }: { id: string }) {
@@ -108,9 +101,7 @@ export default function ReceiptPrint({ id }: { id: string }) {
   }
 
   const month = MONTH_NAMES[lang][row.dues_month - 1]?.full ?? String(row.dues_month);
-  const methodLabel = row.method
-    ? (METHOD_BY_KEY[row.method]?.[lang] ?? row.method)
-    : "—";
+  const methodText = methodLabel(row.method, lang);
 
   return (
     <div className="container-page py-8">
@@ -162,7 +153,7 @@ export default function ReceiptPrint({ id }: { id: string }) {
         <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <Row label={tx("যে মাসের চাঁদা")} value={`${month} ${num(row.dues_year, lang)}`} />
           <Row label={tx("জমার তারিখ")} value={fmtDate(row.paid_on, lang)} />
-          <Row label={tx("মাধ্যম")} value={methodLabel} />
+          <Row label={tx("মাধ্যম")} value={methodText} />
           <Row label={tx("ভাউচার নং")} value={row.voucher_no ?? "—"} />
           <Row label={tx("গ্রহণকারী")} value={row.recorded_by ?? "—"} />
           <Row label={tx("অবস্থা")} value={row.voided ? tx("বাতিল") : tx("পরিশোধিত")} />
