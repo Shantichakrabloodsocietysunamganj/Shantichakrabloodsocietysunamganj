@@ -44,6 +44,7 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 8 | `phase5-privilege-hardening.sql` | Revokes inherited `anon`/`authenticated` write grants, makes consent views read-only, and removes permissive `postgres` default privileges. **Applied live 2026-12-07; verify with `supabase/tests/audit-privileges.sql`.** |
 | 9 | `phase6-2-partner-organizations.sql` | Partner organization profile updates and status changes; slug kept in sync with the name. |
 | 10 | `phase6-12-suspended-partner-write.sql` | **Supersedes the `update_organization_profile()` definition from #9.** A suspended partner organization can no longer be edited by its own representative — the function now requires `status = 'active'`, matching `has_permission()`. **Applied live 2026-12-09.** |
+| 11 | `phase7-founder-decisions.sql` | Founder decisions (2026-12-12): moderators get `donor.contact.read` by default; the general-secretary seat limit is removed (unlimited); phone changes move from OTP to founder/president approval (`request_phone_change()` / `review_phone_change()`), and members may raise that one request type for themselves. Founder (4), president (1) and cashier (2) seat limits are unchanged. **Applied live 2026-12-12** (dry run in a rolled-back transaction first). |
 
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The

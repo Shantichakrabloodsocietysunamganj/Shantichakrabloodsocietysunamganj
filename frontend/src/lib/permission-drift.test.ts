@@ -28,21 +28,36 @@ const PHASE4 = readFileSync(
 // `is_*()` হেল্পারগুলো phase3-তে তৈরি/সংজ্ঞায়িত (schema.sql-এর পুরোনো রূপ
 // phase3-ই ঠিক করে)। ড্রিফট দেখতে হলে শেষ সংজ্ঞাটাই পড়তে হবে।
 const PHASE3 = readFileSync(join(ROOT, "supabase", "phase3-roles-finance.sql"), "utf8");
+// phase7 প্রতিষ্ঠাতার সিদ্ধান্ত প্রয়োগ করে (যেমন moderator-কে donor.contact.read)।
+// কার্যকর (effective) seed = phase4 + phase7 — দুইটাই মিলিয়ে দেখতে হবে,
+// নইলে বৈধ পরিবর্তনকেও "ড্রিফট" ভেবে ভুল ব্যর্থতা আসবে।
+const PHASE7 = readFileSync(join(ROOT, "supabase", "phase7-founder-decisions.sql"), "utf8");
 const ROLES_TS = readFileSync(join(process.cwd(), "src", "lib", "roles.ts"), "utf8");
 
-/** phase4-এ `(role, key)` জোড়াগুলো — only the seed VALUES block. */
+/** phase4-এর `(role, key)` জোড়াগুলো + phase7-এর যোগ/বাদ। */
 function seededPermissions(): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  const add = (role: string, key: string) => {
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key)!.add(role);
+  };
+
+  // phase4: একটাই VALUES ব্লক
   const start = PHASE4.indexOf("insert into public.role_permissions");
   const end = PHASE4.indexOf(") as v(role, permission_key)", start);
   expect(start, "role_permissions seed block not found").toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
-  const block = PHASE4.slice(start, end);
+  for (const m of PHASE4.slice(start, end).matchAll(
+    /\(\s*'([a-z_]+)'\s*,\s*'([a-z._]+)'\s*\)/g,
+  )) {
+    add(m[1], m[2]);
+  }
 
-  const map = new Map<string, Set<string>>();
-  for (const m of block.matchAll(/\(\s*'([a-z_]+)'\s*,\s*'([a-z._]+)'\s*\)/g)) {
-    const [, role, key] = m;
-    if (!map.has(key)) map.set(key, new Set());
-    map.get(key)!.add(role);
+  // phase7: `values ('role', 'key')` — অন্তত একটি ক্ষেত্রে
+  for (const m of PHASE7.matchAll(
+    /insert into public\.role_permissions[\s\S]*?values\s*\(\s*'([a-z_]+)'\s*,\s*'([a-z._]+)'\s*\)/gi,
+  )) {
+    add(m[1], m[2]);
   }
   return map;
 }
@@ -171,11 +186,15 @@ describe("permission sources agree (DB seed ↔ DB helpers ↔ frontend)", () =>
     );
   });
 
-  it("moderator never holds a finance or identity capability", () => {
+  it("moderator holds donor management and contact read, nothing else", () => {
+    // প্রতিষ্ঠাতার সিদ্ধান্ত (২০২৬-১২-১২): তালিকা + ফোন — দুটোই মডারেটরের।
+    // কিন্তু অর্থ, সেটিংস, সদস্য বা সংগঠন ব্যবস্থাপনার কোনো অনুমতি নয়।
+    const allowedForModerator = new Set(["donors.manage", "donor.contact.read"]);
     for (const [key, roles] of PERMS) {
-      if (key === "donors.manage") continue; // moderator-এর একমাত্র ব্যবস্থাপনা-ক্ষমতা
+      if (allowedForModerator.has(key)) continue;
       expect(roles.has("moderator"), `moderator should not hold ${key}`).toBe(false);
     }
+    expect(PERMS.get("donor.contact.read")?.has("moderator")).toBe(true);
   });
 
   it("an inactive founder seat is never grantable by itself (no self-escalation)", () => {

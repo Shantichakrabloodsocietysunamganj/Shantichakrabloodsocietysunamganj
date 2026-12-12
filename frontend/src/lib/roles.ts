@@ -62,13 +62,18 @@ export const FINANCE_ROLES = [
   CASHIER_ROLE,
 ] as const;
 
-/** ডোনার ফোনের ডিফল্ট অ্যাক্সেস; মডারেটরের জন্য DB-তে আলাদা grant লাগে। */
+/**
+ * ডোনার ফোনের ডিফল্ট অ্যাক্সেস।
+ * প্রতিষ্ঠাতার সিদ্ধান্ত (২০২৬-১২-১২): মডারেটরও অন্তর্ভুক্ত — DB-তে
+ * `donor.contact.read` এখন moderator-এর ডিফল্ট অনুমতি (phase7)।
+ */
 export const PHONE_ACCESS_ROLES = [
   ADMIN_ROLE,
   FOUNDER_ROLE,
   PRESIDENT_ROLE,
   GENERAL_SECRETARY_ROLE,
   CASHIER_ROLE,
+  MODERATOR_ROLE,
 ] as const;
 
 function includes<T extends string>(list: readonly T[], role: string | null | undefined): boolean {
@@ -98,13 +103,14 @@ export function isPartnerRole(role: string | null | undefined): boolean {
 }
 
 /**
- * দাতার মূল তালিকা (নাম, ফোন, ঠিকানা) পড়ার অনুমতি।
- * মডারেটরের ডিফল্টে নেই — RLS-এ `donors.manage` চেক করে, যেটি রোলে
- * ব্যক্তি-ভিত্তিক grant দিয়েই কেবল পাওয়া যায়। তাই মেনু দেখানোর আগে
- * এখানেও একই সীমা রাখা হচ্ছে, যাতে মডারেটর ফাঁকা পাতা না দেখেন।
+ * দাতার তালিকা (নাম, উপজেলা) পড়ার অনুমতি।
+ *
+ * প্রতিষ্ঠাতার সিদ্ধান্ত (২০২৬-১২-১২): মডারেটর এখন তালিকা **এবং** ফোন
+ * দেখতে পারেন — তাই আর `role !== MODERATOR_ROLE` শর্ত নেই। এটা ডেটাবেসের
+ * সাথেও মেলে (phase7-এ moderator-কে `donor.contact.read` দেওয়া হয়েছে)।
  */
 export function canReadDonorDirectory(role: string | null | undefined): boolean {
-  return (STAFF_ROLES as readonly string[]).includes(role ?? "") && role !== MODERATOR_ROLE;
+  return (STAFF_ROLES as readonly string[]).includes(role ?? "");
 }
 
 /** ডিফল্ট ফোন-অ্যাক্সেস; পার্টনার/বিশেষ গ্র্যান্টে DB permission check লাগবে। */
@@ -153,18 +159,23 @@ export function canInviteRoles(actorRole: string | null | undefined): string[] {
 export const SEAT_LIMITS = {
   founder: 4, // admin + founder মিলিয়ে
   president: 1,
-  general_secretary: 1,
+  // প্রতিষ্ঠাতার সিদ্ধান্ত (২০২৬-১২-১২): সাধারণ সম্পাদক সীমাহীন — বোর্ড
+  // যতজন দরকার দিতে পারবে। ডেটাবেসেও (phase7) এই সীমা বাদ দেওয়া হয়েছে।
+  general_secretary: null,
   cashier: 2,
 } as const;
 
 export type SeatRole = keyof typeof SEAT_LIMITS;
+
+/** `null` মানে সীমাহীন আসন (যেমন সাধারণ সম্পাদক)। */
+export type SeatLimit = number | null;
 
 export type SeatOccupant = { role: string; is_active?: boolean | null };
 
 export type SeatStatus = {
   role: SeatRole;
   taken: number;
-  limit: number;
+  limit: SeatLimit;
   full: boolean;
 };
 
@@ -190,7 +201,8 @@ export function seatStatuses(people: readonly SeatOccupant[]): SeatStatus[] {
           people.filter((p) => p.role === "founder" || p.role === "admin").length
         : active.filter((p) => p.role === role).length;
     const limit = SEAT_LIMITS[role];
-    return { role, taken, limit, full: taken >= limit };
+    // `null` = সীমাহীন আসন (সাধারণ সম্পাদক): কখনো "পূর্ণ" হয় না
+    return { role, taken, limit, full: limit !== null && taken >= limit };
   });
 }
 
@@ -265,6 +277,12 @@ export function invitationBlocker(
  * `lang` অনুযায়ী সংখ্যা বাংলা বা ইংরেজি আকারে আসে (`num()` দিয়ে)।
  */
 export function seatLabel(status: SeatStatus, lang: Lang = "bn"): string {
+  if (status.limit === null) {
+    // সীমাহীন আসন: "৩ জন" — ভুয়া "/০" দেখানো অর্থহীন
+    return lang === "en"
+      ? `${num(status.taken, lang)} (no limit)`
+      : `${num(status.taken, lang)} জন (সীমাহীন)`;
+  }
   const base = `${num(status.taken, lang)}/${num(status.limit, lang)}`;
   if (!status.full) return base;
   return lang === "en" ? `${base} (full)` : `${base} (পূর্ণ)`;

@@ -155,6 +155,19 @@ export const ADMIN: Record<string, string> = {
   "ব্যবহারকারী ও রোল ব্যবস্থাপনা": "User & Role Management",
   "যোগদান": "Joined",
   "অজানা": "Unknown",
+  "ফোন নম্বর পরিবর্তন": "Phone number change",
+  "ফোন নম্বর পরিবর্তন অনুমোদিত ও প্রয়োগ হয়েছে।":
+    "Phone change approved and applied.",
+  "ফোন পরিবর্তনের অনুরোধ প্রত্যাখ্যাত হয়েছে।": "Phone change request rejected.",
+  // ফোন-পরিবর্তন অনুমোদন প্রবাহ (SMS/OTP নেই)
+  "পরিবর্তনের অনুরোধ করুন": "Request change",
+  "অনুমোদনের অপেক্ষায়": "Awaiting approval",
+  "অনুরোধ জমা হয়েছে। প্রতিষ্ঠাতা বা সভাপতি অনুমোদন দিলে নতুন নম্বর চালু হবে।":
+    "Request submitted. The new number activates once a founder or the president approves it.",
+  "নম্বর বদলাতে প্রতিষ্ঠাতা বা সভাপতির অনুমোদন লাগে। SMS/OTP ছাড়াই নিরাপদে হিসাব রাখা হয়।":
+    "Changing the number needs a founder's or the president's approval. No SMS/OTP is used; every step is recorded.",
+  "নিরাপত্তার জন্য নম্বর বদলাতে প্রতিষ্ঠাতা বা সভাপতির অনুমোদন লাগে। অনুমোদনের আগে পুরোনো নম্বরই সক্রিয় থাকবে।":
+    "For security, changing the number needs a founder's or the president's approval. Until then the old number stays active.",
   "ফোন: অনুমতি আছে": "Phone: allowed",
   "ফোন: অনুমতি দিন": "Allow phone access",
   "ফোন দেখার অনুমতি দেওয়া হয়েছে": "Phone access granted",

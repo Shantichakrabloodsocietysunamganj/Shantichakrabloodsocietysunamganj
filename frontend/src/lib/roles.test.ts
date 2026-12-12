@@ -17,11 +17,13 @@ const person = (role: string, is_active = true): SeatOccupant => ({ role, is_act
 
 describe("seat limits mirror the database", () => {
   it("keeps the limits the SQL enforces", () => {
-    // phase4-public-ledger-permissions.sql / phase6-6-invitations-and-grants.sql
+    // phase4 / phase6-6 এ প্রতিষ্ঠাতা ৪, সভাপতি ১, ক্যাশিয়ার ২।
+    // `general_secretary` সীমাহীন — প্রতিষ্ঠাতার সিদ্ধান্ত (২০২৬-১২-১২),
+    // ডেটাবেসেও phase7-এ একই নিয়ম (`null` = সীমাহীন)।
     expect(SEAT_LIMITS).toEqual({
       founder: 4,
       president: 1,
-      general_secretary: 1,
+      general_secretary: null,
       cashier: 2,
     });
   });
@@ -100,7 +102,8 @@ describe("seat limits mirror the database", () => {
         person("cashier"),
         person("moderator"),
       ]),
-    ).toEqual(["president", "general_secretary", "cashier"]);
+      // সাধারণ সম্পাদক আর কখনো "পূর্ণ" নয় — সীমাহীন
+    ).toEqual(["president", "cashier"]);
   });
 
   it("renders a Bangla label that says when a seat is full", () => {
@@ -173,9 +176,9 @@ describe("the dropdown tells you a seat is full before you waste an invitation",
     expect(founder.suffix).toContain("পূর্ণ");
     expect(founder.suffix).toContain("৪/৪");
 
+    // সাধারণ সম্পাদক এখন সীমাহীন — নিষ্ক্রিয় নয়, বরং "সীমাহীন" লেখা
     const gs = opts.find((o) => o.role === "general_secretary")!;
-    expect(gs.full).toBe(true);
-    expect(gs.suffix).toContain("১/১");
+    expect(gs.full).toBe(false);
   });
 
   it("leaves a post with room enabled and unlabelled", () => {
@@ -210,7 +213,8 @@ describe("the dropdown tells you a seat is full before you waste an invitation",
 
   it("blocks the invitation before it is sent, not after", () => {
     expect(invitationBlocker("founder", people)).toBe("seat_full");
-    expect(invitationBlocker("general_secretary", people)).toBe("seat_full");
+    // সীমাহীন আসন কখনো আমন্ত্রণ আটকায় না
+    expect(invitationBlocker("general_secretary", people)).toBeNull();
     expect(invitationBlocker("cashier", people)).toBeNull(); // একটি আসন খালি
     expect(invitationBlocker("member", people)).toBeNull();
   });
