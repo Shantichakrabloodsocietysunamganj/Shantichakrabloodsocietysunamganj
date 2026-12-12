@@ -59,6 +59,12 @@ export default function FinancePage() {
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  /**
+   * সামারি পড়তে ব্যর্থ হলে ৳০ দেখানো চলবে না — আর্থিক পাতায় "০ টাকা" মানে
+   * "হিসাব নেই" নয়, "টাকা নেই"। তাই ব্যর্থতা আলাদা করে ধরা হয় এবং সংখ্যার
+   * জায়গায় "—" বসে।
+   */
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // ভাউচার ফর্ম
   const [form, setForm] = useState({
@@ -109,6 +115,16 @@ export default function FinancePage() {
           supabase.rpc("get_public_finance_monthly", { p_year: year }),
         ]);
 
+    const firstError =
+      ledgerResult.error ?? summaryResult.error ?? monthlyResult.error ?? null;
+    setLoadFailed(Boolean(firstError));
+    if (firstError) {
+      setStatus({
+        kind: "error",
+        text: t("আর্থিক হিসাব লোড করা যায়নি। সংখ্যাগুলো দেখানো হচ্ছে না।"),
+      });
+    }
+
     if (finance) {
       const privateRows = (ledgerResult.data ?? []) as Array<
         Txn & { reversal_of: string | null; public_visible: boolean }
@@ -150,12 +166,19 @@ export default function FinancePage() {
       );
     }
 
+    if (firstError) {
+      // পুরোনো সংখ্যা রেখে দিলে সেগুলোকেই সত্য মনে করা হবে
+      setSummary({ income: 0, expense: 0, balance: 0 });
+      setTxns([]);
+    }
     const summaryRow = Array.isArray(summaryResult.data) ? summaryResult.data[0] : null;
-    setSummary({
-      income: Number(summaryRow?.total_income ?? 0),
-      expense: Number(summaryRow?.total_expense ?? 0),
-      balance: Number(summaryRow?.balance ?? 0),
-    });
+    if (!firstError) {
+      setSummary({
+        income: Number(summaryRow?.total_income ?? 0),
+        expense: Number(summaryRow?.total_expense ?? 0),
+        balance: Number(summaryRow?.balance ?? 0),
+      });
+    }
     const monthlyRows = (monthlyResult.data ?? []) as Array<{
       month: number;
       income: number | string;
@@ -167,8 +190,8 @@ export default function FinancePage() {
         const row = monthlyMap.get(index + 1);
         return {
           month: index + 1,
-          income: Number(row?.income ?? 0),
-          expense: Number(row?.expense ?? 0),
+          income: firstError ? 0 : Number(row?.income ?? 0),
+          expense: firstError ? 0 : Number(row?.expense ?? 0),
         };
       }),
     );
@@ -186,6 +209,14 @@ export default function FinancePage() {
 
   // CSV এক্সপোর্ট (Excel-এ খোলে) — বাংলা টেক্সটের জন্য BOM-সহ UTF-8
   const exportCsv = () => {
+    // ব্যর্থ লোডের পর খালি CSV নামালে সেটি "কোনো লেনদেন নেই" বলে ভুল বোঝাবে
+    if (loadFailed || visible.filter((x) => !x.deleted_at).length === 0) {
+      setStatus({
+        kind: "error",
+        text: t("রপ্তানি করার মতো কোনো লেনদেন নেই।"),
+      });
+      return;
+    }
     const rows = [
       ["তারিখ", "ভাউচার নং", "ধরন", "খাত", "পরিমাণ", "মাধ্যম", "বিবরণ"],
       ...visible
@@ -322,19 +353,19 @@ export default function FinancePage() {
         <SummaryCard
           icon={<TrendingUp className="h-5 w-5" />}
           label={t("মোট আয়")}
-          value={`৳${num(summary.income, lang)}`}
+          value={loadFailed ? "—" : `৳${num(summary.income, lang)}`}
           tone="success"
         />
         <SummaryCard
           icon={<TrendingDown className="h-5 w-5" />}
           label={t("মোট ব্যয়")}
-          value={`৳${num(summary.expense, lang)}`}
+          value={loadFailed ? "—" : `৳${num(summary.expense, lang)}`}
           tone="danger"
         />
         <SummaryCard
           icon={<Wallet className="h-5 w-5" />}
           label={t("ব্যালেন্স")}
-          value={`৳${num(summary.balance, lang)}`}
+          value={loadFailed ? "—" : `৳${num(summary.balance, lang)}`}
           tone="brand"
         />
       </div>

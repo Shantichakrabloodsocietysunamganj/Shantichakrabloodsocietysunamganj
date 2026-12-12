@@ -155,6 +155,9 @@ export const ADMIN: Record<string, string> = {
   "ব্যবহারকারী ও রোল ব্যবস্থাপনা": "User & Role Management",
   "যোগদান": "Joined",
   "অজানা": "Unknown",
+  "রপ্তানি করার মতো কোনো লেনদেন নেই।": "There are no transactions to export.",
+  "আর্থিক হিসাব লোড করা যায়নি। সংখ্যাগুলো দেখানো হচ্ছে না।":
+    "The financial figures could not be loaded, so they are not shown.",
   "ফোন নম্বর পরিবর্তন": "Phone number change",
   "ফোন নম্বর পরিবর্তন অনুমোদিত ও প্রয়োগ হয়েছে।":
     "Phone change approved and applied.",
