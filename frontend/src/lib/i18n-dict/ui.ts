@@ -181,6 +181,8 @@ export const UI: Record<string, string> = {
   "আগে থেকে অ্যাকাউন্ট আছে?": "Already have an account?",
   "তৈরি হচ্ছে…": "Creating…",
   "কমপক্ষে ৬ অক্ষর": "At least 6 characters",
+  "আপনি ইতিমধ্যেই রক্তদাতা হিসেবে নিবন্ধিত — নতুন করে নিবন্ধন লাগবে না। তথ্য বদলাতে প্রোফাইল থেকে সম্পাদনা করুন।":
+    "You are already registered as a blood donor — no need to register again. Edit your details from your profile.",
   "কমপক্ষে ৮ অক্ষর": "At least 8 characters",
   "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে": "Password must be at least 6 characters",
   "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে": "Password must be at least 8 characters",

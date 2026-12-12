@@ -106,11 +106,18 @@ export default function BecomeDonorPage() {
       scrollToPageTop();
     } catch (submitError: unknown) {
       // কাঁচা Postgres এরর নয় — ব্যবহারকারীর বোঝার মতো বার্তা
-      const dbErr = (submitError as { dbError?: unknown })?.dbError;
+      const dbErr = (submitError as { dbError?: { code?: string } })?.dbError;
+      /**
+       * একই অ্যাকাউন্টের দ্বিতীয় দাতা-সারি এখন অনুমোদিত নয় (ডুপ্লিকেট জমা
+       * দাতা-সংখ্যা ফুলিয়ে দিচ্ছিল)। তখন জেনেরিক "এটি আগেই আছে" নয় —
+       * ব্যবহারকারীকে বলতে হবে ইতিমধ্যেই নিবন্ধিত, আর কী করতে হবে।
+       */
       setServerError(
-        dbErr
-          ? dbErrorMessage(dbErr as never, lang)
-          : tx("নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।"),
+        dbErr?.code === "23505" && userId
+          ? tx("আপনি ইতিমধ্যেই রক্তদাতা হিসেবে নিবন্ধিত — নতুন করে নিবন্ধন লাগবে না। তথ্য বদলাতে প্রোফাইল থেকে সম্পাদনা করুন।")
+          : dbErr
+            ? dbErrorMessage(dbErr as never, lang)
+            : tx("নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।"),
       );
     } finally {
       setSubmitting(false);

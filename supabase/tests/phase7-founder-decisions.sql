@@ -494,5 +494,48 @@ begin
 end;
 $test$;
 
+-- ---------------------------------------------------------------------
+-- ৬) ডোনার-সংখ্যা ফোলা বন্ধ: একজন সদস্য = একটি সক্রিয় দাতা-সারি
+-- ---------------------------------------------------------------------
+-- `/become-donor` ফর্ম প্রতিবার নতুন সারি লেখে। লাইভে একই সদস্যের তিনটি
+-- সারি পাওয়া গিয়েছিল (একই ফোন), আর তাই প্রকাশ্য গ্রুপ-সংখ্যা বাস্তবের
+-- চেয়ে বেশি দেখাচ্ছিল। index-টি থাকলে দ্বিতীয় সারি ঢুকতেই পারবে না।
+do $test$
+declare
+  v_member uuid;
+  v_threw boolean := false;
+  v_count integer;
+begin
+  select id into v_member from public.profiles
+   where role = 'member' and is_active order by id limit 1;
+  if v_member is null then
+    raise exception 'donors: no active member to test with';
+  end if;
+
+  -- এই সদস্যের সক্রিয় সারি একটির বেশি থাকা উচিত নয়
+  select count(*) into v_count from public.donors
+   where user_id = v_member and deleted_at is null;
+  if v_count > 1 then
+    raise exception 'donors: member % still has % active donor rows', v_member, v_count;
+  end if;
+
+  -- না থাকলে একটি সারি সরাসরি বসাই (স্টাফ হিসেবে), তারপর দ্বিতীয়টি চেষ্টা করি
+  if v_count = 0 then
+    insert into public.donors (user_id, full_name, phone, blood_group, district, upazila)
+    values (v_member, 'Donor probe', '01999000999', 'B+', 'সুনামগঞ্জ', 'সুনামগঞ্জ সদর');
+  end if;
+
+  begin
+    insert into public.donors (user_id, full_name, phone, blood_group, district, upazila)
+    values (v_member, 'Donor probe 2', '01999000998', 'B+', 'সুনামগঞ্জ', 'সুনামগঞ্জ সদর');
+  exception when unique_violation then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'donors: a second active donor row for the same member was accepted';
+  end if;
+end;
+$test$;
+
 -- কিছুই টেকানো হয় না — লাইভ ডেটা অপরিবর্তিত
 rollback;

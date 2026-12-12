@@ -597,6 +597,40 @@ revoke all on function public.record_dues_payment(uuid, integer, integer, numeri
 grant execute on function public.record_dues_payment(uuid, integer, integer, numeric, date, text, text) to authenticated;
 
 -- ---------------------------------------------------------------------
+-- ৭) একজন সদস্য = একটি সক্রিয় দাতা-সারি
+-- ---------------------------------------------------------------------
+-- `/become-donor` ফর্মটি প্রতিবার নতুন সারি `insert` করে, "আগে থেকেই আছে কি
+-- না" দেখে না। ফলে লগইন-করা সদস্য ফর্ম দুবার জমা দিলে দুই সারি তৈরি হতো,
+-- আর দাতা-সংখ্যা ফুলে যেত। লাইভে M.H.Salman-এর **তিনটি** সারি ছিল
+-- (একই নম্বর ০১৮২২০৫৫৯৪৩), আর O+ গ্রুপে ৫টি সারির পেছনে ছিল কেবল ৩ জন।
+--
+-- আনুমানিক কতটা ফুলেছিল (ডুপ্লিকেট বাদ দেওয়ার আগে):
+--   A+ ৪ সারি → ৩ জন,  O- ২ সারি → ১ জন,  O+ ৫ সারি → ৩ জন
+--
+-- এখানে: পুরোনো সারিটি রেখে বাকিগুলো soft-delete (ফেরানো যায়), তারপর
+-- আংশিক unique index — ভবিষ্যতে দ্বিতীয় সারি ঢুকতেই পারবে না।
+--
+-- ⚠️ পুরোনো ডুপ্লিকেটগুলো ফিরিয়ে আনার দরকার হলে:
+--    update public.donors set deleted_at = null where id = '<id>';
+--    (index আটকালে আগে index-টি drop করতে হবে)
+with ranked as (
+  select id, row_number() over (partition by user_id order by created_at, id) rn
+    from public.donors
+   where user_id is not null and deleted_at is null
+)
+update public.donors d
+   set deleted_at = now()
+  from ranked r
+ where d.id = r.id and r.rn > 1;
+
+create unique index if not exists donors_one_active_per_user_idx
+  on public.donors (user_id)
+  where user_id is not null and deleted_at is null;
+
+comment on index public.donors_one_active_per_user_idx is
+  'একজন সদস্যের একটির বেশি সক্রিয় দাতা-সারি নয় (২০২৬-১২-১২)। ডুপ্লিকেট ফর্ম-জমা donor সংখ্যা ফুলিয়ে দিচ্ছিল।';
+
+-- ---------------------------------------------------------------------
 -- শেষে: যাচাইয়ের জন্য মনে রাখুন
 -- ---------------------------------------------------------------------
 -- • moderator-এর donor.contact.read আছে কি:  select has_permission(...) as a moderator
