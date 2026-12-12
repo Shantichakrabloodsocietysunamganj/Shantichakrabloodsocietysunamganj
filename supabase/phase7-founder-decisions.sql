@@ -9,7 +9,8 @@
 --      → `donor.contact.read` ডিফল্টেই মডারেটরের; ডিফল্ট-ভিত্তিক
 --        (role_permissions) অনুমতির জন্য আলাদা গ্র্যান্ট আর লাগবে না।
 --   2. সদস্য নিজের ফোন নম্বর বদলাবে **অনুমোদনের মাধ্যমে** (SMS/OTP নেই)।
---   3. সাধারণ সম্পাদকের আসন-সীমা **সীমাহীন** (আগে ১ জন)।
+--   3. সাধারণ সম্পাদকের আসন-সীমা **সীমাহীন** (আগে ১ জন) — পদ বদল ও
+--      আমন্ত্রণ, দুই পথেই।
 --   4. চাঁদা মাসে একবার পূর্ণ — অপরিবর্তিত, এখানে কিছু বদলায় না।
 --
 --  ⚠️ যা বদলায় না: প্রতিষ্ঠাতার ৪ আসন, সভাপতির ১ আসন, ক্যাশিয়ারের ২ আসন।
@@ -395,6 +396,100 @@ comment on function public.get_blood_group_counts() is
   'DEPRECATED 2026-12-12: use get_donor_group_overview(). Totals now match it (partner-org donors excluded).';
 comment on function public.get_available_blood_group_counts() is
   'DEPRECATED 2026-12-12: use get_donor_group_overview().available_count. Partner-org donors excluded.';
+
+-- ---------------------------------------------------------------------
+-- ৫-ক) আমন্ত্রণের পথেও সাধারণ সম্পাদকের সীমা বাদ
+-- ---------------------------------------------------------------------
+-- ⚠️ সাধারণ সম্পাদকের ১-আসন সীমা **দুই জায়গায়** ছিল: `set_member_role_scoped()`
+--    আর `accept_invitation()`। উপরে শুধু প্রথমটির কথা বলা হয়েছিল; লাইভ
+--    ফাংশনটি পড়ে দেখা গেল দ্বিতীয়টিতেও ওই শাখাটি আছে — অর্থাৎ দুইজন
+--    সাধারণ সম্পাদককে আমন্ত্রণ পাঠালে দ্বিতীয়টি "Only one active general
+--    secretary may be assigned" বলে ব্যর্থ হতো। এখন বাদ।
+--
+-- প্রতিষ্ঠাতা ৪ / সভাপতি ১ / ক্যাশিয়ার ২ — তিনটিই অপরিবর্তিত।
+create or replace function public.accept_invitation(p_token uuid)
+returns table(ok boolean, assigned_role text)
+language plpgsql security definer set search_path to 'public', 'extensions'
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_email text;
+  v_inv public.invitations%rowtype;
+  v_seats integer;
+  v_my_active boolean;
+begin
+  if v_uid is null then
+    raise exception 'Sign in first to accept this invitation' using errcode='42501';
+  end if;
+  select lower(coalesce(u.email,'')) into v_email from auth.users u where u.id = v_uid;
+  select is_active into v_my_active from public.profiles where id = v_uid;
+  if not coalesce(v_my_active,false) then
+    raise exception 'Your account is inactive' using errcode='42501';
+  end if;
+
+  select * into v_inv from public.invitations where token = p_token for update;
+  if not found then raise exception 'Invitation not found' using errcode='P0002'; end if;
+  if v_inv.accepted_at is not null then raise exception 'This invitation has already been used' using errcode='23505'; end if;
+  if v_inv.revoked_at is not null then raise exception 'This invitation was revoked' using errcode='42501'; end if;
+  if v_inv.expires_at <= now() then raise exception 'This invitation has expired' using errcode='22007'; end if;
+
+  if v_inv.email is not null and v_email <> lower(v_inv.email) then
+    raise exception 'This invitation was sent to a different email address' using errcode='42501';
+  end if;
+  if v_inv.phone is not null then
+    if not exists (
+      select 1 from public.profiles p
+       where p.id = v_uid
+         and public.scbs_normalize_bd_phone(p.phone) = v_inv.phone
+    ) then
+      raise exception 'This invitation was sent to a different phone number' using errcode='42501';
+    end if;
+  end if;
+
+  perform pg_advisory_xact_lock(7941202606);
+
+  if v_inv.role in ('admin','founder') then
+    select count(*) into v_seats from public.profiles
+     where role in ('admin','founder') and id <> v_uid;
+    if v_seats >= 4 then
+      raise exception 'The four founder seats are already assigned' using errcode='23514';
+    end if;
+  elsif v_inv.role = 'president' then
+    select count(*) into v_seats from public.profiles
+     where role = 'president' and is_active and id <> v_uid;
+    if v_seats >= 1 then
+      raise exception 'Only one active president may be assigned' using errcode='23514';
+    end if;
+  elsif v_inv.role = 'cashier' then
+    select count(*) into v_seats from public.profiles
+     where role = 'cashier' and is_active and id <> v_uid;
+    if v_seats >= 2 then
+      raise exception 'The two cashier seats are already assigned' using errcode='23514';
+    end if;
+  end if;
+  -- সাধারণ সম্পাদক: সীমাহীন (প্রতিষ্ঠাতার সিদ্ধান্ত, ২০২৬-১২-১২)
+
+  update public.profiles
+     set role = v_inv.role,
+         org_id = case when v_inv.role = 'partner_org' then v_inv.org_id else null end,
+         is_active = true,
+         updated_at = now()
+   where id = v_uid;
+
+  update public.invitations
+     set accepted_at = now(), accepted_by = v_uid
+   where id = v_inv.id;
+
+  insert into public.activity_logs (actor, action, detail)
+  values (v_uid::text, 'invitation_accept',
+          'invitation_id=' || v_inv.id::text || '; role=' || v_inv.role
+          || case when v_inv.org_id is not null then '; org=' || v_inv.org_id::text else '' end);
+
+  return query select true, v_inv.role;
+end;
+$function$;
+revoke all on function public.accept_invitation(uuid) from public, anon;
+grant execute on function public.accept_invitation(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
 -- ৬) চাঁদা: "মাসে একবার, পূর্ণ" — ফাঁকটা বন্ধ

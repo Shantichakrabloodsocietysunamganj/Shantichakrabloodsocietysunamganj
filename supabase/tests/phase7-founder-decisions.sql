@@ -173,6 +173,76 @@ begin
 end;
 $test$;
 
+-- ২-ঙ) **আমন্ত্রণের পথেও** সাধারণ সম্পাদক সীমাহীন, ক্যাশিয়ার সীমিত
+-- ---------------------------------------------------------------------
+-- এই ধারাটি আলাদা করে রাখা হয়েছে কারণ সীমাটি দুই ফাংশনে ছিল, আর প্রথম
+-- প্রয়াসে শুধু `set_member_role_scoped()`-এর কথা ভাবা হয়েছিল —
+-- `accept_invitation()`-এ থেকে গেলে দ্বিতীয় সাধারণ সম্পাদকের আমন্ত্রণ
+-- ব্যর্থ হতো, অথচ পদ-বদলের পরীক্ষা পাস করত।
+do $test$
+declare
+  v_ids uuid[];
+  v_email text;
+  v_token uuid;
+  r record;
+  v_threw boolean;
+  v_i integer;
+begin
+  select array_agg(id) into v_ids from (
+    select id, row_number() over (order by id) rn
+      from public.profiles
+     where is_active and role in ('member','moderator')
+     limit 3
+  ) x;
+  if coalesce(array_length(v_ids, 1), 0) < 3 then
+    raise exception 'invitations: need three active members to test the seat limits';
+  end if;
+
+  -- দুইজন সাধারণ সম্পাদক — দুটিই গ্রহণযোগ্য হওয়া উচিত
+  for v_i in 1..2 loop
+    select email into v_email from auth.users where id = v_ids[v_i];
+    insert into public.invitations (token, email, role, expires_at)
+    values (gen_random_uuid(), v_email, 'general_secretary', now() + interval '1 day')
+    returning token into v_token;
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', v_ids[v_i], 'role', 'authenticated')::text, true);
+    select * into r from public.accept_invitation(v_token);
+    if not coalesce(r.ok, false) or r.assigned_role <> 'general_secretary' then
+      raise exception 'invitations: general secretary invitation % did not take effect', v_i;
+    end if;
+  end loop;
+
+  -- দুইজন ক্যাশিয়ার — চলবে
+  for v_i in 1..2 loop
+    update public.profiles set role = 'member' where id = v_ids[v_i];
+    select email into v_email from auth.users where id = v_ids[v_i];
+    insert into public.invitations (token, email, role, expires_at)
+    values (gen_random_uuid(), v_email, 'cashier', now() + interval '1 day')
+    returning token into v_token;
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', v_ids[v_i], 'role', 'authenticated')::text, true);
+    select * into r from public.accept_invitation(v_token);
+  end loop;
+
+  -- তৃতীয় ক্যাশিয়ার — আটকাতে হবে
+  select email into v_email from auth.users where id = v_ids[3];
+  insert into public.invitations (token, email, role, expires_at)
+  values (gen_random_uuid(), v_email, 'cashier', now() + interval '1 day')
+  returning token into v_token;
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', v_ids[3], 'role', 'authenticated')::text, true);
+  v_threw := false;
+  begin
+    select * into r from public.accept_invitation(v_token);
+  exception when sqlstate '23514' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'invitations: a THIRD cashier was accepted through an invitation';
+  end if;
+end;
+$test$;
+
 -- ---------------------------------------------------------------------
 -- ৩) ফোন-পরিবর্তন: অনুমোদনের প্রবাহ, শুরু থেকে শেষ
 -- ---------------------------------------------------------------------
