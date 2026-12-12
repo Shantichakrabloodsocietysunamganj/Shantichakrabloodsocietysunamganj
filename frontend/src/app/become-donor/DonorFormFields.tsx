@@ -5,14 +5,12 @@
 import type { ReactNode } from "react";
 import {
   CalendarDays,
-  Camera,
   Eye,
   HeartHandshake,
   Info,
   Lock,
   MapPin,
   ShieldCheck,
-  Upload,
   UserRound,
 } from "lucide-react";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
@@ -38,11 +36,8 @@ type Props = {
   tx: (text: string) => string;
   en: boolean;
   errors: Record<string, string>;
-  photo: File | null;
-  photoPreview: string | null;
   publicVisible: boolean;
   onPublicVisibleChange: (value: boolean) => void;
-  onPhoto: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
 function Field({
@@ -81,11 +76,8 @@ export default function DonorFormFields({
   tx,
   en,
   errors,
-  photo,
-  photoPreview,
   publicVisible,
   onPublicVisibleChange,
-  onPhoto,
 }: Props) {
   return (
     <>
@@ -108,36 +100,6 @@ export default function DonorFormFields({
               {tx(
                 "Fields marked with * are required. Your phone is never shown in the public directory.",
               )}
-            </p>
-          </div>
-        </div>
-
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-surface-2 p-4 sm:flex-row sm:items-center">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface text-brand ring-1 ring-line">
-            {photoPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={photoPreview}
-                alt={tx("Donor profile photo preview")}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <Camera className="h-7 w-7" aria-hidden="true" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <label htmlFor="donor-photo" className="label">
-              {tx("Profile photo (optional)")}
-            </label>
-            <input
-              id="donor-photo"
-              type="file"
-              accept="image/*"
-              onChange={onPhoto}
-              className="block min-h-11 w-full cursor-pointer text-sm text-ink-2 file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-0 file:bg-tint file:px-4 file:font-semibold file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-slate-800 dark:file:text-brand-200"
-            />
-            <p className="mt-1 text-xs leading-5 text-ink-3">
-              {tx("Maximum 200 KB; a square crop works best.")}
             </p>
           </div>
         </div>

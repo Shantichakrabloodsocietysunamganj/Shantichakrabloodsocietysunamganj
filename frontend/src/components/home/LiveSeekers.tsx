@@ -2,8 +2,7 @@
 
 // =====================================================================
 // LiveSeekers — হোমপেজে "এই মুহূর্তে যাঁরা রক্ত খুঁজছেন" সেকশন।
-// ফিচার্ড রক্তদাতা সেকশনের মতোই দেখতে, কিন্তু ডেটা রিয়েল-টাইম:
-// কেউ নতুন অনুরোধ পোস্ট করলেই কার্ডটি সাথে সাথে এখানে চলে আসে।
+// নিরাপদ public view থেকে নিয়মিত polling করে তথ্য হালনাগাদ হয়।
 // =====================================================================
 
 import Link from "next/link";
@@ -26,7 +25,7 @@ export default function LiveSeekers({
   limit?: number;
 }) {
   const en = lang === "en";
-  const { requests, loading, freshIds, live, lastUpdated, newCount, resetNew } =
+  const { requests, loading, error, refresh, freshIds, live, lastUpdated, newCount, resetNew } =
     useLiveRequests({
       limit,
     });
@@ -112,6 +111,12 @@ export default function LiveSeekers({
               <div key={i} className="card h-64 animate-pulse p-5" />
             ))}
           </div>
+        ) : error ? (
+          <div className="card p-8 text-center" role="alert">
+            <p className="font-medium text-ink">{en ? "Requests could not be loaded." : "রক্তের অনুরোধের তালিকা লোড করা যায়নি।"}</p>
+            <p className="mt-1 text-sm text-ink-2">{en ? "Check your connection and try again." : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"}</p>
+            <button type="button" onClick={() => void refresh()} className="btn-primary mt-5 min-h-11">{en ? "Try again" : "আবার চেষ্টা করুন"}</button>
+          </div>
         ) : requests.length === 0 ? (
           <div className="card p-12 text-center">
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-success dark:text-success-300">
@@ -121,7 +126,7 @@ export default function LiveSeekers({
               {tr("No one is waiting for blood right now", lang)}
             </p>
             <p className="mt-1 text-sm text-ink-2">
-              {tr("New requests will appear here instantly.", lang)}
+              {en ? "The list refreshes automatically about every 45 seconds." : "তালিকাটি প্রায় প্রতি ৪৫ সেকেন্ডে হালনাগাদ হয়।"}
             </p>
             <Link href="/request-blood" className="btn-blood mt-5">
               {t("seekers.new", lang)}

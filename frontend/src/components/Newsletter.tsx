@@ -66,8 +66,9 @@ export default function Newsletter() {
                 {tx("আপডেট পেতে চান?")}
               </h2>
               <p className="mt-0.5 text-ui-sm text-ink-2">
-                {tx("রক্তদান শিবির, জরুরি অনুরোধ ও সমিতির খবর সরাসরি আপনার ইনবক্সে পান।")}
+                {lang === "en" ? "Register your email for possible society updates. Delivery frequency is not guaranteed." : "সমিতির সম্ভাব্য আপডেটের জন্য ইমেইল নিবন্ধন করুন। বার্তা পাওয়ার নির্দিষ্ট সময় নিশ্চিত নয়।"}
               </p>
+              <p className="mt-1 text-xs text-ink-3">{lang === "en" ? "To remove your email, contact the society." : "ইমেইল মুছতে সমিতির সঙ্গে যোগাযোগ করুন।"} <a href="/contact" className="font-semibold text-brand underline">{lang === "en" ? "Contact" : "যোগাযোগ"}</a></p>
             </div>
           </div>
           <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row" noValidate>

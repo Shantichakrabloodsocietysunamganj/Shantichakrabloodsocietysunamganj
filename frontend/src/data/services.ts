@@ -69,9 +69,9 @@ export const SERVICES: ServiceItem[] = [
     titleBn: "জরুরি রক্তের অনুরোধ",
     titleEn: "Emergency blood request",
     descBn:
-      "রোগীর তথ্য দিয়ে অনুরোধ পোস্ট করুন — সাথে সাথে দাতাদের কাছে পৌঁছাবে।",
+      "রোগীর তথ্য দিয়ে অনুরোধ পোস্ট করুন; তালিকাটি নিয়মিত হালনাগাদ হয়।",
     descEn:
-      "Post a request with patient details — it reaches donors instantly.",
+      "Post a request with patient details; the list refreshes regularly.",
     category: "emergency",
     keywords: [
       "রক্ত লাগবে",
@@ -82,8 +82,6 @@ export const SERVICES: ServiceItem[] = [
       "জরুরি",
     ],
     featured: true,
-    badgeBn: "২৪/৭",
-    badgeEn: "24/7",
   },
   {
     id: "donors",
@@ -91,9 +89,9 @@ export const SERVICES: ServiceItem[] = [
     icon: "Search",
     titleBn: "রক্তদাতা খুঁজুন",
     titleEn: "Find a blood donor",
-    descBn: "গ্রুপ, জেলা ও উপজেলা দিয়ে প্রস্তুত দাতা খুঁজে সরাসরি কল করুন।",
+    descBn: "গ্রুপ ও এলাকা দিয়ে সম্মত দাতাদের তালিকা দেখুন; সহায়তার জন্য সংগঠনের সঙ্গে যোগাযোগ করুন।",
     descEn:
-      "Search ready donors by group, district and upazila, then call directly.",
+      "Browse consenting donors by group and area; contact the organization for assistance.",
     category: "emergency",
     keywords: ["দাতা", "সার্চ", "find", "donor", "search", "A+", "O+", "B+"],
     featured: true,
@@ -115,8 +113,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "Radio",
     titleBn: "লাইভ রক্তপ্রার্থী",
     titleEn: "Live blood seekers",
-    descBn: "নতুন অনুরোধ এলে সাথে সাথে দেখুন — কল ও WhatsApp করুন।",
-    descEn: "See new requests the moment they arrive — call or WhatsApp.",
+    descBn: "নিয়মিত হালনাগাদ হওয়া অনুরোধ দেখুন — কল বা WhatsApp করুন।",
+    descEn: "Browse regularly refreshed requests and contact requesters by call or WhatsApp.",
     category: "emergency",
     keywords: ["প্রার্থী", "live", "seekers", "realtime"],
     featured: true,

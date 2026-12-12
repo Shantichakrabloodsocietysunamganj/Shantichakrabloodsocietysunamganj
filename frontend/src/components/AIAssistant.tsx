@@ -13,7 +13,7 @@ import {
   SHORTCUTS,
   type Msg,
 } from "@/components/ai/knowledge";
-import { chunkForTTS, cleanForSpeech } from "@/components/ai/speech";
+import { cleanForSpeech } from "@/components/ai/speech";
 import { localReply } from "@/lib/reply";
 import { useVoiceEngine } from "@/components/ai/useVoiceEngine";
 import QuickReplies from "@/components/ai/QuickReplies";
@@ -29,22 +29,20 @@ export default function AIAssistant() {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
   const [followUp, setFollowUp] = useState<string[]>(FOLLOWUPS.default);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const {
-    voicesRef,
     activeVoiceName,
-    setActiveVoiceName,
     pinnedVoice,
     pinVoice,
     englishVoices,
-    pickVoice,
+    voice,
   } = useVoiceEngine({ en });
   const [voicePanelOpen, setVoicePanelOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recogRef = useRef<any>(null);
   const speakRef = useRef<number | null>(null);
-  const audioRefs = useRef<HTMLAudioElement[]>([]);
 
   const greet: Msg = {
     from: "bot",
@@ -88,13 +86,19 @@ export default function AIAssistant() {
   useEffect(() => {
     if (!open) {
       window.speechSynthesis?.cancel();
-      audioRefs.current.forEach((a) => {
-        a.pause();
-        a.currentTime = 0;
-      });
-      audioRefs.current = [];
+      const recognition = recogRef.current;
+      recogRef.current = null;
+      recognition?.abort();
+      setListening(false);
+      speakRef.current = null;
+      setSpeakingIdx(null);
     }
   }, [open]);
+
+  useEffect(() => () => {
+    recogRef.current?.abort();
+    window.speechSynthesis?.cancel();
+  }, []);
 
   const send = async (text: string) => {
     const q = text.trim();
@@ -258,120 +262,79 @@ export default function AIAssistant() {
     }
   };
 
-  // Voice input
+  // Speech recognition is activated only by the user. The browser may use
+  // an external recognition service, as disclosed beside the input.
   const startVoice = () => {
-    const SR =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+    setVoiceError("");
+    if (listening) {
+      recogRef.current?.stop();
+      return;
+    }
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      setMsgs((m) => [
-        ...m,
-        {
-          from: "bot",
-          text: tr("Voice input not supported in this browser.", lang),
-          time: Date.now(),
-        },
-      ]);
+      setVoiceError(en ? "Voice input is not supported in this browser." : "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়।");
       return;
     }
     const recog = new SR();
-    recog.lang = lang === "en" ? "en-US" : "bn-BD";
+    recog.lang = en ? "en-US" : "bn-BD";
     recog.interimResults = false;
-    recog.onstart = () => setListening(true);
-    recog.onend = () => setListening(false);
-    recog.onresult = (e: any) => {
-      const t = e.results[0][0].transcript;
-      setInput(t);
+    recog.onstart = () => { if (recogRef.current === recog) setListening(true); };
+    recog.onend = () => {
+      if (recogRef.current === recog) { setListening(false); recogRef.current = null; }
     };
-    recog.start();
+    recog.onerror = (event: { error?: string }) => {
+      if (recogRef.current !== recog) return;
+      setListening(false);
+      if (event.error === "aborted") return;
+      setVoiceError(en ? "Voice input failed. Check microphone permission or type instead." : "ভয়েস ইনপুট চালু হয়নি। মাইক্রোফোনের অনুমতি যাচাই করুন অথবা লিখে পাঠান।");
+    };
+    recog.onresult = (event: any) => {
+      if (recogRef.current === recog) setInput(event.results[0][0].transcript);
+    };
     recogRef.current = recog;
+    try { recog.start(); } catch {
+      recogRef.current = null;
+      setVoiceError(en ? "Voice input could not start. Please type instead." : "ভয়েস ইনপুট চালু হয়নি। অনুগ্রহ করে লিখে পাঠান।");
+    }
   };
 
-  // Text-to-speech — Google Translate TTS for Bangla (real female voice), Web Speech API for English
+  // Speak only using a voice marked local by the browser. Never send text in
+  // a third-party URL or silently switch to an unrelated language.
   const speak = (text: string, idx: number) => {
-    // Stop any ongoing speech/audio
+    setVoiceError("");
     window.speechSynthesis?.cancel();
-    audioRefs.current.forEach((a) => {
-      a.pause();
-      a.currentTime = 0;
-    });
-    audioRefs.current = [];
     if (speakRef.current === idx) {
       speakRef.current = null;
       setSpeakingIdx(null);
       return;
     }
-
     const cleaned = cleanForSpeech(text);
     if (!cleaned) return;
-
-    speakRef.current = idx;
-    setSpeakingIdx(idx);
-
-    // ── BANGLA MODE: Google Translate TTS (real female Bangla voice, works everywhere) ──
-    if (!en) {
-      // Split text into sentence-sized chunks for Google TTS — splits at
-      // Bangla danda (।) and other sentence terminators for natural pacing.
-      const chunks = chunkForTTS(cleaned, 180);
-
-      // Create Audio elements for each chunk
-      const audioElements: HTMLAudioElement[] = [];
-      for (const chunk of chunks) {
-        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q=${encodeURIComponent(chunk)}`;
-        audioElements.push(new Audio(url));
-      }
-      audioRefs.current = audioElements;
-
-      // Play chunks sequentially
-      let currentChunk = 0;
-      const playNext = () => {
-        if (speakRef.current !== idx) return; // stopped
-        if (currentChunk >= audioElements.length) {
-          speakRef.current = null;
-          setSpeakingIdx(null);
-          return;
-        }
-        const audio = audioElements[currentChunk];
-        audio.onended = () => {
-          currentChunk++;
-          playNext();
-        };
-        audio.onerror = () => {
-          speakRef.current = null;
-          setSpeakingIdx(null);
-        };
-        audio.play().catch(() => {
-          speakRef.current = null;
-          setSpeakingIdx(null);
-        });
-      };
-
-      playNext();
+    if (!window.speechSynthesis || !voice) {
+      speakRef.current = null;
+      setSpeakingIdx(null);
+      setVoiceError(en ? "No local English voice is available. Please read the text instead." : "এই ডিভাইসে স্থানীয় বাংলা ভয়েস পাওয়া যায়নি। অনুগ্রহ করে লেখা পড়ুন।");
       return;
     }
-
-    // ── ENGLISH MODE: Web Speech API (female voice available in most browsers) ──
-    const u = new SpeechSynthesisUtterance(cleaned);
-    const { voice, isFemale } = pickVoice();
-    if (voice) {
-      u.voice = voice;
-      u.lang = voice.lang || "en-US";
-      setActiveVoiceName(voice.name || "");
-    } else {
-      u.lang = "en-US";
+    const utterance = new SpeechSynthesisUtterance(cleaned);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    utterance.rate = 0.98;
+    speakRef.current = idx;
+    setSpeakingIdx(idx);
+    const finish = () => {
+      if (speakRef.current === idx) { speakRef.current = null; setSpeakingIdx(null); }
+    };
+    utterance.onend = finish;
+    utterance.onerror = (event) => {
+      if (speakRef.current !== idx || event.error === "interrupted" || event.error === "canceled") return;
+      finish();
+      setVoiceError(en ? "Audio playback failed. Please read the text instead." : "অডিও চালানো যায়নি। অনুগ্রহ করে লেখা পড়ুন।");
+    };
+    try { window.speechSynthesis.speak(utterance); } catch {
+      finish();
+      setVoiceError(en ? "Audio playback failed. Please read the text instead." : "অডিও চালানো যায়নি। অনুগ্রহ করে লেখা পড়ুন।");
     }
-    u.pitch = 1.04;
-    u.rate = 0.98;
-    u.volume = 1;
-    u.onend = () => {
-      speakRef.current = null;
-      setSpeakingIdx(null);
-    };
-    u.onerror = () => {
-      speakRef.current = null;
-      setSpeakingIdx(null);
-    };
-    window.speechSynthesis?.speak(u);
   };
 
   const clearChat = () => {
@@ -379,11 +342,11 @@ export default function AIAssistant() {
     setFollowUp(FOLLOWUPS.default);
     localStorage.removeItem("shanti-chat");
     window.speechSynthesis?.cancel();
-    audioRefs.current.forEach((a) => {
-      a.pause();
-      a.currentTime = 0;
-    });
-    audioRefs.current = [];
+    const recognition = recogRef.current;
+    recogRef.current = null;
+    recognition?.abort();
+    setListening(false);
+    setVoiceError("");
     setSpeakingIdx(null);
     speakRef.current = null;
   };
@@ -513,7 +476,7 @@ export default function AIAssistant() {
             </div>
           </div>
 
-          {/* Voice picker panel (English mode only — Bangla uses Google TTS) */}
+          {/* Voice picker panel */}
           {voicePanelOpen && (
             <VoicePanel
               en={en}
@@ -555,11 +518,7 @@ export default function AIAssistant() {
                   {m.from === "bot" && m.text.length > 10 && (
                     <button
                       onClick={() => speak(m.text, i)}
-                      title={
-                        en
-                          ? `Listen (Female Voice: ${activeVoiceName || "Auto-selected bn-BD"})`
-                          : `শান্তির মহিলা ভয়েসে শুনুন (${activeVoiceName ? activeVoiceName + " — " : ""}বাংলাদেশি উচ্চারণ নবনীতা/তনিশা টাইপ)`
-                      }
+                      title={en ? "Listen using a local browser voice" : "ডিভাইসের স্থানীয় ভয়েসে শুনুন"}
                       className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition ${speakingIdx === i ? "animate-pulse bg-brand-100 dark:bg-brand-950 text-brand dark:text-brand-300" : "text-brand hover:bg-brand-50 hover:text-brand"}`}
                     >
                       {speakingIdx === i ? (
@@ -612,6 +571,8 @@ export default function AIAssistant() {
 
           {/* Input */}
           <div className="border-t border-line bg-surface p-2.5">
+            <p className="mb-2 text-xs text-ink-3">{en ? "Messages are saved in this browser and may be sent to an AI provider. Voice input may be processed by your browser provider. Avoid personal or health details." : "বার্তা এই ব্রাউজারে সংরক্ষিত হয় এবং AI সরবরাহকারীর কাছে যেতে পারে। ভয়েস ইনপুট ব্রাউজার সরবরাহকারীর মাধ্যমে প্রক্রিয়াকৃত হতে পারে। ব্যক্তিগত বা স্বাস্থ্যতথ্য দেবেন না।"}</p>
+            {voiceError && <p role="status" className="mb-2 text-xs text-blood">{voiceError}</p>}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -622,7 +583,7 @@ export default function AIAssistant() {
               <button
                 type="button"
                 onClick={startVoice}
-                aria-label={tr("Voice", lang)}
+                aria-label={listening ? (en ? "Stop voice input" : "ভয়েস ইনপুট বন্ধ করুন") : (en ? "Start voice input" : "ভয়েস ইনপুট শুরু করুন")}
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${listening ? "animate-pulse bg-blood-600 text-white" : "bg-surface-2 text-ink-3 hover:bg-surface-3"}`}
               >
                 <svg

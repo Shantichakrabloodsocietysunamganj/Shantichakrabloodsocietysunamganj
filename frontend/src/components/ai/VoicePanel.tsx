@@ -1,7 +1,7 @@
 "use client";
 
 // ভয়েস বাছাই প্যানেল — ইংরেজি মোডে ব্রাউজারের কণ্ঠের তালিকা ও পিন করা ভয়েস।
-// বাংলায় Google TTS চলে, তাই সেখানে শুধু ব্যাখ্যা দেখানো হয়।
+// বাংলায় ডিভাইসের স্থানীয় ভয়েস স্বয়ংক্রিয়ভাবে বেছে নেওয়া হয়।
 // components/AIAssistant.tsx থেকে আলাদা করা।
 import { tr, type Lang } from "@/lib/i18n";
 
@@ -21,7 +21,7 @@ export default function VoicePanel({ en, lang, voices, pinned, onPin }: Props) {
           {tr("Voice", lang)}
         </p>
         <p className="text-xs text-ink-3">
-          {tr("Bangla: Google female voice", lang)}
+          {en ? "Local browser voices" : "ডিভাইসের স্থানীয় ভয়েস"}
         </p>
       </div>
       {en ? (
@@ -67,7 +67,7 @@ export default function VoicePanel({ en, lang, voices, pinned, onPin }: Props) {
         )
       ) : (
         <p className="py-1.5 text-center text-ink-3">
-          {tr("Voice selection works in English mode.", lang)}
+          {en ? "A local Bengali voice is chosen automatically when available." : "স্থানীয় বাংলা ভয়েস থাকলে স্বয়ংক্রিয়ভাবে বেছে নেওয়া হয়।"}
         </p>
       )}
     </div>
