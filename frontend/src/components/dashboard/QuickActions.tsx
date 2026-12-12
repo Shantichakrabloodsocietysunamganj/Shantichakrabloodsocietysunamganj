@@ -75,7 +75,7 @@ export default function QuickActions({
     actions.push({
       href: "/become-donor",
       label: tx("রক্তদাতা হিসেবে যোগ দিন"),
-      hint: tx("২ মিনিটে নিবন্ধন"),
+      hint: tx("রক্তদাতা হিসেবে নিবন্ধন করুন"),
       Icon: Droplet,
       tone: "blood",
     });

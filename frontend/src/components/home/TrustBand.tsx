@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/i18n";
-import { BadgeCheck, CalendarDays, Clock, Gift, Handshake } from "lucide-react";
+import { BadgeCheck, CalendarDays, Handshake, Siren } from "lucide-react";
 import { tr } from "@/lib/i18n";
 
 // বিশ্বাসযোগ্যতা ও সততা ব্যাজ — homepage trust strip (এক লাইন, app-style)
@@ -13,9 +13,8 @@ export default function TrustBand({
   const en = lang === "en";
   const items = [
     { icon: BadgeCheck, label: tr("Voluntary society", lang) },
-    { icon: Clock, label: tr("24/7 support", lang) },
+    { icon: Siren, label: en ? "Emergency directory" : "জরুরি ডিরেক্টরি" },
     { icon: Handshake, label: tr("Volunteer-run", lang) },
-    { icon: Gift, label: tr("100% free", lang) },
     { icon: CalendarDays, label: tr("Since 2024", lang) },
   ];
 

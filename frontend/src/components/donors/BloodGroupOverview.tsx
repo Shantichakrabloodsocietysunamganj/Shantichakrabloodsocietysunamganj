@@ -1,13 +1,10 @@
 "use client";
 
 // =============================================================
-// BloodGroupOverview — ৮ রক্তের গ্রুপের এক নজরে পরিসংখ্যান কার্ড।
-//
-// ভিজিটর যা দেখবে: মোট দাতা (গ্রুপভিত্তিক) + এখন প্রস্তুত কতজন।
-// যে দেখবে না: কোনো নাম, ফোন বা ব্যক্তিগত তথ্য — শুধু সংখ্যা।
-//
-// ডেটা আসে `get_donor_group_overview()` RPC থেকে, যা donors টেবিলের
-// ওপর aggregate চালায় এবং কোনো ব্যক্তিগত কলাম ফেরত দেয় না।
+// BloodGroupOverview — aggregate counts for eight blood groups.
+// RPC filters and deployed SQL are not verified here. Counts marked available
+// must not be treated as confirmed real-time availability or response. The
+// legacy RPC fallback supplies totals only; it does not supply availability.
 // =============================================================
 
 import { useEffect, useMemo, useState } from "react";
@@ -78,6 +75,7 @@ export function useDonorOverview() {
   const [overview, setOverview] = useState<OverviewMap>(emptyOverview);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [availabilityKnown, setAvailabilityKnown] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -86,23 +84,34 @@ export function useDonorOverview() {
         const { data, error } = await supabase.rpc("get_donor_group_overview");
         if (cancelled) return;
         if (error) {
-          // পুরোনো RPC-তে fallback — ডিপ্লয়মেন্ট ক্রম নির্বিশেষে কাজ করবে।
-          const { data: legacy } = await supabase.rpc("get_blood_group_counts");
+          // Legacy aggregate can provide totals, but not availability flags.
+          const { data: legacy, error: legacyError } = await supabase.rpc("get_blood_group_counts");
           if (cancelled) return;
+          if (legacyError) {
+            setFailed(true);
+            setAvailabilityKnown(false);
+            return;
+          }
           const map = emptyOverview();
           for (const row of (legacy as { blood_group: string; donor_count: number }[] | null) ?? []) {
             if (row.blood_group in map) {
               const n = Number(row.donor_count) || 0;
-              map[row.blood_group] = { total: n, available: n, publicCount: 0 };
+              map[row.blood_group] = { total: n, available: 0, publicCount: 0 };
             }
           }
           setOverview(map);
-          setFailed(true);
+          setAvailabilityKnown(false);
+          setFailed(false);
           return;
         }
         setOverview(toOverview(data as Parameters<typeof toOverview>[0]));
+        setAvailabilityKnown(true);
+        setFailed(false);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) {
+          setFailed(true);
+          setAvailabilityKnown(false);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -112,12 +121,14 @@ export function useDonorOverview() {
     };
   }, [supabase]);
 
-  return { overview, loading, failed };
+  return { overview, loading, failed, availabilityKnown };
 }
 
 type Props = {
   overview: OverviewMap;
   loading?: boolean;
+  failed?: boolean;
+  availabilityKnown?: boolean;
   /** সক্রিয় গ্রুপ (ফিল্টার হিসেবে ব্যবহৃত) */
   activeGroup?: string;
   /** কার্ডে চাপ দিলে ফিল্টার বদলাবে — না দিলে কার্ড নিছক তথ্য */
@@ -129,6 +140,8 @@ type Props = {
 export default function BloodGroupOverview({
   overview,
   loading = false,
+  failed = false,
+  availabilityKnown = true,
   activeGroup = "",
   onSelectGroup,
   showTotals = true,
@@ -146,14 +159,24 @@ export default function BloodGroupOverview({
         {showTotals && (
           <p className="text-xs text-ink-2">
             {loading ? (
-              tx("গণনা হচ্ছে…")
+              lang === "en" ? "Loading counts…" : "গণনা হচ্ছে…"
+            ) : failed ? (
+              lang === "en" ? "Donor counts could not be loaded." : "দাতার সংখ্যা লোড করা যায়নি।"
             ) : (
               <>
                 <span className="font-bold text-ink">{totals.total.toLocaleString(locale)}</span>{" "}
-                {tx("জন নিবন্ধিত")}
+                {tx("Registered donors")}
                 <span aria-hidden="true"> · </span>
-                <span className="font-bold text-success">{totals.available.toLocaleString(locale)}</span>{" "}
-                {tx("জন এখন প্রস্তুত")}
+                {availabilityKnown ? (
+                  <>
+                    <span className="font-bold text-success">{totals.available.toLocaleString(locale)}</span>{" "}
+                    {lang === "en" ? "records marked available" : "রেকর্ডে উপলভ্য হিসেবে চিহ্নিত"}
+                  </>
+                ) : (
+                  <span className="text-ink-3">
+                    {lang === "en" ? "availability count unavailable" : "উপলভ্যতার সংখ্যা পাওয়া যায়নি"}
+                  </span>
+                )}
               </>
             )}
           </p>
@@ -177,15 +200,15 @@ export default function BloodGroupOverview({
                 {group}
               </span>
               <span className="mt-1.5 font-display text-lg font-extrabold leading-none text-ink">
-                {stats.total.toLocaleString(locale)}
+                {loading || failed ? "—" : stats.total.toLocaleString(locale)}
               </span>
               <span className="mt-0.5 text-[11px] leading-tight text-ink-3">
                 {tx("দাতা")}
               </span>
-              {stats.available > 0 && (
+              {availabilityKnown && !loading && !failed && stats.available > 0 && (
                 <span className="mt-1 inline-flex items-center gap-0.5 rounded-full bg-success-50 px-1.5 py-0.5 text-[10px] font-bold text-success dark:bg-success-950 dark:text-success-300">
                   <Droplet className="h-2.5 w-2.5" aria-hidden="true" />
-                  {stats.available.toLocaleString(locale)} {tx("প্রস্তুত")}
+                  {stats.available.toLocaleString(locale)} {lang === "en" ? "marked available" : "উপলভ্য হিসেবে চিহ্নিত"}
                 </span>
               )}
             </>
@@ -203,7 +226,11 @@ export default function BloodGroupOverview({
               type="button"
               onClick={() => onSelectGroup?.(active ? "" : group)}
               aria-pressed={active}
-              aria-label={`${group} — ${stats.total} ${tx("জন দাতা দিয়ে ফিল্টার")}`}
+              aria-label={
+                lang === "en"
+                  ? `Filter by ${group}; ${stats.total} listed donor records`
+                  : `${group} — ${stats.total} তালিকাভুক্ত দাতা-রেকর্ড ফিল্টার করুন`
+              }
               className={`focus-ring shadow-xs ${base} ${state}`}
             >
               {body}
@@ -218,9 +245,17 @@ export default function BloodGroupOverview({
 
       <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-3">
         <RefreshCw className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-        {tx(
-          "সংখ্যাগুলো স্বয়ংক্রিয়ভাবে হিসাব হয়। দাতার নাম, ফোন বা ব্যক্তিগত তথ্য এখানে প্রকাশ করা হয় না।",
-        )}
+        {failed
+          ? lang === "en"
+            ? "Donor counts could not be loaded. No individual donor details are shown here."
+            : "দাতার সংখ্যা লোড করা যায়নি। এখানে কোনো দাতার ব্যক্তিগত তথ্য দেখানো হয় না।"
+          : availabilityKnown
+            ? lang === "en"
+              ? "Counts aggregate donor records and availability flags; they do not confirm current availability. Names and phone numbers are not shown here."
+              : "সংখ্যাগুলো দাতা-রেকর্ড ও উপলভ্যতা চিহ্নের সমষ্টি; বর্তমান প্রাপ্যতা নিশ্চিত করে না। এখানে নাম বা ফোন নম্বর দেখানো হয় না।"
+            : lang === "en"
+              ? "Only total donor counts loaded; availability counts are unavailable. Confirm availability directly. Names and phone numbers are not shown here."
+              : "শুধু মোট দাতার সংখ্যা লোড হয়েছে; উপলভ্যতার সংখ্যা পাওয়া যায়নি। সরাসরি প্রাপ্যতা নিশ্চিত করুন। এখানে নাম বা ফোন নম্বর দেখানো হয় না."}
       </p>
     </section>
   );

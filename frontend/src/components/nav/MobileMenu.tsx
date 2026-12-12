@@ -157,7 +157,7 @@ export default function MobileMenu({ open, onClose, lang, tx, profile, logoUrl, 
                 className="btn-ghost w-full min-h-12"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                {t("nav.onLogout", lang)}
+                {t("nav.logout", lang)}
               </button>
             </>
           ) : (

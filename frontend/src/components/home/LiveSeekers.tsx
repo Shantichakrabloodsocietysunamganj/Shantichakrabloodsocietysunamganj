@@ -1,8 +1,8 @@
 "use client";
 
 // =====================================================================
-// LiveSeekers — হোমপেজে "এই মুহূর্তে যাঁরা রক্ত খুঁজছেন" সেকশন।
-// নিরাপদ public view থেকে নিয়মিত polling করে তথ্য হালনাগাদ হয়।
+// LiveSeekers — homepage preview of listed request records.
+// Uses polling; records and status may be delayed or outdated.
 // =====================================================================
 
 import Link from "next/link";
@@ -30,7 +30,7 @@ export default function LiveSeekers({
       limit,
     });
 
-  // নতুন অনুরোধ এলে নোটিশ বার — ১৫ সেকেন্ড পরে নিজে থেকেই চলে যায়
+  // নতুন রেকর্ড শনাক্ত হলে নোটিশ বার — ১৫ সেকেন্ড পরে নিজে থেকেই চলে যায়
   const [showNotice, setShowNotice] = useState(false);
   useEffect(() => {
     if (newCount === 0) {
@@ -79,9 +79,9 @@ export default function LiveSeekers({
             +{newCount.toLocaleString(numLocaleOf(lang))}{" "}
             {en
               ? newCount === 1
-                ? "new blood request just arrived"
-                : "new blood requests just arrived"
-              : "নতুন রক্তের অনুরোধ এইমাত্র এসেছে"}
+                ? "new request record appeared since the last update"
+                : "new request records appeared since the last update"
+              : "সর্বশেষ হালনাগাদের পর নতুন অনুরোধের রেকর্ড দেখা গেছে"}
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -123,10 +123,12 @@ export default function LiveSeekers({
               <HeartHandshake className="h-7 w-7" strokeWidth={1.8} />
             </div>
             <p className="font-medium text-ink">
-              {tr("No one is waiting for blood right now", lang)}
+              {en ? "No blood request records are currently listed." : "বর্তমানে কোনো রক্তের অনুরোধের রেকর্ড তালিকাভুক্ত নেই।"}
             </p>
             <p className="mt-1 text-sm text-ink-2">
-              {en ? "The list refreshes automatically about every 45 seconds." : "তালিকাটি প্রায় প্রতি ৪৫ সেকেন্ডে হালনাগাদ হয়।"}
+              {en
+                ? "This does not confirm that no one needs blood. The page attempts to refresh about every 45 seconds; records may be delayed."
+                : "এতে কারও রক্তের প্রয়োজন নেই—এমন বোঝায় না। পৃষ্ঠাটি প্রায় ৪৫ সেকেন্ড পরপর হালনাগাদের চেষ্টা করে; রেকর্ড আসতে দেরি হতে পারে।"}
             </p>
             <Link href="/request-blood" className="btn-blood mt-5">
               {t("seekers.new", lang)}

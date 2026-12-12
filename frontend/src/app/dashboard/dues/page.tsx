@@ -482,7 +482,7 @@ export default function DuesPage() {
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-ink">{t("চাঁদার রসিদ")}</span>
           <span className="block text-xs text-ink-3">
-            {t("প্রতিটি পরিশোধের রসিদ — প্রিন্ট, PDF বা যাচাইয়ের জন্য")}
+            {t("Receipt records shown here may be incomplete; confirm payment and voucher details with an authorized finance officer.")}
           </span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />

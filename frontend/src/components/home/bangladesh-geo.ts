@@ -44,7 +44,7 @@ export interface DivisionInfo {
   nameBn: string;
   nameEn: string;
   coords: [number, number];
-  isActive?: boolean;
+  isListed?: boolean;
   statusBn: string;
   statusEn: string;
   dx: number; // label x offset in SVG space
@@ -57,9 +57,9 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "সিলেট",
     nameEn: "Sylhet",
     coords: [91.8687, 24.8949],
-    isActive: true,
-    statusBn: "১০০% সম্পূর্ণ সক্রিয় (রক্ত সেবা চালু)",
-    statusEn: "100% Fully Active Division",
+    isListed: true,
+    statusBn: "সাইটে সিলেট বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত; বর্তমান কার্যক্রম ও কভারেজ স্বাধীনভাবে যাচাই করা হয়নি।",
+    statusEn: "The site lists blood-request coordination information for Sylhet Division; current operations and coverage have not been independently verified.",
     dx: 12,
     dy: -8,
   },
@@ -68,8 +68,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "ঢাকা",
     nameEn: "Dhaka",
     coords: [90.4125, 23.8103],
-    statusBn: "রাজধানী বিভাগ (পরবর্তী লক্ষ্য)",
-    statusEn: "Capital Division (Expansion Target)",
+    statusBn: "এই সাইটে ঢাকা বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Dhaka Division; this does not confirm whether services are available elsewhere.",
     dx: 10,
     dy: 0,
   },
@@ -78,8 +78,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "চট্টগ্রাম",
     nameEn: "Chattogram",
     coords: [91.7832, 22.3569],
-    statusBn: "চট্টগ্রাম বিভাগ (আসন্ন কভারেজ)",
-    statusEn: "Chattogram Division (Coming Soon)",
+    statusBn: "এই সাইটে চট্টগ্রাম বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Chattogram Division; this does not confirm whether services are available elsewhere.",
     dx: 10,
     dy: 4,
   },
@@ -88,8 +88,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "রাজশাহী",
     nameEn: "Rajshahi",
     coords: [88.6241, 24.3636],
-    statusBn: "রাজশাহী বিভাগ (আসন্ন কভারেজ)",
-    statusEn: "Rajshahi Division (Coming Soon)",
+    statusBn: "এই সাইটে রাজশাহী বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Rajshahi Division; this does not confirm whether services are available elsewhere.",
     dx: -45,
     dy: 0,
   },
@@ -98,8 +98,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "খুলনা",
     nameEn: "Khulna",
     coords: [89.5403, 22.8456],
-    statusBn: "খুলনা বিভাগ (আসন্ন কভারেজ)",
-    statusEn: "Khulna Division (Coming Soon)",
+    statusBn: "এই সাইটে খুলনা বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Khulna Division; this does not confirm whether services are available elsewhere.",
     dx: -42,
     dy: 2,
   },
@@ -108,8 +108,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "বরিশাল",
     nameEn: "Barishal",
     coords: [90.3535, 22.701],
-    statusBn: "বরিশাল বিভাগ (আসন্ন কভারেজ)",
-    statusEn: "Barishal Division (Coming Soon)",
+    statusBn: "এই সাইটে বরিশাল বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Barishal Division; this does not confirm whether services are available elsewhere.",
     dx: -15,
     dy: 14,
   },
@@ -118,8 +118,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "রংপুর",
     nameEn: "Rangpur",
     coords: [89.2752, 25.7439],
-    statusBn: "রংপুর বিভাগ (আসন্ন কভারেজ)",
-    statusEn: "Rangpur Division (Coming Soon)",
+    statusBn: "এই সাইটে রংপুর বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Rangpur Division; this does not confirm whether services are available elsewhere.",
     dx: -15,
     dy: -12,
   },
@@ -128,8 +128,8 @@ export const ALL_DIVISIONS: DivisionInfo[] = [
     nameBn: "ময়মনসিংহ",
     nameEn: "Mymensingh",
     coords: [90.4203, 24.7471],
-    statusBn: "ময়মনসিংহ বিভাগ (আসন্ন কভারেজ)",
-    statusEn: "Mymensingh Division (Coming Soon)",
+    statusBn: "এই সাইটে ময়মনসিংহ বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত নেই; এটি সেবার উপস্থিতি বা অনুপস্থিতি নিশ্চিত করে না।",
+    statusEn: "This site lists no blood-request coordination information for Mymensingh Division; this does not confirm whether services are available elsewhere.",
     dx: -25,
     dy: -12,
   },
@@ -141,13 +141,3 @@ export const ringToPath = (ring: number[][]) =>
   ring
     .map((p, i) => `${i === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`)
     .join(" ") + " Z";
-
-export const curve = (a: [number, number], b: [number, number]) => {
-  const cx = (sx(a[0]) + sx(b[0])) / 2;
-  const cy = (sy(a[1]) + sy(b[1])) / 2 - 16;
-  return `M${sx(a[0])},${sy(a[1])} Q${cx.toFixed(1)},${cy.toFixed(1)} ${sx(b[0])},${sy(b[1])}`;
-};
-
-export const partialEnd = (a: [number, number], b: [number, number], f: number) =>
-  [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] as [number, number];
-

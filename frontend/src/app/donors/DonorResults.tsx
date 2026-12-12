@@ -108,14 +108,12 @@ export default function DonorResults({
           <h2 className="mt-4 text-lg font-bold text-ink">
             {hasFilter
               ? tx("No donors match these filters")
-              : tx("No public donor listings yet")}
+              : tx("No donor records are currently listed")}
           </h2>
           <p className="mt-2 text-sm text-ink-2">
             {hasFilter
               ? tx("Try changing a blood group or location.")
-              : tx(
-                  "Registered donors appear here only after they agree to be listed publicly. Until then they still count in the blood-group totals above, and our team can reach them for a request.",
-                )}
+              : tx("Listing filters and donor availability have not been independently verified.")}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {hasFilter && (

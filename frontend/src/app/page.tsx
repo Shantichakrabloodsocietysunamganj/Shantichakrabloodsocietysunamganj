@@ -43,13 +43,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: lang === "en" ? "Shantichakra Blood Society Sunamganj — Blood donation & emergency blood service" : "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
     description:
-      "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance and blood donor support across Sunamganj and Sylhet. সুনামগঞ্জ ও সিলেট বিভাগে স্বেচ্ছায় রক্তদান, রক্তদাতা খোঁজা ও জরুরি রক্তসেবায় আমাদের সঙ্গে যুক্ত হন।",
+      "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community organization that supports voluntary blood-donation coordination and request sharing across Sunamganj and Sylhet. Donor availability and response are not guaranteed.",
     robots: { index: true, follow: true },
     alternates: { canonical: absoluteUrl("/") },
     openGraph: {
       title: lang === "en" ? "Shantichakra Blood Society Sunamganj — Blood donation & emergency blood service" : "Shantichakra Blood Society Sunamganj | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ — রক্তদান ও জরুরি রক্তসেবা",
       description:
-        "Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ) is a community service blood donation organization in Bangladesh providing emergency blood assistance across Sunamganj and Sylhet.",
+        "Shantichakra Blood Society Sunamganj supports voluntary blood-donation coordination and request sharing across Sunamganj and Sylhet. Donor availability and response are not guaranteed.",
       url: absoluteUrl("/"),
       type: "website",
       siteName: "Shantichakra Blood Society Sunamganj",
@@ -65,7 +65,6 @@ async function getData() {
       openReqs,
       featured,
       events,
-      testimonials,
       faqItems,
       impact,
     ] = await Promise.all([
@@ -84,12 +83,6 @@ async function getData() {
         .select("*")
         .eq("status", "upcoming")
         .order("event_date", { ascending: true })
-        .limit(3),
-      supabase
-        .from("testimonials")
-        .select("*")
-        .eq("approved", true)
-        .order("created_at", { ascending: false })
         .limit(3),
       supabase
         .from("faqs")
@@ -113,9 +106,10 @@ async function getData() {
       openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
-      testimonials: (testimonials.data as any[] | null) ?? [],
+      // Approval alone is not evidence of source consent or provenance; suppress testimonials until that is verifiable.
+      testimonials: [],
       faqs: (faqItems.data as any[] | null) ?? [],
-      livesHelped: countOrUnknown(stats.completed, impact.error),
+      completedRequestCount: countOrUnknown(stats.completed, impact.error),
       featuredOk: !featured.error,
     };
   } catch {
@@ -126,7 +120,7 @@ async function getData() {
       events: [],
       testimonials: [],
       faqs: [],
-      livesHelped: null,
+      completedRequestCount: null,
       featuredOk: false,
     };
   }
@@ -140,7 +134,7 @@ export default async function Home() {
     events,
     testimonials,
     faqs,
-    livesHelped,
+    completedRequestCount,
     featuredOk,
   } = await getData();
   const lang = await getLang();
@@ -194,15 +188,15 @@ export default async function Home() {
             icon={<Siren className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.requests", lang)}
             value={openRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
-            hint={tx("Live requests")}
+            hint={tx("Requests marked active")}
             tone="blood"
             href="/requests"
           />
           <StatTile
             icon={<Users className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.lives", lang)}
-            value={livesHelped?.toLocaleString(numLocaleOf(lang)) ?? "—"}
-            hint={tx("Patients helped")}
+            value={completedRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
+            hint={tx("Requests marked completed")}
             tone="success"
             href="/impact"
           />
@@ -213,7 +207,7 @@ export default async function Home() {
             hint={tx("Sunamganj upazilas")}
           />
         </div>
-        {(donorCount === null || openRequestCount === null || livesHelped === null) && (
+        {(donorCount === null || openRequestCount === null || completedRequestCount === null) && (
           <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2" role="status">
             {en ? "Some statistics could not be loaded. Please refresh the page." : "কিছু পরিসংখ্যান লোড করা যায়নি। অনুগ্রহ করে পেজটি আবার লোড করুন।"}
           </p>
@@ -240,7 +234,9 @@ export default async function Home() {
               {tx("Need blood now?")}
             </h2>
             <p className="mt-1 max-w-sm text-ui-sm text-white/85">
-              {en ? "Post a request in 3 steps. The public list refreshes regularly." : "৩ ধাপে অনুরোধ জানান। প্রকাশ্য তালিকা নিয়মিত হালনাগাদ হয়।"}
+              {en
+                ? "Submit only necessary details; some request information may appear in a public list. A response is not guaranteed."
+                : "শুধু প্রয়োজনীয় তথ্য দিন; কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। সাড়া নিশ্চিত নয়।"}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold">
               {tx("Request blood")}
@@ -263,7 +259,7 @@ export default async function Home() {
             </h2>
             <p className="mt-1 max-w-sm text-ui-sm text-ink-2">
               {tx(
-                "Free registration, 2 minutes. Your phone number is never public.",
+                "The form includes a public-listing preference. Production consent and privacy filters have not been independently verified; donor availability and response are not guaranteed.",
               )}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand">
@@ -279,10 +275,10 @@ export default async function Home() {
 
       {/* ---- গ্রুপভিত্তিক প্রস্তুত দাতা ---- */}
       <section className="container-page py-8 sm:py-10">
-        <SectionHeading
-          eyebrow={tx("Live status")}
-          title={tx("Ready donors by blood group")}
-          subtitle={tx("Who can donate today — updated automatically.")}
+          <SectionHeading
+          eyebrow={tx("Directory summary")}
+          title={tx("Donor records marked available by blood group")}
+          subtitle={tx("Counts reflect donor-record flags, not confirmed real-time availability.")}
           action={{ href: "/donors", label: tx("All donors") }}
         />
         <div className="mt-5">
@@ -304,7 +300,7 @@ export default async function Home() {
               eyebrow={tx("Compatibility")}
               title={tx("Which groups match?")}
               subtitle={tx(
-                "Wrong-group blood can be fatal — always check before donating.",
+                "Compatibility charts are simplified; a hospital or blood bank confirms suitability.",
               )}
             />
             <ul className="mt-5 space-y-2.5">
@@ -362,8 +358,8 @@ export default async function Home() {
             <EmptyState
               icon={<Droplets className="h-6 w-6" aria-hidden="true" />}
               tone="brand"
-              title={tx("No public donors yet")}
-              description={tx("Be the first to join the public directory.")}
+              title={tx("No donor records are currently listed")}
+              description={tx("No records were returned by the listing query; this does not indicate whether anyone chose public listing.")}
               action={{
                 href: "/become-donor",
                 label: t("nav.becomeDonor", lang),

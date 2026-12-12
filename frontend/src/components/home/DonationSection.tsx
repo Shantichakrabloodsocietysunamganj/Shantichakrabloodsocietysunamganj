@@ -21,7 +21,6 @@ import {
   Siren,
   Users,
   Wallet,
-  BadgePercent,
 } from "lucide-react";
 import { site } from "@/data/site";
 import { tr } from "@/lib/i18n";
@@ -41,76 +40,76 @@ type Method = {
 const WHY = [
   {
     icon: Siren,
-    bn: "জরুরি রক্ত সমন্বয় — যেকোনো সময় দাতা খুঁজে রোগীর কাছে পৌঁছে দেওয়া",
-    en: "Emergency blood coordination — finding donors anytime",
+    bn: "সম্ভাব্য সহায়তা: জরুরি অনুরোধে তথ্য সমন্বয়; দাতা ও স্বেচ্ছাসেবকের সাড়া নিশ্চিত নয়",
+    en: "Possible support: coordinating information for urgent requests; donor and volunteer response is not guaranteed",
   },
   {
     icon: Users,
-    bn: "স্বেচ্ছাসেবক নেটওয়ার্ক — এলাকাভিত্তিক স্বেচ্ছাসেবক পরিচালনা",
-    en: "Volunteer network — area-based volunteer management",
+    bn: "সম্ভাব্য সহায়তা: স্বেচ্ছাসেবী সমন্বয় ও স্থানীয় যোগাযোগ",
+    en: "Possible support: volunteer coordination and local outreach",
   },
   {
     icon: Megaphone,
-    bn: "সচেতনতামূলক প্রচার — নিরাপদ রক্তদানে উৎসাহিত করা",
-    en: "Awareness campaigns — promoting safe blood donation",
+    bn: "সম্ভাব্য সহায়তা: স্বেচ্ছায় রক্তদান বিষয়ে সচেতনতা কার্যক্রম",
+    en: "Possible support: awareness activities about voluntary blood donation",
   },
   {
     icon: Laptop,
-    bn: "প্রযুক্তি — ওয়েবসাইট, অ্যাপ ও ডেটাবেস পরিচালনা",
-    en: "Technology — website, database & platform maintenance",
+    bn: "সম্ভাব্য সহায়তা: ওয়েবসাইট ও তথ্যব্যবস্থা পরিচালনা",
+    en: "Possible support: website and information-system maintenance",
   },
   {
     icon: Droplets,
-    bn: "রক্তদান শিবির — নিয়মিত ফ্রি রক্ত গ্রুপ নির্ধারণ ও শিবির",
-    en: "Blood donation camps — free grouping & camps",
+    bn: "সম্ভাব্য সহায়তা: রক্তদান শিবির বা রক্তের গ্রুপ নির্ধারণের উপকরণ",
+    en: "Possible support: blood camps or blood-grouping materials",
   },
   {
     icon: Handshake,
-    bn: "সামাজিক সেবা — দরিদ্র রোগীদের বিনামূল্যে সহায়তা",
-    en: "Community outreach — free help for needy patients",
+    bn: "সম্ভাব্য সহায়তা: কমিউনিটি কার্যক্রম; নির্দিষ্ট রোগী বা চিকিৎসার ফল নিশ্চিত নয়",
+    en: "Possible support: community activities; no individual assistance or medical outcome is guaranteed",
   },
 ];
 
 const WHAT_WE_DO = [
   {
     icon: Droplets,
-    bn: "রক্তদাতা যুক্ত করি",
-    en: "Connect Blood Donors",
+    bn: "প্রকাশ্য দাতা তালিকা",
+    en: "Public donor directory",
     desc_bn:
-      "সিলেট বিভাগ জুড়ে নিবন্ধিত দাতাদের এক ছাদে — রোগীর প্রয়োজনে তাৎক্ষণিক যুক্ত করি।",
+      "রক্তের গ্রুপ ও এলাকা অনুযায়ী তালিকাভুক্ত দাতা-রেকর্ড দেখুন; বর্তমান প্রাপ্যতা বা সাড়া নিশ্চিত নয়।",
     desc_en:
-      "Registered donors across Sylhet — instantly connected to patients in need.",
+      "Browse donor records by blood group and area; current availability and response are not confirmed.",
   },
   {
     icon: Siren,
-    bn: "জরুরি সেবা ২৪/৭",
-    en: "24/7 Emergency Service",
-    desc_bn: "মাঝরাতেও রক্তের প্রয়োজন হলে আমরা পাশে — কোনো বিরতি নেই।",
-    desc_en: "Blood needed at midnight? We're there — no breaks.",
+    bn: "জরুরি রক্তের অনুরোধ",
+    en: "Urgent blood requests",
+    desc_bn: "ওয়েবসাইটে অনুরোধ জানান; সহায়তা ও সাড়া পাওয়া দাতা/স্বেচ্ছাসেবকের প্রাপ্যতার ওপর নির্ভর করে।",
+    desc_en: "Submit a request; assistance and response depend on donor and volunteer availability.",
   },
   {
     icon: MapPin,
-    bn: "এলাকায় সক্রিয়",
-    en: "Grassroots Presence",
+    bn: "তালিকাভুক্ত এলাকা",
+    en: "Listed areas",
     desc_bn:
-      "সিলেট বিভাগের ৪ জেলা ও বিভিন্ন উপজেলায় আমাদের স্বেচ্ছাসেবী রক্তদাতা নেটওয়ার্ক বিস্তার লাভ করছে।",
-    desc_en: "Growing volunteer & donor network across 4 districts of Sylhet.",
+      "সাইটে সিলেট বিভাগের জেলা ও উপজেলা অনুযায়ী দাতা-রেকর্ড দেখানো হয়; বর্তমান কভারেজ স্বাধীনভাবে যাচাই করা হয়নি।",
+    desc_en: "The site lists donor records by district and upazila in Sylhet; current coverage has not been independently verified.",
   },
   {
-    icon: BadgePercent,
-    bn: "সম্পূর্ণ ফ্রি",
-    en: "100% Free Service",
-    desc_bn: "কোনো অর্থের লেনদেন নেই — পুরোটাই মানবিক, স্বেচ্ছাসেবী।",
-    desc_en: "No money involved — purely humanitarian & voluntary.",
+    icon: HeartHandshake,
+    bn: "স্বেচ্ছামূলক সমন্বয়",
+    en: "Voluntary coordination",
+    desc_bn: "সাইটে সমন্বয়সেবাকে স্বেচ্ছামূলক বলা হয়েছে; হাসপাতাল বা ব্লাড ব্যাংকের খরচ ভিন্ন হতে পারে।",
+    desc_en: "The site describes its coordination as voluntary; hospital or blood-bank charges may differ.",
   },
 ];
 
 const TIMELINE = [
-  { icon: Wallet, bn: "আপনার অনুদান", en: "Your Donation" },
-  { icon: Users, bn: "স্বেচ্ছাসেবক সহায়তা", en: "Volunteer Support" },
-  { icon: Droplets, bn: "রক্ত সমন্বয়", en: "Blood Coordination" },
-  { icon: Hospital, bn: "রোগী রক্ত পান", en: "Patient Receives Blood" },
-  { icon: Heart, bn: "একটি জীবন বাঁচে", en: "A Life is Saved" },
+  { icon: Wallet, bn: "আপনার সহায়তা", en: "Your Support" },
+  { icon: Users, bn: "সংগঠনের কার্যক্রম", en: "Society Activities" },
+  { icon: Droplets, bn: "স্বেচ্ছাসেবী সমন্বয়", en: "Volunteer Coordination" },
+  { icon: Hospital, bn: "রক্তের অনুরোধে সহায়তার চেষ্টা", en: "Efforts to Support Blood Requests" },
+  { icon: Heart, bn: "কমিউনিটির সম্ভাব্য উপকার", en: "Potential Community Benefit" },
 ];
 
 export default function DonationSection({
@@ -126,11 +125,16 @@ export default function DonationSection({
   const [methods, setMethods] = useState<Method[]>([]);
   const [hasMethods, setHasMethods] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
-  const [stats, setStats] = useState({
+  const [stats, setStats] = useState<{
+    donors: number | null;
+    completed: number | null;
+    units: number | null;
+    volunteers: number | null;
+  }>({
     donors: donorCount ?? null,
-    completed: 0,
-    units: 0,
-    volunteers: 0,
+    completed: null,
+    units: null,
+    volunteers: null,
   });
 
   useEffect(() => {
@@ -145,11 +149,23 @@ export default function DonationSection({
           setMethods(data);
           setHasMethods(true);
         }
-        const { data: rpc } = await supabase.rpc("impact_stats");
-        if (rpc && rpc[0]) {
+        const { data: rpc, error: statsError } = await supabase.rpc("impact_stats");
+        const row = rpc?.[0] as Record<string, unknown> | undefined;
+        if (!statsError && row) {
+          const metric = (value: unknown): number | null => {
+            if ((typeof value !== "number" && typeof value !== "string") || String(value).trim() === "") return null;
+            const parsed = Number(value);
+            return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+          };
+          const rpcDonors = metric(row.donors);
+          const knownDonors = [rpcDonors, donorCount ?? null].filter(
+            (value): value is number => value !== null,
+          );
           setStats({
-            ...rpc[0],
-            donors: Math.max((rpc[0] as any).donors || 0, donorCount ?? 0),
+            donors: knownDonors.length ? Math.max(...knownDonors) : null,
+            completed: metric(row.completed),
+            units: metric(row.units),
+            volunteers: metric(row.volunteers),
           });
         }
       } catch {}
@@ -164,15 +180,14 @@ export default function DonationSection({
 
   const trustItems = [
     {
-      value:
-        stats.donors === null
-          ? "—"
-          : Math.max(stats.donors, donorCount ?? 0).toLocaleString(numLocaleOf(lang)),
-      label: tr("Registered blood donors", lang),
+      value: stats.donors === null && donorCount === undefined
+        ? null
+        : Math.max(stats.donors ?? 0, donorCount ?? 0),
+      label: tr("Donor records", lang),
     },
-    { value: stats.completed, label: tr("Patients Helped", lang) },
-    { value: stats.units, label: tr("Blood Units", lang) },
-    { value: stats.volunteers, label: tr("Volunteers", lang) },
+    { value: stats.completed, label: tr("Requests marked completed", lang) },
+    { value: stats.units, label: tr("Recorded blood units", lang) },
+    { value: stats.volunteers, label: tr("Volunteer records", lang) },
   ];
 
   return (
@@ -198,10 +213,9 @@ export default function DonationSection({
         <Reveal delay={100}>
           <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-white p-6 text-center dark:from-white/5">
             <p className="text-base leading-relaxed text-ink-2">
-              {tr(
-                "Every day across Sylhet, patients fight for survival — waiting for the right blood. We connect them with registered donors in minutes. But running a 24/7 blood network costs money — technology, awareness camps, volunteer coordination. Your support keeps this life-saving service alive.",
-                lang,
-              )}
+              {lang === "en"
+                ? "When blood is needed, confirm clinical details with the hospital, then submit a request or browse the public donor directory. Volunteers may help coordinate information; donor availability and response times are not guaranteed."
+                : "রক্তের প্রয়োজন হলে হাসপাতাল থেকে চিকিৎসাসংক্রান্ত তথ্য নিশ্চিত করে অনুরোধ জানান বা প্রকাশ্য দাতা তালিকা দেখুন। স্বেচ্ছাসেবীরা তথ্য সমন্বয়ে সহায়তা করতে পারেন; দাতা পাওয়া বা সাড়া পাওয়ার সময় নিশ্চিত নয়।"}
             </p>
           </div>
         </Reveal>
@@ -234,7 +248,7 @@ export default function DonationSection({
                   {typeof t.value === "number" ? (
                     <CountUp end={t.value} />
                   ) : (
-                    t.value
+                    t.value ?? "—"
                   )}
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-ink-3">
@@ -244,20 +258,29 @@ export default function DonationSection({
             ))}
           </div>
         </Reveal>
+        <p role="note" className="mx-auto mt-3 max-w-3xl text-center text-xs leading-relaxed text-ink-3">
+          {en
+            ? "Figures are aggregate site records; their definitions and the underlying production queries have not been independently verified. Completed requests do not confirm patient outcomes."
+            : "সংখ্যাগুলো সাইটের সমষ্টিগত রেকর্ড; এগুলোর সংজ্ঞা ও চালু query স্বাধীনভাবে যাচাই করা হয়নি। সম্পন্ন অনুরোধ রোগীর চিকিৎসার ফল নিশ্চিত করে না।"}
+        </p>
 
         {/* Emotional appeal */}
         <Reveal delay={150}>
           <div className="mx-auto mt-10 max-w-2xl text-center">
             <p className="font-display text-lg font-bold text-blood">
-              {tr(
-                "One unit of blood saves three lives. Your donation keeps the network running.",
-                lang,
-              )}
+              {en
+                ? "Your support may help with volunteer coordination and community awareness; donor availability and medical outcomes cannot be guaranteed."
+                : "আপনার সহায়তা স্বেচ্ছাসেবী সমন্বয় ও জনসচেতনতায় কাজে লাগতে পারে; দাতা পাওয়া বা চিকিৎসার ফল নিশ্চিত নয়।"}
             </p>
           </div>
         </Reveal>
 
-        {/* Donation method cards — ONLY if admin has added them */}
+        {/* Donation details are site-provided and not independently verified. */}
+        <p role="note" className="mx-auto mt-8 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
+          {en
+            ? "Listed account details and stated uses have not been independently verified. Confirm the recipient, account number, and purpose through a separately verified channel before sending money. This site does not confirm payment receipt or use of funds."
+            : "তালিকাভুক্ত অ্যাকাউন্টের তথ্য ও উল্লেখিত ব্যবহার স্বাধীনভাবে যাচাই করা হয়নি। অর্থ পাঠানোর আগে অন্য কোনো নির্ভরযোগ্য মাধ্যমে প্রাপক, অ্যাকাউন্ট নম্বর ও উদ্দেশ্য নিশ্চিত করুন। এই সাইট পেমেন্ট পাওয়া বা অর্থের ব্যবহার নিশ্চিত করে না।"}
+        </p>
         {hasMethods ? (
           <div className="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {methods.map((m, i) => (
@@ -328,7 +351,7 @@ export default function DonationSection({
               </p>
               <p className="mt-1 text-sm text-ink-3">
                 {tr(
-                  "Call or WhatsApp us — our volunteers will guide you.",
+                  "Listed contact details have not been independently verified; response and payment instructions are not guaranteed. Verify the recipient and account through a separate trusted channel before sending money.",
                   lang,
                 )}
               </p>
@@ -368,7 +391,7 @@ export default function DonationSection({
         <div className="mt-16">
           <Reveal>
             <h3 className="text-center font-display text-xl font-bold text-ink">
-              {tr("Where Your Money Goes", lang)}
+              {tr("What Your Support May Help With", lang)}
             </h3>
           </Reveal>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -391,7 +414,7 @@ export default function DonationSection({
         <Reveal>
           <div className="mt-16 rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-blood-600 p-8 text-center text-white sm:p-10">
             <h3 className="font-display text-xl font-bold">
-              {tr("How Your Donation Saves a Life", lang)}
+              {tr("How Support May Help", lang)}
             </h3>
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
               {TIMELINE.map((t, i) => (

@@ -22,7 +22,7 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
           {tr("Check compatibility", lang)}
         </h3>
         <p className="mt-0.5 text-ui-sm text-ink-2">
-          {tr("Pick a group to see who can give and receive.", lang)}
+          {tr("Choose a group to view a simplified ABO/Rh red-cell chart. It is general educational information, not a compatibility decision for a specific patient; a hospital or blood bank determines suitability and required testing.", lang)}
         </p>
       </div>
 
@@ -51,11 +51,8 @@ export default function CompatibilityChart({ lang = "bn" }: { lang?: Lang }) {
           />
           <span>
             {group === "O-"
-              ? tr("Universal donor — can give red cells to every group.", lang)
-              : tr(
-                  "Universal recipient — can receive red cells from every group.",
-                  lang,
-                )}
+              ? tr("O− is often called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule. A blood bank must assess the specific patient and product.", lang)
+              : tr("AB+ is shown as able to receive red cells from all listed ABO/Rh groups in this simplified chart; a blood bank must confirm specific suitability.", lang)}
           </span>
         </div>
       )}

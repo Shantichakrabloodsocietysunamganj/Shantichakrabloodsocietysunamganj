@@ -1,8 +1,12 @@
+import { tr } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
+
 // অ্যাডমিন প্যানেলের রুট লোডিং অবস্থা — আগে ছিল না, তাই মডিউল বদলালে
 // আগের পেজটাই জমে থাকত। এখন shell-এর ভেতরে skeleton দেখায়।
-export default function AdminLoading() {
+export default async function AdminLoading() {
+  const lang = await getLang();
   return (
-    <div className="space-y-5" role="status" aria-label="অ্যাডমিন প্যানেল লোড হচ্ছে">
+    <div className="space-y-5" role="status" aria-label={tr("অ্যাডমিন প্যানেল লোড হচ্ছে", lang)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
           <div className="h-7 w-44 animate-pulse rounded-lg bg-surface-2" />
@@ -30,7 +34,7 @@ export default function AdminLoading() {
           </div>
         ))}
       </div>
-      <span className="sr-only">লোড হচ্ছে…</span>
+      <span className="sr-only">{tr("লোড হচ্ছে…", lang)}</span>
     </div>
   );
 }

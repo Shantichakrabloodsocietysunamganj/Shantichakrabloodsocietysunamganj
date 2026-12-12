@@ -8,9 +8,10 @@ import { KB } from "@/components/ai/knowledge";
  * AIAssistant.tsx থেকে সরানোর পর এই আচরণটাই রক্ষা করতে হবে।
  */
 describe("offline assistant replies", () => {
-  it("greets in the asked language", () => {
-    expect(localReply("hello", "en").msg.text).toMatch(/Walaikum/);
-    expect(localReply("assalamu alaikum", "bn").msg.text).toMatch(/Walaikum/);
+  it("greets in the asked language and matches the greeting", () => {
+    expect(localReply("hello", "en").msg.text).toMatch(/^Hello!/);
+    expect(localReply("hello", "bn").msg.text).toMatch(/^হ্যালো!/);
+    expect(localReply("assalamu alaikum", "bn").msg.text).toMatch(/^ওয়া আলাইকুমুস সালাম!/);
   });
 
   it("picks a Bangla answer for a Bangla question and English for English", () => {

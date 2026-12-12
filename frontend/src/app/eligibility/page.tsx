@@ -10,15 +10,17 @@ export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
   // ব্রাউজার ট্যাব/বুকমার্ক/সার্চে বাংলা শিরোনামই থেকে যেত।
   const lang = await getLang();
+  const description =
+    lang === "en"
+      ? "General blood-donation information only. This self-check is not medical advice or clinical clearance; a blood service or qualified health professional makes the final eligibility decision."
+      : "রক্তদানের যোগ্যতা সম্পর্কে সাধারণ তথ্য। এই self-check চিকিৎসা পরামর্শ বা clinical clearance নয়; চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্র বা যোগ্য স্বাস্থ্যকর্মী নেবেন।";
   return {
     title: lang === "en" ? "Eligibility" : "রক্তদানের যোগ্যতা (Eligibility)",
-    description:
-      "Check your blood donation eligibility with Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). বয়স, ওজন ও স্বাস্থ্য সংক্রান্ত প্রশ্নের মাধ্যমে তাৎক্ষণিকভাবে রক্তদানের যোগ্যতা যাচাই করুন।",
+    description,
     alternates: { canonical: "/eligibility" },
     openGraph: {
       title: lang === "en" ? "Eligibility | Shantichakra Blood Society Sunamganj" : "রক্তদানের যোগ্যতা (Eligibility) | Shantichakra Blood Society Sunamganj",
-      description:
-        "Check your blood donation eligibility with Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). বয়স, ওজন ও স্বাস্থ্য সংক্রান্ত প্রশ্নের মাধ্যমে তাৎক্ষণিকভাবে রক্তদানের যোগ্যতা যাচাই করুন।",
+      description,
       url: absoluteUrl("/eligibility"),
       type: "website",
     },
@@ -40,7 +42,7 @@ export default async function EligibilityPage() {
         as="h1"
         eyebrow={tx("যোগ্যতা যাচাই")}
         title={tx("আমি কি এখন রক্ত দিতে পারব?")}
-        subtitle={tx("কয়েকটি সহজ প্রশ্নের উত্তর দিয়ে মুহূর্তেই জেনে নিন — কোনো তথ্য সেভ হয় না।")}
+        subtitle={tx("এই self-check চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা রক্তদান কেন্দ্র নির্ধারণ করে।")}
       />
       <div className="mt-10">
         <EligibilityChecker />

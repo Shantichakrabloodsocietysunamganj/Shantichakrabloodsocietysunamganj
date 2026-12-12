@@ -51,13 +51,19 @@ export function localReply(q: string, lang: Lang): LocalReply {
   const t = q.toLowerCase();
 
   if (GREETING.test(t)) {
+    const isSalam = /salam|salaam|assalam|সালাম/.test(t);
+    const greeting = isSalam
+      ? en
+        ? "Wa alaikum assalam! How can I help? Do you need to request blood, find a donor, or register as a donor?"
+        : "ওয়া আলাইকুমুস সালাম! কীভাবে সাহায্য করতে পারি? রক্তের অনুরোধ করতে, দাতা খুঁজতে, নাকি রক্তদাতা হিসেবে নিবন্ধন করতে চান?"
+      : en
+        ? "Hello! How can I help? Do you need to request blood, find a donor, or register as a donor?"
+        : "হ্যালো! কীভাবে সাহায্য করতে পারি? রক্তের অনুরোধ করতে, দাতা খুঁজতে, নাকি রক্তদাতা হিসেবে নিবন্ধন করতে চান?";
+
     return {
       msg: {
         from: "bot",
-        text: tr(
-          "Walaikum Assalam! How can I help? Need blood, find a donor, or become one?",
-          lang,
-        ),
+        text: greeting,
         time: Date.now(),
       },
       followUp: FOLLOWUPS.default,
@@ -68,7 +74,7 @@ export function localReply(q: string, lang: Lang): LocalReply {
     return {
       msg: {
         from: "bot",
-        text: tr("You're welcome! Donate blood, save lives.", lang),
+        text: tr("You're welcome! Voluntary donation may support patient care; medical outcomes are not guaranteed.", lang),
         time: Date.now(),
       },
       followUp: FOLLOWUPS.default,

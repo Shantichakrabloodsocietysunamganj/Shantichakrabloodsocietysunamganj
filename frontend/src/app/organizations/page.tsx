@@ -26,7 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
         ? "Partner Organizations | Shantichakra Blood Society Sunamganj"
         : "সহযোগী সংগঠন | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ",
     description:
-      "শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জের সহযোগী সংগঠনগুলো — যারা নিজেদের এলাকায় রক্তদাতা তালিকা পরিচালনা করেন।",
+      lang === "en"
+        ? "Partner organizations and donor records listed on the site. Production access boundaries and record filters have not been independently verified."
+        : "সাইটে তালিকাভুক্ত সহযোগী সংগঠন ও দাতা-রেকর্ড। চালু সাইটে প্রবেশাধিকার সীমা ও রেকর্ড-ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।",
     alternates: { canonical: "/organizations" },
     openGraph: {
       title:
@@ -59,12 +61,12 @@ export default async function OrganizationsPage() {
       <header className="max-w-3xl">
         <span className="eyebrow inline-flex items-center gap-1.5">
           <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-          {tx("আমাদের নেটওয়ার্ক")}
+          {tx("সাইটে তালিকাভুক্ত সংগঠন")}
         </span>
         <h1 className="page-title mt-3">{tx("সহযোগী সংগঠন")}</h1>
         <p className="mt-3 text-base leading-7 text-ink-2">
           {tx(
-            "শান্তিচক্র ব্লাড সোসাইটির সঙ্গে যুক্ত সংগঠনগুলো নিজেদের এলাকার রক্তদাতা তালিকা পরিচালনা করে। প্রতিটি সংগঠন শুধু নিজের তথ্যই দেখতে ও বদলাতে পারে — একে অন্যের বা আমাদের তালিকায় কোনো হাত নেই।",
+            "সহযোগী সংগঠন ও তাদের জন্য ফেরত আসা দাতা-রেকর্ড এখানে দেখানো হয়। চালু সাইটে সংগঠনগুলোর প্রবেশাধিকার সীমা, ফিল্টার ও অনুমতি স্বাধীনভাবে যাচাই করা হয়নি। কোনো সংগঠন অন্য সংগঠন বা সোসাইটির তথ্য দেখতে পারে না—এমন ধারণা করবেন না।",
           )}
         </p>
       </header>
@@ -134,7 +136,7 @@ export default async function OrganizationsPage() {
                     <span className="block truncate font-semibold text-ink">{org.name}</span>
                     <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-3">
                       <Droplet className="h-3 w-3 text-blood" aria-hidden="true" />
-                      {tx("নিজস্ব রক্তদাতা তালিকা")}
+                      {tx("তালিকাভুক্ত দাতা-রেকর্ড")}
                     </span>
                   </span>
                 </Link>

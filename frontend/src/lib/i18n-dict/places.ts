@@ -91,10 +91,6 @@ export const PLACES: Record<string, string> = {
   "হাসান আহমদ": "Hasan Ahmad",
   "সাকিব আহমদ": "Sakib Ahmad",
   "মুহিবুর রহমান": "Muhibur Rahman",
-  "রুবিনা বেগম": "Rubina Begum",
-  "মো. জামাল উদ্দিন": "Md. Jamal Uddin",
-  "সেলিনা আক্তার": "Selina Akter",
-  "রাশেদুল ইসলাম": "Rashedul Islam",
   "Rahat Ahmed — ওয়েব ডেভেলপার": "Rahat Ahmed — Web Developer",
 
   // Roles / designations
@@ -131,9 +127,10 @@ export const PLACES: Record<string, string> = {
 
   // Hospitals & emergency directory
   "জাতীয় জরুরি সেবা": "National Emergency Service",
-  "পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স — ২৪ ঘণ্টা":
-    "Police, fire service and ambulance — 24 hours",
-  "শাস্থ্য বাতায়ন": "Shasthyo Batayon (Health Line)",
+  "পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্সের জন্য তালিকাভুক্ত জরুরি নম্বর; বর্তমান সেবা নিশ্চিত করুন":
+    "Number listed for police, fire and ambulance services; confirm current availability.",
+  "স্বাস্থ্য বাতায়ন": "Shasthyo Batayon (Health Line)",
+
   "সরকারি স্বাস্থ্য সেবা ও ডাক্তারের তথ্য": "Government health services and doctor information",
   আইইডিসিআর: "IEDCR",
   "রোগতত্ত্ব, রোগ নিয়ন্ত্রণ ও গবেষণা প্রতিষ্ঠান":
@@ -141,18 +138,18 @@ export const PLACES: Record<string, string> = {
   "জরুরি সহায়তা": "Emergency Help",
   "নারী ও শিশু নির্যাতন প্রতিরোধ হেল্পলাইন": "Helpline against violence towards women and children",
   "সুনামগঞ্জ সদর হাসপাতাল": "Sunamganj Sadar Hospital",
-  "জেলা সদর হাসপাতাল — জরুরি বিভাগ ২৪ ঘণ্টা খোলা":
-    "District hospital — emergency department open 24 hours",
-  "সুনামগঞ্জের প্রতিটি উপজেলায় রয়েছে উপজেলা স্বাস্থ্য কমপ্লেক্স — সেখানে জরুরি ও প্রাথমিক চিকিৎসা পাওয়া যায়। রক্তের জরুরি প্রয়োজনে রোগীকে সাধারণত সদর হাসপাতাল বা সিলেটের বড় হাসপাতালে রেফার করা হয়।":
-    "Every upazila in Sunamganj has an Upazila Health Complex offering emergency and primary care. For urgent blood needs, patients are usually referred to the district hospital or a larger hospital in Sylhet.",
+  "সমাজসেবা নম্বর হিসেবে তালিকাভুক্ত; জরুরি যোগাযোগ ও পরিষেবা নিশ্চিত করুন":
+    "Listed as a social-services number; confirm emergency contact and service details.",
+  "এই পৃষ্ঠায় উপজেলা স্বাস্থ্য কমপ্লেক্সের যোগাযোগ নম্বর নেই। নিকটস্থ প্রতিষ্ঠানের অবস্থান, খোলা থাকার সময়, অ্যাম্বুলেন্স ও রেফারেল তথ্য স্থানীয় স্বাস্থ্য কর্তৃপক্ষ বা প্রতিষ্ঠানের কাছে নিশ্চিত করুন।":
+    "This page does not list contact numbers for upazila health complexes. Confirm nearby facility locations, opening hours, ambulance access and referral information with the local health authority or facility.",
   "সিলেট এম.এ.জি. ওসমানী মেডিকেল কলেজ হাসপাতাল": "Sylhet M.A.G. Osmani Medical College Hospital",
   "কাজলশাহ, সিলেট": "Kajolshah, Sylhet",
-  "বৃহত্তর সিলেটের বৃহত্তম সরকারি হাসপাতাল — ব্লাড ব্যাংকসহ":
-    "The largest government hospital in greater Sylhet — with a blood bank",
+  "ব্লাড ব্যাংক ও জরুরি পরিষেবার তথ্য সরাসরি নিশ্চিত করুন":
+    "Confirm blood-bank and emergency-service details directly.",
   "সন্ধানী (সিলেট ওসমানী মেডিকেল কলেজ শাখা)": "Sandhani (Sylhet Osmani Medical College unit)",
   "ওসমানী মেডিকেল কলেজ ক্যাম্পাস, সিলেট": "Osmani Medical College campus, Sylhet",
-  "স্বেচ্ছায় রক্তদান সংগঠন — রক্তদাতা সংগ্রহে সহায়তা করে":
-    "Voluntary blood donation organisation — helps find donors",
+  "সংগঠনের কার্যক্রম ও দাতা-সহায়তা সরাসরি নিশ্চিত করুন":
+    "Confirm the organization’s activities and donor assistance directly.",
   "রেড ক্রিসেন্ট মাতৃমঙ্গল হাসপাতাল": "Red Crescent Matrimangal Hospital",
   "চৌহাট্টা, সিলেট": "Chowhatta, Sylhet",
   "জালালাবাদ রাগীব-রাবেয়া মেডিকেল কলেজ হাসপাতাল":
@@ -162,22 +159,22 @@ export const PLACES: Record<string, string> = {
   "সোবহানীঘাট, সিলেট": "Sobhanighat, Sylhet",
   "মাউন্ট এডোরা হসপিটাল": "Mount Adora Hospital",
   "আখালিয়া ও নয়াসড়ক, সিলেট": "Akhalia and Noyasarak, Sylhet",
-  "২৪ ঘণ্টা হটলাইন": "24-hour hotline",
   "সিলেট উইমেন্স মেডিকেল কলেজ হাসপাতাল": "Sylhet Women's Medical College Hospital",
   "মিরবক্সটুলা, সিলেট": "Mirboxtula, Sylhet",
   "নর্থ ইষ্ট মেডিকেল কলেজ হাসপাতাল": "North East Medical College Hospital",
   "দক্ষিণ সুরমা, সিলেট": "South Surma, Sylhet",
   "পার্কভিউ মেডিকেল কলেজ হাসপাতাল": "Parkview Medical College Hospital",
   "ভিআইপি রোড, তালতলা, সিলেট": "VIP Road, Taltala, Sylhet",
-  "প্রথমে ৯৯৯ ডায়াল করুন": "Dial 999 first",
-  "প্রাণঘাতী জরুরিতে সরকারি জাতীয় জরুরি সেবা সবচেয়ে দ্রুত সাড়া দেয় — ফায়ার সার্ভিস ও পুলিশের অ্যাম্বুলেন্সসহ।":
-    "In a life-threatening emergency the national emergency service responds fastest — including fire service and police ambulances.",
-  "নিকটস্থ হাসপাতালে কল করুন": "Call the nearest hospital",
-  "প্রায় সব বড় হাসপাতালের নিজস্ব অ্যাম্বুলেন্স সার্ভিস আছে। উপরের তালিকার হাসপাতালে সরাসরি কল করুন।":
-    "Almost every large hospital runs its own ambulance service. Call the hospitals listed above directly.",
+  "বর্তমান সরকারি জরুরি নির্দেশনা দেখুন": "Check current official emergency guidance",
+  "এই ডিরেক্টরি জরুরি নম্বর বা সাড়া যাচাই করে না; বর্তমান সরকারি নির্দেশনা অনুসরণ করুন।":
+    "This directory does not verify emergency numbers or response; follow current official guidance.",
+  "সংশ্লিষ্ট প্রতিষ্ঠানে যোগাযোগ করুন": "Contact the relevant facility",
+  "যাত্রার আগে খোলা থাকার সময়, অ্যাম্বুলেন্স ও পরিষেবার বর্তমান প্রাপ্যতা সরাসরি নিশ্চিত করুন।":
+    "Before travelling, confirm opening hours, ambulance access and current service availability directly.",
+  "স্থানীয় স্বাস্থ্য কর্তৃপক্ষকে জিজ্ঞাসা করুন": "Ask the local health authority",
+  "নিকটস্থ প্রতিষ্ঠানের অবস্থান, রেফারেল ও পরিবহনের তথ্য স্থানীয় স্বাস্থ্য কর্তৃপক্ষের কাছে যাচাই করুন।":
+    "Confirm nearby facility locations, referrals and transport information with the local health authority.",
   "উপজেলা স্বাস্থ্য কমপ্লেক্স": "Upazila Health Complex",
-  "সরকারি হাসপাতালের অ্যাম্বুলেন্সে (এসি/নন-এসি) রোগী সরকার-নির্ধারিত ভাড়ায় জেলা সদর হাসপাতালে নেওয়া যায়।":
-    "Government hospital ambulances (AC/non-AC) can carry patients to the district hospital at government-set fares.",
   "🏥 সরকারি": "🏥 Government",
   "🏨 বেসরকারি": "🏨 Private",
   "🤝 সংগঠন": "🤝 Organisation",

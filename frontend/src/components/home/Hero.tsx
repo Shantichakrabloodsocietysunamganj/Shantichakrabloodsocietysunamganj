@@ -3,12 +3,10 @@ import {
   ArrowRight,
   Droplet,
   Search,
-  ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import BloodGroupFinder from "./BloodGroupFinder";
 import { t, type Lang } from "@/lib/i18n";
-import { tr } from "@/lib/i18n";
 
 /**
  * Hero — এক মেসেজ, দুইটি প্রধান কাজ, একটাই ইনপুট (রক্তের গ্রুপ)।
@@ -23,8 +21,6 @@ export default function Hero({
   heroBadge?: string;
   heroDesc?: string;
 }) {
-  const en = lang === "en";
-
   return (
     <section className="relative overflow-hidden border-b border-line bg-app-hero">
       <div className="container-page pb-10 pt-8 sm:pb-14 sm:pt-12">
@@ -65,13 +61,6 @@ export default function Hero({
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-xs text-ink-3">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck
-                className="h-3.5 w-3.5 text-success"
-                aria-hidden="true"
-              />
-              {tr("Phone numbers stay private", lang)}
-            </span>
             <span className="inline-flex items-center gap-1.5">
               <UserPlus
                 className="h-3.5 w-3.5 text-brand"

@@ -33,9 +33,9 @@ export default function ServicesPreview({ lang }: { lang: Lang }) {
       <SectionHeading
         align="left"
         eyebrow={tx("নতুন সেবা")}
-        title={tx("যা জীবন বাঁচাতে সময় কমায়")}
+        title={tx("জরুরি প্রয়োজনে প্রাসঙ্গিক তথ্য ও পৃষ্ঠা খুঁজুন")}
         subtitle={tx(
-          "জরুরি রক্ত থেকে দাতা নিবন্ধন, সামঞ্জস্যতা যাচাই, অনুরোধ ট্র্যাক ও SOS শেয়ার — যা লাগবে, এখানেই।",
+          "Browse links for emergency information, donor registration, compatibility guidance, request records, and SOS sharing. Service availability and response are not guaranteed.",
         )}
         action={{ href: "/services", label: tx("সব সেবা") }}
       />

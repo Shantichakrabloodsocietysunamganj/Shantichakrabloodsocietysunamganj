@@ -79,7 +79,7 @@ export default async function ImpactPage() {
       color: "text-brand",
     },
     {
-      label: tx("Patients Helped"),
+      label: tx("Requests marked completed"),
       value: s.completed,
       icon: Heart,
       color: "text-blood",
@@ -135,7 +135,11 @@ export default async function ImpactPage() {
         as="h1"
         eyebrow={tx("Transparency")}
         title={tx("Our Impact")}
-        subtitle={tx("Real numbers, real lives saved — fully transparent.")}
+        subtitle={
+          en
+            ? "Aggregate counts come from system records; completed requests do not independently confirm patient outcomes."
+            : "সমষ্টিগত সংখ্যা সিস্টেম রেকর্ড থেকে নেওয়া; সম্পন্ন অনুরোধ রোগীর চিকিৎসার ফল স্বাধীনভাবে নিশ্চিত করে না।"
+        }
       />
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

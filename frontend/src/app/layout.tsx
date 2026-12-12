@@ -8,6 +8,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 import FloatingActions from "@/components/FloatingActions";
 import BottomNav from "@/components/BottomNav";
 import CookieBanner from "@/components/CookieBanner";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import { ToastProvider } from "@/components/Toast";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
@@ -157,16 +158,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}`,
           }}
         />
-        {settings.ga_id && (
-          <>
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${settings.ga_id}`} />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${settings.ga_id}');`,
-              }}
-            />
-          </>
-        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
@@ -177,6 +168,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         />
       </head>
       <body className="font-sans antialiased">
+        <GoogleAnalytics measurementId={settings.ga_id} />
         <LanguageProvider lang={lang}>
           <ToastProvider>
             <ConfirmProvider>

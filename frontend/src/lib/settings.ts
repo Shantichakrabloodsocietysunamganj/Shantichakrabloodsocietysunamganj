@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
+import { normalizeGa4MeasurementId } from "@/lib/analytics-consent";
 
 export type SiteSettings = {
   logo_url: string | null;
@@ -72,7 +73,7 @@ export const getSettings = cache(async function getSettings(): Promise<SiteSetti
       meta_description: data.meta_description || fb.meta_description,
       meta_keywords: data.meta_keywords || fb.meta_keywords,
       og_image: data.og_image || fb.og_image,
-      ga_id: data.ga_id || fb.ga_id,
+      ga_id: normalizeGa4MeasurementId(data.ga_id) || fb.ga_id,
     };
   } catch {
     return fb;

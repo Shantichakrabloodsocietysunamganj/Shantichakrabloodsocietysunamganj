@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, BLOOD_GROUP_COLORS } from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
-import { tr } from "@/lib/i18n";
 
 /**
- * BloodAvailability — গ্রুপভিত্তিক প্রস্তুত দাতার সংখ্যা, এক নজরে।
- * app-style: প্রতিটি গ্রুপ একটি compact row + ছোট availability bar।
+ * Grouped counts of donor records whose availability flag is set.
+ * This is not a real-time confirmation that an individual donor can respond.
  */
 export default function BloodAvailability({ lang }: { lang: Lang }) {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [data, setData] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const en = lang === "en";
 
   useEffect(() => {
@@ -36,9 +36,15 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
           if (map[row.blood_group] !== undefined)
             map[row.blood_group] = Number(row.donor_count) || 0;
         }
-        if (!cancelled) setData(map);
+        if (!cancelled) {
+          setData(map);
+          setFailed(false);
+        }
       } catch {
-        if (!cancelled) setData({});
+        if (!cancelled) {
+          setData({});
+          setFailed(true);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -50,38 +56,11 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
 
   const max = Math.max(...Object.values(data), 1);
 
-  const status = (count: number) => {
-    if (count === 0)
-      return {
-        bar: "bg-blood-500",
-        text: "text-blood",
-        label: tr("Critical", lang),
-      };
-    if (count <= 2)
-      return {
-        bar: "bg-warning-500",
-        text: "text-warning",
-        label: tr("Low", lang),
-      };
-    if (count <= 5)
-      return {
-        bar: "bg-brand-500",
-        text: "text-brand",
-        label: tr("Moderate", lang),
-      };
-    return {
-      bar: "bg-success-500",
-      text: "text-success",
-      label: tr("Good", lang),
-    };
-  };
-
   return (
     <div className="list-card row-divide">
       {BLOOD_GROUPS.map((group) => {
         const count = data[group] ?? 0;
-        const s = status(count);
-        const pct = loading
+        const pct = loading || failed
           ? 0
           : Math.max((count / max) * 100, count > 0 ? 6 : 0);
         return (
@@ -98,27 +77,34 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
               </span>
               <span className="min-w-0">
                 <span className="block font-display text-ui-base font-bold text-ink">
-                  {loading ? "—" : count}
+                  {loading || failed ? "—" : count}
                   <span className="ml-1 text-ui-xs font-medium text-ink-3">
-                    {tr("available", lang)}
+                    {en ? "records marked available" : "রেকর্ডে উপলভ্য হিসেবে চিহ্নিত"}
                   </span>
                 </span>
                 <span className="mt-1 block h-1.5 w-24 overflow-hidden rounded-full bg-surface-3 sm:w-40">
                   <span
-                    className={`block h-full rounded-full transition-all duration-700 ${s.bar}`}
+                    className="block h-full rounded-full bg-brand-500 transition-all duration-700"
                     style={{ width: `${pct}%` }}
                   />
                 </span>
               </span>
             </span>
-            <span
-              className={`shrink-0 text-ui-xs font-semibold ${loading ? "text-ink-3" : s.text}`}
-            >
-              {loading ? "…" : s.label}
+            <span className="shrink-0 text-ui-xs font-medium text-ink-3">
+              {loading ? "…" : failed ? "—" : en ? "record count" : "রেকর্ডের সংখ্যা"}
             </span>
           </Link>
         );
       })}
+      <p className="px-4 py-3 text-ui-xs leading-relaxed text-ink-3" role="note">
+        {failed
+          ? en
+            ? "Could not load these counts. Check donor availability directly."
+            : "এই সংখ্যা লোড করা যায়নি। দাতার উপলভ্যতা সরাসরি নিশ্চিত করুন।"
+          : en
+            ? "Counts reflect donor-record flags, not confirmed real-time availability. A listing does not guarantee a response."
+            : "সংখ্যাগুলো দাতা-রেকর্ডের উপলভ্যতা চিহ্ন দেখায়, তাৎক্ষণিক প্রাপ্যতা নিশ্চিত করে না। তালিকায় থাকা মানেই সাড়া নিশ্চিত নয়।"}
+      </p>
     </div>
   );
 }

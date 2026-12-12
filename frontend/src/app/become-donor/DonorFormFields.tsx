@@ -98,7 +98,7 @@ export default function DonorFormFields({
             </h2>
             <p className="mt-1 text-sm leading-6 text-ink-2">
               {tx(
-                "Fields marked with * are required. Your phone is never shown in the public directory.",
+                "Fields marked with * are required. The public donor listing is designed not to display your phone number; production privacy behavior has not been independently verified.",
               )}
             </p>
           </div>
@@ -369,7 +369,7 @@ export default function DonorFormFields({
             className="mt-0.5 h-5 w-5 shrink-0 rounded border-line-strong text-success focus:ring-success-500"
           />
           <span className="text-sm font-semibold leading-6">
-            {tx("I am currently available to donate blood.")}
+            {tx("I currently indicate possible availability to donate; this is not confirmed.")}
           </span>
         </label>
 
@@ -403,11 +403,11 @@ export default function DonorFormFields({
               id="donor-privacy-heading"
               className="font-display text-lg font-bold text-ink"
             >
-              {tx("Your privacy, your choice")}
+              {tx("Public listing preference")}
             </h2>
             <p className="mt-1 text-sm leading-6 text-ink-2">
               {tx(
-                "Your donor record is private by default. Your phone number is never displayed in the public list; authorized people may reveal it only through the protected contact flow.",
+                "The public donor listing is designed not to show phone numbers. Contact access uses a separate permission-based process, which has not been independently tested in every production flow.",
               )}
             </p>
           </div>
@@ -425,13 +425,13 @@ export default function DonorFormFields({
           />
           <span className="text-sm leading-6 text-ink">
             {tx(
-              "I agree to show only my name, blood group, district, and upazila in the public donor directory.",
+              "I request public listing of only my name, blood group, district, and upazila. Production consent and privacy filters have not been independently verified.",
             )}
           </span>
         </label>
         <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-xs leading-5 text-ink-3">
           {tx(
-            "You can update this listing preference later from your profile.",
+            "This form includes a public-listing preference; production behavior has not been independently verified.",
           )}
         </p>
       </section>

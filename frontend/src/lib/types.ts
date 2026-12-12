@@ -77,9 +77,9 @@ export type BloodRequest = {
 };
 
 /**
- * Safe projection returned by the `public_blood_requests` view.
- * No contact_phone, hemoglobin, disease, patient_age, patient_gender,
- * or requested_by — those are internal only.
+ * Allow-listed public projection returned by `public_blood_requests`.
+ * It omits phone and clinical fields, but includes patient/contact names and
+ * the optional message; it is not an anonymous or production-verified dataset.
  */
 export type PublicBloodRequest = {
   id: string;

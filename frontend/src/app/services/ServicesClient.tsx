@@ -41,10 +41,10 @@ export default function ServicesClient() {
     <div className="container-page py-12">
       <header className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("সেবা")}</span>
-        <h1 className="page-title mt-3">{tx("এক ছাদে সব সেবা")}</h1>
+        <h1 className="page-title mt-3">{tx("Services and information")}</h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx(
-            "জরুরি রক্ত থেকে দাতা নিবন্ধন, সামঞ্জস্যতা যাচাই, অনুরোধ ট্র্যাক ও SOS শেয়ার — যা লাগবে, এখানেই।",
+            "Browse links for emergency information, donor registration, compatibility guidance, request records, and SOS sharing. Service availability and response are not guaranteed.",
           )}
         </p>
       </header>
@@ -83,7 +83,7 @@ export default function ServicesClient() {
           className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-700 to-blood-600 px-5 py-3 text-sm font-semibold text-white shadow-card"
         >
           {tx("কী লাগবে জানি না?")}{" "}
-          <span className="opacity-80">{tx("৩টি প্রশ্নে সঠিক সেবায় পৌঁছে যান।")}</span>
+          <span className="opacity-80">{tx("Answer 3 questions to see relevant pages and possible next steps.")}</span>
         </Link>
       </div>
 

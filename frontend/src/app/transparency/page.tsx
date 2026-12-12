@@ -154,9 +154,8 @@ export default async function TransparencyPage({
         eyebrow={tx("Transparency")}
         title={tx("Where the money goes")}
         description={tx(
-          "Published income, expense and balance — no member or donor names, no private notes.",
+          "Published finance records are returned by site queries; production queries and privacy filters have not been independently verified. This is not an independent audit.",
         )}
-        breadcrumbs={[{ name: tx("হোম"), href: "/" }, { name: tx("স্বচ্ছতা") }]}
         actions={
           <div className="flex flex-wrap gap-2">
             {years.map((y) => (
@@ -289,7 +288,7 @@ export default async function TransparencyPage({
           {ok && entries.length === 0 && (
             <p className="mb-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2">
               {tx(
-                "এই বছরের কোনো খরচ বা আয় এখনো প্রকাশ করা হয়নি। ক্যাশিয়ার এন্ট্রি প্রকাশ করলে নিচের লেজারে যোগ হবে — তাই এই বছরের ৳০ মানে যাচাই না-করা হিসাব, শূন্য খরচ নয়।",
+                "এই বছরের কোনো আয় বা ব্যয়-রেকর্ড এই query-তে ফেরত আসেনি। নিচের তালিকা কেবল ফেরত আসা এন্ট্রি দেখায়; ৳০ বা ফাঁকা তালিকা শূন্য খরচের প্রমাণ নয়। পূর্ণতা ও ledger-এর সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি।",
               )}
             </p>
           )}
@@ -393,25 +392,25 @@ export default async function TransparencyPage({
             <li>
               •{" "}
               {tx(
-                "Billing starts from the month a member joins — months before that are never charged.",
+                "The site estimates dues from the recorded join month; verify the member record and applicable rate with an authorized finance officer.",
               )}
             </li>
             <li>
               •{" "}
               {tx(
-                "Each month uses the rate that was in force that month, not today's rate.",
+                "Displayed rates come from site records and have not been independently verified; confirm amounts with an authorized finance officer.",
               )}
             </li>
             <li>
               •{" "}
               {tx(
-                "Every recorded payment creates exactly one ledger entry, and its receipt is verifiable by voucher number.",
+                "This page displays receipt and ledger records returned by its queries; completeness and voucher matching have not been independently verified.",
               )}
             </li>
             <li>
               •{" "}
               {tx(
-                "A voided payment is never deleted: a reversing entry stays in the ledger.",
+                "A voided or reversal status shown here reflects a returned record; confirm any correction with an authorized finance officer. Production ledger behavior has not been independently verified.",
               )}
             </li>
           </ul>
@@ -433,11 +432,11 @@ export default async function TransparencyPage({
           />
           <div className="text-ui-sm text-ink-2">
             <p className="font-semibold text-ink">
-              {tx("What is never published")}
+              {tx("Public data and privacy checks")}
             </p>
             <p className="mt-1">
               {tx(
-                "Member names and dues, donor contact details, private notes, voucher images and the person who recorded an entry. Totals include dues income without naming who paid.",
+                "This page displays summaries and entries returned by public finance queries. Production RPCs and privacy filters have not been independently verified; do not assume personal information or private notes are excluded.",
               )}
             </p>
             <p className="mt-2">

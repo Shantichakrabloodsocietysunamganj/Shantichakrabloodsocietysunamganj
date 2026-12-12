@@ -12,14 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
     title: lang === "en" ? "Urgent Blood Requests" : "জরুরি অনুরোধ তালিকা (Urgent Blood Requests)",
-    description:
-      "View urgent blood requests across Sunamganj and Sylhet Division at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). রক্তের জরুরি অনুরোধসমূহ দেখুন এবং এগিয়ে আসুন।",
+    description: lang === "en"
+      ? "View urgent blood-request records listed on this site; details and status may be outdated, and a response is not guaranteed."
+      : "এই সাইটে তালিকাভুক্ত জরুরি রক্তের অনুরোধের রেকর্ড দেখুন; তথ্য বা স্ট্যাটাস পুরোনো হতে পারে এবং সাড়া নিশ্চিত নয়.",
     alternates: { canonical: "/requests" },
     openGraph: {
       title:
         lang === "en" ? "Urgent Blood Requests | Shantichakra Blood Society Sunamganj" : "জরুরি অনুরোধ তালিকা (Urgent Blood Requests) | Shantichakra Blood Society Sunamganj",
-      description:
-        "View urgent blood requests across Sunamganj and Sylhet Division at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). রক্তের জরুরি অনুরোধসমূহ দেখুন এবং এগিয়ে আসুন।",
+      description: lang === "en"
+        ? "View urgent blood-request records listed on this site; details and status may be outdated, and a response is not guaranteed."
+        : "এই সাইটে তালিকাভুক্ত জরুরি রক্তের অনুরোধের রেকর্ড দেখুন; তথ্য বা স্ট্যাটাস পুরোনো হতে পারে এবং সাড়া নিশ্চিত নয়।",
       url: absoluteUrl("/requests"),
       type: "website",
     },

@@ -7,7 +7,7 @@ import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
 
-/** Optional preview sourced only from the donor's consent-scoped public view. */
+/** Optional preview from the public donor projection; deployed consent filters are unverified. */
 export default function PublicDonorPreview({ lang }: { lang: Lang }) {
   const supabase = createClient();
   const [items, setItems] = useState<PublicDonor[]>([]);
@@ -48,7 +48,7 @@ export default function PublicDonorPreview({ lang }: { lang: Lang }) {
   if (items.length === 0) {
     return (
       <p className="text-center text-sm text-ink-3">
-        {tr("No donors have opted into the public directory yet.", lang)}
+        {tr("No donor records are currently listed", lang)}
       </p>
     );
   }

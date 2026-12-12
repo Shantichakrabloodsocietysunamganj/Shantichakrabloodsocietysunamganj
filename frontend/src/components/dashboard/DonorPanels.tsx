@@ -54,7 +54,7 @@ export function NoDonor() {
       </div>
       <p className="font-medium text-ink">{tx("আপনি এখনো রক্তদাতা হিসেবে নিবন্ধন করেননি")}</p>
       <p className="mt-1 text-sm text-ink-2">
-        {tx("রক্তদাতা হিসেবে নিবন্ধন করে একটি জীবন বাঁচানোর অংশীদার হোন।")}
+        {tx("Registering may support donor-information coordination; donor availability and patient outcomes are not guaranteed.")}
       </p>
       <Link href="/become-donor" className="btn-primary mt-5">
         {tx("রক্তদাতা হিসেবে নিবন্ধন করুন")}

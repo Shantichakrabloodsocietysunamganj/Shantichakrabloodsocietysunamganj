@@ -31,6 +31,8 @@ describe("buildSosMessage", () => {
     expect(msg).toContain("Blood group: B+");
     expect(msg).toContain("Hospital: সুনামগঞ্জ সদর হাসপাতাল");
     expect(msg).toContain("Shantichakra Blood Society Sunamganj");
+    expect(msg).toContain("Donor availability or response time is not guaranteed.");
+    expect(msg).not.toContain("One unit can save three lives.");
   });
 
   it("omits blank optional fields", () => {

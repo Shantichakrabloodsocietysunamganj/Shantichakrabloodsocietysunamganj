@@ -33,7 +33,7 @@ export default function CompatibilityClient() {
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx(
-            "গ্রুপ বেছে নিন — লাল রক্তকণিকা (RBC) সামঞ্জস্যতা মুহূর্তে দেখাবে। এটি সাধারণ নির্দেশিকা, চূড়ান্ত মিল হাসপাতালের ল্যাব করবে।",
+            "Choose a group to view a simplified ABO/Rh red-cell chart. It is general educational information, not a compatibility decision for a specific patient; a hospital or blood bank determines suitability and required testing.",
           )}
         </p>
       </header>
@@ -63,16 +63,18 @@ export default function CompatibilityClient() {
 
         {group === "O-" && (
           <div className="mx-5 mt-5 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-500/30">
-            {tx("সর্বজনীন দাতা")} —{" "}
+            {tx("O− in simplified red-cell charts")} —{" "}
             {tx(
-              "O− যেকোনো গ্রুপকে লাল রক্তকণিকা দিতে পারে — জরুরি মজুদ সবচেয়ে দামি।",
+              "O− is often called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule. A blood bank must assess the specific patient and product.",
             )}
           </div>
         )}
         {group === "AB+" && (
           <div className="mx-5 mt-5 rounded-xl bg-tint p-3 text-sm font-semibold text-on-tint ring-1 ring-brand-200">
-            {tx("সর্বজনীন গ্রহীতা")} —{" "}
-            {tx("AB+ যেকোনো গ্রুপের লাল রক্তকণিকা নিতে পারে।")}
+            {tx("AB+ in simplified red-cell charts")} —{" "}
+            {tx(
+              "AB+ is shown as able to receive red cells from all listed ABO/Rh groups in this simplified chart; a blood bank must confirm specific suitability.",
+            )}
           </div>
         )}
         {fact && <p className="mx-5 mt-4 text-sm text-ink-2">{tx(fact)}</p>}
@@ -117,7 +119,7 @@ export default function CompatibilityClient() {
             href={`/donors?group=${encodeURIComponent(group)}`}
             className="btn-primary"
           >
-            {tx("মিলিয়ে দাতা খুঁজুন")} ({group})
+            {tx("Search donor records for this group")} ({group})
           </Link>
           <Link
             href={`/request-blood?group=${encodeURIComponent(group)}`}
@@ -133,15 +135,15 @@ export default function CompatibilityClient() {
 
       <section className="mx-auto mt-14 max-w-4xl">
         <h2 className="font-display text-xl font-bold text-ink">
-          {tx("পূর্ণ সামঞ্জস্যতা সারণি")}
+          {tx("Simplified ABO/Rh red-cell chart")}
         </h2>
         <p className="mt-1 text-sm text-ink-3">
-          {tx("সারি = দাতা, কলাম = গ্রহীতা। ✓ মানে দিতে পারে।")}
+          {tx("Rows are donor groups and columns are recipient groups; this simplified chart does not replace blood-bank testing.")}
         </p>
         <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-line">
           <table className="min-w-full border-collapse text-center text-sm">
             <caption className="sr-only">
-              {tx("রক্তের গ্রুপ সামঞ্জস্যতা সারণি — সারি হলো দাতা, কলাম হলো গ্রহীতা")}
+              {tx("Simplified red-cell compatibility chart — rows are donors and columns are recipients; confirm suitability with a hospital or blood bank.")}
             </caption>
             <thead>
               <tr className="bg-surface-2">
@@ -189,15 +191,15 @@ export default function CompatibilityClient() {
       </section>
 
       <div className="mx-auto mt-10 max-w-3xl rounded-2xl bg-amber-50 p-5 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-500/30">
-        <p className="font-semibold">{tx("প্লাজমা সামঞ্জস্যতা উল্টো")}</p>
+        <p className="font-semibold">{tx("প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা")}</p>
         <p className="mt-1">
           {tx(
-            "প্লাজমার ক্ষেত্রে AB সর্বজনীন দাতা এবং O সর্বজনীন গ্রহীতা। প্লেটলেটের নিয়ম আলাদা — হাসপাতাল বলবে কী লাগবে।",
+            "Plasma rules differ from this red-cell chart. In simplified ABO plasma guidance, group AB is often described as a universal donor and group O as a universal recipient; actual component suitability and testing must be determined by a hospital or blood bank. Platelet rules also differ.",
           )}
         </p>
         <p className="mt-3 text-xs">
           {tx(
-            "এটি শিক্ষামূলক তথ্য — রক্ত সঞ্চালনের আগে অবশ্যই ক্রস-ম্যাচ করতে হবে।",
+            "This simplified chart is for general education only; it does not determine suitability or required testing for a specific patient. A hospital or blood bank decides.",
           )}
         </p>
       </div>

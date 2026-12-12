@@ -18,7 +18,7 @@ import type { PublicDonor } from "@/lib/types";
 import { canViewDonorPhone } from "@/lib/roles";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
-import { emptyOverview, totalOf, toOverview, type OverviewMap } from "@/components/donors/BloodGroupOverview";
+import { emptyOverview, toOverview, type OverviewMap } from "@/components/donors/BloodGroupOverview";
 import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
@@ -80,10 +80,15 @@ function DonorsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Public aggregate counts only; donor query below reads the privacy-safe view.
+  // Aggregate counts only; query source uses the public_donors projection.
+  // Production SQL filters and privacy behavior are not verified here.
   const [overview, setOverview] = useState<OverviewMap>(emptyOverview);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewFailed, setOverviewFailed] = useState(false);
+  const [availabilityKnown, setAvailabilityKnown] = useState(false);
 
-  // Phone access stays governed by the existing role + scoped permission checks.
+  // Contact actions are gated by role + scoped permission checks in this code;
+  // production authorization behavior still needs end-to-end verification.
   const [canContact, setCanContact] = useState(false);
   const [permissionResolved, setPermissionResolved] = useState(false);
 
@@ -91,33 +96,41 @@ function DonorsContent() {
     let cancelled = false;
     const loadCounts = async () => {
       try {
-        // এক কলে মোট + প্রস্তুত + প্রকাশ্য — তিন ধরনের সংখ্যা।
         const { data, error } = await supabase.rpc("get_donor_group_overview");
         if (cancelled) return;
         if (error) {
-          // পুরোনো RPC fallback — মাইগ্রেশন প্রয়োগের আগেও পেজ কাজ করবে।
-          // সংখ্যা কার্ড ব্যর্থ হলেও নিচের দাতা-অনুসন্ধান পুরোপুরি কাজ করে,
-          // এবং ফলাফল অংশই ত্রুটি/retry দেখায়।
-          const { data: legacy } = await supabase.rpc("get_blood_group_counts");
-          if (!cancelled) {
-            setOverview(
-              toOverview(
-                ((legacy as { blood_group: string; donor_count: number | string }[] | null) ?? []).map(
-                  (row) => ({
-                    blood_group: row.blood_group,
-                    total_count: Number(row.donor_count) || 0,
-                    available_count: Number(row.donor_count) || 0,
-                    public_count: 0,
-                  }),
-                ),
-              ),
-            );
+          // Legacy counts contain totals only; do not reuse them as availability or public-consent counts.
+          const { data: legacy, error: legacyError } = await supabase.rpc("get_blood_group_counts");
+          if (cancelled) return;
+          if (legacyError) {
+            setOverviewFailed(true);
+            setAvailabilityKnown(false);
+            return;
           }
-        } else {
-          setOverview(toOverview(data as Parameters<typeof toOverview>[0]));
+          setOverview(
+            toOverview(
+              ((legacy as { blood_group: string; donor_count: number | string }[] | null) ?? []).map(
+                (row) => ({
+                  blood_group: row.blood_group,
+                  total_count: Number(row.donor_count) || 0,
+                }),
+              ),
+            ),
+          );
+          setAvailabilityKnown(false);
+          setOverviewFailed(false);
+          return;
         }
+        setOverview(toOverview(data as Parameters<typeof toOverview>[0]));
+        setAvailabilityKnown(true);
+        setOverviewFailed(false);
       } catch {
-        // The search still works if aggregate counts cannot be loaded.
+        if (!cancelled) {
+          setOverviewFailed(true);
+          setAvailabilityKnown(false);
+        }
+      } finally {
+        if (!cancelled) setOverviewLoading(false);
       }
     };
     void loadCounts();
@@ -228,9 +241,6 @@ function DonorsContent() {
     });
   }, [fetchDonors, group, district, upazila, q, page, router]);
 
-  const totals = useMemo(() => totalOf(overview), [overview]);
-  const publicListingCount = totals.publicCount;
-
   const grouped = useMemo(() => {
     const map = new Map<string, PublicDonor[]>();
     for (const donor of donors) {
@@ -270,6 +280,9 @@ function DonorsContent() {
       <div className="mt-7">
         <BloodGroupOverview
           overview={overview}
+          loading={overviewLoading}
+          failed={overviewFailed}
+          availabilityKnown={availabilityKnown}
           activeGroup={group}
           onSelectGroup={(next) => {
             setGroup(next);
@@ -277,27 +290,6 @@ function DonorsContent() {
           }}
         />
       </div>
-
-      {/* সম্মতি campaign — শুধু পদাধিকারীদের কাছে; কে সম্মতি দেননি তা দেখিয়ে
-          এক ক্লিকে bulk চালু করার সুযোগ, ফলে তালিকা বাস্তবে ভরে ওঠে। */}
-      {permissionResolved && canContact && publicListingCount < totals.total && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning-200 bg-warning-50 p-4 dark:border-warning-500/30 dark:bg-warning-500/10">
-          <p className="text-sm leading-6 text-ink-2">
-            <span className="font-bold text-ink">
-              {totals.total - publicListingCount} {tx("জন দাতা এখনো প্রকাশ্য তালিকায় আসেননি")}
-            </span>{" "}
-            {tx(
-              "সম্মতি ছাড়া তাঁদের নাম দেখানো হয় না — তবে গ্রুপভিত্তিক সংখ্যায় তাঁরা আছেন।",
-            )}
-          </p>
-          <Link
-            href="/dashboard/donors/consent"
-            className="btn-primary btn-sm min-h-11 shrink-0"
-          >
-            {tx("সম্মতি পরিচালনা করুন")}
-          </Link>
-        </div>
-      )}
 
       <section
         className="border border-line bg-surface shadow-xs mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
@@ -433,7 +425,7 @@ function DonorsContent() {
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
-            {tx("দাতাদের ফোন নম্বর সুরক্ষিত। প্রয়োজনীয় সংগঠন-অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।")}{" "}
+            {tx("প্রকাশ্য তালিকায় ফোন নম্বর না দেখানোর নকশা আছে; আলাদা যোগাযোগ-প্রক্রিয়া অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।")}{" "}
             <Link
               href="/request-blood"
               className="font-bold text-brand underline underline-offset-2"

@@ -49,7 +49,7 @@ function FacilityCard({ f, lang }: { f: Facility; lang: Lang }) {
         <h3 className="font-semibold leading-snug text-ink">{tx(f.name)}</h3>
         {f.bloodBank && (
           <span className="shrink-0 rounded-full bg-blood-50 dark:bg-blood-950 px-2.5 py-1 text-xs font-semibold text-blood dark:text-blood-300 ring-1 ring-blood-200">
-            {tx("ব্লাড ব্যাংক")}
+            {tx("ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত")}
           </span>
         )}
       </div>
@@ -93,9 +93,9 @@ export default async function EmergencyPage() {
         as="h1"
         eyebrow={tx("জরুরি ডিরেক্টরি")}
         title={tx("জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক")}
-        subtitle={tx(
-          "জরুরি মুহূর্তে প্রয়োজনীয় সব ফোন নম্বর এক জায়গায়। যেকোনো নম্বরে চাপ দিলেই কল যাবে।",
-        )}
+        subtitle={lang === "en"
+          ? "Public-source contact details are listed for reference; not every number or facility detail has been independently verified. Confirm current services before relying on them."
+          : "জনস্বার্থে সংগৃহীত যোগাযোগের তথ্য এখানে তালিকাভুক্ত; প্রতিটি নম্বর বা প্রতিষ্ঠানের তথ্য স্বাধীনভাবে যাচাই করা হয়নি। নির্ভর করার আগে বর্তমান সেবা নিশ্চিত করুন।"}
       />
 
       {/* ⚠️ সতর্ক বার্তা */}
@@ -104,23 +104,23 @@ export default async function EmergencyPage() {
           <ServiceIcon name="Ambulance" className="h-7 w-7 shrink-0" strokeWidth={1.6} />
           <p className="text-sm leading-relaxed">
             <span className="font-bold">
-              {tx("প্রাণঘাতী জরুরি অবস্থায় দেরি না করে সরাসরি")}{" "}
+              {lang === "en" ? "Listed emergency number (not independently verified): " : "ডিরেক্টরিতে তালিকাভুক্ত জরুরি নম্বর (স্বাধীনভাবে যাচাই করা নয়): "}
               <a href="tel:999" className="underline underline-offset-2">
                 {tx("৯৯৯")}
               </a>
-              {tx("-এ কল করুন।")}
+              {lang === "en" ? " — check current official guidance before relying on it." : " — নির্ভর করার আগে বর্তমান সরকারি নির্দেশনা যাচাই করুন।"}
             </span>{" "}
-            {tx("রক্তের প্রয়োজনে আমাদের দাতা নেটওয়ার্কের সাহায্য নিতে হলে")}{" "}
+            {lang === "en" ? "Organization contact listed for blood-request coordination: " : "রক্ত-অনুরোধ সমন্বয়ের জন্য তালিকাভুক্ত সংগঠনের যোগাযোগ: "}
             <a href={`tel:${site.phone}`} className="font-semibold underline underline-offset-2">
               {site.phone}
             </a>
-            {tx("-এ যোগাযোগ করুন।")}
+            {lang === "en" ? " — donor availability and response are not guaranteed." : " — দাতা পাওয়া বা সাড়া নিশ্চিত নয়।"}
           </p>
         </div>
       </Reveal>
 
       <div className="mx-auto mt-5 max-w-3xl rounded-xl border border-line bg-surface-2 p-4 text-sm leading-relaxed text-ink-2" role="note">
-        {lang === "en" ? "Directory details have not been verified by calling every facility. Confirm contact details, opening hours and blood-bank availability before travelling. In a life-threatening emergency, call 999 or seek immediate medical care." : "প্রতিটি প্রতিষ্ঠানে ফোন করে ডিরেক্টরির তথ্য যাচাই করা হয়নি। যাওয়ার আগে যোগাযোগ নম্বর, খোলা থাকার সময় ও ব্লাড ব্যাংকের তথ্য নিশ্চিত করুন। প্রাণঘাতী জরুরি অবস্থায় ৯৯৯-এ কল করুন বা দ্রুত চিকিৎসা নিন।"}
+        {lang === "en" ? "This directory is for reference, not emergency guidance. Contact numbers, opening hours, ambulance access, facility status and blood-bank availability have not been independently verified; confirm details through current official sources before relying on them or travelling." : "এই ডিরেক্টরি তথ্যসূত্র, জরুরি নির্দেশনা নয়। যোগাযোগ নম্বর, খোলা থাকার সময়, অ্যাম্বুলেন্স, প্রতিষ্ঠানের অবস্থা ও ব্লাড ব্যাংকের প্রাপ্যতা স্বাধীনভাবে যাচাই করা হয়নি; নির্ভর করা বা যাওয়ার আগে বর্তমান সরকারি সূত্রে নিশ্চিত করুন।"}
       </div>
 
       {/* জাতীয় হটলাইন */}
@@ -227,7 +227,7 @@ export default async function EmergencyPage() {
         <Link href="/contact" className="font-semibold text-brand hover:underline">
           {tx("আমাদের জানান")}
         </Link>{" "}
-        {tx("— দ্রুত সংশোধন করা হবে।")}
+        {tx("— তথ্য যাচাই করে তারপর সংশোধন করা হবে।")}
       </p>
     </div>
   );
