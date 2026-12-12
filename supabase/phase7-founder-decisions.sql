@@ -631,6 +631,74 @@ comment on index public.donors_one_active_per_user_idx is
   'একজন সদস্যের একটির বেশি সক্রিয় দাতা-সারি নয় (২০২৬-১২-১২)। ডুপ্লিকেট ফর্ম-জমা donor সংখ্যা ফুলিয়ে দিচ্ছিল।';
 
 -- ---------------------------------------------------------------------
+-- ৮) নামের দুই পাশের ফাঁকা জায়গা — ডেটাবেসেই বাদ
+-- ---------------------------------------------------------------------
+-- লাইভে ৬টি দাতা-সারিতে নাম ছিল `"Rahat Ahmed "`, `" k.M.Hammad Ahmed "`
+-- ইত্যাদি। ফর্ম যা-ই পাঠাক, তালিকা/শংসাপত্র/সার্চে নামটা অপরিচ্ছন্ন দেখায়,
+-- আর "Rahat Ahmed" দিয়ে সার্চ করলে সারিটা মেলে না।
+--
+-- কারণ দুই দিকেই ছিল: ফর্ম Zod-এ শুধু দৈর্ঘ্য দেখত, ট্রিম করত না; আর
+-- ডেটাবেসে দাতা-সারি স্টাফ-ইমপোর্ট বা RPC-এর পথেও ঢোকে, যেখানে কোনো ফর্মই
+-- নেই। তাই ফর্ম (`validation.ts`) এবং ডেটাবেস — দুই জায়গাতেই ঠিক করা হলো।
+--
+-- ট্রিগার তিনটি টেবিলে: donors, profiles, blood_requests। আগের সারিগুলোও
+-- একবারে ট্রিম করা হচ্ছে (নিচের update)।
+create or replace function public.scbs_trim_person_names()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.full_name is not null then
+    new.full_name := btrim(new.full_name);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists scbs_trim_donor_name on public.donors;
+create trigger scbs_trim_donor_name
+  before insert or update of full_name on public.donors
+  for each row execute function public.scbs_trim_person_names();
+
+drop trigger if exists scbs_trim_profile_name on public.profiles;
+create trigger scbs_trim_profile_name
+  before insert or update of full_name on public.profiles
+  for each row execute function public.scbs_trim_person_names();
+
+create or replace function public.scbs_trim_request_names()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.patient_name is not null then
+    new.patient_name := btrim(new.patient_name);
+  end if;
+  if new.contact_name is not null then
+    new.contact_name := btrim(new.contact_name);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists scbs_trim_request_names on public.blood_requests;
+create trigger scbs_trim_request_names
+  before insert or update of patient_name, contact_name on public.blood_requests
+  for each row execute function public.scbs_trim_request_names();
+
+-- পুরোনো সারি (একবারই কাজ করে)
+update public.donors set full_name = btrim(full_name)
+ where full_name is not null and full_name <> btrim(full_name);
+update public.profiles set full_name = btrim(full_name)
+ where full_name is not null and full_name <> btrim(full_name);
+update public.blood_requests
+   set patient_name = btrim(patient_name),
+       contact_name = btrim(contact_name)
+ where (patient_name is not null and patient_name <> btrim(patient_name))
+    or (contact_name is not null and contact_name <> btrim(contact_name));
+
+-- ---------------------------------------------------------------------
 -- শেষে: যাচাইয়ের জন্য মনে রাখুন
 -- ---------------------------------------------------------------------
 -- • moderator-এর donor.contact.read আছে কি:  select has_permission(...) as a moderator
@@ -638,3 +706,5 @@ comment on index public.donors_one_active_per_user_idx is
 -- • ফোন বদল: request_phone_change() → review_phone_change()
 -- • কাউন্টার: get_donor_group_overview() = get_blood_group_counts() (org_id is null)
 -- • চাঁদা: হারবিহীন মাসেও আংশিক জমা আটকায় (record_dues_payment)
+-- • নাম: insert/update-এ দুই পাশের ফাঁকা বাদ পড়ছে কি
+--   select count(*) from public.donors where full_name <> btrim(full_name);  -- 0

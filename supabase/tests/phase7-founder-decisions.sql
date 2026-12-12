@@ -9,6 +9,8 @@
 --       আবেদন আটকায়, অনুমোদনে প্রোফাইল+দাতা দুই জায়গায় নম্বর বদলায়,
 --       পুনরায় অনুমোদন ব্যর্থ হয়, আর পুরোনো self-service RPC বন্ধ।
 --    ৪. পাবলিক counter তিনটি একই সংখ্যা দেয় (এবং পার্টনার-দাতা বাদ দেয়)।
+--    ৫. একজন সদস্যের একটির বেশি সক্রিয় দাতা-সারি নয়, আর নামের দুই
+--       পাশের ফাঁকা জায়গা ডেটাবেসে ঢুকতেই পারে না।
 --
 --  সব কিছু একটিই transaction-এ, শেষে `rollback` — লাইভ ডেটা ছোঁয়া হয় না।
 --
@@ -533,6 +535,54 @@ begin
   end;
   if not v_threw then
     raise exception 'donors: a second active donor row for the same member was accepted';
+  end if;
+end;
+$test$;
+
+-- ---------------------------------------------------------------------
+-- ৭) নামের দুই পাশের ফাঁকা জায়গা ঢুকতে পারে না
+-- ---------------------------------------------------------------------
+-- লাইভে ৬টি দাতা-সারিতে নাম ছিল `"Rahat Ahmed "` জাতীয়। ফর্ম এখন ট্রিম
+-- করে, কিন্তু স্টাফ-ইমপোর্ট বা RPC ফর্ম ব্যবহার করে না — তাই ট্রিগারটাই
+-- আসল সুরক্ষা। এখানে তিনটি টেবিলেই পরীক্ষা করা হয়, শেষে rollback।
+do $test$
+declare
+  v_member uuid;
+  v_name text;
+  v_profile text;
+  v_patient text;
+  v_contact text;
+begin
+  select id into v_member from public.profiles
+   where role = 'member' and is_active order by id limit 1;
+  if v_member is null then
+    raise exception 'names: no active member to test with';
+  end if;
+
+  -- ⚠️ `user_id` দেওয়া যাবে না — §৬-এর index ওই সদস্যের দ্বিতীয় সারি
+  -- আটকে দেবে, আর পরীক্ষাটি নাম-ট্রিমের বদলে uniqueness-এ আটকে যাবে।
+  insert into public.donors (full_name, phone, blood_group, district, upazila)
+  values ('  Padded Name  ', '01999000997', 'B+', 'সুনামগঞ্জ', 'সুনামগঞ্জ সদর')
+  returning full_name into v_name;
+  if v_name <> 'Padded Name' then
+    raise exception 'names: donor full_name was stored as %', v_name;
+  end if;
+
+  update public.profiles set full_name = '  Padded Profile  ' where id = v_member
+  returning full_name into v_profile;
+  if v_profile <> 'Padded Profile' then
+    raise exception 'names: profile full_name was stored as %', v_profile;
+  end if;
+
+  insert into public.blood_requests (
+    patient_name, blood_group, units_needed, hospital, district, upazila,
+    needed_date, contact_name, contact_phone, hemoglobin, status
+  ) values (
+    '  Padded Patient  ', 'B+', 1, 'Probe Hospital', 'সুনামগঞ্জ', 'সুনামগঞ্জ সদর',
+    current_date + 3, '  Padded Contact  ', '01999000996', '12', 'approved'
+  ) returning patient_name, contact_name into v_patient, v_contact;
+  if v_patient <> 'Padded Patient' or v_contact <> 'Padded Contact' then
+    raise exception 'names: request names stored as % / %', v_patient, v_contact;
   end if;
 end;
 $test$;
