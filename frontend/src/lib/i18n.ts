@@ -39,14 +39,14 @@ export const DICT: Record<string, { bn: string; en: string }> = {
 
   // Hero
   "hero.badge": {
-    bn: "সিলেট বিভাগ জুড়ে স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক",
-    en: "Voluntary blood donation network across Sylhet",
+    bn: "সুনামগঞ্জের স্বেচ্ছাসেবী রক্তদান সংগঠন",
+    en: "Sunamganj's voluntary blood-donation society",
   },
   "hero.title1": { bn: "রক্তের প্রয়োজনে", en: "When blood is needed" },
   "hero.title2": { bn: "সমন্বয়ে পাশে", en: "coordination can help" },
   "hero.desc": {
-    bn: "জরুরি রক্তের প্রয়োজনে শান্তিচক্র ব্লাড সোসাইটি দাতা-তথ্য ও অনুরোধ সমন্বয়ে সহায়তার চেষ্টা করে। দাতা পাওয়া বা সাড়া নিশ্চিত নয়—চিকিৎসা ও রক্তের উপযুক্ততা হাসপাতাল বা blood bank নির্ধারণ করে।",
-    en: "For urgent blood needs, Shantichakra Blood Society helps coordinate donor information and requests. Donor availability or response is not guaranteed; hospitals and blood banks determine clinical suitability and care.",
+    bn: "সুনামগঞ্জ ও সিলেট বিভাগে রক্তের প্রয়োজনে আমরা দাতা ও রোগীর পরিবারের মধ্যে যোগাযোগ করিয়ে দিই — বিনামূল্যে, দিনরাত।",
+    en: "Across Sunamganj and Sylhet Division we connect patients' families with blood donors — free of charge, any hour.",
   },
   "hero.selectGroup": { bn: "রক্তের গ্রুপ বেছে নিন", en: "Select blood group" },
   "hero.findDonors": { bn: "রক্তদাতা খুঁজুন", en: "Find Donors" },
@@ -56,8 +56,8 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     en: "🚨 Emergency Blood Request",
   },
   "hero.join": { bn: "রক্তদাতা হিসেবে যুক্ত হোন →", en: "Join as a Donor →" },
-  "hero.donors": { bn: "তালিকাভুক্ত দাতা-রেকর্ড", en: "Listed donor records" },
-  "hero.requests": { bn: "সক্রিয় হিসেবে চিহ্নিত অনুরোধ", en: "Requests marked active" },
+  "hero.donors": { bn: "আমাদের সঙ্গে যুক্ত দাতা", en: "Donors registered with us" },
+  "hero.requests": { bn: "এখন খোলা রক্তের অনুরোধ", en: "Blood requests open now" },
   "hero.urgentNow": { bn: "জরুরি হিসেবে তালিকাভুক্ত", en: "Listed as urgent" },
   "hero.urgentCount": { bn: "টি অনুরোধ", en: "requests" },
   "hero.urgentSub": {
