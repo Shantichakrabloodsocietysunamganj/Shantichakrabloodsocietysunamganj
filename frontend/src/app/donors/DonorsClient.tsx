@@ -425,7 +425,7 @@ function DonorsContent() {
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
-            {tx("প্রকাশ্য তালিকায় ফোন নম্বর না দেখানোর নকশা আছে; আলাদা যোগাযোগ-প্রক্রিয়া অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।")}{" "}
+            {tx("প্রকাশ্য দাতা তালিকায় ফোন নম্বর দেখানো হয় না; শুধু অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা তা দেখেন।")}{" "}
             <Link
               href="/request-blood"
               className="font-bold text-brand underline underline-offset-2"

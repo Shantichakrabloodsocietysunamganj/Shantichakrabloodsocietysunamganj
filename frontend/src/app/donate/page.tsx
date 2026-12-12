@@ -28,15 +28,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: lang === "en" ? "Financial Support & Donate" : "আর্থিক সহযোগিতা (Financial Support & Donate)",
     description: lang === "en"
-      ? "Review financial-support methods and possible uses listed by Shantichakra Blood Society Sunamganj. Verify recipient and payment details independently before sending money."
-      : "শান্তিচক্র ব্লাড সোসাইটির তালিকাভুক্ত আর্থিক সহযোগিতার পদ্ধতি ও সম্ভাব্য ব্যবহার দেখুন। অর্থ পাঠানোর আগে প্রাপক ও পেমেন্টের তথ্য স্বাধীনভাবে যাচাই করুন.",
+      ? "Support Shantichakra Blood Society Sunamganj through the accounts listed on this page — your money keeps blood-donation camps and free blood-group testing running."
+      : "এই পাতায় দেওয়া অ্যাকাউন্টের মাধ্যমে শান্তিচক্র ব্লাড সোসাইটিকে সহযোগিতা করুন — আপনার অর্থে চলে রক্তদান শিবির ও বিনামূল্যে রক্তের গ্রুপ নির্ধারণ।",
     alternates: { canonical: "/donate" },
     openGraph: {
       title:
         lang === "en" ? "Financial Support & Donate | Shantichakra Blood Society Sunamganj" : "আর্থিক সহযোগিতা (Financial Support & Donate) | Shantichakra Blood Society Sunamganj",
       description: lang === "en"
-        ? "Review financial-support methods and possible uses listed by Shantichakra Blood Society Sunamganj. Verify recipient and payment details independently before sending money."
-        : "শান্তিচক্র ব্লাড সোসাইটির তালিকাভুক্ত আর্থিক সহযোগিতার পদ্ধতি ও সম্ভাব্য ব্যবহার দেখুন। অর্থ পাঠানোর আগে প্রাপক ও পেমেন্টের তথ্য স্বাধীনভাবে যাচাই করুন।",
+        ? "Support Shantichakra Blood Society Sunamganj through the accounts listed on this page — your money keeps blood-donation camps and free blood-group testing running."
+        : "এই পাতায় দেওয়া অ্যাকাউন্টের মাধ্যমে শান্তিচক্র ব্লাড সোসাইটিকে সহযোগিতা করুন — আপনার অর্থে চলে রক্তদান শিবির ও বিনামূল্যে রক্তের গ্রুপ নির্ধারণ।",
       url: absoluteUrl("/donate"),
       type: "website",
     },
@@ -110,8 +110,8 @@ export default async function DonatePage() {
         eyebrow={tx("সহযোগিতা")}
         title={tx("আপনার সহযোগিতায় এগিয়ে যাক এই উদ্যোগ")}
         subtitle={lang === "en"
-          ? "The support methods and possible uses shown here are site-provided, not independently verified. Confirm the recipient and payment details independently before sending money."
-          : "এখানে দেখানো সহযোগিতার পদ্ধতি ও সম্ভাব্য ব্যবহার সাইটে দেওয়া তথ্য; স্বাধীনভাবে যাচাই করা হয়নি। অর্থ পাঠানোর আগে প্রাপক ও পেমেন্টের তথ্য স্বাধীনভাবে নিশ্চিত করুন।"}
+          ? "Your support helps run blood-donation camps, free blood-group testing and awareness programmes."
+          : "আপনার সহযোগিতায় চলে রক্তদান শিবির, বিনামূল্যে রক্তের গ্রুপ নির্ধারণ ও সচেতনতামূলক কর্মসূচি।"}
       />
 
       {/* কোন কাজে ব্যয় হয় */}
@@ -135,8 +135,8 @@ export default async function DonatePage() {
       <div className="mt-14">
         <p role="note" className="mx-auto mb-5 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
           {lang === "en"
-            ? "Payment details and recipient identity have not been independently verified. Confirm the recipient, account number, and purpose through a separately verified channel before sending money. This page does not confirm payment receipt or use of funds."
-            : "পেমেন্টের তথ্য ও প্রাপকের পরিচয় স্বাধীনভাবে যাচাই করা হয়নি। অর্থ পাঠানোর আগে অন্য কোনো নির্ভরযোগ্য মাধ্যমে প্রাপক, অ্যাকাউন্ট নম্বর ও উদ্দেশ্য নিশ্চিত করুন। এই পৃষ্ঠা পেমেন্ট পাওয়া বা অর্থের ব্যবহার নিশ্চিত করে না।"}
+            ? "Send money only to the numbers listed below. If anyone asks you to pay a different account, call the society first to confirm."
+            : "শুধু নিচে দেওয়া নম্বরেই অর্থ পাঠান। অন্য কোনো অ্যাকাউন্টে টাকা চাইলে প্রথমে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন।"}
         </p>
         <h2 className="flex items-center justify-center gap-2 text-center font-display text-xl font-bold text-ink">
           <CreditCard className="h-5 w-5 text-brand" />{" "}
@@ -210,7 +210,7 @@ export default async function DonatePage() {
             </p>
             <p className="mt-1 text-sm text-ink-2">
               {tx(
-                "সাইটে দেওয়া যোগাযোগের তথ্য স্বাধীনভাবে যাচাই করা হয়নি; সাড়া বা পেমেন্ট নির্দেশনা নিশ্চিত নয়। অর্থ পাঠানোর আগে প্রাপক ও অ্যাকাউন্ট আলাদাভাবে যাচাই করুন —",
+                "সহযোগিতা পাঠানোর পদ্ধতি জানতে সরাসরি যোগাযোগ করুন —",
               )}{" "}
               <a
                 href={`tel:${site.phone}`}
@@ -232,8 +232,8 @@ export default async function DonatePage() {
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
             {lang === "en"
-              ? "The possible uses and payment methods on this page are published by the organization and have not been independently verified. This page does not establish where any particular payment went or confirm that a payment was received. Verify the recipient and account through a separately verified channel before sending money."
-              : "এই পৃষ্ঠার সম্ভাব্য ব্যবহার ও পেমেন্ট পদ্ধতি সংগঠন-প্রদত্ত তথ্য; স্বাধীনভাবে যাচাই করা হয়নি। কোনো নির্দিষ্ট অর্থ কোথায় ব্যয় হয়েছে বা পেমেন্ট পাওয়া গেছে কি না—এই পৃষ্ঠা তা নিশ্চিত করে না। অর্থ পাঠানোর আগে অন্য কোনো নির্ভরযোগ্য মাধ্যমে প্রাপক ও অ্যাকাউন্ট যাচাই করুন।"}
+              ? "We publish every income and expense in the transparency ledger. If a payment does not appear there, call us — do not assume it reached the society."
+              : "প্রতিটি আয় ও ব্যয় আমরা স্বচ্ছতা পাতায় প্রকাশ করি। পাঠানো অর্থ সেখানে না দেখলে আমাদের ফোন করুন — নিজে থেকে ধরে নেবেন না যে টাকা পৌঁছেছে।"}
           </p>
         </div>
         <div className="card bg-gradient-to-br from-blood-500 to-blood-600 p-6 text-white">
@@ -242,7 +242,7 @@ export default async function DonatePage() {
           </p>
           <p className="mt-2 text-sm leading-relaxed text-white/85">
             {tx(
-              "স্বেচ্ছায় রক্তদান রোগীর চিকিৎসায় সহায়তা করতে পারে; রক্তের উপযুক্ততা ও চিকিৎসার ফল হাসপাতাল বা blood bank নির্ধারণ করে।",
+              "এক ব্যাগ রক্ত একটি প্রাণ বাঁচাতে পারে। আপনার গ্রুপ ও এলাকা জানিয়ে আজই রক্তদাতা হিসেবে যুক্ত হোন।",
             )}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">

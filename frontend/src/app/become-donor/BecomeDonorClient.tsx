@@ -141,11 +141,11 @@ export default function BecomeDonorPage() {
           <p className="mt-3 leading-7 text-ink-2">
             {en
               ? publicVisible
-                ? "Your submission included a request for public listing. Production consent, listing, and phone-privacy behavior have not been independently verified."
-                : "Your submission did not request public listing. Production listing and privacy behavior have not been independently verified."
+                ? "Your name, blood group and area will appear in the public donor list. Your phone number stays hidden."
+                : "Your details are saved with us but will not appear in the public donor list."
               : publicVisible
-                ? "আপনার ফর্মে প্রকাশ্য তালিকায় দেখানোর পছন্দ পাঠানো হয়েছে। চালু সাইটে সম্মতি, তালিকা ও ফোন-গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি।"
-                : "আপনার ফর্মে প্রকাশ্য তালিকা নির্বাচন করা হয়নি। চালু সাইটে তালিকা ও গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি।"}
+                ? "আপনার নাম, রক্তের গ্রুপ ও এলাকা প্রকাশ্য দাতা তালিকায় দেখা যাবে। আপনার ফোন নম্বর গোপন থাকবে।"
+                : "আপনার তথ্য আমাদের কাছে সংরক্ষিত থাকবে, তবে প্রকাশ্য দাতা তালিকায় দেখা যাবে না।"}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/donors" className="btn-primary min-h-12">

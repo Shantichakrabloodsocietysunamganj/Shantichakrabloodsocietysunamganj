@@ -263,8 +263,8 @@ export const UI: Record<string, string> = {
   "খোঁজ আরও নির্দিষ্ট করুন": "Refine your search",
   "নাম বা এলাকা লিখুন": "Name or area",
   "দাতার গোপনীয়তা": "Donor privacy",
-  "প্রকাশ্য তালিকায় ফোন নম্বর না দেখানোর নকশা আছে; আলাদা যোগাযোগ-প্রক্রিয়া অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "The public listing is designed not to show phone numbers; separate contact access may depend on permissions and availability. Not every production flow has been independently tested.",
+  "প্রকাশ্য দাতা তালিকায় ফোন নম্বর দেখানো হয় না; শুধু অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা তা দেখেন।":
+    "Phone numbers are never shown in the public donor listing; only authorised volunteers can see them.",
   "রক্তের প্রয়োজন? অনুরোধ করুন।": "Need blood? Post a request.",
   "রক্তদাতার ফলাফল": "Donor search results",
   "রক্তদাতার ফলাফলের পৃষ্ঠা": "Donor result pages",

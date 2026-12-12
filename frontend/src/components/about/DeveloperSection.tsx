@@ -65,8 +65,8 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-success-500 ring-4 ring-brand-950"
                   title={
                     lang === "en"
-                      ? "Available for projects"
-                      : "প্রজেক্টের জন্য উপলব্ধ"
+                      ? "Blood donor and volunteer"
+                      : "রক্তদাতা ও স্বেচ্ছাসেবক"
                   }
                 >
                   <span className="h-2 w-2 rounded-full bg-brand-950" />
@@ -112,8 +112,8 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
             <div>
               <p className="text-sm leading-relaxed text-brand-100/80">
                 {lang === "en"
-                  ? "A student and web developer from Sunamganj, Sylhet, Bangladesh — and the creator of RahatVerse. He builds modern digital experiences for education, social service and technology. This complete Blood Donation Management System was designed and developed by him — from UI/UX to database, authentication, admin CMS, and deployment."
-                  : "সুনামগঞ্জ, সিলেট, বাংলাদেশের একজন শিক্ষার্থী ও ওয়েব ডেভেলপার — এবং RahatVerse-এর স্রষ্টা। শিক্ষা, সমাজসেবা ও প্রযুক্তির জন্য আধুনিক ডিজিটাল অভিজ্ঞতা তৈরি করেন। এই সম্পূর্ণ রক্তদান ব্যবস্থাপনা প্ল্যাটফর্মটি তিনি ডিজাইন ও ডেভেলপ করেছেন — UI/UX থেকে ডেটাবেস, অথেনটিকেশন, অ্যাডমিন প্যানেল ও ডেপ্লয়মেন্ট পর্যন্ত।"}
+                  ? "A student and web developer from Sunamganj, Sylhet — and a blood donor himself. He designed and built this website for the society, from the interface to the database, so that anyone facing a blood emergency in Sunamganj can find help."
+                  : "সুনামগঞ্জ, সিলেটের একজন শিক্ষার্থী ও ওয়েব ডেভেলপার — নিজেও একজন রক্তদাতা। সমিতির জন্য এই ওয়েবসাইটটি তিনি ডিজাইন ও তৈরি করেছেন — ইন্টারফেস থেকে ডেটাবেস পর্যন্ত, যাতে সুনামগঞ্জে রক্তের প্রয়োজনে কেউ সহায়তা খুঁজে পায়।"}
               </p>
               <blockquote className="mt-4 border-l-2 border-blood-400/60 pl-4 text-sm italic leading-relaxed text-brand-100/70">
                 {lang === "en"
@@ -190,16 +190,17 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
                   <Globe className="h-4 w-4" />{" "}
                   {tx("ওয়েবসাইট দেখুন")}
                 </a>
+                {/* এখানে আগে "ওয়েবসাইট অর্ডার করুন" বোতাম ছিল — রক্তদান
+                    সংগঠনের পাতা থেকে ওয়েবসাইট বিক্রির আহ্বান পাঠকের কাছে
+                    বিজ্ঞাপনের মতো লাগে। তাই সরিয়ে শুধু যোগাযোগের পথ রাখা। */}
                 <a
-                  href="https://www.rahatahmed.site/en/order"
+                  href="https://www.rahatahmed.site/en/contact"
                   target="_blank"
                   rel="noreferrer"
                   className="btn inline-flex items-center gap-1.5 border border-white/25 text-white hover:bg-white/15"
                 >
                   <Briefcase className="h-4 w-4" />{" "}
-                  {lang === "en"
-                    ? "Order a Website"
-                    : "ওয়েবসাইট অর্ডার করুন"}
+                  {lang === "en" ? "Get in touch" : "যোগাযোগ করুন"}
                 </a>
                 <a
                   href="https://www.rahatahmed.site/en/portfolio"
@@ -219,23 +220,21 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
             <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/10">
-                  <Briefcase className="h-5 w-5" />
+                  <Droplets className="h-5 w-5" />
                 </span>
                 <p className="text-sm font-medium text-white">
                   {lang === "en"
-                    ? "Need a website like this for your organization?"
-                    : "আপনার সংগঠনের জন্য এরকম ওয়েবসাইট দরকার?"}
+                    ? "This website was built and given to the society free of charge."
+                    : "এই ওয়েবসাইটটি সমিতির জন্য বিনামূল্যে তৈরি ও হস্তান্তর করা হয়েছে।"}
                 </p>
               </div>
               <a
-                href="https://www.rahatahmed.site/en/contact"
+                href="https://www.rahatahmed.site/en"
                 target="_blank"
                 rel="noreferrer"
                 className="btn shrink-0 bg-white text-brand-700 hover:bg-brand-50 py-2 text-sm"
               >
-                {lang === "en"
-                  ? "Contact Rahat Ahmed →"
-                  : "রাহাত আহমেদের সাথে যোগাযোগ →"}
+                {lang === "en" ? "About the developer →" : "ডেভেলপার সম্পর্কে →"}
               </a>
             </div>
           </div>

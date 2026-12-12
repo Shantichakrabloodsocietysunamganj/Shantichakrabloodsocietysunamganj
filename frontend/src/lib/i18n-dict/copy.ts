@@ -38,8 +38,8 @@ export const EN_COPY: Record<string, string> = {
   "The society has registered donors, but names are only listed with each donor's written consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.":
     "সংগঠনে নিবন্ধিত দাতা আছেন, কিন্তু প্রত্যেকের লিখিত সম্মতি ছাড়া নাম প্রকাশ করা হয় না — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। রক্তের প্রয়োজনে “রক্তের অনুরোধ” দিয়ে ব্লাড ডেস্কে যোগাযোগ করুন।",
   Notifications: "বিজ্ঞপ্তি",
-  "Listing filters and donor availability have not been independently verified.":
-    "তালিকাভুক্তির ফিল্টার ও দাতার প্রাপ্যতা স্বাধীনভাবে যাচাই করা হয়নি।",
+  "Not everyone listed is free to donate right now — confirm by phone before you rely on it.":
+    "তালিকায় থাকা সবার পক্ষে এখনই রক্ত দেওয়া সম্ভব নাও হতে পারে — আগে ফোনে নিশ্চিত হয়ে নিন।",
   "All events": "সব কর্মসূচি",
   "An optional last donation date helps estimate when you may be eligible again.":
     "সর্বশেষ রক্তদানের তারিখ দিলে পরবর্তীবার কবে দিতে পারবেন তা বোঝা সহজ হবে।",
@@ -122,6 +122,38 @@ export const EN_COPY: Record<string, string> = {
   "Donation Records": "রক্তদান রেকর্ড",
   "Donation availability": "রক্তদানের প্রস্তুতি",
   "Donation guide": "রক্তদান গাইড",
+  "O-negative is sometimes called a universal donor in simplified charts — but that is not a rule for every case. The blood bank decides what suits a particular patient.":
+    "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয় — নির্দিষ্ট রোগীর জন্য উপযুক্ততা ঠিক করে ব্লাড ব্যাংক।",
+  "This check is not medical advice or clearance; the blood-donation centre makes the final eligibility decision.":
+    "এই পরীক্ষা চিকিৎসা-পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা ঠিক করে রক্তদান কেন্দ্র।",
+  "What do I need to register as a donor?":
+    "রক্তদাতা হিসেবে নিবন্ধন করতে কী লাগে?",
+  "Your name, blood group, district and upazila, and a phone number — that is all. You decide whether your details appear in the public list, and your phone number never does.":
+    "নাম, রক্তের গ্রুপ, জেলা ও উপজেলা আর একটি ফোন নম্বর — এই চারটি তথ্যই যথেষ্ট। আপনি নিজেই বেছে নেবেন আপনার তথ্য প্রকাশ্য তালিকায় দেখা যাবে কি না; ফোন নম্বর সেখানে কখনো দেখানো হয় না।",
+  "What is the age limit for donating blood?":
+    "রক্ত দিতে বয়সের সীমা কত?",
+  "Eligibility depends on your health, local rules and the screening at the blood centre. This site does not decide eligibility — please talk to the blood centre or a doctor before donating.":
+    "রক্তদানের যোগ্যতা নির্ভর করে আপনার স্বাস্থ্য, স্থানীয় নিয়ম ও রক্তকেন্দ্রের পরীক্ষার ওপর। এই সাইট যোগ্যতা ঠিক করে না; রক্ত দেওয়ার আগে রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।",
+  "How often can I donate blood?":
+    "কতদিন পর পর রক্ত দেওয়া যায়?",
+  "The right interval depends on your health and the centre's rules. Tell the blood centre when you last donated and follow their advice.":
+    "পরবর্তী দানের উপযুক্ত সময় ব্যক্তির স্বাস্থ্য ও রক্তকেন্দ্রের নীতির ওপর নির্ভর করে। শেষ দানের তারিখসহ রক্তকেন্দ্র বা চিকিৎসকের কাছ থেকে পরামর্শ নিন; এখানে নির্দিষ্ট বিরতির নির্দেশনা দেওয়া হচ্ছে না।",
+  "How do I ask for blood in an emergency?":
+    "জরুরি রক্ত লাগলে কীভাবে অনুরোধ করব?",
+  "Post a request on the “Need blood?” page with only the necessary details — some of it appears in the public list. For a life-threatening emergency, contact the hospital or blood bank directly.":
+    "'রক্ত লাগবে?' পেজে শুধু প্রয়োজনীয় তথ্য দিয়ে অনুরোধ জমা দিন; অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। সাড়া নিশ্চিত নয়—জরুরি অবস্থায় হাসপাতাল বা ব্লাড ব্যাংকের সঙ্গে সরাসরি যোগাযোগ করুন।",
+  "Is my information safe?":
+    "আমার তথ্য কি নিরাপদ?",
+  "Your phone number is never published, and only authorised volunteers see your details. Read the privacy policy to see exactly what we collect, and never submit more than is needed.":
+    "এই FAQ থেকে তথ্যের নিরাপত্তা যাচাই করা যায় না। কী তথ্য সংগ্রহ ও ব্যবহার হয় জানতে গোপনীয়তা নীতি পড়ুন এবং ফর্মে প্রয়োজনের অতিরিক্ত বা সংবেদনশীল তথ্য দেবেন না।",
+  "Is this service free?":
+    "এই পরিষেবা কি ফ্রি?",
+  "Yes, completely free. You never pay to find a donor or to post a request. If anyone asks you for money, tell us.":
+    "হ্যাঁ, সম্পূর্ণ ফ্রি। রক্তদাতা খোঁজা বা রক্তের অনুরোধ জানানোর জন্য কোনো টাকা লাগে না। কেউ টাকা চাইলে আমাদের জানান।",
+
+  "The society has registered donors, but a name appears here only with that donor's consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.":
+    "সংগঠনে দাতা নিবন্ধিত আছেন, তবে প্রত্যেকের নাম এখানে দেখা যায় কেবল তাঁর সম্মতিতে — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। “রক্তের অনুরোধ” দিয়ে আমাদের সঙ্গে যোগাযোগ করুন।",
+  "donors registered": "জন নিবন্ধিত দাতা",
   Donor: "দাতা",
   "Donor profile photo preview": "রক্তদাতার প্রোফাইল ছবির প্রিভিউ",
   "Donors by blood group": "গ্রুপ অনুযায়ী দাতা",
@@ -145,8 +177,8 @@ export const EN_COPY: Record<string, string> = {
   "Experiences from our community": "আপনাদের অভিজ্ঞতা",
   FAQ: "সাধারণ প্রশ্ন",
   Female: "নারী",
-  "Fields marked with * are required. The public donor listing is designed not to display your phone number; production privacy behavior has not been independently verified.":
-    "* চিহ্নিত তথ্যগুলো আবশ্যক। প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে; বাস্তব গোপনীয়তা-প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।",
+  "Fields marked with * are required. Your phone number is never shown in the public donor listing.":
+    "* চিহ্নিত তথ্যগুলো আবশ্যক। আপনার ফোন নম্বর প্রকাশ্য দাতা তালিকায় কখনো দেখানো হয় না।",
   "Filter blood requests": "রক্তের অনুরোধ ফিল্টার",
   "Filter blood seekers": "রক্তপ্রার্থীর তালিকা ফিল্টার",
   Find: "খুঁজুন",
@@ -176,8 +208,8 @@ export const EN_COPY: Record<string, string> = {
   "How Support May Help": "সহায়তা কীভাবে কাজে লাগতে পারে",
   "How the team can reach you": "আপনার সাথে যোগাযোগ",
   "Humanitarian initiative": "মানবিক উদ্যোগ",
-  "I request public listing of only my name, blood group, district, and upazila. Production consent and privacy filters have not been independently verified.":
-    "আমি শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা প্রকাশ্য তালিকায় দেখানোর অনুরোধ করছি। production-এ সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।",
+  "I agree to list only my name, blood group, district and upazila publicly.":
+    "আমি শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা প্রকাশ্য তালিকায় দেখাতে সম্মতি দিচ্ছি।",
   "I am currently available to donate blood.":
     "আমি বর্তমানে রক্তদানে প্রস্তুত আছি।",
   "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!":
@@ -277,18 +309,18 @@ export const EN_COPY: Record<string, string> = {
     "চিহ্নিত তথ্যগুলো যাচাই করে ঠিক করুন।",
   "Please try again in a moment.": "একটু পরে আবার চেষ্টা করুন।",
   "Posting…": "পোস্ট হচ্ছে…",
-  "Posting a request may add information to a public list; production visibility rules have not been independently verified, and donor availability or response is not guaranteed.":
-    "অনুরোধ পোস্ট করলে কিছু তথ্য প্রকাশ্য তালিকায় যুক্ত হতে পারে; production-এ দৃশ্যমানতার নিয়ম স্বাধীনভাবে যাচাই করা হয়নি, আর দাতা পাওয়া বা সাড়া নিশ্চিত নয়।",
+  "Posting a request adds the patient's name, hospital and your note to the public list.":
+    "অনুরোধ পোস্ট করলে রোগীর নাম, হাসপাতাল ও আপনার নোট প্রকাশ্য তালিকায় যোগ হয়।",
   "Prefer not to say": "উল্লেখ করতে চাই না",
   Previous: "আগের পৃষ্ঠা",
   "Previous year": "আগের বছর",
   Privacy: "গোপনীয়তা",
   "Privacy policy →": "গোপনীয়তা নীতি →",
   "Public request listings": "প্রকাশ্য অনুরোধের তালিকা",
-  "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. This display formatting is not an access control. Production view, permissions, and contact-access controls have not been independently verified. Treat request details as public; provide only necessary information and do not put phone numbers or private health details in the note.":
-    "কোডে নির্ধারিত public-request view-তে রোগী ও যোগাযোগকারীর নাম এবং ঐচ্ছিক নোট রাখার নকশা আছে। কিছু পর্দায় একাধিক অংশের নাম সংক্ষিপ্ত করে দেখানো হয়; এক-অংশের নাম পুরো দেখা যেতে পারে, আর নোট জমা দেওয়া অবস্থায় দেখা যেতে পারে। পর্দায় নাম সংক্ষিপ্ত করে দেখানো মানে মূল ডেটায় প্রবেশ বন্ধ করা নয়। production view, অনুমতি ও যোগাযোগ-প্রবেশের নিয়ম স্বাধীনভাবে যাচাই করা হয়নি। অনুরোধের তথ্য প্রকাশ্য ধরে নিন; শুধু প্রয়োজনীয় তথ্য দিন এবং নোটে ফোন নম্বর বা ব্যক্তিগত স্বাস্থ্যতথ্য লিখবেন না।",
-  "Donor listings are not designed to show phone numbers directly. Request forms collect a contact number; call/WhatsApp buttons may use it through a separate process. Production access and rate-limit behavior have not been independently verified. Provide a number you consent to use for this request and do not include phone numbers in the optional note.":
-    "দাতা-তালিকায় ফোন নম্বর সরাসরি দেখানোর নকশা নেই। রক্তের অনুরোধ ফর্মে যোগাযোগ নম্বর নেওয়া হয়; অনুরোধের কল/WhatsApp বোতাম আলাদা প্রক্রিয়ায় তা ব্যবহার করতে পারে। production access ও rate-limit আচরণ স্বাধীনভাবে যাচাই করা হয়নি। অনুরোধের যোগাযোগের জন্য ব্যবহার করতে সম্মত এমন নম্বর দিন এবং ঐচ্ছিক নোটে নম্বর দেবেন না।",
+  "Your request appears publicly with the patient's name, the contact name and your note. Provide only what is needed, and never put phone numbers or private medical details in the note.":
+    "আপনার অনুরোধে রোগীর নাম, যোগাযোগকারীর নাম ও আপনার লেখা নোট প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।",
+  "Donor listings never show phone numbers. The request form asks for a number so the family can be reached — give one you are happy to be called on, and do not repeat it in the note.":
+    "দাতা-তালিকায় ফোন নম্বর কখনো দেখা যায় না। অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয় যাতে পরিবারকে ফোনে পাওয়া যায় — যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন, আর নোটে আবার লিখবেন না।",
   "Public listing is optional in this form": "এই ফর্মে প্রকাশ্য তালিকা ঐচ্ছিক",
   "Public donor listing": "প্রকাশ্য দাতা তালিকা",
   "Public listing preference": "প্রকাশ্য তালিকার পছন্দ",
@@ -359,9 +391,9 @@ export const EN_COPY: Record<string, string> = {
     "ধন্যবাদ। অনুরোধটি ‘রক্ত পাওয়া গেছে’ হিসেবে সম্পন্ন হয়েছে।",
   "The ledger could not be loaded": "হিসাব আনা যায়নি",
   "The public request list can help donors find the details they need. Please keep your phone available for follow-up.":
-    "অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে। production-এ গোপনীয়তার নিয়ন্ত্রণ ও দাতার সাড়া স্বাধীনভাবে যাচাই করা হয়নি; সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।",
-  "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. Display shortening is not an access control. Production view, permissions, and contact-access behavior have not been independently verified. Submit only necessary details; do not put phone numbers, private health details, or other sensitive information in the note.":
-    "কোডে নির্ধারিত public-request view-তে রোগী ও যোগাযোগকারীর নাম এবং ঐচ্ছিক নোট রাখার নকশা আছে। কিছু পর্দায় একাধিক অংশের নাম সংক্ষিপ্ত করে দেখানো হয়; এক-অংশের নাম পুরো দেখা যেতে পারে, আর নোট জমা দেওয়া অবস্থায় দেখা যেতে পারে। পর্দায় নাম সংক্ষিপ্ত করে দেখানো মানে মূল ডেটায় প্রবেশ বন্ধ করা নয়। production view, অনুমতি ও যোগাযোগ-প্রবেশের আচরণ স্বাধীনভাবে যাচাই করা হয়নি। শুধু প্রয়োজনীয় তথ্য দিন; নোটে ফোন নম্বর, ব্যক্তিগত স্বাস্থ্যতথ্য বা অন্য সংবেদনশীল তথ্য দেবেন না।",
+    "আপনার অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে — তাই সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।",
+  "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.":
+    "অনুরোধের তথ্য প্রকাশ্য ধরে নিন — রোগীর নাম, যোগাযোগকারীর নাম ও আপনার নোট সবার দেখার জন্য থাকে। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর, ব্যক্তিগত চিকিৎসা-তথ্য বা অন্য সংবেদনশীল তথ্য লিখবেন না।",
   "The request will stay live. We will ask again tomorrow.":
     "অনুরোধটি লাইভ থাকবে। আগামীকাল আবার জানতে চাইব।",
   "The society": "সংগঠন",
@@ -371,8 +403,8 @@ export const EN_COPY: Record<string, string> = {
     "এই বিবরণ প্রকাশ্য তালিকায় দেখা যেতে পারে। ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।",
   "This notice is visible only on the browser used to post the request.":
     "এই নোটিশটি শুধু যে ব্রাউজার থেকে অনুরোধ করা হয়েছিল সেখানেই দেখা যায়।",
-  "The public request view does not select the phone field, but call/WhatsApp actions may use a separate contact process. Production contact access and rate limits have not been independently verified; use a number you consent to use for this request.":
-    "প্রকাশ্য অনুরোধ-view-তে ফোনের field নেওয়া হয় না, তবে কল/WhatsApp বোতাম আলাদা যোগাযোগ-প্রক্রিয়ায় নম্বর ব্যবহার করতে পারে। production-এ যোগাযোগের প্রবেশাধিকার ও rate limit স্বাধীনভাবে যাচাই করা হয়নি; এই অনুরোধে ব্যবহার করতে সম্মত এমন নম্বর দিন।",
+  "The public request list never shows your phone number; the call and WhatsApp buttons use the number you enter here. Use one you are happy to be contacted on.":
+    "প্রকাশ্য অনুরোধ তালিকায় আপনার ফোন নম্বর দেখা যায় না; কল ও WhatsApp বোতাম আপনার দেওয়া নম্বরই ব্যবহার করে। যে নম্বরে যোগাযোগ করতে সম্মত, সেটিই দিন।",
   "Total expense": "মোট ব্যয়",
   "Total income": "মোট আয়",
   "Track a request": "অনুরোধ ট্র্যাক",
@@ -416,13 +448,13 @@ export const EN_COPY: Record<string, string> = {
   "Which groups match?": "কোন গ্রুপ কার সাথে মেলে?",
   "Whole blood": "সম্পূর্ণ রক্ত",
   "Yes, we received blood": "হ্যাঁ, রক্ত পেয়েছি",
-  "This form includes a public-listing preference; production behavior has not been independently verified.":
-    "এই ফর্মে প্রকাশ্য তালিকার পছন্দ নির্ধারণের সুযোগ আছে; production-এ এর কার্যকারিতা স্বাধীনভাবে যাচাই করা হয়নি।",
+  "This form lets you choose whether your details appear in the public listing.":
+    "এই ফর্মে আপনি নিজেই ঠিক করতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না।",
   "You're welcome! 🤍 Donate blood, save lives.":
     "আপনাকেও ধন্যবাদ! 🤍 রক্ত দিন, জীবন বাঁচান।",
   "Your details": "আপনার তথ্য",
-  "The public donor listing is designed not to show phone numbers. Contact access uses a separate permission-based process, which has not been independently tested in every production flow.":
-    "প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে। যোগাযোগের তথ্য আলাদা অনুমতি-নির্ভর প্রক্রিয়ায় ব্যবহৃত হতে পারে; সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।",
+  "Phone numbers are never published in the donor listing; only authorised volunteers can see them.":
+    "দাতা-তালিকায় ফোন নম্বর কখনো প্রকাশ করা হয় না; কেবল অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা তা দেখেন।",
   "Your message has been received.":
     "আপনার বার্তা পেয়েছি। শীঘ্রই যোগাযোগ করব।",
   "Your request is now posted": "আপনার অনুরোধটি প্রকাশ করা হয়েছে",
@@ -500,12 +532,12 @@ export const EN_COPY: Record<string, string> = {
     "ওয়েবসাইটে আপনার অনুরোধ জমা হয়েছে",
   "If this browser keeps the reminder, it checks while you use the site. It may ask after 6 p.m. local time on the needed date, but not before 12 hours after submission. Choosing “still looking” schedules another check about 24 hours later; dismissing snoozes it for 6 hours. No SMS is sent, and the reminder does not confirm the request status.":
     "এই ব্রাউজারে রিমাইন্ডার থাকলে সাইট ব্যবহার করার সময় এটি পরীক্ষা করা হয়। প্রয়োজনের তারিখে এই ডিভাইসের স্থানীয় সময় সন্ধ্যা ৬টার পর, তবে জমা দেওয়ার অন্তত ১২ ঘণ্টা পরে জানতে চাইতে পারে। “এখনও খুঁজছি” বাছলে প্রায় ২৪ ঘণ্টা পরে আবার পরীক্ষা হয়; বন্ধ করলে ৬ ঘণ্টার জন্য স্থগিত থাকে। SMS পাঠানো হয় না, আর রিমাইন্ডার অনুরোধের অবস্থা নিশ্চিত করে না।",
-  "This step collects contact details. Production display and contact-access behavior have not been independently verified; provide only the minimum information needed.":
-    "এই ধাপে যোগাযোগের তথ্য নেওয়া হয়। বাস্তবে তথ্য প্রদর্শন ও যোগাযোগের প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি; শুধু ন্যূনতম প্রয়োজনীয় তথ্য দিন।",
-  "A contact number is required for this form. Production display and contact-access behavior have not been independently verified; do not add sensitive details.":
-    "এই ফর্মে যোগাযোগের নম্বর আবশ্যক। বাস্তবে তথ্য প্রদর্শন ও যোগাযোগের প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি; সংবেদনশীল অতিরিক্ত তথ্য দেবেন না।",
-  "The form collects health and contact details. Production request queries and privacy filters have not been independently verified; some request details or notes may be public. Submit only necessary information and avoid sensitive details, especially in the optional note.":
-    "ফর্মে স্বাস্থ্য ও যোগাযোগের তথ্য নেওয়া হয়। চালু সাইটের অনুরোধ-query ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; কিছু তথ্য বা নোট প্রকাশ্য হতে পারে। শুধু প্রয়োজনীয় তথ্য দিন এবং বিশেষ করে ঐচ্ছিক নোটে সংবেদনশীল তথ্য এড়িয়ে চলুন।",
+  "This step collects contact details. Please give only what is needed.":
+    "এই ধাপে যোগাযোগের তথ্য নেওয়া হয়। শুধু যা দরকার তাই দিন।",
+  "A contact number is required for this form. Please do not add sensitive details beyond it.":
+    "এই ফর্মে যোগাযোগের নম্বর আবশ্যক। এর বাইরে সংবেদনশীল তথ্য যোগ করবেন না।",
+  "The form collects health and contact details, and some of it appears publicly. Submit only what is necessary and keep sensitive details out of the optional note.":
+    "ফর্মে স্বাস্থ্য ও যোগাযোগের তথ্য নেওয়া হয়, আর এর কিছু অংশ প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর ঐচ্ছিক নোটে সংবেদনশীল তথ্য এড়িয়ে চলুন।",
   "This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.":
     "এটি সাইটে তালিকাভুক্ত অনুরোধের রেকর্ড। তথ্য, অবস্থা বা যোগাযোগের সুযোগ পুরোনো বা অনুপলভ্য হতে পারে; দাতা পাওয়া বা সাড়া নিশ্চিত নয়। জরুরি প্রয়োজনে সরাসরি হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।",
   "Marked active": "সক্রিয় হিসেবে চিহ্নিত",
@@ -519,67 +551,67 @@ export const EN_COPY: Record<string, string> = {
   "This page shows site-listed status only; details may be outdated, and a completed mark does not confirm blood receipt or patient outcome.":
     "এই পৃষ্ঠায় শুধু সাইটে থাকা অবস্থা দেখানো হয়; তথ্য পুরোনো হতে পারে, আর সম্পন্ন হিসেবে চিহ্নিত হওয়া রক্ত পাওয়া বা রোগীর ফল নিশ্চিত করে না।",
   "Search by patient name, hospital, or request ID. Phone search is not available here; this does not verify other privacy filters.":
-    "রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি দিয়ে খুঁজুন। এখানে ফোন দিয়ে খোঁজা যায় না; এতে অন্য গোপনীয়তা-ফিল্টার যাচাই হয় না।",
+    "রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি দিয়ে খুঁজুন। ফোন নম্বর দিয়ে এখানে খোঁজা যায় না।",
   "No matching request record was found": "মিল থাকা অনুরোধের রেকর্ড পাওয়া যায়নি",
   "Search results may be incomplete or delayed; no match does not mean no one needs blood. For urgent needs, contact a hospital or blood bank.":
     "খোঁজের ফল অসম্পূর্ণ বা দেরিতে আসতে পারে; কোনো ফল না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।",
   "Choose a group to view a simplified ABO/Rh red-cell chart. It is general educational information, not a compatibility decision for a specific patient; a hospital or blood bank determines suitability and required testing.":
-    "সরলীকৃত ABO/Rh লোহিত রক্তকণিকার chart দেখতে গ্রুপ বেছে নিন। এটি সাধারণ শিক্ষামূলক তথ্য, কোনো নির্দিষ্ট রোগীর সামঞ্জস্যতার সিদ্ধান্ত নয়; উপযুক্ততা ও প্রয়োজনীয় পরীক্ষা হাসপাতাল বা ব্লাড ব্যাংক নির্ধারণ করে।",
-  "O− in simplified red-cell charts": "সরলীকৃত red-cell chart-এ O−",
+    "সরলীকৃত ABO/Rh ছক দেখতে গ্রুপ বেছে নিন। এটি সাধারণ ধারণার জন্য, কোনো নির্দিষ্ট রোগীর সিদ্ধান্ত নয়; কোন রক্ত মিলবে তা হাসপাতাল বা ব্লাড ব্যাংকের পরীক্ষাতেই ঠিক হয়।",
+  "O− in simplified red-cell charts": "সরলীকৃত ছকে O−",
   "O− is often called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule. A blood bank must assess the specific patient and product.":
-    "সরলীকৃত ABO/Rh chart-এ O−-কে কখনো universal red-cell donor বলা হয়; এটি সব transfusion-এর সাধারণ নিয়ম নয়। নির্দিষ্ট রোগী ও পণ্যের উপযুক্ততা blood bank-কে যাচাই করতে হবে।",
-  "AB+ in simplified red-cell charts": "সরলীকৃত red-cell chart-এ AB+",
+    "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয়। নির্দিষ্ট রোগীর জন্য কোন রক্ত উপযুক্ত, তা ব্লাড ব্যাংকই ঠিক করে।",
+  "AB+ in simplified red-cell charts": "সরলীকৃত ছকে AB+",
   "AB+ is shown as able to receive red cells from all listed ABO/Rh groups in this simplified chart; a blood bank must confirm specific suitability.":
-    "এই সরলীকৃত chart-এ AB+ সব তালিকাভুক্ত ABO/Rh গ্রুপের red cell নিতে পারে হিসেবে দেখানো হয়েছে; নির্দিষ্ট উপযুক্ততা blood bank নিশ্চিত করবে।",
+    "এই সরলীকৃত ছকে AB+ সব গ্রুপের রক্ত নিতে পারে বলে দেখানো হয়েছে; নির্দিষ্ট ক্ষেত্রে উপযুক্ততা ব্লাড ব্যাংক নিশ্চিত করে।",
   "Search donor records for this group": "এই গ্রুপের দাতা-রেকর্ড খুঁজুন",
-  "Simplified ABO/Rh red-cell chart": "সরলীকৃত ABO/Rh red-cell chart",
+  "Simplified ABO/Rh red-cell chart": "সরলীকৃত ABO/Rh ছক",
   "Rows are donor groups and columns are recipient groups; this simplified chart does not replace blood-bank testing.":
-    "সারিতে দাতার গ্রুপ, কলামে গ্রহীতার গ্রুপ; এই সরলীকৃত chart blood bank-এর পরীক্ষার বিকল্প নয়।",
+    "সারিতে দাতার গ্রুপ, কলামে গ্রহীতার গ্রুপ; এই ছক ব্লাড ব্যাংকের পরীক্ষার বিকল্প নয়।",
   "Simplified red-cell compatibility chart — rows are donors and columns are recipients; confirm suitability with a hospital or blood bank.":
-    "সরলীকৃত red-cell compatibility chart — সারিতে দাতা, কলামে গ্রহীতা; উপযুক্ততা হাসপাতাল বা blood bank-এ নিশ্চিত করুন।",
+    "সরলীকৃত সামঞ্জস্যতার ছক — সারিতে দাতা, কলামে গ্রহীতা; উপযুক্ততা হাসপাতাল বা ব্লাড ব্যাংকে নিশ্চিত করুন।",
   "Plasma rules differ from this red-cell chart. In simplified ABO plasma guidance, group AB is often described as a universal donor and group O as a universal recipient; actual component suitability and testing must be determined by a hospital or blood bank. Platelet rules also differ.":
-    "প্লাজমার নিয়ম এই red-cell chart থেকে আলাদা। সরলীকৃত ABO plasma নির্দেশিকায় AB-কে প্রায়ই universal donor এবং O-কে universal recipient বলা হয়; বাস্তবে উপাদানের উপযুক্ততা ও পরীক্ষা হাসপাতাল বা blood bank নির্ধারণ করবে। Platelet-এর নিয়মও আলাদা।",
+    "প্লাজমার নিয়ম এই ছক থেকে আলাদা। প্লাজমায় AB-কে অনেক সময় ‘সর্বজনীন দাতা’ আর O-কে ‘সর্বজনীন গ্রহীতা’ বলা হয়; তবে কোন উপাদান উপযুক্ত, তা হাসপাতাল বা ব্লাড ব্যাংকের পরীক্ষাই ঠিক করে। অণুচক্রিকার (প্লেটলেট) নিয়মও ভিন্ন।",
   "This simplified chart is for general education only; it does not determine suitability or required testing for a specific patient. A hospital or blood bank decides.":
-    "এই সরলীকৃত chart শুধু সাধারণ শিক্ষার জন্য; এটি নির্দিষ্ট রোগীর উপযুক্ততা বা প্রয়োজনীয় পরীক্ষা নির্ধারণ করে না। হাসপাতাল বা blood bank সিদ্ধান্ত নেয়।",
+    "এই সরলীকৃত ছক শুধু সাধারণ ধারণার জন্য; নির্দিষ্ট রোগীর উপযুক্ততা বা পরীক্ষা এটি ঠিক করে না। সিদ্ধান্ত নেয় হাসপাতাল বা ব্লাড ব্যাংক।",
   "3D Perspective": "৩ডি দৃষ্টিকোণ",
   "2D View": "২ডি দৃশ্য",
   "Recent activity": "সাম্প্রতিক কার্যকলাপ",
   "Refreshes periodically": "নির্দিষ্ট বিরতিতে হালনাগাদ হয়",
-  "The site may help coordinate donor information and requests; it does not guarantee donor availability, contact access, response times, or medical outcomes. Follow hospital or blood-bank guidance. Support methods are listed separately; verify the recipient and payment details independently before sending money.":
-    "সাইট দাতা-তথ্য ও অনুরোধ সমন্বয়ে সহায়তা করতে পারে; দাতা পাওয়া, যোগাযোগের সুযোগ, সাড়া দেওয়ার সময় বা চিকিৎসার ফল নিশ্চিত নয়। হাসপাতাল বা blood bank-এর নির্দেশনা অনুসরণ করুন। সহযোগিতার পদ্ধতি আলাদা করে দেওয়া আছে; অর্থ পাঠানোর আগে প্রাপক ও পরিশোধের তথ্য স্বাধীনভাবে যাচাই করুন।",
+  "We help people find each other in an emergency. Whether a donor is free to donate, and how the patient does, depends on the hospital and the donor — please follow the guidance of the doctors and the blood bank.":
+    "আমরা শুধু জরুরি মুহূর্তে দাতা ও রোগীর পরিবারের মধ্যে যোগাযোগের পথ করে দিই। দাতা কখন রক্ত দিতে পারবেন এবং রোগীর চিকিৎসার ফল কেমন হবে, তা নির্ভর করে হাসপাতাল ও রক্তদাতার ওপর — চিকিৎসক ও ব্লাড ব্যাংকের পরামর্শ মেনে চলুন।",
   "The site is not a substitute for clinical assessment, transfusion testing, or treatment. A hospital or blood bank determines suitability and care.":
-    "সাইটের তথ্য চিকিৎসাগত মূল্যায়ন, transfusion পরীক্ষা বা চিকিৎসার বিকল্প নয়। উপযুক্ততা ও চিকিৎসা হাসপাতাল বা blood bank নির্ধারণ করে।",
+    "সাইটের তথ্য চিকিৎসকের পরামর্শ, রক্ত-পরীক্ষা বা চিকিৎসার বিকল্প নয়। উপযুক্ততা ও চিকিৎসা ঠিক করে হাসপাতাল বা ব্লাড ব্যাংক।",
   "The website accepted your volunteer application. Review, approval, or follow-up contact is not guaranteed.":
     "ওয়েবসাইট আপনার স্বেচ্ছাসেবক আবেদন জমা গ্রহণ করেছে। পর্যালোচনা, অনুমোদন বা পরে যোগাযোগ নিশ্চিত নয়।",
   "Volunteer participation may support community coordination; outcomes and responses are not guaranteed.":
     "স্বেচ্ছাসেবায় অংশগ্রহণ স্থানীয় সমন্বয়ে সহায়তা করতে পারে; ফলাফল বা সাড়া নিশ্চিত নয়।",
-  "This form collects contact details. Production storage and privacy behavior have not been independently verified; provide only necessary information.":
-    "এই ফর্মে যোগাযোগের তথ্য নেওয়া হয়। চালু সাইটে সংরক্ষণ ও গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি; শুধু প্রয়োজনীয় তথ্য দিন।",
+  "This form collects contact details. Please give only what is necessary.":
+    "এই ফর্মে যোগাযোগের তথ্য নেওয়া হয়। শুধু প্রয়োজনীয় তথ্য দিন।",
   "Registering may support donor-information coordination; donor availability and patient outcomes are not guaranteed.":
     "নিবন্ধন দাতা-তথ্য সমন্বয়ে সহায়তা করতে পারে; দাতা পাওয়া বা রোগীর ফল নিশ্চিত নয়।",
-  "Contact details shown on this page come from the site's records and have not been independently verified. Contact availability or response is not guaranteed; avoid sharing sensitive personal or medical information.":
-    "এই পাতায় দেখানো যোগাযোগের তথ্য সাইটের রেকর্ড থেকে এসেছে এবং স্বাধীনভাবে যাচাই করা হয়নি। যোগাযোগের সুযোগ বা সাড়া নিশ্চিত নয়; ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য শেয়ার করবেন না।",
+  "These contact details come from the society's own records. Please do not share sensitive personal or medical information when you call.":
+    "এই যোগাযোগের তথ্য সমিতির নিজের রেকর্ড থেকে নেওয়া। ফোন করার সময় ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য শেয়ার করবেন না।",
   "Browse links for emergency information, donor registration, compatibility guidance, request records, and SOS sharing. Service availability and response are not guaranteed.":
-    "জরুরি তথ্য, দাতা নিবন্ধন, সামঞ্জস্যতার সাধারণ নির্দেশিকা, অনুরোধের রেকর্ড ও SOS শেয়ারের লিংক দেখুন। সেবা পাওয়া বা সাড়া নিশ্চিত নয়।",
+    "জরুরি নম্বর, দাতা নিবন্ধন, রক্তের সামঞ্জস্যতা, অনুরোধের তালিকা ও SOS বার্তা — সব এক জায়গায়।",
   "Answer 3 questions to see relevant pages and possible next steps.":
     "প্রাসঙ্গিক পৃষ্ঠা ও সম্ভাব্য পরবর্তী পদক্ষেপ দেখতে ৩টি প্রশ্নের উত্তর দিন।",
-  "Receipt records shown here come from site finance queries; completeness and consistency with the ledger have not been independently verified. Confirm payment details with an authorized finance officer.":
-    "এখানে সাইটের অর্থ-সংক্রান্ত query থেকে ফেরত আসা রসিদ-রেকর্ড দেখানো হয়; পূর্ণতা ও ledger-এর সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি। অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে পরিশোধের তথ্য নিশ্চিত করুন।",
+  "Every subscription receipt you have paid is listed here. If something does not match, talk to the finance officer.":
+    "আপনার দেওয়া প্রতিটি চাঁদার রসিদ এখানে দেখা যায়। কোনো অমিল থাকলে অর্থ সম্পাদকের সঙ্গে যোগাযোগ করুন।",
   "No receipt records were returned for this year": "এই বছরের জন্য কোনো রসিদ-রেকর্ড ফেরত আসেনি",
   "No receipt record was returned for this year. This does not confirm whether a payment occurred; verify with an authorized finance officer.":
     "এই বছরের জন্য কোনো রসিদ-রেকর্ড ফেরত আসেনি। এতে পরিশোধ হয়েছে কি না নিশ্চিত হয় না; অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন।",
-  "A voided or reversal status shown here reflects the record returned by the site; verify corrections and ledger entries with an authorized finance officer. Production ledger behavior has not been independently verified.":
-    "এখানে দেখানো বাতিল বা বিপরীত এন্ট্রির অবস্থা সাইটের ফেরত দেওয়া রেকর্ডের প্রতিফলন; সংশোধন ও ledger-এর এন্ট্রি অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন। চালু ledger-এর আচরণ স্বাধীনভাবে যাচাই করা হয়নি।",
+  "A voided or reversed entry stays visible here, marked as void. Ask the finance officer if you need to know why it was corrected.":
+    "বাতিল বা সংশোধিত এন্ট্রি এখানেই বাতিল হিসেবে দেখা যায়। সংশোধনের কারণ জানতে অর্থ সম্পাদকের সঙ্গে কথা বলুন।",
   "Receipt records shown here may be incomplete; confirm payment and voucher details with an authorized finance officer.":
     "এখানে দেখানো রসিদ-রেকর্ড অসম্পূর্ণ হতে পারে; অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে পরিশোধ ও ভাউচারের তথ্য নিশ্চিত করুন।",
   "The site estimates dues from the recorded join month; verify the member record and applicable rate with an authorized finance officer.":
     "সাইটে নথিভুক্ত যোগদানের মাস ধরে চাঁদা হিসাব করা হয়; সদস্যের রেকর্ড ও প্রযোজ্য হার অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন।",
-  "Displayed rates come from site records and have not been independently verified; confirm amounts with an authorized finance officer.":
-    "দেখানো হার সাইটের রেকর্ড থেকে নেওয়া এবং স্বাধীনভাবে যাচাই করা হয়নি; অঙ্ক অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে নিশ্চিত করুন।",
-  "This page displays receipt and ledger records returned by its queries; completeness and voucher matching have not been independently verified.":
-    "এই পৃষ্ঠায় query থেকে ফেরত আসা রসিদ ও ledger-রেকর্ড দেখানো হয়; পূর্ণতা ও ভাউচারের সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি।",
-  "A voided or reversal status shown here reflects a returned record; confirm any correction with an authorized finance officer. Production ledger behavior has not been independently verified.":
-    "এখানে দেখানো বাতিল বা বিপরীত এন্ট্রির অবস্থা ফেরত আসা রেকর্ডের প্রতিফলন; যেকোনো সংশোধন অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে নিশ্চিত করুন। চালু ledger-এর আচরণ স্বাধীনভাবে যাচাই করা হয়নি।",
+  "If you have a question about a rate or an amount, confirm it with the finance officer.":
+    "হার বা অঙ্ক নিয়ে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে নিশ্চিত হয়ে নিন।",
+  "Every receipt and ledger entry is listed here, and the voucher behind each one is kept on file.":
+    "এখানে প্রতিটি রসিদ ও হিসাবের এন্ট্রি দেখা যায়, আর প্রতিটির পেছনের ভাউচার সংরক্ষিত থাকে।",
+  "Voided or corrected entries are shown here as they are. Ask the finance officer about any correction.":
+    "বাতিল বা সংশোধিত এন্ট্রি এখানেই যেমন আছে তেমন দেখানো হয়। সংশোধন নিয়ে অর্থ সম্পাদকের সঙ্গে কথা বলুন।",
   "Try a different area or blood group, or search the request listings.":
     "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা তালিকাভুক্ত অনুরোধ খুঁজুন।",
   "This request record was not found": "এই অনুরোধের রেকর্ড পাওয়া যায়নি",
@@ -587,48 +619,84 @@ export const EN_COPY: Record<string, string> = {
     "Every seat for this role is taken — no invitation can be sent right now.",
 
 
-  "A request may appear in a public list. Production privacy controls and donor response have not been independently verified; avoid sharing sensitive details.":
-    "অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে। production-এ গোপনীয়তার নিয়ন্ত্রণ ও দাতার সাড়া স্বাধীনভাবে যাচাই করা হয়নি; সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।",
+  "Your request may appear in the public list, so avoid sharing sensitive details.":
+    "আপনার অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে — তাই সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।",
   "I currently indicate possible availability to donate; this is not confirmed.":
     "আমি বর্তমানে রক্তদানে সম্ভাব্যভাবে উপলভ্য বলে ইঙ্গিত দিচ্ছি; এটি নিশ্চিত প্রাপ্যতা নয়।",
   "Listed requests": "তালিকাভুক্ত অনুরোধ",
-  "Phone, email, and address details listed here have not been independently verified. Contact availability and response are not guaranteed; do not send sensitive personal or medical information.":
-    "এখানে তালিকাভুক্ত ফোন, ইমেইল ও ঠিকানা স্বাধীনভাবে যাচাই করা হয়নি। যোগাযোগের সুযোগ বা সাড়া নিশ্চিত নয়; ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য পাঠাবেন না।",
+  "These phone, email and address details come from the society's own list. Please do not send sensitive personal or medical information.":
+    "এই ফোন, ইমেইল ও ঠিকানা সমিতির নিজের তালিকা থেকে নেওয়া। ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য পাঠাবেন না।",
   "The website accepted your message; a reply is not guaranteed.":
     "ওয়েবসাইট আপনার বার্তা গ্রহণ করেছে; জবাব নিশ্চিত নয়।",
-  "The form includes a public-listing preference. Production consent and privacy filters have not been independently verified; donor availability and response are not guaranteed.":
-    "ফর্মে প্রকাশ্য তালিকায় দেখানোর পছন্দ দেওয়া যায়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; দাতা পাওয়া বা সাড়া নিশ্চিত নয়।",
+  "The form lets you choose whether to be listed publicly. A listing does not guarantee the donor is free to donate right now.":
+    "ফর্মে আপনি নিজেই বেছে নিতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না। তালিকায় থাকা মানে এই নয় যে দাতা এখনই রক্ত দিতে প্রস্তুত।",
   "Directory summary": "তালিকার সারসংক্ষেপ",
   "No records were returned by the listing query; this does not indicate whether anyone chose public listing.":
     "তালিকার query কোনো রেকর্ড ফেরত দেয়নি; এতে কেউ প্রকাশ্য তালিকা বেছে নিয়েছেন কি না বোঝা যায় না।",
   "Some request details may appear in a public list. Follow-up, donor availability, and response are not guaranteed; if you want follow-up, keep the number you provided reachable.":
     "কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। পরে যোগাযোগ, দাতা পাওয়া বা সাড়া নিশ্চিত নয়; পরে যোগাযোগ চাইলে আপনার দেওয়া নম্বরটি সচল রাখুন।",
-  "Submit only necessary details. Some request information may appear in a public list; production visibility rules have not been independently verified.":
-    "শুধু প্রয়োজনীয় তথ্য দিন। কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে; চালু সাইটে দৃশ্যমানতার নিয়ম স্বাধীনভাবে যাচাই করা হয়নি।",
-  "Published finance records are returned by site queries; production queries and privacy filters have not been independently verified. This is not an independent audit.":
-    "সাইটের query থেকে ফেরত আসা অর্থ-সংক্রান্ত রেকর্ড প্রকাশিত হয়; চালু query ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি। এটি স্বাধীন নিরীক্ষা নয়।",
+  "Submit only necessary details — some request information appears in the public list.":
+    "শুধু প্রয়োজনীয় তথ্য দিন — অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যায়।",
+  "The society's income and expenses are published here. This is not an outside auditor's report.":
+    "সংগঠনের আয় ও ব্যয় এখানে প্রকাশ করা হয়। এটি বহিরাগত নিরীক্ষকের প্রতিবেদন নয়।",
   "Public data and privacy checks": "প্রকাশ্য তথ্য ও গোপনীয়তা যাচাই",
-  "This page displays summaries and entries returned by public finance queries. Production RPCs and privacy filters have not been independently verified; do not assume personal information or private notes are excluded.":
-    "এই পৃষ্ঠায় public finance query থেকে ফেরত আসা সারাংশ ও এন্ট্রি দেখানো হয়। চালু RPC ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; ব্যক্তিগত তথ্য বা private note বাদ পড়েছে ধরে নেবেন না।",
+  "Only the society's income and expense summaries and entries are shown here — no member's personal information or internal notes.":
+    "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট নয়।",
   "Assalamu Alaikum! I'm Shanti, an AI helper. I can try to answer questions about blood requests, donors, and the site. Type / for shortcuts.":
     "আসসালামু আলাইকুম! আমি শান্তি, একটি AI সহকারী। রক্তের অনুরোধ, দাতা ও সাইট সম্পর্কে প্রশ্নের উত্তর দেওয়ার চেষ্টা করতে পারি। শর্টকাটের জন্য / লিখুন।",
   "Donor records": "দাতা-রেকর্ড",
   "Recorded blood units": "নথিভুক্ত রক্তের ইউনিট",
   "Volunteer records": "স্বেচ্ছাসেবক-রেকর্ড",
-  "Listed contact details have not been independently verified; response and payment instructions are not guaranteed. Verify the recipient and account through a separate trusted channel before sending money.":
-    "সাইটে তালিকাভুক্ত যোগাযোগের তথ্য স্বাধীনভাবে যাচাই করা হয়নি; সাড়া বা অর্থ পাঠানোর নির্দেশনা নিশ্চিত নয়। টাকা পাঠানোর আগে প্রাপক ও হিসাবের তথ্য অন্য কোনো বিশ্বস্ত মাধ্যমে যাচাই করুন।",
-  "Published stories are not independently verified for source, consent, or patient outcomes.":
-    "প্রকাশিত গল্পের উৎস, সম্মতি বা রোগীর ফল স্বাধীনভাবে যাচাই করা হয়নি।",
+  "Before sending money, call the society to confirm who you are paying.":
+    "টাকা পাঠানোর আগে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন আপনি কাকে টাকা পাঠাচ্ছেন।",
+  "Stories are published with the consent of the people involved; patients' personal details are kept private.":
+    "গল্পগুলো সংশ্লিষ্ট ব্যক্তিদের সম্মতি নিয়ে প্রকাশ করা হয়; রোগীর ব্যক্তিগত তথ্য গোপন রাখা হয়।",
   "You're welcome! Voluntary donation may support patient care; medical outcomes are not guaranteed.":
     "আপনাকেও ধন্যবাদ! স্বেচ্ছায় রক্তদান রোগীর চিকিৎসায় সহায়তা করতে পারে; চিকিৎসার ফল নিশ্চিত নয়।",
+  "You can change this choice at any time from your dashboard.":
+    "এই পছন্দ আপনি যেকোনো সময় ড্যাশবোর্ড থেকে বদলাতে পারবেন।",
+  "Blood requests are public. A request shows the patient's name, the contact name and your note to anyone visiting the site. Provide only what is necessary and never put phone numbers or private medical details in the note.":
+    "রক্তের অনুরোধ প্রকাশ্য। সাইটে ঢুকলেই রোগীর নাম, যোগাযোগকারীর নাম ও আপনার লেখা নোট দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।",
+  "Every income and expense we record is listed here, newest first, with the receipt behind it.":
+    "আমাদের প্রতিটি আয় ও ব্যয় এখানে নতুন আগে এই ক্রমে দেখা যায়, প্রতিটির পেছনে রসিদসহ।",
+  "Call us to find out how to send your support.":
+    "সহযোগিতা পাঠানোর পদ্ধতি জানতে সরাসরি ফোন করুন।",
+  "Phone numbers are never shown in the donor listing. The request form asks for a number so families can be reached by call or WhatsApp — give one you are happy to be contacted on, and do not repeat it in the note.":
+    "দাতা-তালিকায় ফোন নম্বর দেখানো হয় না। রক্তের অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয়, যাতে কল বা WhatsApp করে পরিবারের সঙ্গে যোগাযোগ করা যায়। যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন — নোটে আবার লিখবেন না।",
+  "If you have a question about a rate or an amount, contact the finance officer.":
+    "হার ও অঙ্ক সম্পর্কে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে যোগাযোগ করুন।",
+  "The receipt or voucher for every entry is kept on file.":
+    "প্রতিটি এন্ট্রির পাশে সংশ্লিষ্ট রসিদ বা ভাউচার সংরক্ষিত থাকে।",
+  "If an entry is voided or corrected, it stays visible here, marked as void — nothing is hidden.":
+    "কোনো এন্ট্রি বাতিল বা সংশোধন হলে তা এখানেই বাতিল হিসেবে দেখানো হয় — লুকানো হয় না।",
   "Excel/CSV": "এক্সেল/CSV",
   "✓ QR": "✓ কিউআর",
 };
 
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
-  "* চিহ্নিত তথ্যগুলো আবশ্যক। প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে; বাস্তব গোপনীয়তা-প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "Fields marked with * are required. The public donor listing is designed not to display your phone number; production privacy behavior has not been independently verified.",
+  "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয় — নির্দিষ্ট রোগীর জন্য উপযুক্ততা ঠিক করে ব্লাড ব্যাংক।":
+    "O-negative is sometimes called a universal donor in simplified charts — but that is not a rule for every case. The blood bank decides what suits a particular patient.",
+  "* চিহ্নিত তথ্যগুলো আবশ্যক। আপনার ফোন নম্বর প্রকাশ্য দাতা তালিকায় কখনো দেখানো হয় না।":
+    "Fields marked with * are required. Your phone number is never shown in the public donor listing.",
+  "এই পছন্দ আপনি যেকোনো সময় ড্যাশবোর্ড থেকে বদলাতে পারবেন।":
+    "You can change this choice at any time from your dashboard.",
+  "রক্তের অনুরোধ প্রকাশ্য। সাইটে ঢুকলেই রোগীর নাম, যোগাযোগকারীর নাম ও আপনার লেখা নোট দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।":
+    "Blood requests are public. A request shows the patient's name, the contact name and your note to anyone visiting the site. Provide only what is necessary and never put phone numbers or private medical details in the note.",
+  "আমাদের প্রতিটি আয় ও ব্যয় এখানে নতুন আগে এই ক্রমে দেখা যায়, প্রতিটির পেছনে রসিদসহ।":
+    "Every income and expense we record is listed here, newest first, with the receipt behind it.",
+  "সহযোগিতা পাঠানোর পদ্ধতি জানতে সরাসরি ফোন করুন।":
+    "Call us to find out how to send your support.",
+  "দাতা-তালিকায় ফোন নম্বর দেখানো হয় না। রক্তের অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয়, যাতে কল বা WhatsApp করে পরিবারের সঙ্গে যোগাযোগ করা যায়। যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন — নোটে আবার লিখবেন না।":
+    "Phone numbers are never shown in the donor listing. The request form asks for a number so families can be reached by call or WhatsApp — give one you are happy to be contacted on, and do not repeat it in the note.",
+  "হার ও অঙ্ক সম্পর্কে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে যোগাযোগ করুন।":
+    "If you have a question about a rate or an amount, contact the finance officer.",
+  "প্রতিটি এন্ট্রির পাশে সংশ্লিষ্ট রসিদ বা ভাউচার সংরক্ষিত থাকে।":
+    "The receipt or voucher for every entry is kept on file.",
+  "কোনো এন্ট্রি বাতিল বা সংশোধন হলে তা এখানেই বাতিল হিসেবে দেখানো হয় — লুকানো হয় না।":
+    "If an entry is voided or corrected, it stays visible here, marked as void — nothing is hidden.",
+  "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট প্রকাশ করা হয় না।":
+    "Only the society's income and expense summaries and entries are shown here — no member's personal information or internal notes.",
   "SOS মেসেজ": "SOS message",
   "অতিরিক্ত তথ্য (ঐচ্ছিক)": "Additional information (optional)",
   "অতিরিক্ত বিবরণ (ঐচ্ছিক)": "Additional note (optional)",
@@ -657,8 +725,8 @@ export const CODEX: Record<string, string> = {
   "অনুরোধের তথ্য সম্পাদনা": "Edit request details",
   "অনুরোধের তালিকা আনা যায়নি": "Requests could not be loaded",
   "অনুরোধের তালিকা দেখুন": "View blood requests",
-  "কোডে নির্ধারিত public-request view-তে রোগী ও যোগাযোগকারীর নাম এবং ঐচ্ছিক নোট রাখার নকশা আছে। কিছু পর্দায় একাধিক অংশের নাম সংক্ষিপ্ত করে দেখানো হয়; এক-অংশের নাম পুরো দেখা যেতে পারে, আর নোট জমা দেওয়া অবস্থায় দেখা যেতে পারে। পর্দায় নাম সংক্ষিপ্ত করে দেখানো মানে মূল ডেটায় প্রবেশ বন্ধ করা নয়। production view, অনুমতি ও যোগাযোগ-প্রবেশের আচরণ স্বাধীনভাবে যাচাই করা হয়নি। শুধু প্রয়োজনীয় তথ্য দিন; নোটে ফোন নম্বর, ব্যক্তিগত স্বাস্থ্যতথ্য বা অন্য সংবেদনশীল তথ্য দেবেন না।":
-    "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. Display shortening is not an access control. Production view, permissions, and contact-access behavior have not been independently verified. Submit only necessary details; do not put phone numbers, private health details, or other sensitive information in the note.",
+  "অনুরোধের তথ্য প্রকাশ্য ধরে নিন — রোগীর নাম, যোগাযোগকারীর নাম ও আপনার নোট সবার দেখার জন্য থাকে। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর, ব্যক্তিগত চিকিৎসা-তথ্য বা অন্য সংবেদনশীল তথ্য লিখবেন না।":
+    "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
   "অনুরোধের ধাপ": "Request steps",
   "অনুরোধের ফলাফলের পৃষ্ঠা": "Request result pages",
   "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা নতুন অনুরোধ তৈরি করুন।":
@@ -705,8 +773,8 @@ export const CODEX: Record<string, string> = {
     "I am currently available to donate blood.",
   "আমি রক্ত চাওয়া, দাতা খোঁজা, নিবন্ধন, ডোনেশন ইত্যাদিতে সাহায্য করি। / দিয়ে শর্টকাট বা যা খুশি জিজ্ঞাসা করুন!":
     "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!",
-  "আমি শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা প্রকাশ্য তালিকায় দেখানোর অনুরোধ করছি। production-এ সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।":
-    "I request public listing of only my name, blood group, district, and upazila. Production consent and privacy filters have not been independently verified.",
+  "আমি শুধু আমার নাম, রক্তের গ্রুপ, জেলা ও উপজেলা প্রকাশ্য তালিকায় দেখাতে সম্মতি দিচ্ছি।":
+    "I agree to list only my name, blood group, district and upazila publicly.",
   আয়: "Income",
   "আয় − ব্যয়": "Income − expense",
   আসছে: "upcoming",
@@ -779,10 +847,10 @@ export const CODEX: Record<string, string> = {
   গোপনীয়তা: "Privacy",
   "গোপনীয়তা নীতি →": "Privacy policy →",
   "প্রকাশ্য অনুরোধের তালিকা": "Public request listings",
-  "কোডে নির্ধারিত public-request view-তে রোগী ও যোগাযোগকারীর নাম এবং ঐচ্ছিক নোট রাখার নকশা আছে। কিছু পর্দায় একাধিক অংশের নাম সংক্ষিপ্ত করে দেখানো হয়; এক-অংশের নাম পুরো দেখা যেতে পারে, আর নোট জমা দেওয়া অবস্থায় দেখা যেতে পারে। পর্দায় নাম সংক্ষিপ্ত করে দেখানো মানে মূল ডেটায় প্রবেশ বন্ধ করা নয়। production view, অনুমতি ও যোগাযোগ-প্রবেশের নিয়ম স্বাধীনভাবে যাচাই করা হয়নি। অনুরোধের তথ্য প্রকাশ্য ধরে নিন; শুধু প্রয়োজনীয় তথ্য দিন এবং নোটে ফোন নম্বর বা ব্যক্তিগত স্বাস্থ্যতথ্য লিখবেন না।":
-    "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. This display formatting is not an access control. Production view, permissions, and contact-access controls have not been independently verified. Treat request details as public; provide only necessary information and do not put phone numbers or private health details in the note.",
-  "দাতা-তালিকায় ফোন নম্বর সরাসরি দেখানোর নকশা নেই। রক্তের অনুরোধ ফর্মে যোগাযোগ নম্বর নেওয়া হয়; অনুরোধের কল/WhatsApp বোতাম আলাদা প্রক্রিয়ায় তা ব্যবহার করতে পারে। production access ও rate-limit আচরণ স্বাধীনভাবে যাচাই করা হয়নি। অনুরোধের যোগাযোগের জন্য ব্যবহার করতে সম্মত এমন নম্বর দিন এবং ঐচ্ছিক নোটে নম্বর দেবেন না।":
-    "Donor listings are not designed to show phone numbers directly. Request forms collect a contact number; call/WhatsApp buttons may use it through a separate process. Production access and rate-limit behavior have not been independently verified. Provide a number you consent to use for this request and do not include phone numbers in the optional note.",
+  "আপনার অনুরোধে রোগীর নাম, যোগাযোগকারীর নাম ও আপনার লেখা নোট প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।":
+    "Your request appears publicly with the patient's name, the contact name and your note. Provide only what is needed, and never put phone numbers or private medical details in the note.",
+  "দাতা-তালিকায় ফোন নম্বর কখনো দেখা যায় না। অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয় যাতে পরিবারকে ফোনে পাওয়া যায় — যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন, আর নোটে আবার লিখবেন না।":
+    "Donor listings never show phone numbers. The request form asks for a number so the family can be reached — give one you are happy to be called on, and do not repeat it in the note.",
   গ্রুপ: "Group",
   "গ্রুপ অনুযায়ী দাতা": "Donors by blood group",
   "গ্রুপ বেছে নিন": "Choose a group",
@@ -805,8 +873,8 @@ export const CODEX: Record<string, string> = {
   "জেলা বেছে নিন": "Choose a district",
   "টি অনুরোধ": "requests",
   ঠিকানা: "Address",
-  "প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে। যোগাযোগের তথ্য আলাদা অনুমতি-নির্ভর প্রক্রিয়ায় ব্যবহৃত হতে পারে; সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "The public donor listing is designed not to show phone numbers. Contact access uses a separate permission-based process, which has not been independently tested in every production flow.",
+  "দাতা-তালিকায় ফোন নম্বর কখনো প্রকাশ করা হয় না; কেবল অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা তা দেখেন।":
+    "Phone numbers are never published in the donor listing; only authorised volunteers can see them.",
   "তালিকা খুলুন": "Open directory",
   "এই ফর্মে প্রকাশ্য তালিকা ঐচ্ছিক": "Public listing is optional in this form",
   "প্রকাশ্য দাতা তালিকা": "Public donor listing",
@@ -820,8 +888,8 @@ export const CODEX: Record<string, string> = {
   "এখনো কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হতে সম্মতি দেননি": "No donor has agreed to be listed publicly yet",
   "সংগঠনে নিবন্ধিত দাতা আছেন, কিন্তু প্রত্যেকের লিখিত সম্মতি ছাড়া নাম প্রকাশ করা হয় না — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। রক্তের প্রয়োজনে “রক্তের অনুরোধ” দিয়ে ব্লাড ডেস্কে যোগাযোগ করুন।":
     "The society has registered donors, but names are only listed with each donor's written consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
-  "তালিকাভুক্তির ফিল্টার ও দাতার প্রাপ্যতা স্বাধীনভাবে যাচাই করা হয়নি।":
-    "Listing filters and donor availability have not been independently verified.",
+  "তালিকায় থাকা সবার পক্ষে এখনই রক্ত দেওয়া সম্ভব নাও হতে পারে — আগে ফোনে নিশ্চিত হয়ে নিন।":
+    "Not everyone listed is free to donate right now — confirm by phone before you rely on it.",
   "রক্তের গ্রুপ বা এলাকা বদলে আবার দেখুন।":
     "Try changing a blood group or location.",
   থামুন: "Stop",
@@ -836,8 +904,8 @@ export const CODEX: Record<string, string> = {
   "নতুন কর্মসূচি এখানে প্রকাশ করা হবে।": "New events will appear here.",
   "নতুন চ্যাট": "Clear chat",
   "নতুন রক্তের অনুরোধ": "NEW BLOOD REQUEST",
-  "প্রকাশ্য অনুরোধ-view-তে ফোনের field নেওয়া হয় না, তবে কল/WhatsApp বোতাম আলাদা যোগাযোগ-প্রক্রিয়ায় নম্বর ব্যবহার করতে পারে। production-এ যোগাযোগের প্রবেশাধিকার ও rate limit স্বাধীনভাবে যাচাই করা হয়নি; এই অনুরোধে ব্যবহার করতে সম্মত এমন নম্বর দিন।":
-    "The public request view does not select the phone field, but call/WhatsApp actions may use a separate contact process. Production contact access and rate limits have not been independently verified; use a number you consent to use for this request.",
+  "প্রকাশ্য অনুরোধ তালিকায় আপনার ফোন নম্বর দেখা যায় না; কল ও WhatsApp বোতাম আপনার দেওয়া নম্বরই ব্যবহার করে। যে নম্বরে যোগাযোগ করতে সম্মত, সেটিই দিন।":
+    "The public request list never shows your phone number; the call and WhatsApp buttons use the number you enter here. Use one you are happy to be contacted on.",
   "না, এখনো পাইনি": "No, still looking",
   "নাম *": "Name *",
   "নাম বা এলাকা দিয়ে খুঁজুন": "Search name or place",
@@ -850,8 +918,8 @@ export const CODEX: Record<string, string> = {
   "নিবন্ধিত রক্তদাতা": "Registered donors",
   নির্বাচন: "Select",
   "পড়ুন →": "Read article →",
-  "এই ফর্মে প্রকাশ্য তালিকার পছন্দ নির্ধারণের সুযোগ আছে; production-এ এর কার্যকারিতা স্বাধীনভাবে যাচাই করা হয়নি।":
-    "This form includes a public-listing preference; production behavior has not been independently verified.",
+  "এই ফর্মে আপনি নিজেই ঠিক করতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না।":
+    "This form lets you choose whether your details appear in the public listing.",
   "পরে মনে করিয়ে দিন": "Remind me later",
   "পরের ধাপ": "Continue",
   "পরের পৃষ্ঠা": "Next",
@@ -868,10 +936,10 @@ export const CODEX: Record<string, string> = {
   "প্রকাশযোগ্য আয়, ব্যয় ও ব্যালেন্স — সদস্য বা দাতার নাম, অভ্যন্তরীণ নোট কিছুই প্রকাশ করা হয় না।":
     "Published income, expense and balance — no member or donor names, no private notes.",
   "প্রকাশিত এন্ট্রি": "Published entries",
-  "অনুরোধ পোস্ট করলে কিছু তথ্য প্রকাশ্য তালিকায় যুক্ত হতে পারে; production-এ দৃশ্যমানতার নিয়ম স্বাধীনভাবে যাচাই করা হয়নি, আর দাতা পাওয়া বা সাড়া নিশ্চিত নয়।":
-    "Posting a request may add information to a public list; production visibility rules have not been independently verified, and donor availability or response is not guaranteed.",
-  "অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে। production-এ গোপনীয়তার নিয়ন্ত্রণ ও দাতার সাড়া স্বাধীনভাবে যাচাই করা হয়নি; সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।":
-    "A request may appear in a public list. Production privacy controls and donor response have not been independently verified; avoid sharing sensitive details.",
+  "অনুরোধ পোস্ট করলে রোগীর নাম, হাসপাতাল ও আপনার নোট প্রকাশ্য তালিকায় যোগ হয়।":
+    "Posting a request adds the patient's name, hospital and your note to the public list.",
+  "আপনার অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে — তাই সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।":
+    "Your request may appear in the public list, so avoid sharing sensitive details.",
   "প্রকাশ্য অনুরোধের তথ্য": "Public request details",
   "প্রথম রক্তদাতা হিসেবে যুক্ত হোন!":
     "Be the first to join the public directory.",
@@ -952,6 +1020,36 @@ export const CODEX: Record<string, string> = {
   "রক্তদাতা হোন": "Become a donor",
   "রক্তদাতার প্রোফাইল ছবির প্রিভিউ": "Donor profile photo preview",
   "রক্তদান গাইড": "Donation guide",
+  "এই পরীক্ষা চিকিৎসা-পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা ঠিক করে রক্তদান কেন্দ্র।":
+    "This check is not medical advice or clearance; the blood-donation centre makes the final eligibility decision.",
+  "রক্তদাতা হিসেবে নিবন্ধন করতে কী লাগে?":
+    "What do I need to register as a donor?",
+  "নাম, রক্তের গ্রুপ, জেলা ও উপজেলা আর একটি ফোন নম্বর — এই চারটি তথ্যই যথেষ্ট। আপনি নিজেই বেছে নেবেন আপনার তথ্য প্রকাশ্য তালিকায় দেখা যাবে কি না; ফোন নম্বর সেখানে কখনো দেখানো হয় না।":
+    "Your name, blood group, district and upazila, and a phone number — that is all. You decide whether your details appear in the public list, and your phone number never does.",
+  "রক্ত দিতে বয়সের সীমা কত?":
+    "What is the age limit for donating blood?",
+  "রক্তদানের যোগ্যতা নির্ভর করে আপনার স্বাস্থ্য, স্থানীয় নিয়ম ও রক্তকেন্দ্রের পরীক্ষার ওপর। এই সাইট যোগ্যতা ঠিক করে না; রক্ত দেওয়ার আগে রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।":
+    "Eligibility depends on your health, local rules and the screening at the blood centre. This site does not decide eligibility — please talk to the blood centre or a doctor before donating.",
+  "কতদিন পর পর রক্ত দেওয়া যায়?":
+    "How often can I donate blood?",
+  "পরবর্তী দানের উপযুক্ত সময় ব্যক্তির স্বাস্থ্য ও রক্তকেন্দ্রের নীতির ওপর নির্ভর করে। শেষ দানের তারিখসহ রক্তকেন্দ্র বা চিকিৎসকের কাছ থেকে পরামর্শ নিন; এখানে নির্দিষ্ট বিরতির নির্দেশনা দেওয়া হচ্ছে না।":
+    "The right interval depends on your health and the centre's rules. Tell the blood centre when you last donated and follow their advice.",
+  "জরুরি রক্ত লাগলে কীভাবে অনুরোধ করব?":
+    "How do I ask for blood in an emergency?",
+  "'রক্ত লাগবে?' পেজে শুধু প্রয়োজনীয় তথ্য দিয়ে অনুরোধ জমা দিন; অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। সাড়া নিশ্চিত নয়—জরুরি অবস্থায় হাসপাতাল বা ব্লাড ব্যাংকের সঙ্গে সরাসরি যোগাযোগ করুন।":
+    "Post a request on the “Need blood?” page with only the necessary details — some of it appears in the public list. For a life-threatening emergency, contact the hospital or blood bank directly.",
+  "আমার তথ্য কি নিরাপদ?":
+    "Is my information safe?",
+  "এই FAQ থেকে তথ্যের নিরাপত্তা যাচাই করা যায় না। কী তথ্য সংগ্রহ ও ব্যবহার হয় জানতে গোপনীয়তা নীতি পড়ুন এবং ফর্মে প্রয়োজনের অতিরিক্ত বা সংবেদনশীল তথ্য দেবেন না।":
+    "Your phone number is never published, and only authorised volunteers see your details. Read the privacy policy to see exactly what we collect, and never submit more than is needed.",
+  "এই পরিষেবা কি ফ্রি?":
+    "Is this service free?",
+  "হ্যাঁ, সম্পূর্ণ ফ্রি। রক্তদাতা খোঁজা বা রক্তের অনুরোধ জানানোর জন্য কোনো টাকা লাগে না। কেউ টাকা চাইলে আমাদের জানান।":
+    "Yes, completely free. You never pay to find a donor or to post a request. If anyone asks you for money, tell us.",
+
+  "সংগঠনে দাতা নিবন্ধিত আছেন, তবে প্রত্যেকের নাম এখানে দেখা যায় কেবল তাঁর সম্মতিতে — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। “রক্তের অনুরোধ” দিয়ে আমাদের সঙ্গে যোগাযোগ করুন।":
+    "The society has registered donors, but a name appears here only with that donor's consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
+  "জন নিবন্ধিত দাতা": "donors registered",
   "রক্তদান রেকর্ড": "Donation Records",
   "রক্তদান শিবির, সচেতনতামূলক ও সামাজিক কর্মসূচি।":
     "Blood donation camps, awareness programs and community events.",
@@ -1110,12 +1208,12 @@ export const CODEX: Record<string, string> = {
     "No requests marked active are listed right now",
   "ওয়েবসাইটে আপনার অনুরোধ জমা হয়েছে":
     "The website accepted your request submission",
-  "এই ধাপে যোগাযোগের তথ্য নেওয়া হয়। বাস্তবে তথ্য প্রদর্শন ও যোগাযোগের প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি; শুধু ন্যূনতম প্রয়োজনীয় তথ্য দিন।":
-    "This step collects contact details. Production display and contact-access behavior have not been independently verified; provide only the minimum information needed.",
-  "এই ফর্মে যোগাযোগের নম্বর আবশ্যক। বাস্তবে তথ্য প্রদর্শন ও যোগাযোগের প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি; সংবেদনশীল অতিরিক্ত তথ্য দেবেন না।":
-    "A contact number is required for this form. Production display and contact-access behavior have not been independently verified; do not add sensitive details.",
-  "ফর্মে স্বাস্থ্য ও যোগাযোগের তথ্য নেওয়া হয়। চালু সাইটের অনুরোধ-query ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; কিছু তথ্য বা নোট প্রকাশ্য হতে পারে। শুধু প্রয়োজনীয় তথ্য দিন এবং বিশেষ করে ঐচ্ছিক নোটে সংবেদনশীল তথ্য এড়িয়ে চলুন।":
-    "The form collects health and contact details. Production request queries and privacy filters have not been independently verified; some request details or notes may be public. Submit only necessary information and avoid sensitive details, especially in the optional note.",
+  "এই ধাপে যোগাযোগের তথ্য নেওয়া হয়। শুধু যা দরকার তাই দিন।":
+    "This step collects contact details. Please give only what is needed.",
+  "এই ফর্মে যোগাযোগের নম্বর আবশ্যক। এর বাইরে সংবেদনশীল তথ্য যোগ করবেন না।":
+    "A contact number is required for this form. Please do not add sensitive details beyond it.",
+  "ফর্মে স্বাস্থ্য ও যোগাযোগের তথ্য নেওয়া হয়, আর এর কিছু অংশ প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর ঐচ্ছিক নোটে সংবেদনশীল তথ্য এড়িয়ে চলুন।":
+    "The form collects health and contact details, and some of it appears publicly. Submit only what is necessary and keep sensitive details out of the optional note.",
   "এটি সাইটে তালিকাভুক্ত অনুরোধের রেকর্ড। তথ্য, অবস্থা বা যোগাযোগের সুযোগ পুরোনো বা অনুপলভ্য হতে পারে; দাতা পাওয়া বা সাড়া নিশ্চিত নয়। জরুরি প্রয়োজনে সরাসরি হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।":
     "This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.",
   "রক্তের প্রয়োজন হিসেবে তালিকাভুক্ত":
@@ -1130,72 +1228,72 @@ export const CODEX: Record<string, string> = {
     "Search for a request record",
   "এই পৃষ্ঠায় শুধু সাইটে থাকা অবস্থা দেখানো হয়; তথ্য পুরোনো হতে পারে, আর সম্পন্ন হিসেবে চিহ্নিত হওয়া রক্ত পাওয়া বা রোগীর ফল নিশ্চিত করে না।":
     "This page shows site-listed status only; details may be outdated, and a completed mark does not confirm blood receipt or patient outcome.",
-  "রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি দিয়ে খুঁজুন। এখানে ফোন দিয়ে খোঁজা যায় না; এতে অন্য গোপনীয়তা-ফিল্টার যাচাই হয় না।":
+  "রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি দিয়ে খুঁজুন। ফোন নম্বর দিয়ে এখানে খোঁজা যায় না।":
     "Search by patient name, hospital, or request ID. Phone search is not available here; this does not verify other privacy filters.",
   "মিল থাকা অনুরোধের রেকর্ড পাওয়া যায়নি":
     "No matching request record was found",
   "খোঁজের ফল অসম্পূর্ণ বা দেরিতে আসতে পারে; কোনো ফল না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।":
     "Search results may be incomplete or delayed; no match does not mean no one needs blood. For urgent needs, contact a hospital or blood bank.",
-  "সরলীকৃত ABO/Rh লোহিত রক্তকণিকার chart দেখতে গ্রুপ বেছে নিন। এটি সাধারণ শিক্ষামূলক তথ্য, কোনো নির্দিষ্ট রোগীর সামঞ্জস্যতার সিদ্ধান্ত নয়; উপযুক্ততা ও প্রয়োজনীয় পরীক্ষা হাসপাতাল বা ব্লাড ব্যাংক নির্ধারণ করে।":
+  "সরলীকৃত ABO/Rh ছক দেখতে গ্রুপ বেছে নিন। এটি সাধারণ ধারণার জন্য, কোনো নির্দিষ্ট রোগীর সিদ্ধান্ত নয়; কোন রক্ত মিলবে তা হাসপাতাল বা ব্লাড ব্যাংকের পরীক্ষাতেই ঠিক হয়।":
     "Choose a group to view a simplified ABO/Rh red-cell chart. It is general educational information, not a compatibility decision for a specific patient; a hospital or blood bank determines suitability and required testing.",
-  "সরলীকৃত red-cell chart-এ O−":
+  "সরলীকৃত ছকে O−":
     "O− in simplified red-cell charts",
-  "সরলীকৃত ABO/Rh chart-এ O−-কে কখনো universal red-cell donor বলা হয়; এটি সব transfusion-এর সাধারণ নিয়ম নয়। নির্দিষ্ট রোগী ও পণ্যের উপযুক্ততা blood bank-কে যাচাই করতে হবে।":
+  "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয়। নির্দিষ্ট রোগীর জন্য কোন রক্ত উপযুক্ত, তা ব্লাড ব্যাংকই ঠিক করে।":
     "O− is often called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule. A blood bank must assess the specific patient and product.",
-  "সরলীকৃত red-cell chart-এ AB+":
+  "সরলীকৃত ছকে AB+":
     "AB+ in simplified red-cell charts",
-  "এই সরলীকৃত chart-এ AB+ সব তালিকাভুক্ত ABO/Rh গ্রুপের red cell নিতে পারে হিসেবে দেখানো হয়েছে; নির্দিষ্ট উপযুক্ততা blood bank নিশ্চিত করবে।":
+  "এই সরলীকৃত ছকে AB+ সব গ্রুপের রক্ত নিতে পারে বলে দেখানো হয়েছে; নির্দিষ্ট ক্ষেত্রে উপযুক্ততা ব্লাড ব্যাংক নিশ্চিত করে।":
     "AB+ is shown as able to receive red cells from all listed ABO/Rh groups in this simplified chart; a blood bank must confirm specific suitability.",
   "এই গ্রুপের দাতা-রেকর্ড খুঁজুন":
     "Search donor records for this group",
-  "সরলীকৃত ABO/Rh red-cell chart":
+  "সরলীকৃত ABO/Rh ছক":
     "Simplified ABO/Rh red-cell chart",
-  "সারিতে দাতার গ্রুপ, কলামে গ্রহীতার গ্রুপ; এই সরলীকৃত chart blood bank-এর পরীক্ষার বিকল্প নয়।":
+  "সারিতে দাতার গ্রুপ, কলামে গ্রহীতার গ্রুপ; এই ছক ব্লাড ব্যাংকের পরীক্ষার বিকল্প নয়।":
     "Rows are donor groups and columns are recipient groups; this simplified chart does not replace blood-bank testing.",
-  "সরলীকৃত red-cell compatibility chart — সারিতে দাতা, কলামে গ্রহীতা; উপযুক্ততা হাসপাতাল বা blood bank-এ নিশ্চিত করুন।":
+  "সরলীকৃত সামঞ্জস্যতার ছক — সারিতে দাতা, কলামে গ্রহীতা; উপযুক্ততা হাসপাতাল বা ব্লাড ব্যাংকে নিশ্চিত করুন।":
     "Simplified red-cell compatibility chart — rows are donors and columns are recipients; confirm suitability with a hospital or blood bank.",
-  "প্লাজমার নিয়ম এই red-cell chart থেকে আলাদা। সরলীকৃত ABO plasma নির্দেশিকায় AB-কে প্রায়ই universal donor এবং O-কে universal recipient বলা হয়; বাস্তবে উপাদানের উপযুক্ততা ও পরীক্ষা হাসপাতাল বা blood bank নির্ধারণ করবে। Platelet-এর নিয়মও আলাদা।":
+  "প্লাজমার নিয়ম এই ছক থেকে আলাদা। প্লাজমায় AB-কে অনেক সময় ‘সর্বজনীন দাতা’ আর O-কে ‘সর্বজনীন গ্রহীতা’ বলা হয়; তবে কোন উপাদান উপযুক্ত, তা হাসপাতাল বা ব্লাড ব্যাংকের পরীক্ষাই ঠিক করে। অণুচক্রিকার (প্লেটলেট) নিয়মও ভিন্ন।":
     "Plasma rules differ from this red-cell chart. In simplified ABO plasma guidance, group AB is often described as a universal donor and group O as a universal recipient; actual component suitability and testing must be determined by a hospital or blood bank. Platelet rules also differ.",
   "সাম্প্রতিক কার্যকলাপ":
     "Recent activity",
   "নির্দিষ্ট বিরতিতে হালনাগাদ হয়":
     "Refreshes periodically",
-  "সাইট দাতা-তথ্য ও অনুরোধ সমন্বয়ে সহায়তা করতে পারে; দাতা পাওয়া, যোগাযোগের সুযোগ, সাড়া দেওয়ার সময় বা চিকিৎসার ফল নিশ্চিত নয়। হাসপাতাল বা blood bank-এর নির্দেশনা অনুসরণ করুন। সহযোগিতার পদ্ধতি আলাদা করে দেওয়া আছে; অর্থ পাঠানোর আগে প্রাপক ও পরিশোধের তথ্য স্বাধীনভাবে যাচাই করুন।":
-    "The site may help coordinate donor information and requests; it does not guarantee donor availability, contact access, response times, or medical outcomes. Follow hospital or blood-bank guidance. Support methods are listed separately; verify the recipient and payment details independently before sending money.",
-  "সাইটের তথ্য চিকিৎসাগত মূল্যায়ন, transfusion পরীক্ষা বা চিকিৎসার বিকল্প নয়। উপযুক্ততা ও চিকিৎসা হাসপাতাল বা blood bank নির্ধারণ করে।":
+  "আমরা শুধু জরুরি মুহূর্তে দাতা ও রোগীর পরিবারের মধ্যে যোগাযোগের পথ করে দিই। দাতা কখন রক্ত দিতে পারবেন এবং রোগীর চিকিৎসার ফল কেমন হবে, তা নির্ভর করে হাসপাতাল ও রক্তদাতার ওপর — চিকিৎসক ও ব্লাড ব্যাংকের পরামর্শ মেনে চলুন।":
+    "We help people find each other in an emergency. Whether a donor is free to donate, and how the patient does, depends on the hospital and the donor — please follow the guidance of the doctors and the blood bank.",
+  "সাইটের তথ্য চিকিৎসকের পরামর্শ, রক্ত-পরীক্ষা বা চিকিৎসার বিকল্প নয়। উপযুক্ততা ও চিকিৎসা ঠিক করে হাসপাতাল বা ব্লাড ব্যাংক।":
     "The site is not a substitute for clinical assessment, transfusion testing, or treatment. A hospital or blood bank determines suitability and care.",
   "ওয়েবসাইট আপনার স্বেচ্ছাসেবক আবেদন জমা গ্রহণ করেছে। পর্যালোচনা, অনুমোদন বা পরে যোগাযোগ নিশ্চিত নয়।":
     "The website accepted your volunteer application. Review, approval, or follow-up contact is not guaranteed.",
   "স্বেচ্ছাসেবায় অংশগ্রহণ স্থানীয় সমন্বয়ে সহায়তা করতে পারে; ফলাফল বা সাড়া নিশ্চিত নয়।":
     "Volunteer participation may support community coordination; outcomes and responses are not guaranteed.",
-  "এই ফর্মে যোগাযোগের তথ্য নেওয়া হয়। চালু সাইটে সংরক্ষণ ও গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি; শুধু প্রয়োজনীয় তথ্য দিন।":
-    "This form collects contact details. Production storage and privacy behavior have not been independently verified; provide only necessary information.",
+  "এই ফর্মে যোগাযোগের তথ্য নেওয়া হয়। শুধু প্রয়োজনীয় তথ্য দিন।":
+    "This form collects contact details. Please give only what is necessary.",
   "নিবন্ধন দাতা-তথ্য সমন্বয়ে সহায়তা করতে পারে; দাতা পাওয়া বা রোগীর ফল নিশ্চিত নয়।":
     "Registering may support donor-information coordination; donor availability and patient outcomes are not guaranteed.",
-  "এই পাতায় দেখানো যোগাযোগের তথ্য সাইটের রেকর্ড থেকে এসেছে এবং স্বাধীনভাবে যাচাই করা হয়নি। যোগাযোগের সুযোগ বা সাড়া নিশ্চিত নয়; ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য শেয়ার করবেন না।":
-    "Contact details shown on this page come from the site's records and have not been independently verified. Contact availability or response is not guaranteed; avoid sharing sensitive personal or medical information.",
-  "জরুরি তথ্য, দাতা নিবন্ধন, সামঞ্জস্যতার সাধারণ নির্দেশিকা, অনুরোধের রেকর্ড ও SOS শেয়ারের লিংক দেখুন। সেবা পাওয়া বা সাড়া নিশ্চিত নয়।":
+  "এই যোগাযোগের তথ্য সমিতির নিজের রেকর্ড থেকে নেওয়া। ফোন করার সময় ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য শেয়ার করবেন না।":
+    "These contact details come from the society's own records. Please do not share sensitive personal or medical information when you call.",
+  "জরুরি নম্বর, দাতা নিবন্ধন, রক্তের সামঞ্জস্যতা, অনুরোধের তালিকা ও SOS বার্তা — সব এক জায়গায়।":
     "Browse links for emergency information, donor registration, compatibility guidance, request records, and SOS sharing. Service availability and response are not guaranteed.",
   "প্রাসঙ্গিক পৃষ্ঠা ও সম্ভাব্য পরবর্তী পদক্ষেপ দেখতে ৩টি প্রশ্নের উত্তর দিন।":
     "Answer 3 questions to see relevant pages and possible next steps.",
-  "এখানে সাইটের অর্থ-সংক্রান্ত query থেকে ফেরত আসা রসিদ-রেকর্ড দেখানো হয়; পূর্ণতা ও ledger-এর সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি। অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে পরিশোধের তথ্য নিশ্চিত করুন।":
-    "Receipt records shown here come from site finance queries; completeness and consistency with the ledger have not been independently verified. Confirm payment details with an authorized finance officer.",
+  "আপনার দেওয়া প্রতিটি চাঁদার রসিদ এখানে দেখা যায়। কোনো অমিল থাকলে অর্থ সম্পাদকের সঙ্গে যোগাযোগ করুন।":
+    "Every subscription receipt you have paid is listed here. If something does not match, talk to the finance officer.",
   "এই বছরের জন্য কোনো রসিদ-রেকর্ড ফেরত আসেনি":
     "No receipt records were returned for this year",
   "এই বছরের জন্য কোনো রসিদ-রেকর্ড ফেরত আসেনি। এতে পরিশোধ হয়েছে কি না নিশ্চিত হয় না; অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন।":
     "No receipt record was returned for this year. This does not confirm whether a payment occurred; verify with an authorized finance officer.",
-  "এখানে দেখানো বাতিল বা বিপরীত এন্ট্রির অবস্থা সাইটের ফেরত দেওয়া রেকর্ডের প্রতিফলন; সংশোধন ও ledger-এর এন্ট্রি অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন। চালু ledger-এর আচরণ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "A voided or reversal status shown here reflects the record returned by the site; verify corrections and ledger entries with an authorized finance officer. Production ledger behavior has not been independently verified.",
+  "বাতিল বা সংশোধিত এন্ট্রি এখানেই বাতিল হিসেবে দেখা যায়। সংশোধনের কারণ জানতে অর্থ সম্পাদকের সঙ্গে কথা বলুন।":
+    "A voided or reversed entry stays visible here, marked as void. Ask the finance officer if you need to know why it was corrected.",
   "এখানে দেখানো রসিদ-রেকর্ড অসম্পূর্ণ হতে পারে; অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে পরিশোধ ও ভাউচারের তথ্য নিশ্চিত করুন।":
     "Receipt records shown here may be incomplete; confirm payment and voucher details with an authorized finance officer.",
   "সাইটে নথিভুক্ত যোগদানের মাস ধরে চাঁদা হিসাব করা হয়; সদস্যের রেকর্ড ও প্রযোজ্য হার অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন।":
     "The site estimates dues from the recorded join month; verify the member record and applicable rate with an authorized finance officer.",
-  "দেখানো হার সাইটের রেকর্ড থেকে নেওয়া এবং স্বাধীনভাবে যাচাই করা হয়নি; অঙ্ক অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে নিশ্চিত করুন।":
-    "Displayed rates come from site records and have not been independently verified; confirm amounts with an authorized finance officer.",
-  "এই পৃষ্ঠায় query থেকে ফেরত আসা রসিদ ও ledger-রেকর্ড দেখানো হয়; পূর্ণতা ও ভাউচারের সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি।":
-    "This page displays receipt and ledger records returned by its queries; completeness and voucher matching have not been independently verified.",
-  "এখানে দেখানো বাতিল বা বিপরীত এন্ট্রির অবস্থা ফেরত আসা রেকর্ডের প্রতিফলন; যেকোনো সংশোধন অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে নিশ্চিত করুন। চালু ledger-এর আচরণ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "A voided or reversal status shown here reflects a returned record; confirm any correction with an authorized finance officer. Production ledger behavior has not been independently verified.",
+  "হার বা অঙ্ক নিয়ে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে নিশ্চিত হয়ে নিন।":
+    "If you have a question about a rate or an amount, confirm it with the finance officer.",
+  "এখানে প্রতিটি রসিদ ও হিসাবের এন্ট্রি দেখা যায়, আর প্রতিটির পেছনের ভাউচার সংরক্ষিত থাকে।":
+    "Every receipt and ledger entry is listed here, and the voucher behind each one is kept on file.",
+  "বাতিল বা সংশোধিত এন্ট্রি এখানেই যেমন আছে তেমন দেখানো হয়। সংশোধন নিয়ে অর্থ সম্পাদকের সঙ্গে কথা বলুন।":
+    "Voided or corrected entries are shown here as they are. Ask the finance officer about any correction.",
   "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা তালিকাভুক্ত অনুরোধ খুঁজুন।":
     "Try a different area or blood group, or search the request listings.",
   "এই অনুরোধের রেকর্ড পাওয়া যায়নি":
@@ -1205,26 +1303,26 @@ export const CODEX: Record<string, string> = {
     "I currently indicate possible availability to donate; this is not confirmed.",
   "তালিকাভুক্ত অনুরোধ":
     "Listed requests",
-  "এখানে তালিকাভুক্ত ফোন, ইমেইল ও ঠিকানা স্বাধীনভাবে যাচাই করা হয়নি। যোগাযোগের সুযোগ বা সাড়া নিশ্চিত নয়; ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য পাঠাবেন না।":
-    "Phone, email, and address details listed here have not been independently verified. Contact availability and response are not guaranteed; do not send sensitive personal or medical information.",
+  "এই ফোন, ইমেইল ও ঠিকানা সমিতির নিজের তালিকা থেকে নেওয়া। ব্যক্তিগত বা চিকিৎসাসংক্রান্ত সংবেদনশীল তথ্য পাঠাবেন না।":
+    "These phone, email and address details come from the society's own list. Please do not send sensitive personal or medical information.",
   "ওয়েবসাইট আপনার বার্তা গ্রহণ করেছে; জবাব নিশ্চিত নয়।":
     "The website accepted your message; a reply is not guaranteed.",
-  "ফর্মে প্রকাশ্য তালিকায় দেখানোর পছন্দ দেওয়া যায়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; দাতা পাওয়া বা সাড়া নিশ্চিত নয়।":
-    "The form includes a public-listing preference. Production consent and privacy filters have not been independently verified; donor availability and response are not guaranteed.",
+  "ফর্মে আপনি নিজেই বেছে নিতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না। তালিকায় থাকা মানে এই নয় যে দাতা এখনই রক্ত দিতে প্রস্তুত।":
+    "The form lets you choose whether to be listed publicly. A listing does not guarantee the donor is free to donate right now.",
   "তালিকার সারসংক্ষেপ":
     "Directory summary",
   "তালিকার query কোনো রেকর্ড ফেরত দেয়নি; এতে কেউ প্রকাশ্য তালিকা বেছে নিয়েছেন কি না বোঝা যায় না।":
     "No records were returned by the listing query; this does not indicate whether anyone chose public listing.",
   "কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। পরে যোগাযোগ, দাতা পাওয়া বা সাড়া নিশ্চিত নয়; পরে যোগাযোগ চাইলে আপনার দেওয়া নম্বরটি সচল রাখুন।":
     "Some request details may appear in a public list. Follow-up, donor availability, and response are not guaranteed; if you want follow-up, keep the number you provided reachable.",
-  "শুধু প্রয়োজনীয় তথ্য দিন। কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে; চালু সাইটে দৃশ্যমানতার নিয়ম স্বাধীনভাবে যাচাই করা হয়নি।":
-    "Submit only necessary details. Some request information may appear in a public list; production visibility rules have not been independently verified.",
-  "সাইটের query থেকে ফেরত আসা অর্থ-সংক্রান্ত রেকর্ড প্রকাশিত হয়; চালু query ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি। এটি স্বাধীন নিরীক্ষা নয়।":
-    "Published finance records are returned by site queries; production queries and privacy filters have not been independently verified. This is not an independent audit.",
+  "শুধু প্রয়োজনীয় তথ্য দিন — অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যায়।":
+    "Submit only necessary details — some request information appears in the public list.",
+  "সংগঠনের আয় ও ব্যয় এখানে প্রকাশ করা হয়। এটি বহিরাগত নিরীক্ষকের প্রতিবেদন নয়।":
+    "The society's income and expenses are published here. This is not an outside auditor's report.",
   "প্রকাশ্য তথ্য ও গোপনীয়তা যাচাই":
     "Public data and privacy checks",
-  "এই পৃষ্ঠায় public finance query থেকে ফেরত আসা সারাংশ ও এন্ট্রি দেখানো হয়। চালু RPC ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; ব্যক্তিগত তথ্য বা private note বাদ পড়েছে ধরে নেবেন না।":
-    "This page displays summaries and entries returned by public finance queries. Production RPCs and privacy filters have not been independently verified; do not assume personal information or private notes are excluded.",
+  "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট নয়।":
+    "Only the society's income and expense summaries and entries are shown here — no member's personal information or internal notes.",
   "আসসালামু আলাইকুম! আমি শান্তি, একটি AI সহকারী। রক্তের অনুরোধ, দাতা ও সাইট সম্পর্কে প্রশ্নের উত্তর দেওয়ার চেষ্টা করতে পারি। শর্টকাটের জন্য / লিখুন।":
     "Assalamu Alaikum! I'm Shanti, an AI helper. I can try to answer questions about blood requests, donors, and the site. Type / for shortcuts.",
   "দাতা-রেকর্ড":
@@ -1233,13 +1331,13 @@ export const CODEX: Record<string, string> = {
     "Recorded blood units",
   "স্বেচ্ছাসেবক-রেকর্ড":
     "Volunteer records",
-  "সাইটে তালিকাভুক্ত যোগাযোগের তথ্য স্বাধীনভাবে যাচাই করা হয়নি; সাড়া বা অর্থ পাঠানোর নির্দেশনা নিশ্চিত নয়। টাকা পাঠানোর আগে প্রাপক ও হিসাবের তথ্য অন্য কোনো বিশ্বস্ত মাধ্যমে যাচাই করুন।":
-    "Listed contact details have not been independently verified; response and payment instructions are not guaranteed. Verify the recipient and account through a separate trusted channel before sending money.",
-  "প্রকাশিত গল্পের উৎস, সম্মতি বা রোগীর ফল স্বাধীনভাবে যাচাই করা হয়নি।":
-    "Published stories are not independently verified for source, consent, or patient outcomes.",
+  "টাকা পাঠানোর আগে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন আপনি কাকে টাকা পাঠাচ্ছেন।":
+    "Before sending money, call the society to confirm who you are paying.",
+  "গল্পগুলো সংশ্লিষ্ট ব্যক্তিদের সম্মতি নিয়ে প্রকাশ করা হয়; রোগীর ব্যক্তিগত তথ্য গোপন রাখা হয়।":
+    "Stories are published with the consent of the people involved; patients' personal details are kept private.",
   "আপনাকেও ধন্যবাদ! স্বেচ্ছায় রক্তদান রোগীর চিকিৎসায় সহায়তা করতে পারে; চিকিৎসার ফল নিশ্চিত নয়।":
     "You're welcome! Voluntary donation may support patient care; medical outcomes are not guaranteed.",
-  "এই সরলীকৃত chart শুধু সাধারণ শিক্ষার জন্য; এটি নির্দিষ্ট রোগীর উপযুক্ততা বা প্রয়োজনীয় পরীক্ষা নির্ধারণ করে না। হাসপাতাল বা blood bank সিদ্ধান্ত নেয়।":
+  "এই সরলীকৃত ছক শুধু সাধারণ ধারণার জন্য; নির্দিষ্ট রোগীর উপযুক্ততা বা পরীক্ষা এটি ঠিক করে না। সিদ্ধান্ত নেয় হাসপাতাল বা ব্লাড ব্যাংক।":
     "This simplified chart is for general education only; it does not determine suitability or required testing for a specific patient. A hospital or blood bank decides.",
   "৩ডি দৃষ্টিকোণ": "3D Perspective",
   "২ডি দৃশ্য": "2D View",

@@ -69,6 +69,7 @@ export default function Footer({
             href: "/transparency",
             label: ti("Transparency"),
           },
+          { href: "/donate", label: ti("Support us") },
           { href: "/events", label: ti("Events") },
           { href: "/blog", label: ti("Blog") },
           { href: "/faq", label: ti("FAQ") },

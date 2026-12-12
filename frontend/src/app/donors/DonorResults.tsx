@@ -124,10 +124,10 @@ export default function DonorResults({
             {hasFilter
               ? tx("Try changing a blood group or location.")
               : registeredTotal > 0
-                ? tx(
-                    "The society has registered donors, but names are only listed with each donor's written consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
-                  ) + ` ${registeredTotal.toLocaleString(locale)} / ${availableTotal.toLocaleString(locale)}`
-                : tx("Listing filters and donor availability have not been independently verified.")}
+                ? `${tx(
+                    "The society has registered donors, but a name appears here only with that donor's consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
+                  )} ${registeredTotal.toLocaleString(locale)} ${tx("donors registered")}, ${availableTotal.toLocaleString(locale)} ${tx("marked available")}.`
+                : tx("Not everyone listed is free to donate right now — confirm by phone before you rely on it.")}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {hasFilter && (

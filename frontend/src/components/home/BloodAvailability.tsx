@@ -114,8 +114,8 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
             ? "Could not load these counts. Check donor availability directly."
             : "এই সংখ্যা লোড করা যায়নি। দাতার উপলভ্যতা সরাসরি নিশ্চিত করুন।"
           : en
-            ? "Counts reflect donor-record flags, not confirmed real-time availability. A listing does not guarantee a response."
-            : "সংখ্যাগুলো দাতা-রেকর্ডের উপলভ্যতা চিহ্ন দেখায়, তাৎক্ষণিক প্রাপ্যতা নিশ্চিত করে না। তালিকায় থাকা মানেই সাড়া নিশ্চিত নয়।"}
+            ? "These are donors who told us they are available. Call the ones near you to confirm before you set out."
+            : "যাঁরা নিজেদের রক্তদানে প্রস্তুত বলে জানিয়েছেন, তাঁরাই এই সংখ্যায় আছেন। বেরোনোর আগে কাছের দাতাকে ফোনে নিশ্চিত করে নিন।"}
       </p>
     </div>
   );

@@ -64,7 +64,7 @@ export default function ContactPage() {
           {tx("Questions, suggestions or partnership? Reach out.")}
         </p>
         <p role="note" className="mx-auto mt-3 max-w-xl rounded-xl bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-3">
-          {tx("Phone, email, and address details listed here have not been independently verified. Contact availability and response are not guaranteed; do not send sensitive personal or medical information.")}
+          {tx("These phone, email and address details come from the society's own list. Please do not send sensitive personal or medical information.")}
         </p>
       </div>
 

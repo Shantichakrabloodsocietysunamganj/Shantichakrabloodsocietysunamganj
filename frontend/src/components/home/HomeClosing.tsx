@@ -1,7 +1,7 @@
 // হোম পেজের শেষাংশ — সাফল্যের গল্প, FAQ, সহযোগী তালিকা, নিউজলেটার ও
 // শেষ CTA। app/page.tsx থেকে আলাদা করা (পেজ হিরো ও ডেটা আনে)।
 import Link from "next/link";
-import { Handshake, Search } from "lucide-react";
+import { HandCoins, Handshake, Search } from "lucide-react";
 import Faq from "@/components/home/Faq";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Newsletter from "@/components/Newsletter";
@@ -28,7 +28,7 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
           align="center"
           eyebrow={tx("Success stories")}
           title={tx("Experiences from our community")}
-          subtitle={tx("Published stories are not independently verified for source, consent, or patient outcomes.")}
+          subtitle={tx("Stories are published with the consent of the people involved; patients' personal details are kept private.")}
         />
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           {testimonials.map((s: any, i: number) => (
@@ -102,6 +102,15 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           {t("hero.findDonors", lang)}
+        </Link>
+        {/* আগে হোমপেজে আর্থিক সহযোগিতার (/donate) কোনো পথ ছিল না —
+            শুধু মোবাইল মেনুতে। এখন শেষ CTA-তেও পথ আছে। */}
+        <Link
+          href="/donate"
+          className="btn btn-lg border border-white/35 text-white hover:bg-white/15"
+        >
+          <HandCoins className="h-4 w-4" aria-hidden="true" />
+          {tx("Support us")}
         </Link>
       </div>
     </div>

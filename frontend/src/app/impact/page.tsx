@@ -138,8 +138,8 @@ export default async function ImpactPage() {
         title={tx("Our Impact")}
         subtitle={
           en
-            ? "Aggregate counts come from system records; completed requests do not independently confirm patient outcomes."
-            : "সমষ্টিগত সংখ্যা সিস্টেম রেকর্ড থেকে নেওয়া; সম্পন্ন অনুরোধ রোগীর চিকিৎসার ফল স্বাধীনভাবে নিশ্চিত করে না।"
+            ? "Counted live from our own records: donors registered, requests marked fulfilled, units given and volunteers active."
+            : "সংখ্যাগুলো আমাদের নিজেদের রেকর্ড থেকে সরাসরি — নিবন্ধিত দাতা, সম্পন্ন অনুরোধ, দেওয়া রক্ত ও সক্রিয় স্বেচ্ছাসেবক।"
         }
       />
 

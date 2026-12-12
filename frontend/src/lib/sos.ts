@@ -69,7 +69,7 @@ export function buildSosMessage(draft: SosDraft, lang: Lang = "bn"): string {
       lines.push(draft.extra.trim());
     }
     lines.push("");
-    lines.push("উপযুক্ত মনে হলে অনুরোধটি শেয়ার করুন। দাতা পাওয়া বা সাড়া পাওয়ার সময় নিশ্চিত নয়।");
+    lines.push("আপনার এলাকার কেউ এই অনুরোধটি দেখলে সহায়তা করতে পারেন — শেয়ার করে জানান।");
     lines.push(`— ${site.name}`);
     lines.push(`${site.url}/request-blood`);
   }

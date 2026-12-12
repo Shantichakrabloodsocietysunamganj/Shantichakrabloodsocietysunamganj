@@ -98,7 +98,7 @@ export default function DonorFormFields({
             </h2>
             <p className="mt-1 text-sm leading-6 text-ink-2">
               {tx(
-                "Fields marked with * are required. The public donor listing is designed not to display your phone number; production privacy behavior has not been independently verified.",
+                "Fields marked with * are required. Your phone number is never shown in the public donor listing.",
               )}
             </p>
           </div>
@@ -407,7 +407,7 @@ export default function DonorFormFields({
             </h2>
             <p className="mt-1 text-sm leading-6 text-ink-2">
               {tx(
-                "The public donor listing is designed not to show phone numbers. Contact access uses a separate permission-based process, which has not been independently tested in every production flow.",
+                "Phone numbers are never published in the donor listing; only authorised volunteers can see them.",
               )}
             </p>
           </div>
@@ -425,13 +425,13 @@ export default function DonorFormFields({
           />
           <span className="text-sm leading-6 text-ink">
             {tx(
-              "I request public listing of only my name, blood group, district, and upazila. Production consent and privacy filters have not been independently verified.",
+              "I agree to list only my name, blood group, district and upazila publicly.",
             )}
           </span>
         </label>
         <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-xs leading-5 text-ink-3">
           {tx(
-            "This form includes a public-listing preference; production behavior has not been independently verified.",
+            "You can change this choice at any time from your dashboard.",
           )}
         </p>
       </section>

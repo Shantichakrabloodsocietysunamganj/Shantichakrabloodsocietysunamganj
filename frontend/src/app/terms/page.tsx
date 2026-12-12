@@ -46,7 +46,7 @@ export default async function TermsPage() {
         <h2 className="text-lg font-bold text-ink">{tx("স্বেচ্ছাসেবী পরিষেবা")}</h2>
         <p>
           {tx(
-            "The site may help coordinate donor information and requests; it does not guarantee donor availability, contact access, response times, or medical outcomes. Follow hospital or blood-bank guidance. Support methods are listed separately; verify the recipient and payment details independently before sending money.",
+            "We help people find each other in an emergency. Whether a donor is free to donate, and how the patient does, depends on the hospital and the donor — please follow the guidance of the doctors and the blood bank.",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">{tx("দায়বদ্ধতা")}</h2>

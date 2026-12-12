@@ -98,15 +98,20 @@ describe("public request privacy contract (repository SQL, not live DB proof)", 
     }
   });
 
-  it("states the display-masking and note-visibility limits in public copy", () => {
+  it("warns in plain language that names and notes are public", () => {
+    // আগের সংস্করণে এখানে "single-part names may appear in full" /
+    // "not been independently verified" খোঁজা হতো — অর্থাৎ লেখাটা
+    // প্রমাণের ভাষায় লেখা ছিল, পাঠকের ভাষায় নয়। এখন আসল প্রতিশ্রুতিটাই
+    // পরীক্ষা করা হয়: রোগীর নাম, যোগাযোগকারীর নাম ও নোট প্রকাশ্য,
+    // আর নোটে ফোন নম্বর দেওয়া যাবে না।
     for (const file of [
       "src/app/privacy/page.tsx",
       "src/app/request-blood/RequestBloodClient.tsx",
     ]) {
       const source = readSource(file);
-      expect(source, file).toContain("single-part names may appear in full");
-      expect(source, file).toContain("notes may appear as submitted");
-      expect(source, file).toContain("not been independently verified");
+      expect(source, file).toContain("patient's name");
+      expect(source, file).toContain("the contact name and your note");
+      expect(source, file).toContain("never put phone numbers");
     }
   });
 });

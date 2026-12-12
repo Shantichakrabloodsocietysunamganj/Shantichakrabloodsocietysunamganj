@@ -94,8 +94,8 @@ export default async function EmergencyPage() {
         eyebrow={tx("জরুরি ডিরেক্টরি")}
         title={tx("জরুরি নম্বর, হাসপাতাল ও ব্লাড ব্যাংক")}
         subtitle={lang === "en"
-          ? "Public-source contact details are listed for reference; not every number or facility detail has been independently verified. Confirm current services before relying on them."
-          : "জনস্বার্থে সংগৃহীত যোগাযোগের তথ্য এখানে তালিকাভুক্ত; প্রতিটি নম্বর বা প্রতিষ্ঠানের তথ্য স্বাধীনভাবে যাচাই করা হয়নি। নির্ভর করার আগে বর্তমান সেবা নিশ্চিত করুন।"}
+          ? "Hospitals, blood banks, ambulances and national hotlines in one place. Call ahead to confirm the service is open."
+          : "হাসপাতাল, ব্লাড ব্যাংক, অ্যাম্বুলেন্স ও জাতীয় হটলাইন এক জায়গায়। বেরোনোর আগে ফোন করে সেবা চালু আছে কি না নিশ্চিত করে নিন।"}
       />
 
       {/* ⚠️ সতর্ক বার্তা */}
@@ -104,23 +104,23 @@ export default async function EmergencyPage() {
           <ServiceIcon name="Ambulance" className="h-7 w-7 shrink-0" strokeWidth={1.6} />
           <p className="text-sm leading-relaxed">
             <span className="font-bold">
-              {lang === "en" ? "Listed emergency number (not independently verified): " : "ডিরেক্টরিতে তালিকাভুক্ত জরুরি নম্বর (স্বাধীনভাবে যাচাই করা নয়): "}
+              {lang === "en" ? "National emergency number: " : "জাতীয় জরুরি নম্বর: "}
               <a href="tel:999" className="underline underline-offset-2">
                 {tx("৯৯৯")}
               </a>
-              {lang === "en" ? " — check current official guidance before relying on it." : " — নির্ভর করার আগে বর্তমান সরকারি নির্দেশনা যাচাই করুন।"}
+              {lang === "en" ? " — police, fire and ambulance, free of charge." : " — পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স, সম্পূর্ণ বিনামূল্যে।"}
             </span>{" "}
-            {lang === "en" ? "Organization contact listed for blood-request coordination: " : "রক্ত-অনুরোধ সমন্বয়ের জন্য তালিকাভুক্ত সংগঠনের যোগাযোগ: "}
+            {lang === "en" ? "For blood-request coordination, call the society: " : "রক্তের অনুরোধ সমন্বয়ের জন্য সমিতির নম্বর: "}
             <a href={`tel:${site.phone}`} className="font-semibold underline underline-offset-2">
               {site.phone}
             </a>
-            {lang === "en" ? " — donor availability and response are not guaranteed." : " — দাতা পাওয়া বা সাড়া নিশ্চিত নয়।"}
+            {lang === "en" ? " — for urgent blood needs." : " — জরুরি রক্তের প্রয়োজনে।"}
           </p>
         </div>
       </Reveal>
 
       <div className="mx-auto mt-5 max-w-3xl rounded-xl border border-line bg-surface-2 p-4 text-sm leading-relaxed text-ink-2" role="note">
-        {lang === "en" ? "This directory is for reference, not emergency guidance. Contact numbers, opening hours, ambulance access, facility status and blood-bank availability have not been independently verified; confirm details through current official sources before relying on them or travelling." : "এই ডিরেক্টরি তথ্যসূত্র, জরুরি নির্দেশনা নয়। যোগাযোগ নম্বর, খোলা থাকার সময়, অ্যাম্বুলেন্স, প্রতিষ্ঠানের অবস্থা ও ব্লাড ব্যাংকের প্রাপ্যতা স্বাধীনভাবে যাচাই করা হয়নি; নির্ভর করা বা যাওয়ার আগে বর্তমান সরকারি সূত্রে নিশ্চিত করুন।"}
+        {lang === "en" ? "If someone is in immediate danger, call 999 first — this page is a directory, not an emergency service. Numbers and opening hours change; a quick call saves a wasted trip." : "কারও জীবন ঝুঁকিতে থাকলে আগে ৯৯৯-এ ফোন করুন — এই পাতা কেবল নম্বরের তালিকা, জরুরি সেবা নয়। ফোন নম্বর ও খোলার সময় বদলাতে পারে; যাওয়ার আগে একবার ফোন করে নিলে সময় নষ্ট হবে না।"}
       </div>
 
       {/* জাতীয় হটলাইন */}

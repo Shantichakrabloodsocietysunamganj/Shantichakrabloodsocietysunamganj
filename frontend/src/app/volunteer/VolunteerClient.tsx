@@ -78,7 +78,7 @@ export default function VolunteerPage() {
             {tx("Volunteer participation may support community coordination; outcomes and responses are not guaranteed.")}
           </p>
           <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-ink-3">
-            {tx("This form collects contact details. Production storage and privacy behavior have not been independently verified; provide only necessary information.")}
+            {tx("This form collects contact details. Please give only what is necessary.")}
           </p>
         </header>
 

@@ -94,8 +94,8 @@ export default async function BlogPage() {
         className="mx-auto mt-6 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-6 text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10"
       >
         {lang === "en"
-          ? "Articles may be outdated or unverified for current services, consent and privacy filters, donor availability, contact access, response, patient outcomes, or clinical accuracy. Confirm current operational details with the relevant service and medical guidance with a hospital or blood bank."
-          : "নিবন্ধের তথ্য বর্তমান সেবা, সম্মতি ও গোপনীয়তার ফিল্টার, দাতার প্রাপ্যতা, যোগাযোগ, সাড়া, রোগীর ফলাফল বা চিকিৎসাগত নির্ভুলতার জন্য পুরোনো বা স্বাধীনভাবে যাচাই না-করা হতে পারে। বর্তমান সেবার তথ্য সংশ্লিষ্ট সেবাদাতা এবং চিকিৎসা নির্দেশনা হাসপাতাল বা ব্লাড ব্যাংকের কাছে নিশ্চিত করুন।"}
+          ? "Articles on this page are general information about blood donation, not medical advice. For your own situation, follow your doctor or the blood bank."
+          : "এখানকার নিবন্ধগুলো রক্তদান নিয়ে সাধারণ তথ্য, চিকিৎসা-পরামর্শ নয়। নিজের অবস্থা নিয়ে প্রশ্ন থাকলে চিকিৎসক বা ব্লাড ব্যাংকের পরামর্শ নিন।"}
       </p>
 
       <div className="mt-10">

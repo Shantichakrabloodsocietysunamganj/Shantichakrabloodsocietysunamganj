@@ -125,7 +125,7 @@ export default async function OrganizationPage({
               <p className="mt-1 text-xs text-ink-3">
                 {tx("মোট")}{" "}
                 <span className="font-bold text-ink">{totalDonors}</span>{" "}
-                {tx("দাতা-রেকর্ড — এই পৃষ্ঠায় শুধু সমষ্টিগত সংখ্যা দেখানো হয়; চালু সাইটের query ও privacy filter স্বাধীনভাবে যাচাই করা হয়নি।")}
+                {tx("দাতা-রেকর্ড — শুধু মোট সংখ্যা দেখানো হয়েছে, কারও ব্যক্তিগত তথ্য নয়।")}
               </p>
               <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {ordered.map(([group, count]) => (
@@ -176,7 +176,7 @@ export default async function OrganizationPage({
 
       <p className="mt-6 rounded-xl bg-tint/60 p-4 text-xs leading-relaxed text-ink-2">
         {tx(
-          "Contact details shown on this page come from the site's records and have not been independently verified. Contact availability or response is not guaranteed; avoid sharing sensitive personal or medical information.",
+          "These contact details come from the society's own records. Please do not share sensitive personal or medical information when you call.",
         )}{" "}
         <Link href="/request-blood" className="font-bold text-brand underline">
           {tx("রক্তের অনুরোধ করুন")}

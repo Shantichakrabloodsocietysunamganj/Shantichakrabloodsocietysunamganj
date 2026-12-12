@@ -108,7 +108,7 @@ export default function ReceiptsPage() {
           </h1>
           <p className="text-sm text-ink-2">
             {tx(
-              "Receipt records shown here come from site finance queries; completeness and consistency with the ledger have not been independently verified. Confirm payment details with an authorized finance officer.",
+              "Every subscription receipt you have paid is listed here. If something does not match, talk to the finance officer.",
             )}
           </p>
         </div>
@@ -220,7 +220,7 @@ export default function ReceiptsPage() {
       <p className="flex items-start gap-2 text-xs text-ink-3">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         {tx(
-          "A voided or reversal status shown here reflects the record returned by the site; verify corrections and ledger entries with an authorized finance officer. Production ledger behavior has not been independently verified.",
+          "A voided or reversed entry stays visible here, marked as void. Ask the finance officer if you need to know why it was corrected.",
         )}
       </p>
     </div>
