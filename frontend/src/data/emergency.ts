@@ -58,7 +58,9 @@ export const sunamganjFacilities: Facility[] = [
     area: "সুনামগঞ্জ সদর",
     phones: ["0871-62250"],
     bloodBank: true,
-    note: "জেলা সদর হাসপাতাল — জরুরি বিভাগ ২৪ ঘণ্টা খোলা",
+    // District Social Services lists this as the hospital social-service number,
+    // not a verified emergency department number.
+    note: "হাসপাতাল সমাজসেবা নম্বর; জরুরি বিভাগ ও পরিষেবা নিশ্চিত করুন",
   },
 ];
 
@@ -71,7 +73,8 @@ export const sylhetFacilities: Facility[] = [
     name: "সিলেট এম.এ.জি. ওসমানী মেডিকেল কলেজ হাসপাতাল",
     type: "govt",
     area: "কাজলশাহ, সিলেট",
-    phones: ["0821-717055", "0821-713667"],
+    // Hospital's official website lists this emergency contact. Recheck periodically.
+    phones: ["02996631213"],
     bloodBank: true,
     note: "বৃহত্তর সিলেটের বৃহত্তম সরকারি হাসপাতাল — ব্লাড ব্যাংকসহ",
   },
@@ -110,7 +113,7 @@ export const sylhetFacilities: Facility[] = [
     area: "আখালিয়া ও নয়াসড়ক, সিলেট",
     phones: ["09678-225566"],
     bloodBank: false,
-    note: "২৪ ঘণ্টা হটলাইন",
+    note: "যোগাযোগ ও খোলা থাকার সময় নিশ্চিত করুন",
   },
   {
     name: "সিলেট উইমেন্স মেডিকেল কলেজ হাসপাতাল",
@@ -139,15 +142,15 @@ export const sylhetFacilities: Facility[] = [
 export const ambulanceSteps: { title: string; desc: string }[] = [
   {
     title: "প্রথমে ৯৯৯ ডায়াল করুন",
-    desc: "প্রাণঘাতী জরুরিতে সরকারি জাতীয় জরুরি সেবা সবচেয়ে দ্রুত সাড়া দেয় — ফায়ার সার্ভিস ও পুলিশের অ্যাম্বুলেন্সসহ।",
+    desc: "প্রাণঘাতী জরুরিতে জাতীয় জরুরি সেবায় কল করুন এবং পরিস্থিতি জানিয়ে সহায়তা চান।",
   },
   {
     title: "নিকটস্থ হাসপাতালে কল করুন",
-    desc: "প্রায় সব বড় হাসপাতালের নিজস্ব অ্যাম্বুলেন্স সার্ভিস আছে। উপরের তালিকার হাসপাতালে সরাসরি কল করুন।",
+    desc: "নিকটস্থ হাসপাতালে কল করে অ্যাম্বুলেন্সের প্রাপ্যতা নিশ্চিত করুন।",
   },
   {
     title: "উপজেলা স্বাস্থ্য কমপ্লেক্স",
-    desc: "সরকারি হাসপাতালের অ্যাম্বুলেন্সে (এসি/নন-এসি) রোগী সরকার-নির্ধারিত ভাড়ায় জেলা সদর হাসপাতালে নেওয়া যায়।",
+    desc: "উপজেলা স্বাস্থ্য কমপ্লেক্সে অ্যাম্বুলেন্স ও ভাড়ার তথ্য জেনে নিন।",
   },
 ];
 

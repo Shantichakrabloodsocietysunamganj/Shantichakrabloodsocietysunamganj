@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -10,48 +10,72 @@ import { fmtDate } from "@/lib/format";
 
 export default function CertificatePage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [donor, setDonor] = useState<any>(null);
   const [count, setCount] = useState(0);
   const [units, setUnits] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    setReady(false);
+    setLoadError(false);
     (async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/login");
-        return;
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (!user && (!authError || authError.name === "AuthSessionMissingError")) {
+          router.push("/login");
+          return;
+        }
+        if (authError) throw authError;
+        if (!user) throw new Error("Missing user");
+        const { data: d, error: donorError } = await supabase
+          .from("donors")
+          .select("id, user_id, full_name, blood_group, district, upazila, deleted_at")
+          .eq("user_id", user.id)
+          .is("deleted_at", null)
+          .maybeSingle();
+        if (donorError) throw donorError;
+        let nextCount = 0;
+        let nextUnits = 0;
+        if (d) {
+          const { data: dons, error: donationsError } = await supabase
+            .from("donations").select("units").eq("donor_id", d.id);
+          if (donationsError) throw donationsError;
+          const list = dons ?? [];
+          nextCount = list.length;
+          nextUnits = list.reduce((sum: number, row: { units: number | null }) => sum + (row.units ?? 0), 0);
+        }
+        if (!cancelled) {
+          setDonor(d);
+          setCount(nextCount);
+          setUnits(nextUnits);
+        }
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setReady(true);
       }
-      const { data: d } = await supabase
-        .from("donors")
-        .select(
-          "id, user_id, full_name, blood_group, district, upazila, deleted_at",
-        )
-        .eq("user_id", user.id)
-        .is("deleted_at", null)
-        .maybeSingle();
-      setDonor(d);
-      if (d) {
-        const { data: dons } = await supabase
-          .from("donations")
-          .select("units")
-          .eq("donor_id", d.id);
-        const list = dons ?? [];
-        setCount(list.length);
-        setUnits(list.reduce((s: number, x: any) => s + (x.units ?? 0), 0));
-      }
-      setReady(true);
     })();
-  }, [supabase, router]);
+    return () => { cancelled = true; };
+  }, [supabase, router, attempt]);
 
   if (!ready)
     return (
       <div className="container-page py-20 text-center text-ink-3">
         {tx("লোড হচ্ছে…")}
+      </div>
+    );
+  if (loadError)
+    return (
+      <div className="container-page py-20 text-center" role="alert">
+        <p className="font-medium text-ink">{lang === "en" ? "Certificate information could not be loaded. Check your connection or permissions." : "সনদের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ বা অনুমতি যাচাই করুন।"}</p>
+        <button type="button" className="btn-primary mt-4 min-h-11" onClick={() => setAttempt((n) => n + 1)}>
+          {lang === "en" ? "Try again" : "আবার চেষ্টা করুন"}
+        </button>
       </div>
     );
   if (!donor)

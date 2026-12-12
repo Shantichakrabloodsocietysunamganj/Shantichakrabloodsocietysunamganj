@@ -20,7 +20,6 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import { scrollToPageTop } from "@/lib/motion";
-import { rememberRecentlyPostedRequest } from "@/lib/useLiveRequests";
 import {
   createManagementToken,
   firstFollowUpAt,
@@ -197,8 +196,7 @@ export default function RequestBloodPage() {
 
     setSubmitting(true);
     try {
-      // Supplying the id and status ourselves lets us carry this exact row to
-      // the public list without changing existing request creation behavior.
+      // Keep a stable id for the ownership and follow-up flow.
       const managementToken = createManagementToken();
       const nextPromptAt = firstFollowUpAt(parsed.data.needed_date);
       const request: BloodRequest = {
@@ -244,7 +242,6 @@ export default function RequestBloodPage() {
         throw rpcResult.error;
       }
 
-      rememberRecentlyPostedRequest(request);
       if (ownershipEnabled) {
         rememberOwnedBloodRequest({
           id: request.id,

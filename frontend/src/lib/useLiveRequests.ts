@@ -1,59 +1,13 @@
 "use client";
 
-// =====================================================================
-//  useLiveRequests — রক্তের অনুরোধ লাইভ (real-time) ফিড
-//  Supabase Realtime (postgres_changes) দিয়ে নতুন অনুরোধ সাথে সাথেই
-//  ইউজারের স্ক্রিনে চলে আসে। Realtime বন্ধ থাকলে polling fallback কাজ করে।
-//
-//  Privacy (Phase 1+2): base-table realtime events are disabled — they
-//  would expose sensitive columns. Safe-view polling keeps the public feed
-//  fresh using only `public_blood_requests` columns. sessionStorage stores
-//  only the sanitized public projection.
-// =====================================================================
+// Public-safe polling only: raw-table Realtime would expose private data.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { BloodRequest, PublicBloodRequest } from "@/lib/types";
-import { toPublicRequest } from "@/lib/sanitize";
+import type { PublicBloodRequest } from "@/lib/types";
+import { newRequestIds } from "@/lib/request-feed";
 
 export const LIVE_STATUSES = ["pending", "approved"] as const;
-
-const RECENT_REQUEST_KEY = "shantichakra:recent-blood-request";
-const RECENT_REQUEST_MAX_AGE_MS = 60 * 60 * 1000;
-
-type StoredRequest = { request: PublicBloodRequest; savedAt: number };
-
-/**
- * Keep the just-submitted request in this tab as its PUBLIC projection.
- * Sensitive fields (contact_phone, hemoglobin, disease, age, gender) are
- * stripped before anything reaches sessionStorage.
- */
-export function rememberRecentlyPostedRequest(request: BloodRequest) {
-  if (typeof window === "undefined") return;
-  try {
-    const value: StoredRequest = { request: toPublicRequest(request), savedAt: Date.now() };
-    window.sessionStorage.setItem(RECENT_REQUEST_KEY, JSON.stringify(value));
-  } catch {
-    // Storage can be unavailable in private/restricted browsers. The database
-    // insert has already succeeded, so there is nothing else to do here.
-  }
-}
-
-function getRecentlyPostedRequest(): PublicBloodRequest | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(RECENT_REQUEST_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as StoredRequest;
-    if (!value?.request?.id || Date.now() - value.savedAt > RECENT_REQUEST_MAX_AGE_MS) {
-      window.sessionStorage.removeItem(RECENT_REQUEST_KEY);
-      return null;
-    }
-    return value.request;
-  } catch {
-    return null;
-  }
-}
 
 export type UseLiveRequestsOptions = {
   /** কত গুলো অনুরোধ দেখানো হবে */
@@ -74,11 +28,11 @@ export type LiveRequestsState = {
   error: string | null;
   /** সদ্য আসা অনুরোধের id — কার্ডে "নতুন" হাইলাইট দেখানোর জন্য */
   freshIds: Set<string>;
-  /** realtime সংযোগ চালু আছে কি না */
+  /** সত্যিকারের realtime connection আছে কি না (polling-এ false) */
   live: boolean;
   /** সর্বশেষ আপডেটের সময় */
   lastUpdated: number;
-  /** পেজ খোলার পরে কতগুলো নতুন অনুরোধ realtime-এ এসেছে (ইউজারকে জানানোর জন্য) */
+  /** প্রথম সফল poll-এর পরে শনাক্ত নতুন অনুরোধের সংখ্যা */
   newCount: number;
   /** নতুন-অনুরোধ কাউন্টার রিসেট (ইউজার দেখার পর) */
   resetNew: () => void;
@@ -95,23 +49,15 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
-  const [live, setLive] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState(() => Date.now());
+  const live = false; // Polling is not a realtime connection.
+  const [lastUpdated, setLastUpdated] = useState(0);
   const [newCount, setNewCount] = useState(0);
-  const loadedOnceRef = useRef(false);
+  const previousRef = useRef<{ key: string; startedAt: number; seen: Set<string> } | null>(null);
+  const sequenceRef = useRef(0);
 
   const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const optsRef = useRef({ limit, group, upazila, includeClosed });
   optsRef.current = { limit, group, upazila, includeClosed };
-
-  // একটি অনুরোধ বর্তমান ফিল্টারে মানানসই কি না
-  const matches = useCallback((r: PublicBloodRequest) => {
-    const o = optsRef.current;
-    if (!o.includeClosed && !(LIVE_STATUSES as readonly string[]).includes(r.status)) return false;
-    if (o.group && r.blood_group !== o.group) return false;
-    if (o.upazila && r.upazila !== o.upazila) return false;
-    return true;
-  }, []);
 
   const markFresh = useCallback((id: string) => {
     setFreshIds((prev) => {
@@ -140,8 +86,9 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
 
   const load = useCallback(async () => {
     const o = optsRef.current;
-    const recent = getRecentlyPostedRequest();
-    const recentMatches = recent && matches(recent) ? recent : null;
+    const key = JSON.stringify(o);
+    const sequence = ++sequenceRef.current;
+    const startedAt = Date.now();
 
     try {
       let query = supabase
@@ -157,28 +104,31 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
       const result = await query.limit(o.limit);
       if (result.error) throw result.error;
 
+      if (sequence !== sequenceRef.current) return;
       const rows = (result.data as PublicBloodRequest[]) ?? [];
-      const merged =
-        recentMatches && !rows.some((r) => r.id === recentMatches.id)
-          ? [recentMatches, ...rows]
-          : rows;
-      setRequests(sortList(merged).slice(0, o.limit));
-      setError(null);
-      setLastUpdated(Date.now());
-      // প্রথম লোড শেষে কাউন্টার শূন্য — তারপর realtime-এ যা আসবে তাই গোনা হবে
-      if (!loadedOnceRef.current) {
-        loadedOnceRef.current = true;
+      const previous = previousRef.current;
+      if (previous?.key === key) {
+        const ids = newRequestIds(rows, previous.seen, previous.startedAt);
+        ids.forEach(markFresh);
+        if (ids.length) setNewCount((count) => count + ids.length);
+        rows.forEach((row) => previous.seen.add(row.id));
+        previous.startedAt = startedAt;
+      } else {
+        previousRef.current = { key, startedAt, seen: new Set(rows.map((row) => row.id)) };
+        setFreshIds(new Set());
         setNewCount(0);
       }
-    } catch (e) {
-      // The request submitted in this tab is still safe to show while the
-      // network/database list is temporarily unavailable.
-      if (recentMatches) setRequests([recentMatches]);
-      setError(recentMatches ? null : e instanceof Error ? e.message : "error");
+      setRequests(sortList(rows));
+      setError(null);
+      setLastUpdated(Date.now());
+    } catch {
+      if (sequence !== sequenceRef.current) return;
+      // Never present a cached individual request as a complete live feed.
+      setError("load_failed");
     } finally {
-      setLoading(false);
+      if (sequence === sequenceRef.current) setLoading(false);
     }
-  }, [supabase, matches]);
+  }, [supabase, markFresh]);
 
   // প্রথম লোড + ফিল্টার বদলালে রিলোড
   useEffect(() => {
@@ -207,10 +157,12 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
     };
   }, [load]);
 
-  // টাইমার ক্লিনআপ
+  // Ignore responses after unmount and clear badge timers.
   useEffect(() => {
     const timers = timersRef.current;
+    const sequence = sequenceRef;
     return () => {
+      sequence.current++;
       Object.values(timers).forEach(clearTimeout);
     };
   }, []);

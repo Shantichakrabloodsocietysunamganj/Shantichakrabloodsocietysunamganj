@@ -34,6 +34,7 @@ import { getSettings } from "@/lib/settings";
 import type { PublicDonor } from "@/lib/types";
 import { shortDate, numLocaleOf } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
+import { countOrUnknown, groupCountOrUnknown } from "@/lib/home-stats";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -97,9 +98,10 @@ async function getData() {
       supabase.rpc("impact_stats"),
     ]);
 
-    const donorCount = (
-      (donorCounts.data ?? []) as Array<{ donor_count: number | string }>
-    ).reduce((total, row) => total + (Number(row.donor_count) || 0), 0);
+    const donorCount = groupCountOrUnknown(
+      donorCounts.data as Array<{ donor_count: number | string }> | null,
+      donorCounts.error,
+    );
     const stats = (impact.data?.[0] ?? {}) as {
       completed?: number;
       units?: number;
@@ -108,26 +110,24 @@ async function getData() {
 
     return {
       donorCount,
-      openRequestCount: openReqs.count ?? 0,
+      openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
       testimonials: (testimonials.data as any[] | null) ?? [],
       faqs: (faqItems.data as any[] | null) ?? [],
-      livesHelped: Number(stats.completed) || 0,
-      units: Number(stats.units) || 0,
-      ok: !donorCounts.error && !impact.error,
+      livesHelped: countOrUnknown(stats.completed, impact.error),
+      featuredOk: !featured.error,
     };
   } catch {
     return {
-      donorCount: 0,
-      openRequestCount: 0,
+      donorCount: null,
+      openRequestCount: null,
       featuredDonors: [],
       events: [],
       testimonials: [],
       faqs: [],
-      livesHelped: 0,
-      units: 0,
-      ok: false,
+      livesHelped: null,
+      featuredOk: false,
     };
   }
 }
@@ -141,7 +141,7 @@ export default async function Home() {
     testimonials,
     faqs,
     livesHelped,
-    ok,
+    featuredOk,
   } = await getData();
   const lang = await getLang();
   const en = lang === "en";
@@ -187,13 +187,13 @@ export default async function Home() {
           <StatTile
             icon={<Droplets className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.donors", lang)}
-            value={ok ? donorCount.toLocaleString(numLocaleOf(lang)) : "—"}
+            value={donorCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
             hint={tx("Registered donors")}
           />
           <StatTile
             icon={<Siren className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.requests", lang)}
-            value={openRequestCount.toLocaleString(numLocaleOf(lang))}
+            value={openRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
             hint={tx("Live requests")}
             tone="blood"
             href="/requests"
@@ -201,7 +201,7 @@ export default async function Home() {
           <StatTile
             icon={<Users className="h-4 w-4" aria-hidden="true" />}
             label={t("home.stats.lives", lang)}
-            value={livesHelped.toLocaleString(numLocaleOf(lang))}
+            value={livesHelped?.toLocaleString(numLocaleOf(lang)) ?? "—"}
             hint={tx("Patients helped")}
             tone="success"
             href="/impact"
@@ -213,19 +213,17 @@ export default async function Home() {
             hint={tx("Sunamganj upazilas")}
           />
         </div>
-        {ok && donorCount === 0 && (
-          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2">
-            {tx(
-              "ডেটাবেস থেকে দাতার সংখ্যা এখনো আসেনি — এটি শূন্য দাতা নয়। রেজিস্ট্রেশন শুরু হলে এখানে সংখ্যা দেখা যাবে।",
-            )}
+        {(donorCount === null || openRequestCount === null || livesHelped === null) && (
+          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2" role="status">
+            {en ? "Some statistics could not be loaded. Please refresh the page." : "কিছু পরিসংখ্যান লোড করা যায়নি। অনুগ্রহ করে পেজটি আবার লোড করুন।"}
           </p>
         )}
       </section>
 
       <TrustBand
         lang={lang}
-        donorCount={ok ? donorCount : undefined}
-        requestCount={openRequestCount}
+        donorCount={donorCount ?? undefined}
+        requestCount={openRequestCount ?? undefined}
       />
 
       {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
@@ -242,9 +240,7 @@ export default async function Home() {
               {tx("Need blood now?")}
             </h2>
             <p className="mt-1 max-w-sm text-ui-sm text-white/85">
-              {tx(
-                "Post a request in 3 quick steps — nearby donors see it instantly.",
-              )}
+              {en ? "Post a request in 3 steps. The public list refreshes regularly." : "৩ ধাপে অনুরোধ জানান। প্রকাশ্য তালিকা নিয়মিত হালনাগাদ হয়।"}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold">
               {tx("Request blood")}
@@ -356,13 +352,13 @@ export default async function Home() {
           </Link>
         </div>
         <div className="mt-5">
-          {ok && featuredDonors.length > 0 ? (
+          {featuredOk && featuredDonors.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {featuredDonors.map((d) => (
                 <DonorCard key={d.id} donor={d} lang={lang} />
               ))}
             </div>
-          ) : ok ? (
+          ) : featuredOk ? (
             <EmptyState
               icon={<Droplets className="h-6 w-6" aria-hidden="true" />}
               tone="brand"

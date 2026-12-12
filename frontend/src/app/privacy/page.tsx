@@ -57,11 +57,9 @@ export default async function PrivacyPage() {
         <h2 className="text-lg font-bold text-ink">
           {tx("তথ্য ব্যবহার ও সংরক্ষণ")}
         </h2>
-        <p>
-          {tx(
-            "আপনার তথ্য শুধুমাত্র রক্তদান সমন্বয় ও জরুরি মুহূর্তে রক্তের প্রয়োজনে যোগাযোগের উদ্দেশ্যে ব্যবহৃত হয়। আমরা কোনো বাণিজ্যিক বা তৃতীয় পক্ষের কাছে আপনার তথ্য বিক্রি বা হস্তান্তর করি না।",
-          )}
-        </p>
+        <p>{lang === "en" ? "Information is used for blood-donation coordination and running the service. Hosting, database and configured AI providers may process information needed to operate their services." : "তথ্য রক্তদান সমন্বয় ও সেবা পরিচালনায় ব্যবহৃত হয়। হোস্টিং, ডেটাবেস এবং কনফিগার করা AI সরবরাহকারীরা তাঁদের সেবা চালাতে প্রয়োজনীয় তথ্য প্রক্রিয়া করতে পারেন।"}</p>
+        <h2 className="text-lg font-bold text-ink">{lang === "en" ? "AI assistant and voice" : "AI সহকারী ও ভয়েস"}</h2>
+        <p>{lang === "en" ? "Chat messages are saved in your browser and may be sent to a configured AI provider. Use the clear-chat control to remove the local conversation. Voice recognition may be processed by your browser provider. Playback uses voices reported as local by the browser, but their privacy depends on your device and browser. Do not include personal or medical details in the chat or voice input." : "চ্যাট বার্তা আপনার ব্রাউজারে সংরক্ষিত হয় এবং কনফিগার করা AI সরবরাহকারীর কাছে পাঠানো হতে পারে। স্থানীয় কথোপকথন মুছতে চ্যাট মুছুন নিয়ন্ত্রণ ব্যবহার করুন। ভয়েস শনাক্তকরণ ব্রাউজার সরবরাহকারীর মাধ্যমে প্রক্রিয়াকৃত হতে পারে। শোনানোর জন্য ব্রাউজারে স্থানীয় হিসেবে চিহ্নিত ভয়েস ব্যবহৃত হয়; এর গোপনীয়তা ডিভাইস ও ব্রাউজারের ওপর নির্ভর করে। চ্যাট বা ভয়েসে ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।"}</p>
         <h2 className="text-lg font-bold text-ink">{tx("নিরাপত্তা")}</h2>
         <p>
           {tx(
@@ -79,14 +77,11 @@ export default async function PrivacyPage() {
         <h2 className="text-lg font-bold text-ink">
           {tx("যোগাযোগের ক্লিক লগ ও IP হ্যাশিং")}
         </h2>
-        <p>
-          {tx(
-            "অপব্যবহার রোধে প্রতিটি 'কল' বা 'WhatsApp' ক্লিক লগ করা হয়। এই লগে আপনার IP ঠিকানা সরাসরি সংরক্ষিত হয় না — বরং একটি one-way hash (SHA-256) হিসেবে রাখা হয়, যা থেকে আসল IP উদ্ধার করা যায় না।",
-          )}
-        </p>
+        <p>{lang === "en" ? "Contact access can be logged to prevent abuse, including a hashed IP identifier. A hash is not a guarantee of anonymity and may be matched or guessed. Other service providers may process network information under their own policies." : "অপব্যবহার রোধে যোগাযোগের তথ্য দেখার ঘটনা এবং হ্যাশ করা IP শনাক্তকারী লগ হতে পারে। হ্যাশ সম্পূর্ণ বেনামিত্ব নিশ্চিত করে না; অনুমান বা মিলিয়ে শনাক্ত করা সম্ভব হতে পারে। অন্য সেবা সরবরাহকারীরাও তাঁদের নীতি অনুযায়ী নেটওয়ার্ক তথ্য প্রক্রিয়া করতে পারেন।"}</p>
         <h2 className="text-lg font-bold text-ink">
           {tx("তথ্য সংরক্ষণের মেয়াদ (Retention)")}
         </h2>
+        <p>{lang === "en" ? "The following are intended retention periods. Actual cleanup depends on the scheduled process; contact us to request deletion or confirmation." : "নিচের সময়সীমাগুলো নির্ধারিত লক্ষ্য। প্রকৃত অপসারণ নির্ধারিত প্রক্রিয়া চালু থাকার ওপর নির্ভরশীল; মুছে ফেলা বা নিশ্চিতকরণের জন্য যোগাযোগ করুন।"}</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>{tx("যোগাযোগের ক্লিক লগ: ৯০ দিন")}</li>
           <li>{tx("হ্যাশ করা IP লগ: ৯০ দিন")}</li>

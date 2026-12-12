@@ -4,25 +4,18 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ChangeEvent,
   type FormEvent,
-  type ReactNode,
 } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Camera,
   CheckCircle2,
   HeartHandshake,
-  MapPin,
   ShieldCheck,
   TriangleAlert,
-  UserRound,
 } from "lucide-react";
 import DonorFormFields, { type FormState } from "./DonorFormFields";
 import { createClient } from "@/lib/supabase/client";
-import { BLOOD_GROUPS, DISTRICTS, upazilasOf, GENDERS } from "@/data/constants";
-import { getEligibility } from "@/lib/donation";
 import { scrollToPageTop } from "@/lib/motion";
 import { useLang, useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -48,8 +41,6 @@ export default function BecomeDonorPage() {
     is_available: true,
     notes: "",
   });
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [publicVisible, setPublicVisible] = useState(false);
@@ -73,16 +64,6 @@ export default function BecomeDonorPage() {
   }, [supabase]);
 
   useEffect(() => {
-    if (!photo) {
-      setPhotoPreview(null);
-      return;
-    }
-    const previewUrl = URL.createObjectURL(photo);
-    setPhotoPreview(previewUrl);
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [photo]);
-
-  useEffect(() => {
     const firstInvalid = document.querySelector<HTMLElement>(
       '[aria-invalid="true"]',
     );
@@ -91,20 +72,6 @@ export default function BecomeDonorPage() {
 
   const set = (key: keyof FormState, value: string | boolean) => {
     setForm((current) => ({ ...current, [key]: value }));
-  };
-
-  const onPhoto = (event: ChangeEvent<HTMLInputElement>) => {
-    const selected = event.target.files?.[0] ?? null;
-    if (selected && selected.size > 200 * 1024) {
-      setServerError(
-        tx("Image must be under 200KB. Please compress it and try again."),
-      );
-      setPhoto(null);
-      event.target.value = "";
-      return;
-    }
-    setServerError(null);
-    setPhoto(selected);
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -119,19 +86,6 @@ export default function BecomeDonorPage() {
 
     setSubmitting(true);
     try {
-      let photo_url: string | null = null;
-      if (photo) {
-        const formData = new FormData();
-        formData.append("file", photo);
-        const response = await fetch("/api/upload", {
-          method: "POST",
-          body: formData,
-        });
-        const json = await response.json();
-        if (!response.ok) throw new Error(json.error);
-        photo_url = json.url;
-      }
-
       const { error } = await supabase.from("donors").insert({
         ...(userId ? { user_id: userId } : {}),
         full_name: parsed.data.full_name,
@@ -142,7 +96,6 @@ export default function BecomeDonorPage() {
         district: parsed.data.district,
         upazila: parsed.data.upazila,
         area: parsed.data.area || null,
-        photo_url,
         last_donation_date: parsed.data.last_donation_date || null,
         is_available: parsed.data.is_available,
         notes: parsed.data.notes || null,
@@ -251,11 +204,8 @@ export default function BecomeDonorPage() {
             tx={tx}
             en={en}
             errors={errors}
-            photo={photo}
-            photoPreview={photoPreview}
             publicVisible={publicVisible}
             onPublicVisibleChange={setPublicVisible}
-            onPhoto={onPhoto}
           />
 
           {serverError && (
@@ -287,54 +237,5 @@ export default function BecomeDonorPage() {
         </form>
       </div>
     </div>
-  );
-}
-
-function Field({
-  label,
-  id,
-  error,
-  children,
-}: {
-  label: string;
-  id: string;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="label">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p
-          id={`${id}-error`}
-          className="mt-1.5 text-sm font-medium text-blood"
-          role="alert"
-        >
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function AlertIcon() {
-  return (
-    <svg
-      className="mt-0.5 h-5 w-5 shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 8v4m0 4h.01M10.3 3.86 2.8 17a2 2 0 0 0 1.74 3h14.92a2 2 0 0 0 1.74-3l-7.46-13.14a2 2 0 0 0-3.48 0Z"
-      />
-    </svg>
   );
 }

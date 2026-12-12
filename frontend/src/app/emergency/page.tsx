@@ -119,6 +119,10 @@ export default async function EmergencyPage() {
         </div>
       </Reveal>
 
+      <div className="mx-auto mt-5 max-w-3xl rounded-xl border border-line bg-surface-2 p-4 text-sm leading-relaxed text-ink-2" role="note">
+        {lang === "en" ? "Directory details have not been verified by calling every facility. Confirm contact details, opening hours and blood-bank availability before travelling. In a life-threatening emergency, call 999 or seek immediate medical care." : "প্রতিটি প্রতিষ্ঠানে ফোন করে ডিরেক্টরির তথ্য যাচাই করা হয়নি। যাওয়ার আগে যোগাযোগ নম্বর, খোলা থাকার সময় ও ব্লাড ব্যাংকের তথ্য নিশ্চিত করুন। প্রাণঘাতী জরুরি অবস্থায় ৯৯৯-এ কল করুন বা দ্রুত চিকিৎসা নিন।"}
+      </div>
+
       {/* জাতীয় হটলাইন */}
       <div className="mt-14">
         <h2 className="font-display text-xl font-bold text-ink">{tx("☎️ জাতীয় জরুরি হটলাইন")}</h2>
@@ -164,7 +168,7 @@ export default async function EmergencyPage() {
             {tx("সিলেটের হাসপাতাল ও ব্লাড ব্যাংক")}
           </h2>
           <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-ink-2">
-            {tx("চিহ্নিত প্রতিষ্ঠানে ব্লাড ব্যাংক আছে")}
+            {lang === "en" ? "Blood-bank information requires confirmation" : "ব্লাড ব্যাংকের তথ্য নিশ্চিত করুন"}
           </span>
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -199,9 +203,7 @@ export default async function EmergencyPage() {
         <div className="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-10 text-center text-white">
           <h2 className="font-display text-2xl font-bold">{tx("জরুরি রক্ত প্রয়োজন?")}</h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">
-            {tx(
-              "হাসপাতালে রক্ত না পেলে আমাদের ওয়েবসাইটে অনুরোধ পোস্ট করুন — নিবন্ধিত দাতারা দ্রুত সাড়া দেন।",
-            )}
+            {lang === "en" ? "You may post a request and contact the organization. A response cannot be guaranteed." : "আপনি অনুরোধ পোস্ট ও সংগঠনের সঙ্গে যোগাযোগ করতে পারেন। সাড়া পাওয়া নিশ্চিত নয়।"}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link href="/request-blood" className="btn-primary bg-surface text-brand">
