@@ -179,8 +179,8 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   // Donors search page
   "donors.title": { bn: "রক্তদাতা খুঁজুন", en: "Find Blood Donors" },
   "donors.desc": {
-    bn: "গ্রুপ ও এলাকা দিয়ে দাতা খুঁজুন। তালিকায় থাকা মানে এই নয় যে দাতা এখনই প্রস্তুত — আগে ফোনে নিশ্চিত হয়ে নিন।",
-    en: "Search donors by group and area. Being listed does not mean a donor is free right now — confirm by phone first.",
+    bn: "গ্রুপ ও এলাকা দিয়ে দাতা খুঁজুন। এখানে নাম, রক্তের গ্রুপ ও এলাকা দেখা যায় — ফোন নম্বর নয়; নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা। রক্ত দরকার হলে অনুরোধ পাঠান, আমরা যোগাযোগ করিয়ে দেব।",
+    en: "Search donors by group and area. This list shows a name, blood group and area — never a phone number; only the society's authorised volunteers can see numbers. If you need blood, send a request and we will connect you.",
   },
   "donors.group": { bn: "রক্তের গ্রুপ", en: "Blood Group" },
   "donors.district": { bn: "জেলা", en: "District" },

@@ -671,10 +671,14 @@ export const EN_COPY: Record<string, string> = {
     "কোনো এন্ট্রি বাতিল বা সংশোধন হলে তা এখানেই বাতিল হিসেবে দেখানো হয় — লুকানো হয় না।",
   "Excel/CSV": "এক্সেল/CSV",
   "✓ QR": "✓ কিউআর",
+  "No phone number appears in this list. Only the society's authorised volunteers see numbers — they make the contact with the patient's family.":
+    "তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।",
 };
 
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
+  "তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।":
+    "No phone number appears in this list. Only the society's authorised volunteers see numbers — they make the contact with the patient's family.",
   "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয় — নির্দিষ্ট রোগীর জন্য উপযুক্ততা ঠিক করে ব্লাড ব্যাংক।":
     "O-negative is sometimes called a universal donor in simplified charts — but that is not a rule for every case. The blood bank decides what suits a particular patient.",
   "* চিহ্নিত তথ্যগুলো আবশ্যক। আপনার ফোন নম্বর প্রকাশ্য দাতা তালিকায় কখনো দেখানো হয় না।":

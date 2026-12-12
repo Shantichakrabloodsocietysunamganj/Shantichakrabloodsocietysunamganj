@@ -6,6 +6,9 @@ only reviewed, missing changes. Never execute migrations from application code.
 
 ## Live state (checked 2026-12-07)
 
+- **Phase 9 (contact privacy) applied live on 2026-12-12** — see the table row
+  for #13. It was dry-run in a rolled-back transaction first, then applied, then
+  verified by impersonating an unrelated signed-in account.
 - Supabase project `shwtkhmaxemldmsvgvdp` has the Phase 3 role/finance schema and
   the Phase 4 migration `phase4_public_ledger_permissions` (version
   `20261207100316`) applied.
@@ -46,6 +49,7 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 10 | `phase6-12-suspended-partner-write.sql` | **Supersedes the `update_organization_profile()` definition from #9.** A suspended partner organization can no longer be edited by its own representative — the function now requires `status = 'active'`, matching `has_permission()`. **Applied live 2026-12-09.** |
 | 11 | `phase7-founder-decisions.sql` | Founder decisions (2026-12-12): moderators get `donor.contact.read` by default; the general-secretary seat limit is removed (unlimited); phone changes move from OTP to founder/president approval (`request_phone_change()` / `review_phone_change()`), and members may raise that one request type for themselves. Founder (4), president (1) and cashier (2) seat limits are unchanged. **Applied live 2026-12-12** (dry run in a rolled-back transaction first). |
 | 12 | `phase8-form-privileges.sql` | Closes the check-then-insert gap on the public forms: `anon` had **table-level** INSERT on `volunteers` while the RLS policy was `with check (true)`, so anyone could set `status`/`deleted_at` and hide a volunteer row (proved live). Now column-level grants only, the policy requires `status = 'active'` and no soft delete, `blood_requests` gets name/status/units check constraints (validated), a finished request can only be reopened by staff, and nine SECURITY DEFINER helpers get a pinned `search_path`. **Applied live 2026-12-12**; `supabase/tests/audit-privileges.sql` and `supabase/tests/phase8-form-privileges.sql` both pass. |
+| 13 | `phase9-contact-privacy.sql` | Founder instruction (2026-12-12): the donor list is public, donor phone numbers are not. Removes the leftover `"Public can view blood requests"` policy (`for select using (true)`, which let an unauthenticated reader fetch patient `contact_phone`), scopes volunteer reads to `is_staff()` instead of every signed-in account, and revokes `anon`'s SELECT on `contacts.phone`. **Applied live 2026-12-12**; verified by impersonating an unrelated signed-in account (4 patient phone numbers readable before, 0 after, founder still sees 4) and guarded by `frontend/src/lib/donor-phone-privacy.test.ts`. |
 
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The
