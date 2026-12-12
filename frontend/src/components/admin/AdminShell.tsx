@@ -125,7 +125,7 @@ export default function AdminShell({
                     {label("অ্যাডমিন প্যানেল", "Admin panel")}
                   </p>
                   <p className="truncate text-xs text-ink-3">
-                    {profile?.full_name ?? "—"} · {roleLabelBn(role)}
+                    {profile?.full_name ?? "—"} · {t(roleLabelBn(role))}
                   </p>
                 </div>
               </div>
@@ -215,7 +215,7 @@ export default function AdminShell({
               <div className="min-w-0">
                 <p className="truncate text-ui-sm font-bold text-ink">{label("অ্যাডমিন প্যানেল", "Admin panel")}</p>
                 <p className="truncate text-xs text-ink-3">
-                  {profile?.full_name ?? "—"} · {roleLabelBn(role)}
+                  {profile?.full_name ?? "—"} · {t(roleLabelBn(role))}
                 </p>
               </div>
               <button

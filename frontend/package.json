@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "tsc --noEmit && node ../scripts/check-release-suite.mjs && next build && NODE_ENV=test vitest run",
+    "vercel-build": "tsc --noEmit && node ../scripts/check-release-suite.mjs && next build && CHECKS_BUILT_CSS=1 NODE_ENV=test vitest run",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "a11y": "node scripts/a11y-audit.mjs",
-    "check:suite": "node ../scripts/check-release-suite.mjs"
+    "check:suite": "node ../scripts/check-release-suite.mjs",
+    "test:built": "CHECKS_BUILT_CSS=1 vitest run"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

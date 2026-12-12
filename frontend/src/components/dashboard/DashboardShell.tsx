@@ -111,7 +111,7 @@ export default function DashboardShell({
               )}
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">{profile.full_name ?? t("সদস্য")}</p>
-                <p className="text-xs font-medium text-brand">{roleLabelBn(role)}</p>
+                <p className="text-xs font-medium text-brand">{t(roleLabelBn(role))}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">

@@ -143,12 +143,6 @@ export const ADMIN: Record<string, string> = {
   "ক্যানোনিকাল URL": "Canonical URL",
   "ওপেন গ্রাফ ও টুইটার কার্ড ট্যাগ": "Open Graph + Twitter Card tags",
   "বাংলা লোকেল (bn_BD)": "Bengali locale (bn_BD)",
-  // Users admin
-  "মোট ব্যবহারকারী": "Total users",
-  "প্রতিষ্ঠাতা": "Founders",
-  "যাচাইকৃত": "Verified",
-  "অযাচাইকৃত": "Unverified",
-  "সহযোগী সংগঠন": "Partner organization",
   "খালি রাখলে ডিফল্ট ব্যবহার হবে। ৫০-৬০ অক্ষর আদর্শ।":
     "Leave empty to use the default. 50–60 characters is ideal.",
   "স্বেচ্ছাসেবী রক্তদান নেটওয়ার্ক — সিলেট বিভাগ...":
@@ -156,6 +150,20 @@ export const ADMIN: Record<string, string> = {
   "১৫০-১৬০ অক্ষর আদর্শ। Google সার্চে দেখায়।":
     "150–160 characters is ideal. Shown in Google search.",
   "রক্তদান, blood donation, Sylhet, Sunamganj": "blood donation, rokto dan, Sylhet, Sunamganj",
+  // Users admin
+  "মোট ব্যবহারকারী": "Total users",
+  // Canonical role labels. `roleLabelBn()` emits exactly these strings, and the
+  // dashboard renders them through `tr()`; without a key here English mode
+  // fell back to Bangla. Keep spelled identically to `lib/roles.ts`.
+  "প্রতিষ্ঠাতা": "Founder",
+  "সভাপতি": "President",
+  "সাধারণ সম্পাদক": "General Secretary",
+  "ক্যাশিয়ার": "Cashier",
+  // "মডারেটর" is already an unquoted key at the top of this file.
+  "সহযোগী সংগঠন": "Partner organization",
+  // "সদস্য" already has a key further down in this file — don't duplicate it.
+  "যাচাইকৃত": "Verified",
+  "অযাচাইকৃত": "Unverified",
   "Facebook/WhatsApp শেয়ারে এই ছবি দেখায়। ১২০০×৬৩০ আদর্শ।":
     "This image appears when shared on Facebook/WhatsApp. 1200×630 is ideal.",
   "GA4 measurement ID। খালি রাখলে tracking বন্ধ থাকবে।":

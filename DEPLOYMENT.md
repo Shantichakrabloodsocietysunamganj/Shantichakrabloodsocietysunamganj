@@ -54,5 +54,6 @@ rm -rf .next && ./node_modules/.bin/next build
 ## ৫. অপারেশনাল চেকলিস্ট ও বিস্তারিত রানবুক
 
 - ছোট রানবুক: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
-- চলতি অডিট ও পরিকল্পনা: [`docs/AUDIT-2026-12-07.md`](docs/AUDIT-2026-12-07.md), [`docs/MASTER-PLAN.md`](docs/MASTER-PLAN.md)
-- পুরনো phase/test রিপোর্ট: [`docs/reports/`](docs/reports/)
+- চলতি অডিট ও পরিকল্পনা: [`docs/PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md`](docs/PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md)
+- সব ডকুমেন্টের সূচি: [`docs/README.md`](docs/README.md)
+- পুরনো phase/test রিপোর্ট (ঐতিহাসিক): [`docs/archive/reports/`](docs/archive/reports/)

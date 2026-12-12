@@ -275,7 +275,12 @@ export function seatLabelBn(status: SeatStatus): string {
   return seatLabel(status, "bn");
 }
 
-/** রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য) */
+/**
+ * রোলের বাংলা নাম (ড্যাশবোর্ড/প্রোফাইলে দেখানোর জন্য)।
+ *
+ * ⚠️ এই স্ট্রিংগুলোই `tr()`-এর কী — `i18n-dict/admin.ts`-এ ঠিক একই বানানে
+ * অনুবাদ আছে। বানান বদলালে ইংরেজি মোডে আবার বাংলা দেখাবে।
+ */
 export function roleLabelBn(role: string | null | undefined): string {
   switch (role) {
     case FOUNDER_ROLE:
@@ -284,7 +289,7 @@ export function roleLabelBn(role: string | null | undefined): string {
     case PRESIDENT_ROLE:
       return "সভাপতি";
     case GENERAL_SECRETARY_ROLE:
-      return "সাধারণসম্পাদক";
+      return "সাধারণ সম্পাদক";
     case CASHIER_ROLE:
       return "ক্যাশিয়ার";
     case MODERATOR_ROLE:
