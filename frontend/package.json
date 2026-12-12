@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "tsc --noEmit && node ../scripts/check-release-suite.mjs && next build && vitest run",
+    "vercel-build": "tsc --noEmit && node ../scripts/check-release-suite.mjs && next build && NODE_ENV=test vitest run",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
