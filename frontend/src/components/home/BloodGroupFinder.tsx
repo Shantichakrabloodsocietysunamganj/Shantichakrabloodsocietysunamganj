@@ -24,17 +24,32 @@ export default function BloodGroupFinder({
     const supabase = createClient();
     (async () => {
       try {
-        const { data } = await supabase.rpc("get_blood_group_counts");
-        if (!cancelled && Array.isArray(data)) {
-          const map: Record<string, number> = {};
-          for (const row of data as {
+        // একটাই canonical aggregate — `get_donor_group_overview`।
+        // আগে হোমপেজ এখানে `get_blood_group_counts` আর অন্য কার্ড
+        // `get_available_blood_group_counts` ডাকত, ফলে একই গ্রুপে দুই নম্বর
+        // দেখাত। এখন সব জায়গা একই সূত্র (approved + not deleted + our org)।
+        // RPC অনুপস্থিত থাকলে (পুরোনো ডেটাবেস) মোট সংখ্যায় fallback।
+        const primary = await supabase.rpc("get_donor_group_overview");
+        if (cancelled) return;
+        const map: Record<string, number> = {};
+        if (!primary.error && Array.isArray(primary.data)) {
+          for (const row of primary.data as Array<{
+            blood_group: string;
+            total_count: number | string;
+          }>) {
+            map[row.blood_group] = Number(row.total_count) || 0;
+          }
+        } else {
+          const { data } = await supabase.rpc("get_blood_group_counts");
+          if (cancelled || !Array.isArray(data)) return;
+          for (const row of data as Array<{
             blood_group: string;
             donor_count: number | string;
-          }[]) {
+          }>) {
             map[row.blood_group] = Number(row.donor_count) || 0;
           }
-          setCounts(map);
         }
+        setCounts(map);
       } catch {
         /* কাউন্ট না এলেও গ্রুপ দিয়ে খোঁজার লিংকগুলো কাজ করবে */
       }

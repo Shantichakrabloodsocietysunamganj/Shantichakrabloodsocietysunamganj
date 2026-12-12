@@ -119,8 +119,8 @@
 
 | # | সমস্যা | প্রমাণ | প্রস্তাবিত সমাধান |
 |---|---|---|---|
-| B1 | **একই "দাতা সংখ্যা"-র দুই ভিন্ন মান** | `get_blood_group_counts` = `approved and deleted_at is null`; `get_available_blood_group_counts` = `approved and is_available and deleted_at is null and org_id is null`. লাইভ ফল: A+ 4/4, B+ 2/1, O+ 5/2, AB+ 1/0 | **একটি canonical RPC**: `get_donor_stats()` → `total`, `available`, `new_this_month` একই সারিতে; সব জায়গা এটি ব্যবহার করবে। UI-তে স্পষ্ট লেবেল: "মোট নিবন্ধিত" বনাম "এখন প্রস্তুত" |
-| B2 | **হোমপেজ/কার্ডে বিভ্রান্তিকর লেবেল** | `BloodAvailability.tsx` `get_available_blood_group_counts` ব্যবহার করে, কিন্তু হোমপেজে "মোট" অর্থে দেখায় | B1-এর সাথে মিলিয়ে লেবেল ঠিক করুন; সংখ্যা ০ হলে "কোনো ডেটা নেই" দেখান, "০ জন দাতা" নয় |
+| B1 | **একই "দাতা সংখ্যা"-র দুই ভিন্ন মান** | `get_blood_group_counts` = `approved and deleted_at is null`; `get_available_blood_group_counts` = `approved and is_available and deleted_at is null and org_id is null`. লাইভ ফল: A+ 4/4, B+ 2/1, O+ 5/2, AB+ 1/0 | ✅ **এই branch-এ UI একীকৃত**: হোমের quick-finder ও availability কার্ড — দুটোই এখন canonical `get_donor_group_overview` থেকে পড়ে (পুরোনো DB-তে fallback সহ)। বাকি: `get_blood_group_counts`/`get_available_blood_group_counts` RPC দুটিকে deprecated করা |
+| B2 | হোমপেজ/কার্ডে লেবেল | `BloodAvailability.tsx`-এর লেবেল আগেই সৎ ("রেকর্ডে উপলভ্য হিসেবে চিহ্নিত") | ✅ B1-এর সাথে সংখ্যা এক হয়েছে; লেবেল আর বিভ্রান্তিকর নয় |
 | B3 | **ফোন বদলানো কাজ করে না** | `update_my_profile_phone` দাবি করে `auth.users.phone_confirmed_at`, কিন্তু phone auth + SMS provider বন্ধ | হয় (ক) SMS provider + phone OTP চালু করুন, নয়তো (খ) email-OTP/অ্যাডমিন-যাচাইকৃত flow; ততক্ষণ UI-তে সৎ বার্তা: "নম্বর বদলাতে অফিসে যোগাযোগ করুন" |
 | B4 | **consent ছাড়া পাবলিক ডিরেক্টরি ফাঁকা** | লাইভ: `public_visible = 0 / 14` | consent campaign (আছে: `phase6-1-consent-campaign.sql`, `/dashboard/donors/consent`) চালু করে প্রতিটি donor-কে সিদ্ধান্ত নিতে হবে; আগে থেকেই "সম্মতি" ধরে নেওয়া যাবে না |
 | B5 | **`npm test` clean clone-এ ফেল** | রান: `touch-targets.test.ts` → "no generated CSS found" | ✅ **এই branch-এ ঠিক করা হয়েছে**: `npm test` এখন build ছাড়াই সবুজ (কারণ দেখিয়ে skip), আর `npm run test:built` ও `vercel-build` build-এর পরে কঠোরভাবে চালায়। লক্ষ্য: CI সবসময় সবুজ |
@@ -130,11 +130,11 @@
 
 | # | সমস্যা | প্রমাণ | প্রস্তাব |
 |---|---|---|---|
-| S1 | **পারমিশন-সত্য তিন জায়গায় বিভক্ত** | `roles.ts` (STAFF/OFFICER/FINANCE/PHONE), `phase4` role_permissions, RLS `is_staff/is_admin/is_finance` | একটি **capability registry** (JSON + generated TS + SQL view) থেকে তিনটিই তৈরি হোক; ড্রিফট টেস্ট যোগ করুন (§৬) |
+| S1 | **পারমিশন-সত্য তিন জায়গায় বিভক্ত** | `roles.ts`, `phase4` role_permissions, RLS `is_*()` | 🔶 **ড্রিফট টেস্ট যোগ হয়েছে** (`permission-drift.test.ts`, ১২টি assertion — DB seed ↔ SQL helper ↔ TS কনস্ট্যান্ট মিলিয়ে দেখে; ইচ্ছাকৃত ভাঙিয়ে যাচাই করা)। বাকি: একক registry থেকে তিনটিই generate করা |
 | S2 | **মডারেটর: DB অনুমোদন বনাম UI ব্লক** | DB: moderator `donors.manage` ✔; UI: `canReadDonorDirectory` moderator বাদ দেয় (`roles.ts:106`), তাই মেনু লুকায় | হয় মডারেটরকে donor ডিরেক্টরি পড়ার অনুমতি দিন (আপনার spec: "মডারেটর donor list এড/বাদ"), অথবা DB গ্র্যান্ট কমান। **আপনার সিদ্ধান্ত দরকার** (§৯ প্রশ্ন ২) |
 | S3 | **প্রতিষ্ঠাতা ৪ জন = সম্পূর্ণ ক্ষমতা, কিন্তু 2FA নেই, পাসওয়ার্ড ৬ অক্ষর** | Live auth config | প্রতিষ্ঠাতা/সভাপতি/ক্যাশিয়ারে TOTP MFA বাধ্যতামূলক; গুরুত্বপূর্ণ কাজে re-auth |
-| S4 | **ফোন-পারমিশন UI নেই → প্রশাসন হাতে SQL** | `set_donor_contact_permission` frontend-এ ০ ব্যবহার | `/admin/users`-এ "ফোন দেখার অনুমতি" টগল + মেয়াদ + অডিট লগ ভিউয়ার |
-| S5 | **`donor_contact_events` পড়ার UI নেই** | কোডে event টেবিল শুধু insert | Admin-এ "কে কখন কোন নম্বর দেখল" পর্দা (গভর্ন্যান্সের প্রমাণ) |
+| S4 | ~~ফোন-পারমিশন UI নেই~~ | `set_donor_contact_permission` frontend-এ ০ ব্যবহার ছিল | ✅ **এই branch-এ যোগ হয়েছে**: `/admin/users`-এ প্রতিটি সক্রিয় মডারেটরের পাশে "ফোন: অনুমতি দিন/আছে" টগল; পরিবর্তন সার্ভারে audited। বাকি: মেয়াদ (expiry) সেট করার অপশন |
+| S5 | ~~`donor_contact_events` পড়ার UI নেই~~ → **আসলে আছে** | `/dashboard/donors/consent`-এর "অডিট" ট্যাব `get_donor_contact_events` ডাকে (`consent/page.tsx:136`) | ✅ আগের নথির এই দাবি ভুল ছিল — UI আছে, শুধু discoverability কম। প্রস্তাব: `/admin/activity`-তেও একটি লিংক |
 
 ### ৪.৩ P1 — কার্যকারিতা/অভিজ্ঞতা
 
@@ -142,7 +142,7 @@
 |---|---|---|---|
 | U1 | হোমপেজ দীর্ঘ, ৫টি সেকশন + ৭টি ফ্লোটিং ওভারলে (BackToTop, ScrollProgress, BottomNav, CookieBanner, EmergencyBanner, AI chat, CommandPalette) | `layout.tsx:181-198` | "জরুরি → দাতা খুঁজুন → দাতা হোন" ৩টি প্রধান CTA; ফ্লোটিং সেট কমান; নিচের নেভিগেশন ৫ আইটেমে সীমিত |
 | U2 | `/requests` বনাম `/blood-seekers`, `/sos`/`/match`/`/track` — উদ্দেশ্য অস্পষ্ট | route inventory | এক নোটিশে পার্থক্য; অথবা একীভূত করে redirect |
-| U3 | ইংরেজি মোডে রোল বাংলায় ("প্রতিষ্ঠাতা") | `roleLabelBn` ব্যবহার, `roleLabelEn` নেই; ডিকশনারিতে রোল-কি অনুপস্থিত | ✅ **এই branch-এ মূল অংশ ঠিক**: রোল-লেবেল ডিকশনারিতে যোগ, "Founders"→"Founder", "সাধারণসম্পাদক"→"সাধারণ সম্পাদক", সাইডবারে `t()` প্রয়োগ, আর regression test। বাকি: `admin/users` ও `dues` প্যানেলের `roleLabelBn` স্পটগুলো একইভাবে `t()`-এ মোড়ানো |
+| U3 | ইংরেজি মোডে রোল বাংলায় ("প্রতিষ্ঠাতা") | `roleLabelBn` ব্যবহার, `roleLabelEn` নেই; ডিকশনারিতে রোল-কি অনুপস্থিত | ✅ **সম্পূর্ণ**: রোল-লেবেল ডিকশনারিতে যোগ, "Founders"→"Founder", "সাধারণসম্পাদক"→"সাধারণ সম্পাদক", ড্যাশবোর্ড/অ্যাডমিন/চাঁদা/সদস্য/আমন্ত্রণ — সব জায়গায় `t()` প্রয়োগ, regression test |
 | U4 | জেন্ডার বাংলা স্ট্রিং-এ সংরক্ষিত (`পুরুষ`), রক্তের গ্রুপ ল্যাটিনে | লাইভ: ১৩ row `পুরুষ` | enum মান `male/female/other` + UI লেবেল অনুবাদ; migration দিয়ে পুরোনো মান ম্যাপ |
 | U5 | ১২ জায়গায় রক্তের গ্রুপ হাতে লেখা | `grep` | শুধু `data/constants.ts` থেকে |
 | U6 | ভিজিটরের প্রোফাইল/অ্যাকাউন্ট ভিজ্যুয়াল ভাষা পাবলিক সাইট থেকে আলাদা | কম্পোনেন্ট স্তর | একই টোকেন/শেল, আলাদা শুধু কনটেন্ট |
@@ -153,8 +153,8 @@
 
 | # | সমস্যা | প্রমাণ | প্রস্তাব |
 |---|---|---|---|
-| H1 | **ডেড কম্পোনেন্ট ৪টি** | `HeartbeatLine`, `BloodDrop3D`, `BloodDrops`, `Particles` — ০ import | মুছুন (git ইতিহাসে থাকবে) |
-| H2 | **স্ক্র্যাচ ও ভারী ফাইল Git-এ** | `image-search/*.jpg` (৩), `logo-source.png` (৫০৪KB), `scripts/check-release-suite.mjs.tmp` (০ বাইট) | `.gitignore` + বাদ দিন; লোগো `frontend/public/images/`-এ অপ্টিমাইজড সংস্করণ ইতিমধ্যে আছে |
+| H1 | **ডেড কম্পোনেন্ট ৪টি** | `HeartbeatLine`, `BloodDrop3D`, `BloodDrops`, `Particles` — ০ import | ✅ **এই branch-এ মুছে ফেলা হয়েছে** (git ইতিহাসে আছে) |
+| H2 | **স্ক্র্যাচ ও ভারী ফাইল Git-এ** | `image-search/*.jpg` (৩), `logo-source.png` (৫০৪KB), `scripts/check-release-suite.mjs.tmp` (০ বাইট) | ✅ **এই branch-এ সরানো হয়েছে** (public/images-এ অপ্টিমাইজড লোগো আগেই আছে) |
 | H3 | **একই রকম ৫টি ডক** | `AUDIT-2026-12-07`, `WEBSITE-INVENTORY-AUDIT-2026-12-11`, `-12-12`, `UI-UX-REDESIGN-PLAN`, `UI-V2-FOUNDATION`, `MASTER-PLAN` | ✅ **এই branch-এ করা হয়েছে**: পুরোনোগুলো `docs/archive/`-এ, নতুন `docs/README.md` সূচি, `DEPLOYMENT.md`-এর ভাঙা লিংক ঠিক |
 | H4 | **ডকে টেস্ট-সংখ্যা ভিন্ন** (২৩৮ / ২৭১ / ২৭০+১ fail) | docs + রান | বাকি: CI থেকে auto-generated badge; canonical নথি থেকে হাতে লেখা সংখ্যা বাদ (এখন শুধু §১০-এ যাচাইয়ের তারিখসহ) |
 | H5 | `next lint` deprecated (Next 16-এ যাবে) | `npm run lint` warning | ESLint CLI-তে migrate |
@@ -260,12 +260,16 @@
 
 ## ৯.১ এই branch-এ ইতিমধ্যে যা ঠিক করা হয়েছে
 
-পরিকল্পনার পাশাপাশি নিচের নিরাপদ, ছোট সংশোধনগুলো **এই branch-এ** সম্পন্ন ও যাচাই করা হয়েছে (typecheck + ২৭১ টেস্ট সবুজ):
+পরিকল্পনার পাশাপাশি নিচের সংশোধনগুলো **এই branch-এ** সম্পন্ন ও যাচাই করা হয়েছে (typecheck + `next build` + ২৯৬ টেস্ট সবুজ):
 
-1. **টেস্ট-রিপ্রোডিউসিবিলিটি (B5)** — `touch-targets.test.ts` আর পরিষ্কার clone-এ লাল হয় না; `npm run test:built` ও `vercel-build` build-এর পরে কঠোর যাচাই চালায়।
-2. **ইংরেজি মোডে রোল (U3)** — রোল-লেবেলের অনুবাদ যোগ, ভুল বহুবচন/বানান ঠিক, সাইডবারে `t()` প্রয়োগ, `role-labels.i18n.test.ts` দিয়ে লক।
-3. **ডকুমেন্টেশন (H3)** — পুরোনো পাঁচটি নথি `docs/archive/`-এ, `docs/README.md` প্রবেশপথ, `DEPLOYMENT.md`-এর ভাঙা লিঙ্ক সংশোধিত।
-4. **i18n ডিকশনারি** — SEO-সংক্রান্ত ৪টি entry ভুল ব্লক (Users admin) থেকে সঠিক SEO ব্লকে সরানো।
+1. **দাতা-সংখ্যা একীকরণ (B1/B2)** — হোমের quick-finder ও availability কার্ড এখন একই canonical RPC (`get_donor_group_overview`) থেকে পড়ে, তাই দুই জায়গায় আর ভিন্ন সংখ্যা দেখাবে না। পুরোনো ডেটাবেসের জন্য fallback রাখা হয়েছে।
+2. **টেস্ট-রিপ্রোডিউসিবিলিটি (B5)** — `touch-targets.test.ts` আর পরিষ্কার clone-এ লাল হয় না; `npm run test:built` ও `vercel-build` build-এর পরে কঠোর যাচাই চালায়।
+3. **ফোন-অনুমতি UI (S4)** — `/admin/users`-এ প্রতিটি সক্রিয় মডারেটরের পাশে "ফোন: অনুমতি দিন / আছে" টগল; সার্ভার-সাইড audited (`set_donor_contact_permission`)।
+4. **পারমিশন-ড্রিফট টেস্ট (S1)** — `permission-drift.test.ts` DB seed ↔ SQL `is_*()` ↔ `roles.ts` মিলিয়ে দেখে; ইচ্ছাকৃত ভাঙিয়ে যাচাই করা হয়েছে যে এটি সত্যিই ধরে।
+5. **ইংরেজি মোডে রোল (U3)** — অনুবাদ যোগ, "Founders"→"Founder", ভুল বানান ঠিক, ড্যাশবোর্ড/অ্যাডমিন/চাঁদা/সদস্য/আমন্ত্রণ — সব জায়গায় `t()`।
+6. **ডেড কোড ও স্ক্র্যাচ ফাইল (H1/H2)** — ৪টি অব্যবহৃত কম্পোনেন্ট, ৩টি ইন্টারনেট-ছবি, ৫০৪KB সোর্স লোগো ও ০-বাইট `.tmp` ফাইল Git থেকে সরানো।
+7. **ডকুমেন্টেশন (H3)** — পুরোনো পাঁচটি নথি `docs/archive/`-এ, `docs/README.md` প্রবেশপথ, `DEPLOYMENT.md`-এর ভাঙা লিঙ্ক সংশোধিত।
+8. **i18n ডিকশনারি** — ভুল ব্লকে থাকা ৪টি SEO entry নিজের জায়গায় সরানো।
 
 > ডেটাবেসে **কোনো পরিবর্তন করা হয়নি**। B1/B2 (কাউন্টার), S2 (মডারেটর), S4 (ফোন-গ্র্যান্ট UI) — এগুলো আপনার সিদ্ধান্তের (§৯) পরে migration/PR হিসেবে আসবে।
 

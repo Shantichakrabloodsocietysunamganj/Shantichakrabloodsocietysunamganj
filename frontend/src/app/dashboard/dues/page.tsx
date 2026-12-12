@@ -273,7 +273,7 @@ export default function DuesPage() {
     const body = arrears.map((r) => [
       r.member.full_name ?? "",
       r.member.member_no ?? "",
-      roleLabelBn(r.member.role),
+      t(roleLabelBn(r.member.role)),
       String(r.dueCount),
       r.dueMonths.join(" "),
       String(r.dueAmount),

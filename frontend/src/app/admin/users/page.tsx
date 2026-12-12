@@ -22,6 +22,13 @@ export default function AdminUsersPage() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
+  /**
+   * কোন মডারেটরকে ডোনারের ফোন নম্বর দেখার বিশেষ অনুমতি দেওয়া আছে।
+   * আগে এই কাজটি শুধু SQL দিয়েই সম্ভব ছিল — `set_donor_contact_permission`।
+   * এখন admin/admin-স্তরের ব্যবহারকারী এখান থেকেই দিতে/ফেরাতে পারেন, আর
+   * প্রতিটি পরিবর্তন সার্ভারে activity_logs-এ লেখা হয়।
+   */
+  const [contactGrants, setContactGrants] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     const {
@@ -47,6 +54,16 @@ export default function AdminUsersPage() {
       .select("id, full_name, role, is_verified, is_active, created_at")
       .order("created_at", { ascending: false });
     setUsers(data ?? []);
+
+    // ফোন-অনুমতির বর্তমান অবস্থা (RLS: শুধু নিজের গ্র্যান্ট বা admin পড়তে পারে)
+    const { data: grants } = await supabase
+      .from("user_permission_grants")
+      .select("user_id, permission_key")
+      .eq("permission_key", "donor.contact.read");
+    const map: Record<string, boolean> = {};
+    for (const g of (grants ?? []) as { user_id: string }[]) map[g.user_id] = true;
+    setContactGrants(map);
+
     setReady(true);
   }, [supabase, router]);
 
@@ -85,6 +102,32 @@ export default function AdminUsersPage() {
       setStatus({ kind: "ok", text: tx("যাচাইকরণের অবস্থা আপডেট হয়েছে।") });
       await load();
     }
+  }
+
+  /**
+   * ডোনার-ফোন দেখার অনুমতি চালু/বন্ধ। সার্ভারই চূড়ান্ত সীমা:
+   * শুধু সক্রিয় মডারেটরকে দেওয়া যায়, এবং `members.manage` লাগে।
+   */
+  async function toggleContactPermission(id: string, val: boolean, name: string) {
+    if (busy) return;
+    setBusy(true);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_donor_contact_permission", {
+      p_user_id: id,
+      p_enabled: val,
+    });
+    setBusy(false);
+    if (error) {
+      setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+      return;
+    }
+    setStatus({
+      kind: "ok",
+      text: val
+        ? `${tx("ফোন দেখার অনুমতি দেওয়া হয়েছে")} — ${name || ""}`
+        : `${tx("ফোন দেখার অনুমতি প্রত্যাহার করা হয়েছে")} — ${name || ""}`,
+    });
+    await load();
   }
 
   // রোলের নাম বাংলায় — `roleLabelBn` আগেই ছিল, কিন্তু এই তালিকা সেটা
@@ -189,10 +232,27 @@ export default function AdminUsersPage() {
                 >
                   {ROLES.map((r) => (
                     <option key={r.value} value={r.value}>
-                      {r.label}
+                      {tx(r.label)}
                     </option>
                   ))}
                 </select>
+              )}
+              {/* ডোনারের ফোন দেখার বিশেষ অনুমতি — শুধু সক্রিয় মডারেটরের জন্য */}
+              {u.role === "moderator" && u.is_active && (
+                <button
+                  type="button"
+                  onClick={() => toggleContactPermission(u.id, !contactGrants[u.id], u.full_name)}
+                  disabled={busy}
+                  aria-pressed={!!contactGrants[u.id]}
+                  title={tx(
+                    "অনুমতি থাকলে এই মডারেটর ডোনারের ফোন নম্বর দেখতে পারবেন; প্রতিটি দেখা অডিট লগে থাকবে।",
+                  )}
+                  className={`btn-ghost px-2 py-1.5 text-xs ${
+                    contactGrants[u.id] ? "text-success" : "text-ink-3"
+                  }`}
+                >
+                  {contactGrants[u.id] ? tx("ফোন: অনুমতি আছে") : tx("ফোন: অনুমতি দিন")}
+                </button>
               )}
             </div>
           </div>

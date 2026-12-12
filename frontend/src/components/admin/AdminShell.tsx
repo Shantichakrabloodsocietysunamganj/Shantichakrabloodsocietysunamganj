@@ -185,7 +185,7 @@ export default function AdminShell({
               <p className="mx-auto mt-1.5 max-w-md text-ui-sm text-ink-2">
                 {label(
                   `আপনার ভূমিকা (${roleLabelBn(role)}) এই মডিউল ব্যবহার করতে পারে না। প্রয়োজনে সাধারণ সম্পাদক বা সভাপতির সঙ্গে যোগাযোগ করুন।`,
-                  `Your role (${roleLabelBn(role)}) cannot use this module. Contact the general secretary or president if you need access.`,
+                  `Your role (${t(roleLabelBn(role))}) cannot use this module. Contact the general secretary or president if you need access.`,
                 )}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">

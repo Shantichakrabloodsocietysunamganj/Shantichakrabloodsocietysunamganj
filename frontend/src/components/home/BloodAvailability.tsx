@@ -21,18 +21,30 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
     let cancelled = false;
     (async () => {
       try {
-        const { data: rows, error } = await supabase.rpc(
-          "get_available_blood_group_counts",
-        );
-        if (error) throw error;
+        // canonical aggregate: একই RPC থেকে "মোট" ও "প্রস্তুত" দুটোই আসে,
+        // তাই এই কার্ড আর অন্য কার্ড কখনো ভিন্ন সংখ্যা দেখাবে না।
+        const primary = await supabase.rpc("get_donor_group_overview");
+        let rows: Array<{ blood_group: string; donor_count: number | string }> | null = null;
+        if (!primary.error && Array.isArray(primary.data)) {
+          rows = (
+            primary.data as Array<{
+              blood_group: string;
+              available_count: number | string;
+            }>
+          ).map((r) => ({ blood_group: r.blood_group, donor_count: r.available_count }));
+        } else {
+          // পুরোনো ডেটাবেসে overview RPC না থাকলে আগের RPC-ই ব্যবহার হবে
+          const { data, error } = await supabase.rpc(
+            "get_available_blood_group_counts",
+          );
+          if (error) throw error;
+          rows = data as Array<{ blood_group: string; donor_count: number | string }>;
+        }
         const map: Record<string, number> = {};
         BLOOD_GROUPS.forEach((group) => {
           map[group] = 0;
         });
-        for (const row of (rows ?? []) as Array<{
-          blood_group: string;
-          donor_count: number | string;
-        }>) {
+        for (const row of rows ?? []) {
           if (map[row.blood_group] !== undefined)
             map[row.blood_group] = Number(row.donor_count) || 0;
         }

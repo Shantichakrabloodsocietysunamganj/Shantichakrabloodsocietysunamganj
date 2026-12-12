@@ -99,7 +99,7 @@ export default function DuesMarkingPanel({
                           {m.full_name ?? t("সদস্য")}
                         </span>
                         <span className="block text-xs text-ink-3">
-                          {m.member_no ?? "—"} · {roleLabelBn(m.role)}
+                          {m.member_no ?? "—"} · {t(roleLabelBn(m.role))}
                         </span>
                       </span>
                       <span
@@ -131,7 +131,7 @@ export default function DuesMarkingPanel({
                 <div>
                   <p className="font-semibold text-ink">{selectedMember.full_name}</p>
                   <p className="text-xs text-ink-3">
-                    {selectedMember.member_no ?? "—"} · {roleLabelBn(selectedMember.role)}
+                    {selectedMember.member_no ?? "—"} · {t(roleLabelBn(selectedMember.role))}
                   </p>
                 </div>
                 <span className="ml-auto text-sm text-ink-2">

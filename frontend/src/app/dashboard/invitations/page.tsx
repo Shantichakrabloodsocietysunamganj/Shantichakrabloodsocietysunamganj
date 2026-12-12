@@ -278,7 +278,7 @@ export default function InvitationsPage() {
               >
                 {options.map(({ role: r, full, suffix }) => (
                   <option key={r} value={r} disabled={full}>
-                    {roleLabelBn(r)}
+                    {tx(roleLabelBn(r))}
                     {suffix}
                   </option>
                 ))}

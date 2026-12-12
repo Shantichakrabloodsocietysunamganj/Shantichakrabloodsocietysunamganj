@@ -234,7 +234,7 @@ export default function MembersPage() {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-on-tint">
                 <ShieldCheck className="h-3 w-3" />
-                {roleLabelBn(m.role)}
+                {t(roleLabelBn(m.role))}
               </span>
               <select
                 className="input w-44 py-1.5 text-xs"
@@ -244,7 +244,7 @@ export default function MembersPage() {
               >
                 {ASSIGNABLE_ROLES.map((r) => (
                   <option key={r} value={r}>
-                    {roleLabelBn(r)}
+                    {t(roleLabelBn(r))}
                   </option>
                 ))}
               </select>

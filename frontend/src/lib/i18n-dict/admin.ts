@@ -152,6 +152,12 @@ export const ADMIN: Record<string, string> = {
   "রক্তদান, blood donation, Sylhet, Sunamganj": "blood donation, rokto dan, Sylhet, Sunamganj",
   // Users admin
   "মোট ব্যবহারকারী": "Total users",
+  "ফোন: অনুমতি আছে": "Phone: allowed",
+  "ফোন: অনুমতি দিন": "Allow phone access",
+  "ফোন দেখার অনুমতি দেওয়া হয়েছে": "Phone access granted",
+  "ফোন দেখার অনুমতি প্রত্যাহার করা হয়েছে": "Phone access revoked",
+  "অনুমতি থাকলে এই মডারেটর ডোনারের ফোন নম্বর দেখতে পারবেন; প্রতিটি দেখা অডিট লগে থাকবে।":
+    "When allowed, this moderator can reveal donor phone numbers; every reveal is written to the audit log.",
   // Canonical role labels. `roleLabelBn()` emits exactly these strings, and the
   // dashboard renders them through `tr()`; without a key here English mode
   // fell back to Bangla. Keep spelled identically to `lib/roles.ts`.
