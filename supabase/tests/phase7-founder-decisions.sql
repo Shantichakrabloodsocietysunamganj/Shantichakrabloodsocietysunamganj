@@ -364,5 +364,65 @@ begin
 end;
 $test$;
 
+-- ---------------------------------------------------------------------
+-- ৫) চাঁদা: মাসে একবার, **পূর্ণ** — হারবিহীন মাসেও
+-- ---------------------------------------------------------------------
+-- এই ধারা বাদ দিলে ফাঁকটি আবার খুলে যাবে: আগে হার-রেকর্ড নেই এমন মাসে
+-- (যেমন ২০২৬-এর জানুয়ারি) আংশিক টাকা জমা হয়ে যেত, কারণ যাচাইটি ছিল
+-- `if v_rate is not null`-এর ভেতরে। লাইভে ৫০ টাকার মাসে ১০ টাকা
+-- গ্রহণযোগ্য হয়ে গিয়েছিল।
+do $test$
+declare
+  v_member uuid;
+  v_expected numeric;
+  v_id uuid;
+  v_threw boolean;
+begin
+  select id into v_member from public.profiles
+   where role = 'member' and is_active order by id limit 1;
+  if v_member is null then
+    raise exception 'dues: no active member to test with';
+  end if;
+
+  -- প্রত্যাশিত হার: ওই মাসের হার, নাহয় চলতি মাসের, নাহয় site_settings
+  select coalesce(
+    public.get_monthly_dues_rate(make_date(2026, 1, 1)),
+    public.get_monthly_dues_rate(date_trunc('month', current_date)::date),
+    (select s.monthly_dues_amount from public.site_settings s where s.id = 1)
+  ) into v_expected;
+  if v_expected is null or v_expected <= 0 then
+    raise exception 'dues: no rate is configured, so this section cannot be tested';
+  end if;
+
+  -- ৫-ক) আংশিক টাকা আটকাবে (মূল বাগটি এখানেই ছিল)
+  v_threw := false;
+  begin
+    perform public.record_dues_payment(v_member, 2026, 1, v_expected / 5);
+  exception when sqlstate '22023' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'dues: a fifth of the monthly amount was accepted for 2026-01';
+  end if;
+
+  -- ৫-খ) পুরো টাকা যাবে
+  v_id := public.record_dues_payment(v_member, 2026, 1, v_expected);
+  if v_id is null then
+    raise exception 'dues: a full payment was not recorded';
+  end if;
+
+  -- ৫-গ) একই মাসে দ্বিতীয়বার ভিন্ন তথ্য দিলে আটকাবে
+  v_threw := false;
+  begin
+    perform public.record_dues_payment(v_member, 2026, 1, v_expected, current_date + 1);
+  exception when sqlstate '23505' then
+    v_threw := true;
+  end;
+  if not v_threw then
+    raise exception 'dues: a second, different payment for the same month was accepted';
+  end if;
+end;
+$test$;
+
 -- কিছুই টেকানো হয় না — লাইভ ডেটা অপরিবর্তিত
 rollback;

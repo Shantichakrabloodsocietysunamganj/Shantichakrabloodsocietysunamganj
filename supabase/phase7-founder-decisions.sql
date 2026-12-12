@@ -397,9 +397,115 @@ comment on function public.get_available_blood_group_counts() is
   'DEPRECATED 2026-12-12: use get_donor_group_overview().available_count. Partner-org donors excluded.';
 
 -- ---------------------------------------------------------------------
+-- ৬) চাঁদা: "মাসে একবার, পূর্ণ" — ফাঁকটা বন্ধ
+-- ---------------------------------------------------------------------
+-- প্রতিষ্ঠাতার সিদ্ধান্ত: চাঁদা মাসে একবার, পূর্ণ। কিন্তু `record_dues_payment()`
+-- যাচাই করত শুধু `if v_rate is not null`-এর ভেতরে। যেসব মাসের জন্য
+-- `dues_rate_history`-তে সারি ছিল না (যেমন ২০২৬-এর জানুয়ারি) সেখানে
+-- `v_rate` null → **কোনো যাচাইই হতো না**, আর ৫০ টাকার মাসে ১০ টাকা
+-- জমাও হয়ে যেত। লাইভে rollback-করা transaction-এ প্রমাণ করা হয়েছে
+-- (৳10 accepted)। এখন:
+--   • হার না থাকলে চলতি মাসের হার, নাহয় `site_settings`-এর হার ধরা হয়
+--   • তিনটিই না থাকলে জমা আটকে দেওয়া হয় (যাচাই এড়ানোর বদলে)
+--   • P_amount অবশ্যই প্রত্যাশিত হারের সমান
+create or replace function public.record_dues_payment(
+  p_member_id uuid,
+  p_year integer,
+  p_month integer,
+  p_amount numeric,
+  p_paid_on date default current_date,
+  p_method text default 'cash',
+  p_note text default null
+) returns uuid
+language plpgsql security definer
+set search_path = public, extensions
+as $$
+declare
+  v_id uuid;
+  v_existing public.dues_payments%rowtype;
+  v_rate numeric;
+  v_fallback numeric;
+  v_expected numeric;
+begin
+  if not public.has_permission('dues.manage', null) then
+    raise exception 'Not authorized' using errcode = '42501';
+  end if;
+  if p_member_id is null or p_year is null or p_year < 1900 or p_year > 9998
+     or p_month is null or p_month not between 1 and 12
+     or p_amount is null or p_amount <= 0 or p_amount > 99999999.99
+     or p_paid_on is null
+     or p_method not in ('cash','bkash','nagad','bank','other')
+     or length(coalesce(p_note, '')) > 1000 then
+    raise exception 'Invalid dues payment' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_member_id and role <> 'partner_org') then
+    raise exception 'Member not found' using errcode = 'P0002';
+  end if;
+
+  v_rate := public.get_monthly_dues_rate(make_date(p_year, p_month, 1));
+  if v_rate is null then
+    v_fallback := public.get_monthly_dues_rate(date_trunc('month', current_date)::date);
+    if v_fallback is null then
+      select s.monthly_dues_amount into v_fallback from public.site_settings s where s.id = 1;
+    end if;
+  end if;
+
+  v_expected := coalesce(v_rate, v_fallback);
+  if v_expected is null or v_expected <= 0 then
+    raise exception
+      'Dues amount is not set for %-%: set the monthly rate before recording dues',
+      p_year, lpad(p_month::text, 2, '0')
+      using errcode = '22023';
+  end if;
+  if p_amount <> v_expected then
+    raise exception
+      'Dues must be paid in full: expected %, got %', v_expected, p_amount
+      using errcode = '22023';
+  end if;
+
+  insert into public.dues_payments as existing (
+    member_id, year, month, amount, paid_on, method, note, recorded_by, deleted_at
+  ) values (
+    p_member_id, p_year, p_month, p_amount, p_paid_on, p_method,
+    nullif(trim(coalesce(p_note, '')), ''), auth.uid(), null
+  )
+  on conflict (member_id, year, month) do update
+    set amount = excluded.amount,
+        paid_on = excluded.paid_on,
+        method = excluded.method,
+        note = excluded.note,
+        recorded_by = excluded.recorded_by,
+        deleted_at = null
+  where existing.deleted_at is not null
+  returning id into v_id;
+
+  if v_id is null then
+    select * into v_existing from public.dues_payments
+    where member_id = p_member_id and year = p_year and month = p_month
+    for update;
+    if not found then
+      raise exception 'Unable to resolve dues payment' using errcode = '40001';
+    end if;
+    if v_existing.deleted_at is null
+       and v_existing.amount = p_amount
+       and v_existing.paid_on = p_paid_on
+       and v_existing.method = p_method
+       and v_existing.note is not distinct from nullif(trim(coalesce(p_note, '')), '') then
+      return v_existing.id;
+    end if;
+    raise exception 'Dues for this member and month are already recorded' using errcode = '23505';
+  end if;
+  return v_id;
+end;
+$$;
+revoke all on function public.record_dues_payment(uuid, integer, integer, numeric, date, text, text) from public, anon;
+grant execute on function public.record_dues_payment(uuid, integer, integer, numeric, date, text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
 -- শেষে: যাচাইয়ের জন্য মনে রাখুন
 -- ---------------------------------------------------------------------
 -- • moderator-এর donor.contact.read আছে কি:  select has_permission(...) as a moderator
 -- • general_secretary-এর একাধিক সক্রিয় সদস্য: seat limit আর বাধা দেবে না
 -- • ফোন বদল: request_phone_change() → review_phone_change()
 -- • কাউন্টার: get_donor_group_overview() = get_blood_group_counts() (org_id is null)
+-- • চাঁদা: হারবিহীন মাসেও আংশিক জমা আটকায় (record_dues_payment)
