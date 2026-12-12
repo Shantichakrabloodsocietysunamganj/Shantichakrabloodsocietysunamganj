@@ -150,7 +150,8 @@ export default function AdminUsersPage() {
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
-            <Users className="h-6 w-6 text-brand" aria-hidden />User & Role Management
+            <Users className="h-6 w-6 text-brand" aria-hidden />
+            {tx("ব্যবহারকারী ও রোল ব্যবস্থাপনা")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("সব নিবন্ধিত ইউজার ও তাদের role পরিচালনা করুন।")}
@@ -195,11 +196,11 @@ export default function AdminUsersPage() {
               </span>
               <div>
                 <p className="font-medium text-ink">
-                  {u.full_name ?? "Unknown"}{" "}
+                  {u.full_name ?? tx("অজানা")}{" "}
                   {u.is_verified && <span className="text-success">✓</span>}
                 </p>
                 <p className="text-xs text-ink-3">
-                  joined {fmtDate(u.created_at, lang)}
+                  {tx("যোগদান")} {fmtDate(u.created_at, lang)}
                 </p>
               </div>
             </div>

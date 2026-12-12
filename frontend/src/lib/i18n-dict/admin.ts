@@ -152,6 +152,9 @@ export const ADMIN: Record<string, string> = {
   "রক্তদান, blood donation, Sylhet, Sunamganj": "blood donation, rokto dan, Sylhet, Sunamganj",
   // Users admin
   "মোট ব্যবহারকারী": "Total users",
+  "ব্যবহারকারী ও রোল ব্যবস্থাপনা": "User & Role Management",
+  "যোগদান": "Joined",
+  "অজানা": "Unknown",
   "ফোন: অনুমতি আছে": "Phone: allowed",
   "ফোন: অনুমতি দিন": "Allow phone access",
   "ফোন দেখার অনুমতি দেওয়া হয়েছে": "Phone access granted",
