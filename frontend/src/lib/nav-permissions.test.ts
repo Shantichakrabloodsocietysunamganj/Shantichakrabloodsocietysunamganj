@@ -57,6 +57,10 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   "/admin/seo": (role) => roleHas(role, "site.identity.manage"),
   "/admin/import": (role) => roleHas(role, "donors.manage"),
   "/admin/trash": (role) => roleHas(role, "donors.manage"),
+  // phase11 — পৃষ্ঠাগুলো নিজেরাই ঠিক এই তিনটি অনুমতি দিয়ে দরজা খোলে
+  "/admin/campaigns": (role) => roleHas(role, "campaigns.manage"),
+  "/admin/roster": (role) => roleHas(role, "roster.manage"),
+  "/admin/contact-requests": (role) => roleHas(role, "contact.request.review"),
 };
 
 const ROLES = [

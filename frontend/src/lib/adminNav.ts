@@ -92,6 +92,16 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
+    id: "campaigns",
+    titleBn: "ক্যাম্পেইন",
+    titleEn: "Campaigns",
+    items: [
+      { href: "/admin/campaigns", labelBn: "ক্যাম্পেইন", labelEn: "Campaigns", Icon: CalendarDays, permissions: ["campaigns.manage"] },
+      { href: "/admin/roster", labelBn: "দাতা-তালিকা (খাতার বদলে)", labelEn: "Donor roster", Icon: ClipboardList, permissions: ["roster.manage"] },
+      { href: "/admin/contact-requests", labelBn: "নম্বরের অনুরোধ", labelEn: "Number requests", Icon: Bell, permissions: ["contact.request.review"] },
+    ],
+  },
+  {
     id: "content",
     titleBn: "কনটেন্ট",
     titleEn: "Content",

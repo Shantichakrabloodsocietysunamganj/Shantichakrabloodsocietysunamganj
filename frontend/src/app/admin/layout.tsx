@@ -45,6 +45,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       allowed={hasAnyPermission(role, [
         "content.manage",
         "donors.manage",
+        "campaigns.manage",
+        "roster.manage",
+        "contact.request.review",
         "finance.read",
         "members.manage",
         "organizations.manage",

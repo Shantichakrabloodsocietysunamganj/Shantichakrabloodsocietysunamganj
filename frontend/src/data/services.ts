@@ -62,6 +62,35 @@ export const SERVICE_CATEGORIES: {
 ];
 
 export const SERVICES: ServiceItem[] = [
+  // ধাপ ১১ — ক্যাম্পেইন ও খাতার বদলে দাতা-তালিকা (প্রতিষ্ঠাতার নির্দেশ ২০২৬-১২-১২)
+  {
+    id: "campaigns",
+    href: "/campaigns",
+    icon: "CalendarDays",
+    titleBn: "চলমান ক্যাম্পেইন",
+    titleEn: "Running campaigns",
+    descBn:
+      "কোন রক্তদান কর্মসূচি কখন, কোথায় চলছে — শুরু ও শেষের সময়সহ। চলার সময় সাইটের উপরে আলাদা করে দেখানো হয়।",
+    descEn:
+      "When and where each blood campaign runs, with its start and end time. A running one is shown at the top of the site.",
+    category: "donor",
+    keywords: ["ক্যাম্পেইন", "campaign", "শিবির", "রক্তদান কর্মসূচি", "donation drive"],
+    featured: true,
+  },
+  {
+    id: "donors-roster",
+    href: "/donors-roster",
+    icon: "ClipboardList",
+    titleBn: "ক্যাম্পেইনের দাতা-তালিকা",
+    titleEn: "Campaign donor list",
+    descBn:
+      "ক্যাম্পেইনে নাম দেওয়া দাতাদের তালিকা। নম্বর আধা ঢাকা থাকে; অনুরোধ দিলে ফোনে যাচাই করে অনুমোদনের পর ৩ মিনিটের জন্য পুরো নম্বর দেখা যায়।",
+    descEn:
+      "The people who listed themselves at our campaigns. Numbers stay half-hidden; request one and, after a verification call, it opens for 3 minutes.",
+    category: "donor",
+    keywords: ["খাতা", "তালিকা", "roster", "donor list", "ক্যাম্পেইন"],
+    featured: true,
+  },
   {
     id: "request-blood",
     href: "/request-blood",

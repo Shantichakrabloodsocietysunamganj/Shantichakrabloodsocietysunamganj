@@ -12,6 +12,211 @@
 
 /** English → Bangla for `tr("English copy")` call sites. */
 export const EN_COPY: Record<string, string> = {
+// ---- phase11: ক্যাম্পেইন, খাতার বদলে দাতা-তালিকা, নম্বর-প্রকাশ ----
+  "Approved":
+    "অনুমোদন হয়েছে",
+  "Open this link to see the number once approved (it stays visible for 3 minutes):":
+    "অনুমোদনের পর নম্বর দেখতে এই লিংকটি খুলুন (৩ মিনিট দেখা যাবে):",
+  "Send request":
+    "অনুরোধ পাঠান",
+  "The request could not be sent. Please try again.":
+    "অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।",
+  "Your request has been sent. One of us will call to verify before approving.":
+    "অনুরোধ পাঠানো হয়েছে। আমাদের একজন ফোন করে যাচাই করে অনুমোদন দেবেন।",
+  "The request was declined.":
+    "অনুরোধটি না নিয়ে বাতিল করা হয়েছে।",
+  "Request declined":
+    "অনুরোধটি নেওয়া হয়নি",
+  "Tap to see the status":
+    "অবস্থা দেখতে চাপুন",
+  "Update":
+    "আপডেট করুন",
+  "Your request has arrived. One of us will call to verify before approving.":
+    "আপনার অনুরোধ পৌঁছেছে। আমাদের একজন ফোন করে যাচাই করে অনুমোদন দেবেন।",
+  "Too many requests from your number. Please try again in an hour.":
+    "আপনার নম্বর থেকে অনেকবার অনুরোধ গেছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।",
+  "Your requests":
+    "আপনার পাঠানো অনুরোধ",
+  "Your phone number":
+    "আপনার ফোন নম্বর",
+  "Send a new request":
+    "আবার অনুরোধ করুন",
+  "One of us will call to verify; once approved the number is visible for 3 minutes.":
+    "আমাদের একজন ফোন করে যাচাই করবেন; অনুমোদনের পর ৩ মিনিটের জন্য নম্বরটি দেখা যাবে।",
+  "Upazila / area":
+    "উপজেলা / এলাকা",
+  "change it in the form above":
+    "উপরের ফর্মে বদলান",
+  "Decline this request?":
+    "এই অনুরোধটি না নিয়ে বাতিল করবেন?",
+  "Remove this campaign? Its donor list and requests stay as they are.":
+    "এই ক্যাম্পেইনটি সরিয়ে ফেলবেন? তালিকা ও অনুরোধ অটুট থাকবে।",
+  "This list replaces the paper khata — the people listed at our campaigns. Numbers stay half-hidden; if you need one, send a request and one of us will call to verify and open it.":
+    "এই তালিকা কাগজের খাতার বদলে — ক্যাম্পেইনে যাঁদের নাম তোলা হয়েছে। নম্বর আধা ঢাকা থাকে; প্রয়োজন হলে অনুরোধ দিলে আমাদের একজন ফোন করে যাচাই করে নম্বরটি খুলে দেন।",
+  "Nothing in this list yet.":
+    "এই তালিকায় কিছু নেই।",
+  "Remove this name from the list?":
+    "এই নামটি তালিকা থেকে সরাবেন?",
+  "No new requests right now.":
+    "এই মুহূর্তে কোনো নতুন অনুরোধ নেই।",
+  "This link could not be found":
+    "এই লিংকটি খুঁজে পাওয়া গেল না",
+  "No name matches these filters.":
+    "এই শর্তে কোনো নাম পাওয়া যায়নি।",
+  "Many names at once":
+    "একসাথে অনেক নাম",
+  "Running now":
+    "এখন চলছে",
+  "No campaign yet — add the first one with the form above.":
+    "এখনো কোনো ক্যাম্পেইন নেই — উপরের ফর্ম দিয়ে প্রথমটি যোগ করুন।",
+  "Area not given":
+    "এলাকা লেখা নেই",
+  "Show on the website":
+    "ওয়েবসাইটে দেখান",
+  "When and where we are collecting blood":
+    "কখন কোথায় রক্তদান কর্মসূচি",
+  "Actions":
+    "কাজ",
+  "Why it is needed (optional)":
+    "কেন দরকার (ঐচ্ছিক)",
+  "Which campaign's list":
+    "কোন ক্যাম্পেইনের তালিকা",
+  "Not part of a campaign (general list)":
+    "কোনো ক্যাম্পেইনের নয় (সাধারণ তালিকা)",
+  "No names yet.":
+    "কোনো নাম নেই।",
+  "No valid line was found. Give a name and number on every line.":
+    "কোনো সঠিক লাইন পাওয়া যায়নি। প্রতিটি লাইনে নাম ও নম্বর দিন।",
+  "By campaign":
+    "ক্যাম্পেইন অনুযায়ী",
+  "Campaign updated.":
+    "ক্যাম্পেইন আপডেট হয়েছে।",
+  "Campaign running":
+    "ক্যাম্পেইন চলছে",
+  "Campaign added.":
+    "ক্যাম্পেইন যোগ হয়েছে।",
+  "Edit campaign":
+    "ক্যাম্পেইন সম্পাদনা",
+  "Campaign removed.":
+    "ক্যাম্পেইন সরানো হয়েছে।",
+  "Campaigns":
+    "ক্যাম্পেইন",
+  "People who offered to donate at our campaigns":
+    "ক্যাম্পেইনে যাঁরা রক্তদানে আগ্রহী",
+  "Campaign name *":
+    "ক্যাম্পেইনের নাম *",
+  "From the khata, in one go":
+    "খাতা থেকে একসাথে",
+  "Enter the names and numbers from the khata here. The list is searchable on the website, but numbers stay half-hidden; anyone who asks gets one for 3 minutes after approval.":
+    "খাতার নাম-নম্বর এখানে তুলুন। ওয়েবসাইটে সবার জন্য খোঁজা যাবে — তবে নম্বর আধা ঢাকা থাকবে; কেউ চাইলে অনুমোদনের পর ৩ মিনিটের জন্য পাবেন।",
+  "Running":
+    "চলছে",
+  "List updated.":
+    "তালিকা আপডেট হয়েছে।",
+  "Fetching the list…":
+    "তালিকা আসছে…",
+  "The list cannot be shown right now. Please try again shortly.":
+    "তালিকা এখন দেখা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+  "Edit entry":
+    "তালিকা সম্পাদনা",
+  "Names on the list":
+    "তালিকায় নাম",
+  "Donor added.":
+    "দাতা যোগ হয়েছে।",
+  "Donor roster (instead of the khata)":
+    "দাতা-তালিকা (খাতার বদলে)",
+  "Donor roster":
+    "দাতা-তালিকা",
+  "Back to the donor roster":
+    "দাতা-তালিকায় ফিরে যান",
+  "Introduce yourself before calling the donor. Do not publish or share this number.":
+    "দাতাকে ফোন করার আগে নিজের পরিচয় দিন। ফোন নম্বরটি কোথাও প্রকাশ বা শেয়ার করবেন না।",
+  "Number requests arrive here. Call and confirm first, then approve — after that the person sees the number for only":
+    "দাতার নম্বর চাইলে অনুরোধ এখানে আসে। ফোন করে কথা বলে নিশ্চিত হয়ে অনুমোদন দিন — এরপর তিনি কেবল",
+  "Enter the donor's name.":
+    "দাতার নাম লিখুন।",
+  "Checking…":
+    "দেখা হচ্ছে…",
+  "Decline":
+    "দেব না",
+  "Type":
+    "ধরন",
+  "New campaign":
+    "নতুন ক্যাম্পেইন",
+  "New donor":
+    "নতুন দাতা",
+  "Number open":
+    "নম্বর খোলা আছে",
+  "Ask for the number":
+    "নম্বর চাই",
+  "Request a donor number":
+    "নম্বর চাওয়ার অনুরোধ",
+  "Time to view the number is over":
+    "নম্বর দেখার সময় শেষ",
+  "Number":
+    "নম্বর",
+  "Number requests":
+    "নম্বরের অনুরোধ",
+  "Name or area":
+    "নাম বা এলাকা",
+  "Name or number":
+    "নাম বা নম্বর",
+  "Name, number or area":
+    "নাম, নম্বর বা এলাকা",
+  "Enter your own name.":
+    "নিজের নাম লিখুন।",
+  "One person per line: name, number, group (optional), area (optional) — separated by commas.":
+    "প্রতি লাইনে একজন: নাম, নম্বর, গ্রুপ (ঐচ্ছিক), এলাকা (ঐচ্ছিক) — কমা দিয়ে আলাদা করে।",
+  "Every campaign's start and end time is listed here. While one is running it also appears at the top of the site, so nobody misses it.":
+    "প্রতিটি ক্যাম্পেইনের শুরু ও শেষের সময় এখানেই থাকে। কোনোটি চলার সময় সাইটের উপরে আলাদা করে দেখানো হয়, যাতে কেউ হাতছাড়া না করেন।",
+  "Phone number *":
+    "ফোন নম্বর *",
+  "Time left":
+    "বাকি সময়",
+  "Got it":
+    "বুঝেছি",
+  "minutes.":
+    "মিনিটের জন্য নম্বরটি দেখতে পাবেন।",
+  "Showing":
+    "মোট দেখানো হচ্ছে",
+  "The request was not approved after verification. For an urgent need, call our hotline.":
+    "যাচাইয়ের পর অনুরোধটি অনুমোদন করা হয়নি। জরুরি প্রয়োজনে আমাদের হটলাইনে ফোন করুন।",
+  "Requested by":
+    "যিনি চাইছেন",
+  "Blood group (if known)":
+    "রক্তের গ্রুপ (জানা থাকলে)",
+  "The link may be wrong, or the request was removed. You can send a new request from the list.":
+    "লিংকটি ভুল হতে পারে, অথবা অনুরোধটি মুছে ফেলা হয়েছে। তালিকা থেকে আবার অনুরোধ করতে পারেন।",
+  "You are seeing only this campaign's list.":
+    "শুধু এই ক্যাম্পেইনের তালিকা দেখছেন।",
+  "Starts *":
+    "শুরু *",
+  "Set the start and end times — the site shows “campaign running” on its own, and clears it when the time is over.":
+    "শুরু ও শেষের সময় দিন — সময় হলে সাইটে নিজেই “ক্যাম্পেইন চলছে” দেখাবে, শেষ হলে মিলিয়ে যাবে।",
+  "Give both the start and the end time.":
+    "শুরুর ও শেষের সময় দুটোই দিন।",
+  "Ends *":
+    "শেষ *",
+  "Finished":
+    "শেষ হয়েছে",
+  "Ended":
+    "শেষ",
+  "The end time must be after the start time.":
+    "শেষের সময় শুরুর সময়ের পরে হতে হবে।",
+  "Enter a valid phone number.":
+    "সঠিক ফোন নম্বর লিখুন।",
+  "Everyone's list":
+    "সবার তালিকা",
+  "Time over":
+    "সময় শেষ",
+  "Remove":
+    "সরান",
+  "Removed.":
+    "সরানো হয়েছে।",
+  "General list":
+    "সাধারণ তালিকা",
+  "Place / venue":
+    "স্থান / ভেন্যু",
   "100% free": "১০০% ফ্রি",
   "About us": "আমাদের সম্পর্কে",
   Breadcrumb: "পৃষ্ঠার পথনির্দেশ",
@@ -355,7 +560,6 @@ export const EN_COPY: Record<string, string> = {
   "Request status timeline": "অনুরোধের অবস্থা",
   "Request steps": "অনুরোধের ধাপ",
   "Request submitted": "অনুরোধ জমা হয়েছে",
-  "Requested by": "অনুরোধকারী",
   "Requests could not be loaded": "অনুরোধের তালিকা আনা যায়নি",
   Required: "দিন",
   "SOS message": "SOS মেসেজ",
@@ -683,6 +887,211 @@ export const EN_COPY: Record<string, string> = {
 
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
+// ---- phase11 (একই জোড়া, উল্টো দিক) ----
+  "অনুমোদন হয়েছে":
+    "Approved",
+  "অনুমোদনের পর নম্বর দেখতে এই লিংকটি খুলুন (৩ মিনিট দেখা যাবে):":
+    "Open this link to see the number once approved (it stays visible for 3 minutes):",
+  "অনুরোধ পাঠান":
+    "Send request",
+  "অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।":
+    "The request could not be sent. Please try again.",
+  "অনুরোধ পাঠানো হয়েছে। আমাদের একজন ফোন করে যাচাই করে অনুমোদন দেবেন।":
+    "Your request has been sent. One of us will call to verify before approving.",
+  "অনুরোধটি না নিয়ে বাতিল করা হয়েছে।":
+    "The request was declined.",
+  "অনুরোধটি নেওয়া হয়নি":
+    "Request declined",
+  "অবস্থা দেখতে চাপুন":
+    "Tap to see the status",
+  "আপডেট করুন":
+    "Update",
+  "আপনার অনুরোধ পৌঁছেছে। আমাদের একজন ফোন করে যাচাই করে অনুমোদন দেবেন।":
+    "Your request has arrived. One of us will call to verify before approving.",
+  "আপনার নম্বর থেকে অনেকবার অনুরোধ গেছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।":
+    "Too many requests from your number. Please try again in an hour.",
+  "আপনার পাঠানো অনুরোধ":
+    "Your requests",
+  "আপনার ফোন নম্বর":
+    "Your phone number",
+  "আবার অনুরোধ করুন":
+    "Send a new request",
+  "আমাদের একজন ফোন করে যাচাই করবেন; অনুমোদনের পর ৩ মিনিটের জন্য নম্বরটি দেখা যাবে।":
+    "One of us will call to verify; once approved the number is visible for 3 minutes.",
+  "উপজেলা / এলাকা":
+    "Upazila / area",
+  "উপরের ফর্মে বদলান":
+    "change it in the form above",
+  "এই অনুরোধটি না নিয়ে বাতিল করবেন?":
+    "Decline this request?",
+  "এই ক্যাম্পেইনটি সরিয়ে ফেলবেন? তালিকা ও অনুরোধ অটুট থাকবে।":
+    "Remove this campaign? Its donor list and requests stay as they are.",
+  "এই তালিকা কাগজের খাতার বদলে — ক্যাম্পেইনে যাঁদের নাম তোলা হয়েছে। নম্বর আধা ঢাকা থাকে; প্রয়োজন হলে অনুরোধ দিলে আমাদের একজন ফোন করে যাচাই করে নম্বরটি খুলে দেন।":
+    "This list replaces the paper khata — the people listed at our campaigns. Numbers stay half-hidden; if you need one, send a request and one of us will call to verify and open it.",
+  "এই তালিকায় কিছু নেই।":
+    "Nothing in this list yet.",
+  "এই নামটি তালিকা থেকে সরাবেন?":
+    "Remove this name from the list?",
+  "এই মুহূর্তে কোনো নতুন অনুরোধ নেই।":
+    "No new requests right now.",
+  "এই লিংকটি খুঁজে পাওয়া গেল না":
+    "This link could not be found",
+  "এই শর্তে কোনো নাম পাওয়া যায়নি।":
+    "No name matches these filters.",
+  "একসাথে অনেক নাম":
+    "Many names at once",
+  "এখন চলছে":
+    "Running now",
+  "এখনো কোনো ক্যাম্পেইন নেই — উপরের ফর্ম দিয়ে প্রথমটি যোগ করুন।":
+    "No campaign yet — add the first one with the form above.",
+  "এলাকা লেখা নেই":
+    "Area not given",
+  "ওয়েবসাইটে দেখান":
+    "Show on the website",
+  "কখন কোথায় রক্তদান কর্মসূচি":
+    "When and where we are collecting blood",
+  "কাজ":
+    "Actions",
+  "কেন দরকার (ঐচ্ছিক)":
+    "Why it is needed (optional)",
+  "কোন ক্যাম্পেইনের তালিকা":
+    "Which campaign's list",
+  "কোনো ক্যাম্পেইনের নয় (সাধারণ তালিকা)":
+    "Not part of a campaign (general list)",
+  "কোনো নাম নেই।":
+    "No names yet.",
+  "কোনো সঠিক লাইন পাওয়া যায়নি। প্রতিটি লাইনে নাম ও নম্বর দিন।":
+    "No valid line was found. Give a name and number on every line.",
+  "ক্যাম্পেইন অনুযায়ী":
+    "By campaign",
+  "ক্যাম্পেইন আপডেট হয়েছে।":
+    "Campaign updated.",
+  "ক্যাম্পেইন চলছে":
+    "Campaign running",
+  "ক্যাম্পেইন যোগ হয়েছে।":
+    "Campaign added.",
+  "ক্যাম্পেইন সম্পাদনা":
+    "Edit campaign",
+  "ক্যাম্পেইন সরানো হয়েছে।":
+    "Campaign removed.",
+  "ক্যাম্পেইন":
+    "Campaigns",
+  "ক্যাম্পেইনে যাঁরা রক্তদানে আগ্রহী":
+    "People who offered to donate at our campaigns",
+  "ক্যাম্পেইনের নাম *":
+    "Campaign name *",
+  "খাতা থেকে একসাথে":
+    "From the khata, in one go",
+  "খাতার নাম-নম্বর এখানে তুলুন। ওয়েবসাইটে সবার জন্য খোঁজা যাবে — তবে নম্বর আধা ঢাকা থাকবে; কেউ চাইলে অনুমোদনের পর ৩ মিনিটের জন্য পাবেন।":
+    "Enter the names and numbers from the khata here. The list is searchable on the website, but numbers stay half-hidden; anyone who asks gets one for 3 minutes after approval.",
+  "চলছে":
+    "Running",
+  "তালিকা আপডেট হয়েছে।":
+    "List updated.",
+  "তালিকা আসছে…":
+    "Fetching the list…",
+  "তালিকা এখন দেখা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।":
+    "The list cannot be shown right now. Please try again shortly.",
+  "তালিকা সম্পাদনা":
+    "Edit entry",
+  "তালিকায় নাম":
+    "Names on the list",
+  "দাতা যোগ হয়েছে।":
+    "Donor added.",
+  "দাতা-তালিকা (খাতার বদলে)":
+    "Donor roster (instead of the khata)",
+  "দাতা-তালিকা":
+    "Donor roster",
+  "দাতা-তালিকায় ফিরে যান":
+    "Back to the donor roster",
+  "দাতাকে ফোন করার আগে নিজের পরিচয় দিন। ফোন নম্বরটি কোথাও প্রকাশ বা শেয়ার করবেন না।":
+    "Introduce yourself before calling the donor. Do not publish or share this number.",
+  "দাতার নম্বর চাইলে অনুরোধ এখানে আসে। ফোন করে কথা বলে নিশ্চিত হয়ে অনুমোদন দিন — এরপর তিনি কেবল":
+    "Number requests arrive here. Call and confirm first, then approve — after that the person sees the number for only",
+  "দাতার নাম লিখুন।":
+    "Enter the donor's name.",
+  "দেখা হচ্ছে…":
+    "Checking…",
+  "দেব না":
+    "Decline",
+  "ধরন":
+    "Type",
+  "নতুন ক্যাম্পেইন":
+    "New campaign",
+  "নতুন দাতা":
+    "New donor",
+  "নম্বর খোলা আছে":
+    "Number open",
+  "নম্বর চাই":
+    "Ask for the number",
+  "নম্বর চাওয়ার অনুরোধ":
+    "Request a donor number",
+  "নম্বর দেখার সময় শেষ":
+    "Time to view the number is over",
+  "নম্বর":
+    "Number",
+  "নম্বরের অনুরোধ":
+    "Number requests",
+  "নাম বা এলাকা":
+    "Name or area",
+  "নাম বা নম্বর":
+    "Name or number",
+  "নাম, নম্বর বা এলাকা":
+    "Name, number or area",
+  "নিজের নাম লিখুন।":
+    "Enter your own name.",
+  "প্রতি লাইনে একজন: নাম, নম্বর, গ্রুপ (ঐচ্ছিক), এলাকা (ঐচ্ছিক) — কমা দিয়ে আলাদা করে।":
+    "One person per line: name, number, group (optional), area (optional) — separated by commas.",
+  "প্রতিটি ক্যাম্পেইনের শুরু ও শেষের সময় এখানেই থাকে। কোনোটি চলার সময় সাইটের উপরে আলাদা করে দেখানো হয়, যাতে কেউ হাতছাড়া না করেন।":
+    "Every campaign's start and end time is listed here. While one is running it also appears at the top of the site, so nobody misses it.",
+  "ফোন নম্বর *":
+    "Phone number *",
+  "বাকি সময়":
+    "Time left",
+  "বুঝেছি":
+    "Got it",
+  "মিনিটের জন্য নম্বরটি দেখতে পাবেন।":
+    "minutes.",
+  "মোট দেখানো হচ্ছে":
+    "Showing",
+  "যাচাইয়ের পর অনুরোধটি অনুমোদন করা হয়নি। জরুরি প্রয়োজনে আমাদের হটলাইনে ফোন করুন।":
+    "The request was not approved after verification. For an urgent need, call our hotline.",
+  "যিনি চাইছেন":
+    "Requested by",
+  "রক্তের গ্রুপ (জানা থাকলে)":
+    "Blood group (if known)",
+  "লিংকটি ভুল হতে পারে, অথবা অনুরোধটি মুছে ফেলা হয়েছে। তালিকা থেকে আবার অনুরোধ করতে পারেন।":
+    "The link may be wrong, or the request was removed. You can send a new request from the list.",
+  "শুধু এই ক্যাম্পেইনের তালিকা দেখছেন।":
+    "You are seeing only this campaign's list.",
+  "শুরু *":
+    "Starts *",
+  "শুরু ও শেষের সময় দিন — সময় হলে সাইটে নিজেই “ক্যাম্পেইন চলছে” দেখাবে, শেষ হলে মিলিয়ে যাবে।":
+    "Set the start and end times — the site shows “campaign running” on its own, and clears it when the time is over.",
+  "শুরুর ও শেষের সময় দুটোই দিন।":
+    "Give both the start and the end time.",
+  "শেষ *":
+    "Ends *",
+  "শেষ হয়েছে":
+    "Finished",
+  "শেষ":
+    "Ended",
+  "শেষের সময় শুরুর সময়ের পরে হতে হবে।":
+    "The end time must be after the start time.",
+  "সঠিক ফোন নম্বর লিখুন।":
+    "Enter a valid phone number.",
+  "সবার তালিকা":
+    "Everyone's list",
+  "সময় শেষ":
+    "Time over",
+  "সরান":
+    "Remove",
+  "সরানো হয়েছে।":
+    "Removed.",
+  "সাধারণ তালিকা":
+    "General list",
+  "স্থান / ভেন্যু":
+    "Place / venue",
   "রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।":
     "Only a cashier or an office-holder can open a receipt copy.",
   "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।":

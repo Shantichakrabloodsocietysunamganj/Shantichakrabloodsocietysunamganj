@@ -85,6 +85,8 @@ export default function DashboardShell({
   if (
     hasAnyPermission(role, [
       "staff.access",
+      "campaigns.manage",
+      "contact.request.review",
       "content.manage",
       "donors.manage",
       "finance.read",

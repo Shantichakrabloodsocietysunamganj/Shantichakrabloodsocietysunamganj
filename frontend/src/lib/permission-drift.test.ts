@@ -37,6 +37,13 @@ const PHASE10 = readFileSync(
   join(ROOT, "supabase", "phase10-content-permission.sql"),
   "utf8",
 );
+// phase11 ক্যাম্পেইন ও নম্বর-প্রকাশের তিনটি অনুমতি যোগ করে
+// (campaigns.manage, roster.manage, contact.request.review) — cross join,
+// তাই role ও key আলাদা array থেকে আসে।
+const PHASE11 = readFileSync(
+  join(ROOT, "supabase", "phase11-campaigns-and-reveals.sql"),
+  "utf8",
+);
 const ROLES_TS = readFileSync(join(process.cwd(), "src", "lib", "roles.ts"), "utf8");
 
 /** phase10-এ বাদ দেওয়া জোড়া — seed পড়ার পরে বাদ দিতে হয়। */
@@ -82,6 +89,23 @@ function seededPermissions(): Map<string, Set<string>> {
   if (p10del) {
     for (const role of p10del[1].matchAll(/'([a-z_]+)'/g)) PERMS_DELETED.push([role[1], "content.manage"]);
   }
+  // phase11: role-array × key-array (cross join) — প্রতিটি জোড়া যোগ হয়
+  for (const m of PHASE11.matchAll(
+    /insert into public\.role_permissions[\s\S]*?unnest\(array\[([^\]]*)\]\)\s+as\s+r[\s\S]*?unnest\(array\[([^\]]*)\]\)\s+as\s+k/gi,
+  )) {
+    const roles = [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]);
+    const keys = [...m[2].matchAll(/'([a-z._]+)'/g)].map((x) => x[1]);
+    for (const role of roles) for (const key of keys) add(role, key);
+  }
+  // phase11-এ বাদ দেওয়া পদগুলো
+  for (const m of PHASE11.matchAll(
+    /delete from public\.role_permissions[\s\S]*?permission_key in \(([^)]*)\)[\s\S]*?role in \(([^)]*)\)/gi,
+  )) {
+    for (const role of m[2].matchAll(/'([a-z_]+)'/g)) {
+      for (const key of m[1].matchAll(/'([a-z._]+)'/g)) PERMS_DELETED.push([role[1], key[1]]);
+    }
+  }
+
   return map;
 }
 

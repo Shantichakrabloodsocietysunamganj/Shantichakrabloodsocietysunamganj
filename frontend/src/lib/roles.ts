@@ -131,6 +131,9 @@ export function isPartnerRole(role: string | null | undefined): boolean {
 const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   [ADMIN_ROLE]: [
     "staff.access",
+    "campaigns.manage",
+    "roster.manage",
+    "contact.request.review",
     "content.manage",
     "donors.manage",
     "donor.contact.read",
@@ -143,6 +146,9 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [FOUNDER_ROLE]: [
     "staff.access",
+    "campaigns.manage",
+    "roster.manage",
+    "contact.request.review",
     "content.manage",
     "donors.manage",
     "donor.contact.read",
@@ -155,6 +161,9 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [PRESIDENT_ROLE]: [
     "staff.access",
+    "campaigns.manage",
+    "roster.manage",
+    "contact.request.review",
     "content.manage",
     "donors.manage",
     "donor.contact.read",
@@ -167,6 +176,9 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [GENERAL_SECRETARY_ROLE]: [
     "staff.access",
+    "campaigns.manage",
+    "roster.manage",
+    "contact.request.review",
     "content.manage",
     "donors.manage",
     "donor.contact.read",
@@ -195,6 +207,9 @@ export type Permission =
    * মতোই `isStaffRole()` ব্যবহার করে — দুটো একই তালিকা।
    */
   | "staff.access"
+  | "campaigns.manage"
+  | "roster.manage"
+  | "contact.request.review"
   | "content.manage"
   | "donors.manage"
   | "donor.contact.read"
@@ -220,6 +235,27 @@ export function roleHas(role: string | null | undefined, permission: Permission)
 export function canManageContent(role: string | null | undefined): boolean {
   return roleHas(role, "content.manage");
 }
+
+/** ক্যাম্পেইন তৈরি/সম্পাদনা — কখন হবে, কত দিন চলবে। */
+export function canManageCampaigns(role: string | null | undefined): boolean {
+  return roleHas(role, "campaigns.manage");
+}
+
+/** ক্যাম্পেইনে তোলা দাতা-তালিকা (কাগজের খাতার বদলে) যোগ/মুছা। */
+export function canManageRoster(role: string | null | undefined): boolean {
+  return roleHas(role, "roster.manage");
+}
+
+/** নম্বর-অনুরোধ অনুমোদন/প্রত্যাখ্যান। */
+export function canReviewContactRequests(role: string | null | undefined): boolean {
+  return roleHas(role, "contact.request.review");
+}
+
+/**
+ * নম্বর কতক্ষণ দেখা যাবে — প্রতিষ্ঠাতার নির্দেশ (২০২৬-১২-১২): ৩ মিনিট।
+ * ডেটাবেসের ডিফল্টও ৩ (`review_contact_reveal`)।
+ */
+export const CONTACT_REVEAL_MINUTES = 3;
 
 /** ব্যবস্থাপনার নিজের কাজ (দাতা, সদস্য, সেটিংস, সংগঠন) — মেনুর জন্য। */
 export function canManageDonors(role: string | null | undefined): boolean {
