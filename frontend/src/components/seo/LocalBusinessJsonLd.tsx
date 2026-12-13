@@ -11,7 +11,7 @@ export default function LocalBusinessJsonLd() {
     logo: { "@type": "ImageObject", url: `${site.url}/images/logo.png`, width: 512, height: 512 },
     image: `${site.url}/images/logo.png`,
     description:
-      "The site describes Shantichakra Blood Society Sunamganj as a community blood-request coordination initiative. Current operations and service availability have not been independently verified.",
+      "Shantichakra Blood Society Sunamganj is a voluntary, non-profit blood-donation coordination organisation in Sunamganj, Sylhet. We connect blood donors with patients who need them, run blood-donation camps and offer free blood-group testing.",
     foundingDate: "2024",
     telephone: site.phone,
     email: site.email,

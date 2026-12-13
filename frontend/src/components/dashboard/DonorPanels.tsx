@@ -46,7 +46,7 @@ export function badgeOf(
 }
 
 export function NoDonor() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   return (
     <div className="card p-10 text-center">
       <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-blood">
@@ -164,7 +164,7 @@ export function DonorProfile({
   donations: any[];
   onChanged: () => void;
 }) {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
   const [saving, setSaving] = useState(false);
   const [available, setAvailable] = useState(donor.is_available);
@@ -174,9 +174,7 @@ export function DonorProfile({
     last_donation_date: donor.last_donation_date ?? "",
   });
   const [phoneInput, setPhoneInput] = useState(donor.phone ?? "");
-  const [phoneOtp, setPhoneOtp] = useState("");
   const [pendingPhone, setPendingPhone] = useState<string | null>(null);
-  const [phoneVerified, setPhoneVerified] = useState(false);
   const [phoneBusy, setPhoneBusy] = useState(false);
   const [phoneStatus, setPhoneStatus] = useState<string | null>(null);
   const [publicVisible, setPublicVisible] = useState(Boolean(donor.public_visible));
@@ -216,7 +214,13 @@ export function DonorProfile({
     if (!error) onChanged();
   };
 
-  const requestPhoneOtp = async () => {
+  /**
+   * নম্বর বদলানো এখন **অনুমোদনের মাধ্যমে** — SMS/OTP নেই (প্রতিষ্ঠাতার
+   * সিদ্ধান্ত, ২০২৬-১২-১২)। অনুরোধ যাবে `approval_requests`-এ; প্রতিষ্ঠাতা/
+   * সভাপতি অনুমোদন দিলে `review_phone_change()` নম্বরটা বদলে দেবে এবং
+   * audit log রাখবে। তাই এখানে SMS পাঠানোর কোনো চেষ্টা নেই।
+   */
+  const requestPhoneChange = async () => {
     if (phoneBusy) return;
     const phoneE164 = toBdE164(phoneInput);
     if (!phoneE164 || !isValidBdPhone(phoneInput)) {
@@ -229,54 +233,18 @@ export function DonorProfile({
     }
     setPhoneBusy(true);
     setPhoneStatus(null);
-    const { error } = await supabase.auth.updateUser({ phone: phoneE164 });
+    const { error } = await supabase.rpc("request_phone_change", { p_phone: phoneE164 });
     setPhoneBusy(false);
     if (error) {
-      setPhoneStatus(tx("যাচাইকরণ কোড পাঠানো যায়নি। পরে আবার চেষ্টা করুন।"));
+      setPhoneStatus(dbErrorMessage(error, lang));
       return;
     }
     setPendingPhone(phoneE164);
-    setPhoneVerified(false);
-    setPhoneOtp("");
-    setPhoneStatus(tx("নতুন নম্বরে পাঠানো OTP কোডটি লিখুন।"));
+    setPhoneStatus(
+      tx("অনুরোধ জমা হয়েছে। প্রতিষ্ঠাতা বা সভাপতি অনুমোদন দিলে নতুন নম্বর চালু হবে।"),
+    );
   };
 
-  const saveVerifiedPhone = async () => {
-    if (!pendingPhone || phoneBusy) return;
-    setPhoneBusy(true);
-    const { error } = await supabase.rpc("update_my_profile_phone", { p_phone: pendingPhone });
-    setPhoneBusy(false);
-    if (error) {
-      setPhoneStatus(
-        tx("নম্বর যাচাই হয়েছে, কিন্তু প্রোফাইলে সংরক্ষণ হয়নি। আবার সংরক্ষণ চেষ্টা করুন।"),
-      );
-      return;
-    }
-    setPhoneInput(pendingPhone);
-    setPendingPhone(null);
-    setPhoneVerified(false);
-    setPhoneOtp("");
-    setPhoneStatus(tx("যাচাইকৃত ফোন নম্বর সংরক্ষিত হয়েছে।"));
-    onChanged();
-  };
-
-  const verifyPhoneOtp = async () => {
-    if (!pendingPhone || !phoneOtp.trim() || phoneBusy) return;
-    setPhoneBusy(true);
-    setPhoneStatus(null);
-    const { error } = await supabase.auth.verifyOtp({
-      phone: pendingPhone,
-      token: phoneOtp.trim(),
-      type: "phone_change",
-    });
-    setPhoneBusy(false);
-    if (error) {
-      setPhoneStatus(tx("OTP কোডটি সঠিক নয় বা মেয়াদ শেষ হয়েছে।"));
-      return;
-    }
-    setPhoneVerified(true);
-    await saveVerifiedPhone();
-  };
 
   const changePublicConsent = async (next: boolean) => {
     if (consentBusy) return;
@@ -396,7 +364,7 @@ export function DonorProfile({
         <div>
           <h2 className="font-semibold text-ink">{tx("যাচাইকৃত ফোন নম্বর")}</h2>
           <p className="mt-1 text-sm text-ink-2">
-            {tx("ফোন পরিবর্তনের আগে নতুন নম্বরে OTP যাচাই করতে হবে।")}
+            {tx("নম্বর বদলাতে প্রতিষ্ঠাতা বা সভাপতির অনুমোদন লাগে। SMS/OTP ছাড়াই নিরাপদে হিসাব রাখা হয়।")}
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -414,49 +382,24 @@ export function DonorProfile({
             type="button"
             className="btn-outline shrink-0"
             disabled={phoneBusy || Boolean(pendingPhone)}
-            onClick={requestPhoneOtp}
+            onClick={requestPhoneChange}
           >
-            {phoneBusy ? tx("অপেক্ষা করুন…") : tx("OTP পাঠান")}
+            {phoneBusy ? tx("অপেক্ষা করুন…") : tx("পরিবর্তনের অনুরোধ করুন")}
           </button>
         </div>
         {pendingPhone && (
-          <div className="space-y-3 rounded-xl bg-surface-2 p-4">
-            <p className="text-sm text-ink-2">
-              {tx("OTP পাঠানো হয়েছে")}: {pendingPhone}
+          <div className="rounded-xl bg-surface-2 p-4 text-sm text-ink-2">
+            <p className="font-medium text-ink">
+              {tx("অনুমোদনের অপেক্ষায়")}: {pendingPhone}
             </p>
-            {!phoneVerified && (
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <input
-                  className="input"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={phoneOtp}
-                  onChange={(e) => setPhoneOtp(e.target.value)}
-                  placeholder={tx("OTP কোড")}
-                />
-                <button
-                  type="button"
-                  className="btn-primary shrink-0"
-                  disabled={phoneBusy || !phoneOtp.trim()}
-                  onClick={verifyPhoneOtp}
-                >
-                  {phoneBusy ? tx("যাচাই হচ্ছে…") : tx("OTP যাচাই করুন")}
-                </button>
-              </div>
-            )}
-            {phoneVerified && (
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={phoneBusy}
-                onClick={saveVerifiedPhone}
-              >
-                {phoneBusy ? tx("সংরক্ষণ হচ্ছে…") : tx("যাচাইকৃত নম্বর সংরক্ষণ")}
-              </button>
-            )}
+            <p className="mt-1">
+              {tx(
+                "নিরাপত্তার জন্য নম্বর বদলাতে প্রতিষ্ঠাতা বা সভাপতির অনুমোদন লাগে। অনুমোদনের আগে পুরোনো নম্বরই সক্রিয় থাকবে।",
+              )}
+            </p>
           </div>
         )}
+
         {phoneStatus && (
           <p className="text-sm text-ink-2" role="status">
             {phoneStatus}
@@ -518,7 +461,7 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
 }
 
 export function MyRequests({ requests, onChanged }: { requests: BloodRequest[]; onChanged: () => void }) {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
   const cancel = async (id: string) => {
     await supabase.from("blood_requests").update({ status: "cancelled" }).eq("id", id);

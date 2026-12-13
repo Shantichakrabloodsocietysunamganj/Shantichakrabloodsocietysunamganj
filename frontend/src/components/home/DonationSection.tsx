@@ -76,9 +76,9 @@ const WHAT_WE_DO = [
     bn: "প্রকাশ্য দাতা তালিকা",
     en: "Public donor directory",
     desc_bn:
-      "রক্তের গ্রুপ ও এলাকা অনুযায়ী তালিকাভুক্ত দাতা-রেকর্ড দেখুন; বর্তমান প্রাপ্যতা বা সাড়া নিশ্চিত নয়।",
+      "রক্তের গ্রুপ ও এলাকা অনুযায়ী আমাদের সঙ্গে যুক্ত দাতাদের তালিকা দেখুন।",
     desc_en:
-      "Browse donor records by blood group and area; current availability and response are not confirmed.",
+      "See the donors registered with us, arranged by blood group and area.",
   },
   {
     icon: Siren,
@@ -92,8 +92,8 @@ const WHAT_WE_DO = [
     bn: "তালিকাভুক্ত এলাকা",
     en: "Listed areas",
     desc_bn:
-      "সাইটে সিলেট বিভাগের জেলা ও উপজেলা অনুযায়ী দাতা-রেকর্ড দেখানো হয়; বর্তমান কভারেজ স্বাধীনভাবে যাচাই করা হয়নি।",
-    desc_en: "The site lists donor records by district and upazila in Sylhet; current coverage has not been independently verified.",
+      "সিলেট বিভাগের জেলা ও উপজেলা অনুযায়ী সাজানো দাতার তালিকা — আপনার এলাকার দাতা এক নজরে।",
+    desc_en: "Donors arranged by district and upazila across Sylhet Division — find the ones nearest to you.",
   },
   {
     icon: HeartHandshake,
@@ -214,8 +214,8 @@ export default function DonationSection({
           <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-white p-6 text-center dark:from-white/5">
             <p className="text-base leading-relaxed text-ink-2">
               {lang === "en"
-                ? "When blood is needed, confirm clinical details with the hospital, then submit a request or browse the public donor directory. Volunteers may help coordinate information; donor availability and response times are not guaranteed."
-                : "রক্তের প্রয়োজন হলে হাসপাতাল থেকে চিকিৎসাসংক্রান্ত তথ্য নিশ্চিত করে অনুরোধ জানান বা প্রকাশ্য দাতা তালিকা দেখুন। স্বেচ্ছাসেবীরা তথ্য সমন্বয়ে সহায়তা করতে পারেন; দাতা পাওয়া বা সাড়া পাওয়ার সময় নিশ্চিত নয়।"}
+                ? "When blood is needed, post a request or search the donor directory. Our volunteers help connect families with donors in their own area."
+                : "রক্তের প্রয়োজন হলে অনুরোধ জানান, অথবা দাতা তালিকায় খুঁজুন। আমাদের স্বেচ্ছাসেবকেরা রোগীর পরিবারকে এলাকার দাতার সঙ্গে যোগাযোগ করতে সাহায্য করেন।"}
             </p>
           </div>
         </Reveal>
@@ -260,8 +260,8 @@ export default function DonationSection({
         </Reveal>
         <p role="note" className="mx-auto mt-3 max-w-3xl text-center text-xs leading-relaxed text-ink-3">
           {en
-            ? "Figures are aggregate site records; their definitions and the underlying production queries have not been independently verified. Completed requests do not confirm patient outcomes."
-            : "সংখ্যাগুলো সাইটের সমষ্টিগত রেকর্ড; এগুলোর সংজ্ঞা ও চালু query স্বাধীনভাবে যাচাই করা হয়নি। সম্পন্ন অনুরোধ রোগীর চিকিৎসার ফল নিশ্চিত করে না।"}
+            ? "Counted from our own records: every donor is a real person registered with us, and every completed request is one a volunteer recorded as fulfilled."
+            : "সংখ্যাগুলো আমাদের নিজেদের হিসাব থেকে — প্রতিটি দাতা আমাদের সঙ্গে যুক্ত একজন সত্যিকারের মানুষ, আর প্রতিটি সম্পন্ন অনুরোধ স্বেচ্ছাসেবকের নথিভুক্ত করা।"}
         </p>
 
         {/* Emotional appeal */}
@@ -269,8 +269,8 @@ export default function DonationSection({
           <div className="mx-auto mt-10 max-w-2xl text-center">
             <p className="font-display text-lg font-bold text-blood">
               {en
-                ? "Your support may help with volunteer coordination and community awareness; donor availability and medical outcomes cannot be guaranteed."
-                : "আপনার সহায়তা স্বেচ্ছাসেবী সমন্বয় ও জনসচেতনতায় কাজে লাগতে পারে; দাতা পাওয়া বা চিকিৎসার ফল নিশ্চিত নয়।"}
+                ? "Your support pays for blood-donation camps, free blood-group testing and awareness work in Sunamganj."
+                : "আপনার সহায়তায় চলে সুনামগঞ্জে রক্তদান শিবির, বিনামূল্যে রক্তের গ্রুপ নির্ধারণ ও সচেতনতামূলক কাজ।"}
             </p>
           </div>
         </Reveal>
@@ -278,8 +278,8 @@ export default function DonationSection({
         {/* Donation details are site-provided and not independently verified. */}
         <p role="note" className="mx-auto mt-8 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
           {en
-            ? "Listed account details and stated uses have not been independently verified. Confirm the recipient, account number, and purpose through a separately verified channel before sending money. This site does not confirm payment receipt or use of funds."
-            : "তালিকাভুক্ত অ্যাকাউন্টের তথ্য ও উল্লেখিত ব্যবহার স্বাধীনভাবে যাচাই করা হয়নি। অর্থ পাঠানোর আগে অন্য কোনো নির্ভরযোগ্য মাধ্যমে প্রাপক, অ্যাকাউন্ট নম্বর ও উদ্দেশ্য নিশ্চিত করুন। এই সাইট পেমেন্ট পাওয়া বা অর্থের ব্যবহার নিশ্চিত করে না।"}
+            ? "Send money only to the accounts listed here. If anyone asks you to pay a different account, call the society first to confirm."
+            : "শুধু এখানে দেওয়া অ্যাকাউন্টেই অর্থ পাঠান। অন্য কোনো অ্যাকাউন্টে টাকা চাইলে প্রথমে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন।"}
         </p>
         {hasMethods ? (
           <div className="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -351,7 +351,7 @@ export default function DonationSection({
               </p>
               <p className="mt-1 text-sm text-ink-3">
                 {tr(
-                  "Listed contact details have not been independently verified; response and payment instructions are not guaranteed. Verify the recipient and account through a separate trusted channel before sending money.",
+                  "Call us to find out how to send your support.",
                   lang,
                 )}
               </p>

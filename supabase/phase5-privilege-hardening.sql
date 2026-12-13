@@ -106,7 +106,13 @@ grant insert (
 ) on public.donors to anon;
 grant insert on public.blood_requests to anon;
 grant insert on public.contacts to anon;
-grant insert on public.volunteers to anon;
+-- ⚠️ volunteers-এ কলাম-স্তরের গ্র্যান্ট: টেবিল-স্তরের `insert` থাকলে RLS
+-- নীতির `with check (true)`-এর সাথে মিলে **যেকোনো** কলাম লেখা যেত — কেউ
+-- `status` বা `deleted_at` বসিয়ে রেকর্ড লুকাতে পারত (লাইভে প্রমাণিত,
+-- phase8-form-privileges.sql দেখুন)। ফর্ম কেবল এই পাঁচটি কলাম পাঠায়।
+grant insert (
+  full_name, phone, email, upazila, role
+) on public.volunteers to anon;
 
 -- ---------------------------------------------------------------------
 -- ৪) authenticated-এর অতিরিক্ত write — যেগুলো ক্লায়েন্ট কোথাও ব্যবহার

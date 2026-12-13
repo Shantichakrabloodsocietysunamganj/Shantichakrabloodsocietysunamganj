@@ -22,6 +22,7 @@ import { fmtDate, num } from "@/lib/format";
 import { MONTH_NAMES } from "@/lib/dues";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { methodLabel } from "@/data/payment";
 
 export type Receipt = {
   id: string;
@@ -39,14 +40,6 @@ export type Receipt = {
   recorded_by: string | null;
   receipt_code: string;
   voided: boolean;
-};
-
-const METHOD_BY_KEY: Record<string, { bn: string; en: string }> = {
-  cash: { bn: "নগদ", en: "Cash" },
-  bkash: { bn: "বিকাশ", en: "bKash" },
-  nagad: { bn: "নগদ (Nagad)", en: "Nagad" },
-  bank: { bn: "ব্যাংক", en: "Bank" },
-  other: { bn: "অন্যান্য", en: "Other" },
 };
 
 export default function ReceiptPrint({ id }: { id: string }) {
@@ -88,12 +81,25 @@ export default function ReceiptPrint({ id }: { id: string }) {
   }
 
   if (!row) {
+    // "পাওয়া যায়নি" আর "অনুমতি নেই" এক নয়। ডেটাবেস `get_dues_receipt()`-এ
+    // `dues.manage` ছাড়া কাউকে রসিদ দেয় না — তাই সেই অবস্থায় ব্যাখ্যা
+    // আলাদা করে দেওয়া হয়, যাতে সদস্য ভাবেন রসিদটাই হারিয়ে গেছে।
+    const noPermission = status?.text?.includes("42501") || status?.text?.includes("Not authorized");
     return (
       <div className="container-page py-16 text-center">
         <TriangleAlert className="mx-auto h-9 w-9 text-warning" aria-hidden />
         <p className="mt-3 font-semibold text-ink">
-          {tx("এই রসিদটি পাওয়া যায়নি, অথবা এটি আপনার নয়।")}
+          {noPermission
+            ? tx("রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।")
+            : tx("এই রসিদটি পাওয়া যায়নি, অথবা এটি আপনার নয়।")}
         </p>
+        {noPermission && (
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">
+            {tx(
+              "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।",
+            )}
+          </p>
+        )}
         {status && (
           <div className="mt-4 text-left">
             <StatusLine kind={status.kind}>{status.text}</StatusLine>
@@ -108,9 +114,7 @@ export default function ReceiptPrint({ id }: { id: string }) {
   }
 
   const month = MONTH_NAMES[lang][row.dues_month - 1]?.full ?? String(row.dues_month);
-  const methodLabel = row.method
-    ? (METHOD_BY_KEY[row.method]?.[lang] ?? row.method)
-    : "—";
+  const methodText = methodLabel(row.method, lang);
 
   return (
     <div className="container-page py-8">
@@ -162,7 +166,7 @@ export default function ReceiptPrint({ id }: { id: string }) {
         <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <Row label={tx("যে মাসের চাঁদা")} value={`${month} ${num(row.dues_year, lang)}`} />
           <Row label={tx("জমার তারিখ")} value={fmtDate(row.paid_on, lang)} />
-          <Row label={tx("মাধ্যম")} value={methodLabel} />
+          <Row label={tx("মাধ্যম")} value={methodText} />
           <Row label={tx("ভাউচার নং")} value={row.voucher_no ?? "—"} />
           <Row label={tx("গ্রহণকারী")} value={row.recorded_by ?? "—"} />
           <Row label={tx("অবস্থা")} value={row.voided ? tx("বাতিল") : tx("পরিশোধিত")} />
@@ -179,8 +183,8 @@ export default function ReceiptPrint({ id }: { id: string }) {
           <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
           <p>
             {en
-              ? `This page displays the receipt record returned for voucher number ${row.voucher_no ?? "—"}. Production ledger and RPC behavior have not been independently verified; confirm the amount and payment status with an authorized finance officer.`
-              : `এই পাতায় ভাউচার নং ${row.voucher_no ?? "—"}-এর জন্য সাইট থেকে ফেরত আসা রসিদ-রেকর্ড দেখানো হয়েছে। production ledger ও RPC স্বাধীনভাবে যাচাই করা হয়নি; অঙ্ক ও পরিশোধের অবস্থা অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে নিশ্চিত করুন।`}
+              ? `Receipt for voucher ${row.voucher_no ?? "—"}. If any amount looks wrong, contact the finance officer with this voucher number.`
+              : `ভাউচার নং ${row.voucher_no ?? "—"}-এর রসিদ। কোনো অঙ্ক ভুল মনে হলে এই ভাউচার নম্বরসহ অর্থ সম্পাদকের সঙ্গে যোগাযোগ করুন।`}
           </p>
         </footer>
       </article>

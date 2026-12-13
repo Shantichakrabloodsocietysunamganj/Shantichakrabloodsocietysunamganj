@@ -57,16 +57,17 @@ export default async function ImpactPage() {
   try {
     const { data: rpc } = await supabase.rpc("impact_stats");
     if (rpc && rpc[0]) s = rpc[0] as any;
-    const { data: donorCounts } = await supabase.rpc("get_blood_group_counts");
+    // মোট সংখ্যা; canonical aggregate থেকে (approved + not deleted + our org).
+    const { data: donorCounts } = await supabase.rpc("get_donor_group_overview");
     groups = (
       (donorCounts ?? []) as Array<{
         blood_group: string;
-        donor_count: number | string;
+        total_count: number | string;
       }>
     )
       .map((row) => ({
         label: row.blood_group,
-        value: Number(row.donor_count) || 0,
+        value: Number(row.total_count) || 0,
       }))
       .sort((a, b) => b.value - a.value);
   } catch {}
@@ -137,8 +138,8 @@ export default async function ImpactPage() {
         title={tx("Our Impact")}
         subtitle={
           en
-            ? "Aggregate counts come from system records; completed requests do not independently confirm patient outcomes."
-            : "সমষ্টিগত সংখ্যা সিস্টেম রেকর্ড থেকে নেওয়া; সম্পন্ন অনুরোধ রোগীর চিকিৎসার ফল স্বাধীনভাবে নিশ্চিত করে না।"
+            ? "Counted live from our own records: donors registered, requests marked fulfilled, units given and volunteers active."
+            : "সংখ্যাগুলো আমাদের নিজেদের রেকর্ড থেকে সরাসরি — নিবন্ধিত দাতা, সম্পন্ন অনুরোধ, দেওয়া রক্ত ও সক্রিয় স্বেচ্ছাসেবক।"
         }
       />
 

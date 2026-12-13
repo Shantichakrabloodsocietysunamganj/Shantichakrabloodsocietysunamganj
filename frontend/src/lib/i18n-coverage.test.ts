@@ -52,7 +52,15 @@ describe("the Bangla UI does not fall back to English", () => {
       if (file.includes("opengraph-image") || file.includes("icon")) continue;
       const src = readFileSync(file, "utf8");
       src.split("\n").forEach((line, i) => {
-        if (/tx\(|tr\(|\bt\(|lang ===|en \?|placeholder|title=|alt=/.test(line)) return;
+        // ⚠️ আগে শুধু `/\bt\(/` ছিল, ফলে "tracking-tight"/"font-bold t…"
+        // একই class-এর `t(`-ও মিলে যেত — আর ওই লাইনে থাকা অনূদিত না-হওয়া
+        // ইংরেজি লেখা (যেমন "User & Role Management") চোখ এড়িয়ে যেত।
+        // এখন শুধু আসল ফাংশন-কল ধরা হয়: `t("…")` / `tx("…")` / `tr("…")`।
+        if (
+          /\b(?:tx|tr|t)\s*\(\s*["'`]/.test(line) ||
+          /lang ===|en \?|placeholder|title=|alt=/.test(line)
+        )
+          return;
         let m: RegExpExecArray | null;
         VISIBLE.lastIndex = 0;
         while ((m = VISIBLE.exec(line))) {

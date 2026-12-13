@@ -35,13 +35,13 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     content: [
       "প্রথমে চিকিৎসক বা হাসপাতালের কাছ থেকে রক্তের গ্রুপ, প্রয়োজনীয় রক্তের উপাদান, ইউনিট ও সময়সীমা নিশ্চিত করুন। জীবন-ঝুঁকির জরুরি অবস্থায় চিকিৎসা প্রতিষ্ঠানের নির্দেশনা নিন।",
       "ওয়েবসাইটের /request-blood ফর্মে অনুরোধ জানানোর সময় কেবল প্রয়োজনীয় তথ্য দিন। রোগীর অপ্রয়োজনীয় পরিচয় বা চিকিৎসাসংক্রান্ত বিস্তারিত প্রকাশ করবেন না।",
-      "/donors পৃষ্ঠায় গ্রুপ ও এলাকা অনুযায়ী তালিকাভুক্ত দাতা-রেকর্ড দেখা যায়। চালু সাইটে সম্মতি-ফিল্টার ও যোগাযোগ-গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি; বর্তমান প্রাপ্যতা বা সাড়া নিশ্চিত নয়। সহায়তার জন্য /contact পৃষ্ঠায় তালিকাভুক্ত যোগাযোগ ব্যবহার করতে পারেন।",
-      "ওয়েবসাইটের তালিকা চিকিৎসা-সিদ্ধান্তের বিকল্প নয়। রক্তের উপাদান, পরীক্ষা ও transfusion-এর উপযুক্ততা হাসপাতাল বা blood bank নির্ধারণ করে।",
+      "/donors পৃষ্ঠায় রক্তের গ্রুপ ও এলাকা অনুযায়ী দাতার তালিকা দেখা যায়; ফোন নম্বর প্রকাশ্যে থাকে না। সহায়তা লাগলে /contact পৃষ্ঠার নম্বরে যোগাযোগ করুন।",
+      "ওয়েবসাইটের তালিকা চিকিৎসা-সিদ্ধান্তের বিকল্প নয়। কোন রক্ত উপাদান ও পরীক্ষা লাগবে, তা ঠিক করে হাসপাতাল বা ব্লাড ব্যাংক।",
     ],
     content_en: [
       "First confirm the blood group, component, units and timing with the treating clinician or hospital. In a life-threatening emergency, follow the medical facility's instructions.",
       "When using the /request-blood form, provide only the information needed for coordination. Avoid publishing unnecessary patient identity or medical details.",
-      "The /donors page shows donor records listed by group and area. Production consent filters and contact-privacy behavior have not been independently verified; current availability or response is not guaranteed. You may use the contact details listed on /contact for assistance.",
+      "The /donors page lists donors by blood group and area; phone numbers are not public. If you need help, use the number on /contact.",
       "The website is not a substitute for medical decisions. The hospital or blood bank determines the component, testing and suitability for transfusion.",
     ],
   },
@@ -51,7 +51,7 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     title: "রক্তদাতা হওয়ার আগে কী কী জানা প্রয়োজন",
     title_en: "What to know before becoming a blood donor",
     excerpt:
-      "রক্তদানের যোগ্যতা ব্যক্তির স্বাস্থ্য, ওষুধ, আগের দান ও blood bank-এর বর্তমান নীতির ওপর নির্ভর করে।",
+      "রক্তদানের যোগ্যতা নির্ভর করে আপনার স্বাস্থ্য, চলমান ওষুধ, আগের দান ও ব্লাড ব্যাংকের বর্তমান নিয়মের ওপর।",
     excerpt_en:
       "Eligibility depends on individual health, medicines, donation history and current blood-bank policy.",
     category: "স্বাস্থ্য সচেতনতা",
@@ -60,9 +60,9 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     cover_url:
       "https://res.cloudinary.com/easd4c4k/image/upload/v1785333427/IMG_20260520_122929449_lqtjjm.jpg",
     content: [
-      "রক্তদানের যোগ্যতা সবার জন্য এক নয়। বয়স, স্বাস্থ্য, ওষুধ, আগের দান ও স্থানীয় blood-bank নীতির মতো বিষয় বিবেচিত হতে পারে; অনলাইনের কোনো তালিকা নিজে থেকে চূড়ান্ত সিদ্ধান্ত দেয় না।",
-      "রক্তদান কেন্দ্রে আপনার স্বাস্থ্য-অবস্থা, ওষুধ ও আগের দানের তথ্য সঠিকভাবে জানান। প্রশিক্ষিত কর্মীরা বর্তমান নিয়মে প্রয়োজনীয় screening করে সিদ্ধান্ত নেবেন।",
-      "/eligibility পৃষ্ঠার তথ্য কেবল প্রাথমিক ধারণার জন্য। আপনি উপযুক্ত কি না—চূড়ান্ত সিদ্ধান্ত চিকিৎসক বা blood bank-এর। সন্দেহ থাকলে আগে তাঁদের সঙ্গে কথা বলুন।",
+      "রক্তদানের যোগ্যতা সবার জন্য এক নয়। বয়স, স্বাস্থ্য, ওষুধ, আগের দান ও স্থানীয় ব্লাড ব্যাংকের নিয়ম বিবেচনায় আসে; অনলাইনের কোনো তালিকা নিজে থেকে চূড়ান্ত সিদ্ধান্ত দেয় না।",
+      "রক্তদান কেন্দ্রে আপনার স্বাস্থ্য-অবস্থা, ওষুধ ও আগের দানের তথ্য সঠিকভাবে জানান। প্রশিক্ষিত কর্মীরা বর্তমান নিয়মে প্রয়োজনীয় পরীক্ষা করে সিদ্ধান্ত নেবেন।",
+      "/eligibility পৃষ্ঠার তথ্য কেবল প্রাথমিক ধারণার জন্য। আপনি উপযুক্ত কি না, তার চূড়ান্ত সিদ্ধান্ত চিকিৎসক বা ব্লাড ব্যাংকের। সন্দেহ থাকলে আগে তাঁদের সঙ্গে কথা বলুন।",
     ],
     content_en: [
       "Eligibility is not the same for everyone. Age, health, medicines, donation history and local blood-bank policy may be considered; an online checklist cannot make the final decision.",
@@ -98,10 +98,10 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
   {
     id: "who-can-donate-a-positive-blood",
     slug: "who-can-donate-a-positive-blood",
-    title: "A+ রক্ত ও সামঞ্জস্যতা: blood bank-এ যাচাই জরুরি",
+    title: "A+ রক্ত ও সামঞ্জস্যতা: ব্লাড ব্যাংকে যাচাই জরুরি",
     title_en: "A-positive blood compatibility: why a blood bank must check",
     excerpt:
-      "রক্তের গ্রুপের সাধারণ chart transfusion-এর সিদ্ধান্ত নয়; উপাদান ও crossmatch blood bank-এ যাচাই করতে হয়।",
+      "রক্তের গ্রুপের সাধারণ ছক রক্ত দেওয়া-নেওয়ার সিদ্ধান্ত নয়; উপাদান ও ক্রসম্যাচ ব্লাড ব্যাংকে যাচাই করতে হয়।",
     excerpt_en:
       "A general blood-group chart is not a transfusion decision; component and crossmatch must be checked by a blood bank.",
     category: "রক্তের গ্রুপ ও সামঞ্জস্যতা",
@@ -109,9 +109,9 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     created_at: "2026-08-08T10:00:00Z",
     cover_url: null,
     content: [
-      "A+ একটি ABO/Rh blood-group label। সামঞ্জস্যতা কোন blood component দেওয়া হচ্ছে এবং রোগীর clinical context কী—তার ওপর নির্ভর করতে পারে।",
-      "শুধু A+ লেখা দেখে donor বা blood product নির্বাচন করবেন না। হাসপাতাল বা blood bank typing, প্রয়োজনীয় পরীক্ষা ও crossmatch করে সিদ্ধান্ত নেয়।",
-      "ওয়েবসাইটের compatibility chart সাধারণ শিক্ষামূলক তথ্য; এটি চিকিৎসক বা laboratory testing-এর বিকল্প নয়।",
+      "A+ হলো ABO/Rh পদ্ধতিতে রক্তের গ্রুপের নাম। কোন রক্ত উপাদান দেওয়া হচ্ছে এবং রোগীর অবস্থা কেমন — তার ওপর সামঞ্জস্যতা নির্ভর করে।",
+      "শুধু A+ লেখা দেখে রক্তদাতা বা রক্তের প্যাকেট বেছে নেবেন না। গ্রুপ নির্ণয়, প্রয়োজনীয় পরীক্ষা ও ক্রসম্যাচ করে সিদ্ধান্ত নেয় হাসপাতাল বা ব্লাড ব্যাংক।",
+      "ওয়েবসাইটের সামঞ্জস্যতার ছক সাধারণ ধারণার জন্য; এটি চিকিৎসকের পরামর্শ বা ল্যাব পরীক্ষার বিকল্প নয়।",
     ],
     content_en: [
       "A-positive is an ABO/Rh blood-group label. Compatibility can depend on the blood component and the patient's clinical context.",
@@ -125,17 +125,17 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     title: "O− রক্ত সম্পর্কে গুরুত্বপূর্ণ সীমা",
     title_en: "Important limits to know about O-negative blood",
     excerpt:
-      "O−-কে কিছু red-cell পরিস্থিতিতে universal donor বলা হয়; এটি সব component বা transfusion-এর জন্য blanket rule নয়।",
+      "O− রক্ত অনেক রোগীর জন্য ব্যবহার করা যায়, তবে সব ক্ষেত্রে নয় — কোন উপাদান লাগবে তা হাসপাতাল ঠিক করে।",
     excerpt_en:
-      "O-negative is called a universal donor in some red-cell contexts; this is not a blanket rule for every component or transfusion.",
+      "O-negative suits many patients, but not every case — the hospital decides which component is needed.",
     category: "রক্তের গ্রুপ ও সামঞ্জস্যতা",
     author: "শান্তিচক্র ব্লাড সোসাইটি",
     created_at: "2026-08-07T10:00:00Z",
     cover_url: null,
     content: [
-      "O−-কে কখনো red blood cell-এর নির্দিষ্ট পরিস্থিতিতে ‘universal donor’ বলা হয়। এই শব্দটি সব blood component, সব রোগী বা সব transfusion-এর ক্ষেত্রে একইভাবে প্রযোজ্য নয়।",
-      "জরুরি পরিস্থিতিতে কোন পণ্য ব্যবহার হবে তা চিকিৎসক ও blood bank-এর protocol অনুযায়ী ঠিক হয়। সম্ভব হলে প্রয়োজনীয় পরীক্ষা ও crossmatch করা হয়।",
-      "রক্তের গ্রুপের নাম দেখে নিজে থেকে রক্ত নির্বাচন বা transfusion-এর সিদ্ধান্ত নেবেন না; হাসপাতাল বা blood bank-এর সঙ্গে যোগাযোগ করুন।",
+      "নিরাপদ রক্তের ক্ষেত্রে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়। তবে এই কথাটি সব রক্ত উপাদান, সব রোগী বা সব রক্তদানের ক্ষেত্রে একসাথে প্রযোজ্য নয়।",
+      "জরুরি অবস্থায় কোন রক্ত উপাদান লাগবে, তা ঠিক হয় চিকিৎসক ও ব্লাড ব্যাংকের নিয়ম অনুযায়ী। সম্ভব হলে প্রয়োজনীয় পরীক্ষা ও ক্রসম্যাচ করা হয়।",
+      "রক্তের গ্রুপের নাম দেখে নিজে থেকে রক্ত বেছে নেবেন না বা রক্ত নেওয়ার সিদ্ধান্ত নেবেন না; হাসপাতাল বা ব্লাড ব্যাংকের সঙ্গে যোগাযোগ করুন।",
     ],
     content_en: [
       "O-negative is sometimes called a ‘universal donor’ in specific red-blood-cell contexts. The term does not apply in the same way to every component, patient or transfusion.",
@@ -173,7 +173,7 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     title: "আবার রক্তদানের আগে বিরতি কীভাবে নিশ্চিত করবেন",
     title_en: "How to check the interval before donating again",
     excerpt:
-      "রক্তদানের বিরতি সবার জন্য এক নয়; blood bank-এর বর্তমান নির্দেশনা ও ব্যক্তিগত স্বাস্থ্য অনুযায়ী যাচাই করুন।",
+      "রক্তদানের বিরতি সবার জন্য এক নয়; ব্লাড ব্যাংকের বর্তমান নির্দেশনা ও নিজের স্বাস্থ্য অনুযায়ী যাচাই করুন।",
     excerpt_en:
       "Donation intervals are not the same for everyone; check current blood-bank guidance and your health situation.",
     category: "স্বাস্থ্য সচেতনতা",
@@ -197,21 +197,21 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     title: "সুনামগঞ্জে রক্তের প্রয়োজনে অনলাইন সেবা ব্যবহার",
     title_en: "Using online support when blood is needed in Sunamganj",
     excerpt:
-      "অনুরোধ পোস্ট করা ও তালিকাভুক্ত দাতা-রেকর্ড দেখা যায়; বর্তমান সম্মতি-ফিল্টার, প্রাপ্যতা বা সাড়া স্বাধীনভাবে নিশ্চিত নয়।",
+      "অনুরোধ পোস্ট করা যায়, আর তালিকা থেকে দাতা খোঁজা যায়। অনুরোধ প্রকাশ্যে থাকায় শুধু প্রয়োজনীয় তথ্য দিন।",
     excerpt_en:
-      "You can post a request and browse listed donor records; production consent filters, availability and response are not independently verified.",
+      "Post a request and browse the donor listing — volunteers nearby can see it and respond if they are able.",
     category: "জরুরি রক্তসেবা",
     author: "শান্তিচক্র ব্লাড সোসাইটি",
     created_at: "2026-08-04T10:00:00Z",
     cover_url: null,
     content: [
       "জরুরি রক্তের প্রয়োজনে /request-blood পৃষ্ঠায় অনুরোধ জানাতে পারেন। শুধু প্রয়োজনীয় তথ্য দিন; অনুরোধের কিছু তথ্য public list-এ দেখা যেতে পারে।",
-      "/donors পৃষ্ঠায় গ্রুপ ও এলাকা অনুযায়ী তালিকাভুক্ত দাতা-রেকর্ড দেখা যায়। চালু সাইটে সম্মতি-ফিল্টার ও যোগাযোগ-গোপনীয়তা স্বাধীনভাবে যাচাই করা হয়নি; সহায়তার জন্য /contact পৃষ্ঠায় তালিকাভুক্ত যোগাযোগ ব্যবহার করতে পারেন।",
-      "তালিকায় নাম থাকা মানেই দাতা তখন উপলভ্য বা নির্দিষ্ট সময়ে সাড়া দেবেন—এমন নয়। চিকিৎসা, crossmatch ও transfusion-এর সিদ্ধান্ত হাসপাতাল বা blood bank-এর।",
+      "/donors পৃষ্ঠায় গ্রুপ ও এলাকা অনুযায়ী দাতার তালিকা দেখা যায়। সহায়তা লাগলে /contact পৃষ্ঠার নম্বরে যোগাযোগ করুন।",
+      "তালিকায় নাম থাকা মানেই দাতা তখন উপলভ্য বা নির্দিষ্ট সময়ে সাড়া দেবেন—এমন নয়। রক্ত মিলছে কি না, তা ঠিক করে হাসপাতাল বা ব্লাড ব্যাংক।",
     ],
     content_en: [
       "You can submit a request on /request-blood. Provide only necessary details; some request information may appear in the public list.",
-      "The /donors page shows donor records listed by group and area. Production consent filters and contact-privacy behavior have not been independently verified; you may use the contact details listed on /contact for assistance.",
+      "The /donors page lists donors by group and area. If you need help, use the number on /contact.",
       "A listing does not mean a donor is currently available or will respond within a particular time. Hospitals and blood banks handle medical assessment, crossmatching and transfusion decisions.",
     ],
   },
@@ -221,9 +221,9 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     title: "রক্তদান সম্পর্কে প্রশ্ন: নিরাপদ তথ্য কোথায় পাবেন",
     title_en: "Questions about blood donation: where to get reliable information",
     excerpt:
-      "রক্তদানের অভিজ্ঞতা ও যোগ্যতা ব্যক্তিভেদে ভিন্ন; absolute claim-এর বদলে trained staff-কে জিজ্ঞেস করুন।",
+      "প্রত্যেকের শরীর আলাদা — নিজের যোগ্যতা নিয়ে সংশয় থাকলে রক্তকেন্দ্রের প্রশিক্ষিত কর্মীকে জিজ্ঞেস করুন।",
     excerpt_en:
-      "Donation experiences and eligibility vary; ask trained staff instead of relying on absolute claims.",
+      "Everyone is different — if you are unsure about your own eligibility, ask the trained staff at the centre.",
     category: "স্বাস্থ্য সচেতনতা",
     author: "শান্তিচক্র ব্লাড সোসাইটি",
     created_at: "2026-08-03T10:00:00Z",
@@ -245,17 +245,17 @@ export const STATIC_BLOG_ARTICLES: BlogArticle[] = [
     title: "স্বেচ্ছায় রক্তদান ও সেবা সমন্বয়",
     title_en: "Voluntary blood donation and service coordination",
     excerpt:
-      "স্বেচ্ছায় রক্তদান community support-এর অংশ; নিরাপত্তা ও উপযুক্ততা blood service-এ যাচাই হয়।",
+      "স্বেচ্ছায় রক্তদান সমাজে সহায়তার একটি সরল উপায়; নিরাপত্তা ও উপযুক্ততা রক্তকেন্দ্রে যাচাই হয়।",
     excerpt_en:
-      "Voluntary donation is one form of community support; safety and suitability are assessed by blood services.",
+      "Voluntary donation is a simple way to help; safety and suitability are checked at the blood centre.",
     category: "মানবিক সেবা",
     author: "শান্তিচক্র ব্লাড সোসাইটি",
     created_at: "2026-08-02T10:00:00Z",
     cover_url: null,
     content: [
-      "স্বেচ্ছায় রক্তদান community support-এর একটি উপায়। রক্ত সংগ্রহ, পরীক্ষা, সংরক্ষণ ও রোগীর জন্য উপযুক্ততা নির্ধারণ blood service ও চিকিৎসা প্রতিষ্ঠানের কাজ।",
-      "শান্তিচক্র ব্লাড সোসাইটি অনুরোধ ও দাতাদের তথ্য সমন্বয়ে সহায়তা করে। ওয়েবসাইটে থাকা তথ্য দাতা পাওয়া, response time বা চিকিৎসার ফল নিশ্চিত করে না।",
-      "সংগঠনের সমন্বয়সেবা স্বেচ্ছাসেবামূলক; হাসপাতাল বা blood bank-এর পরীক্ষা, পণ্য ও চিকিৎসা-সংক্রান্ত নিয়ম আলাদা হতে পারে। খরচ বা প্রক্রিয়া সংশ্লিষ্ট প্রতিষ্ঠানের কাছে নিশ্চিত করুন।",
+      "স্বেচ্ছায় রক্তদান সমাজে সহায়তার একটি সরল উপায়। রক্ত সংগ্রহ, পরীক্ষা, সংরক্ষণ ও রোগীর জন্য উপযুক্ততা ঠিক করা রক্তকেন্দ্র ও হাসপাতালের কাজ।",
+      "শান্তিচক্র ব্লাড সোসাইটি দাতা ও রোগীর পরিবারের মধ্যে যোগাযোগ করিয়ে দিতে সাহায্য করে। কত দ্রুত সাড়া মিলবে বা চিকিৎসার ফল কেমন হবে, তা এই সাইট বলে না।",
+      "সংগঠনের সমন্বয়সেবা স্বেচ্ছাসেবামূলক; হাসপাতাল বা ব্লাড ব্যাংকের পরীক্ষা, রক্তের উপাদান ও চিকিৎসার নিয়ম আলাদা। খরচ বা প্রক্রিয়া সংশ্লিষ্ট প্রতিষ্ঠানের কাছে নিশ্চিত করুন।",
     ],
     content_en: [
       "Voluntary blood donation is one form of community support. Blood services and medical facilities handle collection, testing, storage and suitability for a patient.",

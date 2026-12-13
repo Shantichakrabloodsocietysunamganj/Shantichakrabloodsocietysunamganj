@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ShieldCheck, UserCog, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isAdminRole, roleLabelBn, type Role } from "@/lib/roles";
+import { roleHas, roleLabelBn, type Role } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -68,7 +68,7 @@ export default function MembersPage() {
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
-    const ok = isAdminRole(profile?.role);
+    const ok = roleHas(profile?.role, "members.manage");
     setAllowed(ok);
     if (!ok) {
       setLoading(false);
@@ -234,7 +234,7 @@ export default function MembersPage() {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-on-tint">
                 <ShieldCheck className="h-3 w-3" />
-                {roleLabelBn(m.role)}
+                {t(roleLabelBn(m.role))}
               </span>
               <select
                 className="input w-44 py-1.5 text-xs"
@@ -244,7 +244,7 @@ export default function MembersPage() {
               >
                 {ASSIGNABLE_ROLES.map((r) => (
                   <option key={r} value={r}>
-                    {roleLabelBn(r)}
+                    {t(roleLabelBn(r))}
                   </option>
                 ))}
               </select>

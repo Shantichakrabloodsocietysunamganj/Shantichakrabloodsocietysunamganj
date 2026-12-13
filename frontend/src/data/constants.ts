@@ -3,7 +3,10 @@
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
-export const GENDERS = ["পুরুষ", "নারী", "অন্যান্য"] as const;
+// লিঙ্গের মান ও অনুবাদ এখন `data/payment.ts`-এ (একটাই উৎস)।
+// পুরোনো import যাতে না ভাঙে, এখান থেকে re-export করা হচ্ছে।
+export { GENDERS, genderLabel } from "./payment";
+export type { Gender } from "./payment";
 
 // কে কাকে রক্ত দিতে পারে / কার কাছ থেকে নিতে পারে
 export const BLOOD_COMPATIBILITY: Record<
@@ -58,14 +61,14 @@ export const BLOOD_GROUP_COLORS: Record<string, string> = {
 
 // রক্তের গ্রুপ সম্পর্কে সংক্ষিপ্ত তথ্য
 export const BLOOD_GROUP_FACTS: Record<string, string> = {
-  "O-": "O−-কে সরলীকৃত ABO/Rh red-cell chart-এ কখনো universal donor বলা হয়; এটি সব transfusion-এর সাধারণ অনুমতি নয়।",
+  "O-": "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয় — নির্দিষ্ট রোগীর জন্য উপযুক্ততা ঠিক করে ব্লাড ব্যাংক।",
   "O+": "সবচেয়ে সাধারণ গ্রুপ — জনসংখ্যার প্রায় ৩৭%।",
   "A-": "বিরল; A ও AB গ্রুপের রোগীদের কাজে লাগে।",
   "A+": "দ্বিতীয় সর্বাধিক সাধারণ গ্রুপ।",
   "B-": "বিরল; নিয়মিত মজুত রাখা প্রয়োজন।",
   "B+": "দক্ষিণ এশিয়ায় বেশি প্রচলিত।",
   "AB-": "অত্যন্ত বিরল গ্রুপ।",
-  "AB+": "সরলীকৃত ABO/Rh red-cell chart-এ AB+ সব তালিকাভুক্ত গ্রুপ থেকে লোহিত রক্তকণিকা নিতে পারে হিসেবে দেখানো হয়; নির্দিষ্ট উপযুক্ততা blood bank নিশ্চিত করবে।",
+  "AB+": "সরলীকৃত ছকে AB+ সব গ্রুপের লোহিত রক্তকণিকা নিতে পারে বলে দেখানো হয়; নির্দিষ্ট উপযুক্ততা নিশ্চিত করে ব্লাড ব্যাংক।",
 };
 
 // ===== সিলেট বিভাগ — জেলা ও উপজেলা =====

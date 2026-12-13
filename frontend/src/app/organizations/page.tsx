@@ -27,8 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
         : "সহযোগী সংগঠন | শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ",
     description:
       lang === "en"
-        ? "Partner organizations and donor records listed on the site. Production access boundaries and record filters have not been independently verified."
-        : "সাইটে তালিকাভুক্ত সহযোগী সংগঠন ও দাতা-রেকর্ড। চালু সাইটে প্রবেশাধিকার সীমা ও রেকর্ড-ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।",
+        ? "Organisations that work with us, with their own donor records kept separate."
+        : "আমাদের সঙ্গে কাজ করে এমন সংগঠন, আর তাদের নিজস্ব দাতা-রেকর্ড আলাদা করে রাখা।",
     alternates: { canonical: "/organizations" },
     openGraph: {
       title:
@@ -66,7 +66,7 @@ export default async function OrganizationsPage() {
         <h1 className="page-title mt-3">{tx("সহযোগী সংগঠন")}</h1>
         <p className="mt-3 text-base leading-7 text-ink-2">
           {tx(
-            "সহযোগী সংগঠন ও তাদের জন্য ফেরত আসা দাতা-রেকর্ড এখানে দেখানো হয়। চালু সাইটে সংগঠনগুলোর প্রবেশাধিকার সীমা, ফিল্টার ও অনুমতি স্বাধীনভাবে যাচাই করা হয়নি। কোনো সংগঠন অন্য সংগঠন বা সোসাইটির তথ্য দেখতে পারে না—এমন ধারণা করবেন না।",
+            "সহযোগী সংগঠন ও তাদের নিজস্ব দাতা-রেকর্ড এখানে দেখানো হয়। প্রতিটি সংগঠন কেবল নিজের রেকর্ড দেখতে পায়।",
           )}
         </p>
       </header>

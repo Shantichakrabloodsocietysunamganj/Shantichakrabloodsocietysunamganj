@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
   Droplets,
-  Handshake,
   MapPin,
   Search,
   ShieldCheck,
@@ -13,16 +11,12 @@ import {
   Users,
 } from "lucide-react";
 import Hero from "@/components/home/Hero";
+import LiveCampaignBanner from "@/components/home/LiveCampaignBanner";
 import BloodAvailability from "@/components/home/BloodAvailability";
-import CompatibilityChart from "@/components/home/CompatibilityChart";
-import Faq from "@/components/home/Faq";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StatTile from "@/components/ui/StatTile";
 import EmptyState from "@/components/ui/EmptyState";
-import Newsletter from "@/components/Newsletter";
 import DonorCard from "@/components/DonorCard";
-import TrustBand from "@/components/home/TrustBand";
-import LiveSeekers from "@/components/home/LiveSeekers";
 import ServicesPreview from "@/components/home/ServicesPreview";
 import EventCard from "@/components/home/EventCard";
 import HomeClosing from "@/components/home/HomeClosing";
@@ -68,7 +62,8 @@ async function getData() {
       faqItems,
       impact,
     ] = await Promise.all([
-      supabase.rpc("get_blood_group_counts"),
+      // একটাই canonical aggregate: total + available + public সব একসাথে।
+      supabase.rpc("get_donor_group_overview"),
       supabase
         .from("public_blood_requests")
         .select("id", { count: "exact", head: true })
@@ -92,8 +87,9 @@ async function getData() {
     ]);
 
     const donorCount = groupCountOrUnknown(
-      donorCounts.data as Array<{ donor_count: number | string }> | null,
+      donorCounts.data as Array<{ total_count: number | string }> | null,
       donorCounts.error,
+      "total_count",
     );
     const stats = (impact.data?.[0] ?? {}) as {
       completed?: number;
@@ -169,6 +165,9 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
       />
 
+      {/* ক্যাম্পেইন চললে একেবারে উপরে — না চললে কিছুই দেখা যায় না */}
+      <LiveCampaignBanner />
+
       <Hero
         lang={lang}
         heroBadge={settings.hero_badge}
@@ -214,12 +213,6 @@ export default async function Home() {
         )}
       </section>
 
-      <TrustBand
-        lang={lang}
-        donorCount={donorCount ?? undefined}
-        requestCount={openRequestCount ?? undefined}
-      />
-
       {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
       <section className="container-page py-8 sm:py-10">
         <div className="grid gap-3 lg:grid-cols-2">
@@ -235,8 +228,8 @@ export default async function Home() {
             </h2>
             <p className="mt-1 max-w-sm text-ui-sm text-white/85">
               {en
-                ? "Submit only necessary details; some request information may appear in a public list. A response is not guaranteed."
-                : "শুধু প্রয়োজনীয় তথ্য দিন; কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। সাড়া নিশ্চিত নয়।"}
+                ? "Tell us the patient's blood group and hospital — volunteers nearby will see the request."
+                : "রোগীর রক্তের গ্রুপ ও হাসপাতাল জানান — কাছের স্বেচ্ছাসেবকেরা অনুরোধটি দেখতে পাবেন।"}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold">
               {tx("Request blood")}
@@ -259,7 +252,7 @@ export default async function Home() {
             </h2>
             <p className="mt-1 max-w-sm text-ui-sm text-ink-2">
               {tx(
-                "The form includes a public-listing preference. Production consent and privacy filters have not been independently verified; donor availability and response are not guaranteed.",
+                "রক্তের গ্রুপ ও এলাকা জানিয়ে নাম লিখুন — প্রয়োজনে আমরা আপনার সঙ্গে যোগাযোগ করব। কে দেখবেন, তা আপনি নিজেই ঠিক করেন।",
               )}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand">
@@ -273,12 +266,58 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ---- কীভাবে কাজ করে: তিন ধাপ ---- */}
+      {/* আগে এই অনুবাদগুলো অভিধানে ছিল কিন্তু কোনো পর্দায় দেখানো হতো না —
+          নতুন দর্শক বুঝতে পারতেন না সাইটটি কীভাবে কাজ করে। */}
+      <section className="container-page py-8 sm:py-10">
+        <SectionHeading
+          align="center"
+          eyebrow={t("home.how.eyebrow", lang)}
+          title={t("home.how.title", lang)}
+          subtitle={t("home.how.sub", lang)}
+        />
+        <ol className="mt-6 grid gap-3 md:grid-cols-3">
+          {[
+            { step: "1", title: t("home.step1", lang), body: t("home.step1d", lang) },
+            { step: "2", title: t("home.step2", lang), body: t("home.step2d", lang) },
+            { step: "3", title: t("home.step3", lang), body: t("home.step3d", lang) },
+          ].map((item) => (
+            <li
+              key={item.step}
+              className="relative rounded-2xl border border-line bg-surface p-5 shadow-xs"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-tint font-display text-ui-base font-extrabold text-brand"
+              >
+                {item.step}
+              </span>
+              <h3 className="mt-3 font-display text-ui-base font-bold text-ink">
+                {item.title}
+              </h3>
+              <p className="mt-1 text-ui-sm leading-relaxed text-ink-2">
+                {item.body}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Link href="/request-blood" className="btn-primary btn-sm">
+            {tx("Request blood")}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+          <Link href="/guide" className="btn-outline btn-sm">
+            {tx("Donation guide")}
+          </Link>
+        </div>
+      </section>
+
       {/* ---- গ্রুপভিত্তিক প্রস্তুত দাতা ---- */}
       <section className="container-page py-8 sm:py-10">
           <SectionHeading
           eyebrow={tx("Directory summary")}
           title={tx("Donor records marked available by blood group")}
-          subtitle={tx("Counts reflect donor-record flags, not confirmed real-time availability.")}
+          subtitle={tx("আমাদের সঙ্গে নিবন্ধিত ও রক্ত দিতে ইচ্ছুক দাতার সংখ্যা।")}
           action={{ href: "/donors", label: tx("All donors") }}
         />
         <div className="mt-5">
@@ -286,54 +325,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ---- লাইভ রক্তপ্রার্থী ---- */}
-      <LiveSeekers lang={lang} />
-
       {/* ---- সেবা ---- */}
       <ServicesPreview lang={lang} />
 
-      {/* ---- সামঞ্জস্যতা + আস্থার তথ্য ---- */}
-      <section className="border-y border-line bg-surface py-10 sm:py-14">
-        <div className="container-page grid items-start gap-8 lg:grid-cols-2">
-          <div>
-            <SectionHeading
-              eyebrow={tx("Compatibility")}
-              title={tx("Which groups match?")}
-              subtitle={tx(
-                "Compatibility charts are simplified; a hospital or blood bank confirms suitability.",
-              )}
-            />
-            <ul className="mt-5 space-y-2.5">
-              {site.highlights.map((h) => (
-                <li
-                  key={h.title}
-                  className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-3"
-                >
-                  <ShieldCheck
-                    className="mt-0.5 h-4 w-4 shrink-0 text-brand"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <span className="block text-ui-sm font-semibold text-ink">
-                      {tx(h.title)}
-                    </span>
-                    <span className="block text-ui-xs text-ink-2">
-                      {tx(h.desc)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/compatibility" className="btn-outline btn-sm mt-4">
-              {tx("Full compatibility table")}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-          <CompatibilityChart lang={lang} />
-        </div>
-      </section>
-
-      {/* ---- ফিচার্ড দাতা ---- */}
+      {/* ---- তালিকা থেকে কয়েকজন (সামঞ্জস্যতার চার্ট ও লাইভ তালিকা আলাদা পৃষ্ঠায়) ---- */}
       <section className="container-page py-10 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <SectionHeading
@@ -358,8 +353,8 @@ export default async function Home() {
             <EmptyState
               icon={<Droplets className="h-6 w-6" aria-hidden="true" />}
               tone="brand"
-              title={tx("No donor records are currently listed")}
-              description={tx("No records were returned by the listing query; this does not indicate whether anyone chose public listing.")}
+              title={tx("এখনো কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হননি")}
+              description={tx("নিবন্ধিত দাতারা নিজের সম্মতি দিলে এখানে নাম দেখানো হবে।")}
               action={{
                 href: "/become-donor",
                 label: t("nav.becomeDonor", lang),

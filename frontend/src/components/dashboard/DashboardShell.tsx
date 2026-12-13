@@ -21,11 +21,9 @@ import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 import {
   canInviteRoles,
-  canReadDonorDirectory,
-  isAdminRole,
-  isFinanceRole,
+  hasAnyPermission,
   isPartnerRole,
-  isStaffRole,
+  roleHas,
   roleLabelBn,
 } from "@/lib/roles";
 
@@ -56,30 +54,49 @@ export default function DashboardShell({
   const supabase = createClient();
 
   const role = profile.role ?? "member";
-  const finance = isFinanceRole(role);
-  const staff = isStaffRole(role);
-  const admin = isAdminRole(role);
   const partner = isPartnerRole(role);
+  // প্রতিষ্ঠাতা (২০২৬-১২-১২): "সবার ড্যাশবোর্ড এক রকম থাকবে না — যাঁর যে
+  // অনুমতি আছে তাঁর কেবল সেই অপশনগুলো থাকবে।" তাই প্রতিটি অপশনের শর্ত
+  // রোল-নাম নয়, ঠিক সেই কাজের অনুমতি — যেটা অ্যাডমিন মেনুও ব্যবহার করে।
+  const staffDesk = roleHas(role, "staff.access");
 
   const nav: { href: string; key: string; Icon: typeof Home; badge?: string }[] = [
     { href: "/dashboard", key: "ড্যাশবোর্ড", Icon: LayoutDashboard },
     { href: "/dashboard/dues", key: "আমার চাঁদা", Icon: CalendarCheck },
     { href: "/dashboard/dues/receipts", key: "চাঁদার রসিদ", Icon: ReceiptText },
   ];
-  if (finance) nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
-  if (admin) nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
+  if (roleHas(role, "finance.read"))
+    nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
+  if (roleHas(role, "members.manage"))
+    nav.push({ href: "/dashboard/members", key: "সদস্য ব্যবস্থাপনা", Icon: Users });
   if (canInviteRoles(role).length > 0)
     nav.push({ href: "/dashboard/invitations", key: "আমন্ত্রণ", Icon: UserPlus });
-  // মডারেটরের ডিফল্টে দাতার মূল তালিকা নেই (RLS-এ donors.manage লাগে) —
-  // তাই তাকে ফাঁকা পাতা না দেখিয়ে শুধু সম্মতি/অডিট পর্দা দেওয়া হচ্ছে।
-  if (partner || canReadDonorDirectory(role)) {
+  // সহযোগী সংগঠন নিজের সীমায় দাতা দেখে; বাকিরা donors.manage অনুমতিতে
+  if (partner || roleHas(role, "donors.manage")) {
     nav.push({ href: "/dashboard/donors", key: "ডোনার ব্যবস্থাপনা", Icon: Droplet });
   }
-  if (staff && !partner)
+  // সম্মতি/অডিট পর্দা ডেটাবেসে `donors.manage` চায় — তাই সেই অনুমতিতেই
+  if (staffDesk && !partner)
     nav.push({ href: "/dashboard/donors/consent", key: "সম্মতি ও গোপনীয়তা", Icon: ShieldCheck });
-  if (staff) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
+  if (staffDesk) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
   nav.push({ href: "/dashboard/settings", key: "নিরাপত্তা", Icon: ShieldCheck });
-  if (staff) nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
+  // অ্যাডমিন প্যানেলের দরজা — ভেতরে ঢুকে কী দেখবেন তা adminGroupsFor ঠিক করে;
+  // কেবল সেই দরজাই দেখানো হয় যাঁর অন্তত একটি মডিউলে ঢোকার অনুমতি আছে।
+  if (
+    hasAnyPermission(role, [
+      "staff.access",
+      "campaigns.manage",
+      "contact.request.review",
+      "content.manage",
+      "donors.manage",
+      "finance.read",
+      "members.manage",
+      "organizations.manage",
+      "site.identity.manage",
+    ]) ||
+    partner
+  )
+    nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -111,7 +128,7 @@ export default function DashboardShell({
               )}
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">{profile.full_name ?? t("সদস্য")}</p>
-                <p className="text-xs font-medium text-brand">{roleLabelBn(role)}</p>
+                <p className="text-xs font-medium text-brand">{t(roleLabelBn(role))}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">

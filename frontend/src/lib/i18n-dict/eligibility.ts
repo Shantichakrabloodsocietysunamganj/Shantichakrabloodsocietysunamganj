@@ -6,18 +6,18 @@ export const ELIGIBILITY: Record<string, string> = {
   // Health questions
   "এই মুহূর্তে কি জ্বর, সর্দি-কাশি বা কোনো সংক্রমণ আছে?":
     "Do you currently have a fever, a cold/cough or any infection?",
-  "এই উত্তরটি রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন; এই self-check চিকিৎসা নির্দেশনা দেয় না।":
-    "Check this answer with a blood service or health professional; this self-check does not provide medical advice.",
+  "এই উত্তরটি রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন; এই পরীক্ষা চিকিৎসা নির্দেশনা দেয় না।":
+    "Check this answer with a blood service or health professional; this পরীক্ষা does not provide medical advice.",
   "ডেন্টাল চিকিৎসার পর কবে রক্তদান করা যাবে তা রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।":
     "Check with a blood service or health professional when you may donate after dental treatment.",
-  "শল্যচিকিৎসা বা রক্ত গ্রহণের পরের যোগ্যতা এই self-check নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে যাচাই করুন।":
-    "This self-check cannot determine eligibility after surgery or receiving blood; check with a blood service or clinician.",
-  "ট্যাটু, পিয়ার্সিং বা ব্যবহৃত সূঁচের ঘটনার পরের যোগ্যতা এই self-check নির্ধারণ করতে পারে না; রক্তকেন্দ্রের সঙ্গে যাচাই করুন।":
-    "This self-check cannot determine eligibility after a tattoo, piercing, or exposure to a used needle; check with a blood service.",
-  "এই স্বাস্থ্য-অবস্থা থাকলে self-check যোগ্যতা নির্ধারণ করতে পারে না; আপনার অবস্থা ও ওষুধ রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে আলোচনা করুন।":
-    "This self-check cannot determine eligibility with this health condition; discuss your condition and medicines with a blood service or clinician.",
-  "এই self-check স্বাস্থ্য-উত্তরের ভিত্তিতে যোগ্যতা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন।":
-    "This self-check cannot determine eligibility from these health answers; check with a blood service or health professional.",
+  "শল্যচিকিৎসা বা রক্ত গ্রহণের পরের যোগ্যতা এই পরীক্ষা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে যাচাই করুন।":
+    "This পরীক্ষা cannot determine eligibility after surgery or receiving blood; check with a blood service or clinician.",
+  "ট্যাটু, পিয়ার্সিং বা ব্যবহৃত সূঁচের ঘটনার পরের যোগ্যতা এই পরীক্ষা নির্ধারণ করতে পারে না; রক্তকেন্দ্রের সঙ্গে যাচাই করুন।":
+    "This পরীক্ষা cannot determine eligibility after a tattoo, piercing, or exposure to a used needle; check with a blood service.",
+  "এই স্বাস্থ্য-অবস্থা থাকলে পরীক্ষা যোগ্যতা নির্ধারণ করতে পারে না; আপনার অবস্থা ও ওষুধ রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে আলোচনা করুন।":
+    "This পরীক্ষা cannot determine eligibility with this health condition; discuss your condition and medicines with a blood service or clinician.",
+  "এই পরীক্ষা স্বাস্থ্য-উত্তরের ভিত্তিতে যোগ্যতা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন।":
+    "This পরীক্ষা cannot determine eligibility from these health answers; check with a blood service or health professional.",
   "সম্পূর্ণ সুস্থ হওয়ার পর রক্ত দিন।": "Donate once you have fully recovered.",
   "গত ৭২ ঘণ্টায় কি দাঁত তোলা বা কোনো ডেন্টাল সার্জারি হয়েছে?":
     "Have you had a tooth extraction or dental surgery in the last 72 hours?",
@@ -43,10 +43,10 @@ export const ELIGIBILITY: Record<string, string> = {
     "Be sure to tell the technician or doctor the names of your medicines on donation day.",
 
   // Verdicts
-  "এই self-check বয়সের ভিত্তিতে যোগ্যতা নিশ্চিত করতে পারে না; বয়সের নিয়ম রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।":
-    "This self-check cannot confirm eligibility based on age; verify age requirements with a blood service or health professional.",
-  "এই self-check-এর ৫০ কেজি সীমা চিকিৎসাগতভাবে যাচাই করা নয়; আপনার যোগ্যতা রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে নিশ্চিত করুন।":
-    "The 50 kg threshold used by this self-check has not been clinically reviewed; confirm your eligibility with a blood service or health professional.",
+  "এই পরীক্ষা বয়সের ভিত্তিতে যোগ্যতা নিশ্চিত করতে পারে না; বয়সের নিয়ম রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।":
+    "This পরীক্ষা cannot confirm eligibility based on age; verify age requirements with a blood service or health professional.",
+  "এই পরীক্ষার ৫০ কেজি সীমা চিকিৎসাগতভাবে যাচাই করা নয়; আপনার যোগ্যতা রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে নিশ্চিত করুন।":
+    "The 50 kg threshold used by this পরীক্ষা has not been clinically reviewed; confirm your eligibility with a blood service or health professional.",
   "শেষ রক্তদানের ব্যবধানের ৯০/১২০ দিনের হিসাবটি কেবল প্রাথমিক অনুমান; রক্তকেন্দ্রের সঙ্গে নিশ্চিত করুন।":
     "The 90/120-day interval calculation is only a preliminary estimate; confirm it with a blood service.",
   "সাময়িক কারণে এই মুহূর্তে রক্তদানে বিরত থাকুন।":
@@ -55,13 +55,13 @@ export const ELIGIBILITY: Record<string, string> = {
   "৩ মাস (৯০ দিন)": "3 months (90 days)",
   "শেষ রক্তদানের ব্যবধানের প্রাথমিক হিসাব পূর্ণ হয়েছে; রক্তকেন্দ্রে যাচাই করুন।":
     "The preliminary interval estimate has passed; confirm with a blood service.",
-  "প্রাথমিক self-check অনুযায়ী আপনি সম্ভাব্যভাবে উপযুক্ত হতে পারেন":
-    "This preliminary self-check suggests you may be suitable, but it is not clearance.",
+  "প্রাথমিক পরীক্ষা অনুযায়ী আপনি সম্ভাব্যভাবে উপযুক্ত হতে পারেন":
+    "This preliminary পরীক্ষা suggests you may be suitable, but it is not clearance.",
   "⏳ এই তারিখটি কেবল প্রাথমিক অনুমান": "⏳ This date is a preliminary estimate only",
   "⏳ আপনার উত্তরগুলো রক্তকেন্দ্রে যাচাই করুন":
     "⏳ Please review your answers with a blood service",
-  "এই self-check চূড়ান্ত যোগ্যতা নির্ধারণ করে না":
-    "This self-check cannot determine final eligibility",
+  "এই পরীক্ষা চূড়ান্ত যোগ্যতা নির্ধারণ করে না":
+    "This পরীক্ষা cannot determine final eligibility",
   "👨‍⚕️ আগে চিকিৎসকের পরামর্শ নিন": "👨‍⚕️ Please consult a doctor first",
   "আনুমানিক তারিখ — এটি চিকিৎসাগত ছাড়পত্র নয়":
     "Estimated date — this is not medical clearance",
@@ -81,8 +81,8 @@ export const ELIGIBILITY: Record<string, string> = {
   "দাতারা যেমন করছেন দেখুন": "See what other donors are doing",
   "এখনই নিবন্ধন করে রাখুন →": "Register now →",
   "↻ আবার যাচাই করুন": "↻ Check again",
-  "এই প্রাথমিক self-check চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; সাধারণ নিয়ম ব্যক্তির অবস্থা বা স্থানীয় নীতি পুরোপুরি ধরতে নাও পারে। চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের প্রশিক্ষিত কর্মী বা চিকিৎসক নেবেন।":
-    "This preliminary self-check is not medical advice or clearance; general rules may not reflect personal circumstances or local policy. A trained blood-service professional or clinician makes the final decision.",
+  "এই প্রাথমিক পরীক্ষা চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; সাধারণ নিয়ম ব্যক্তির অবস্থা বা স্থানীয় নীতি পুরোপুরি ধরতে নাও পারে। চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের প্রশিক্ষিত কর্মী বা চিকিৎসক নেবেন।":
+    "This preliminary পরীক্ষা is not medical advice or clearance; general rules may not reflect personal circumstances or local policy. A trained blood-service professional or clinician makes the final decision.",
 
   // Form steps
   "১": "1",
@@ -108,8 +108,8 @@ export const ELIGIBILITY: Record<string, string> = {
   না: "No",
   "🔍 ফলাফল দেখুন": "🔍 See the result",
   "👆 সবগুলো প্রশ্নের উত্তর দিন": "👆 Please answer every question",
-  "এই self-check-এ ব্যক্তিগত শনাক্তকারী তথ্য দেবেন না; এর গোপনীয়তা আচরণ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "Do not enter personal identifiers in this self-check; its privacy behavior has not been independently verified.",
+  "এই পরীক্ষাটি শুধু আপনার ব্রাউজারেই চলে — কোনো তথ্য সার্ভারে পাঠানো হয় না। নাম বা ফোন নম্বর দেওয়ার দরকার নেই।":
+    "This check runs only in your browser — nothing is sent to a server. You do not need to give your name or phone number.",
 
   // AI assistant quick-reply chips
   "🔎 দাতা খুঁজুন": "🔎 Find donors",

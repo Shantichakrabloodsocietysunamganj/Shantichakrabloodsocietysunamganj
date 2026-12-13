@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isStaffRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -42,7 +42,7 @@ export default function AdminImportPage() {
         .select("role")
         .eq("id", user.id)
         .single();
-      if (!isStaffRole(prof?.role)) {
+      if (!roleHas(prof?.role, "donors.manage")) {
         setReady(true);
         return;
       }

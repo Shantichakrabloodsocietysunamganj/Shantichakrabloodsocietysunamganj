@@ -1,0 +1,173 @@
+"use client";
+
+// =============================================================
+//  ক্যাম্পেইন তালিকা (সাইটের জন্য) — কোনটা চলছে, কোনটা আসছে, কোনটা শেষ।
+//  সময়টা ব্রাউজারেই হিসাব হয়, তাই পৃষ্ঠা পুরনো হলেও "চলছে" ঠিক দেখায়।
+// =============================================================
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
+import {
+  CAMPAIGN_KIND_BN,
+  stateOf,
+  timeLeftLabel,
+  type Campaign,
+  type CampaignState,
+} from "@/lib/campaigns";
+import { shortDate } from "@/lib/format";
+import { useTr } from "@/lib/useLang";
+
+const STATE_LABEL: Record<CampaignState, string> = {
+  running: "এখন চলছে",
+  upcoming: "আসছে",
+  ended: "শেষ হয়েছে",
+};
+
+function Card({ c, now }: { c: Campaign; now: Date }) {
+  const { t, en, lang } = useTr();
+  const state = stateOf(c, now);
+  const place = [c.venue, c.upazila, c.district].filter(Boolean).join(", ");
+
+  return (
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-surface p-5 shadow-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className={
+            state === "running"
+              ? "rounded-full bg-blood-50 px-2.5 py-0.5 text-caption font-bold text-blood dark:bg-blood-950 dark:text-blood-300"
+              : state === "upcoming"
+                ? "rounded-full bg-accent-50 px-2.5 py-0.5 text-caption font-bold text-accent-700 dark:bg-accent-950 dark:text-accent-300"
+                : "rounded-full bg-surface-2 px-2.5 py-0.5 text-caption font-bold text-ink-2"
+          }
+        >
+          {t(STATE_LABEL[state])}
+        </span>
+        <span className="text-caption text-ink-3">{en ? "" : CAMPAIGN_KIND_BN[c.kind]}</span>
+      </div>
+
+      <h2 className="mt-3 text-title font-bold leading-snug text-ink">{t(c.title)}</h2>
+
+      {c.details && (
+        <p className="mt-2 line-clamp-3 text-ui-sm leading-6 text-ink-2">{t(c.details)}</p>
+      )}
+
+      <dl className="mt-4 space-y-1.5 text-ui-sm text-ink-2">
+        <div className="flex items-start gap-2">
+          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+          <dd>
+            {shortDate(c.starts_at, lang)} — {shortDate(c.ends_at, lang)}
+          </dd>
+        </div>
+        <div className="flex items-start gap-2">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+          <dd>
+            {state === "ended"
+              ? t("শেষ হয়েছে")
+              : timeLeftLabel(state === "running" ? c.ends_at : c.starts_at, now, lang)}
+          </dd>
+        </div>
+        {place && (
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+            <dd>{place}</dd>
+          </div>
+        )}
+      </dl>
+
+      {state !== "ended" && (
+        <Link
+          href={`/donors-roster?campaign=${c.id}`}
+          className="mt-4 inline-flex font-bold text-brand underline underline-offset-2"
+        >
+          {en ? "Campaign donor list" : "ক্যাম্পেইনের দাতা-তালিকা"}
+        </Link>
+      )}
+    </article>
+  );
+}
+
+export default function CampaignsClient() {
+  const { t, en } = useTr();
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/data/campaigns", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { campaigns: [] }))
+      .then((d) => {
+        if (alive) setCampaigns(Array.isArray(d?.campaigns) ? d.campaigns : []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const groups = useMemo(() => {
+    const order: CampaignState[] = ["running", "upcoming", "ended"];
+    return order
+      .map((state) => ({
+        state,
+        items:
+          state === "running"
+            ? campaigns
+                .filter((c) => stateOf(c, now) === "running")
+                .sort((a, b) => +new Date(a.ends_at) - +new Date(b.ends_at))
+            : state === "upcoming"
+              ? campaigns
+                  .filter((c) => stateOf(c, now) === "upcoming")
+                  .sort((a, b) => +new Date(a.starts_at) - +new Date(b.starts_at))
+              : campaigns
+                  .filter((c) => stateOf(c, now) === "ended")
+                  .sort((a, b) => +new Date(b.ends_at) - +new Date(a.ends_at)),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [campaigns, now]);
+
+  if (loading) {
+    return (
+      <div className="container-page py-12">
+        <p className="text-ui text-ink-2">{t("লোড হচ্ছে…")}</p>
+      </div>
+    );
+  }
+
+  if (groups.length === 0) {
+    return (
+      <div className="container-page py-12">
+        <div className="max-w-xl rounded-2xl border border-line bg-surface p-6">
+          <p className="text-ui leading-7 text-ink-2">
+            {en
+              ? "No campaign is scheduled right now. Please check back soon."
+              : "এই মুহূর্তে কোনো ক্যাম্পেইন নির্ধারিত নেই। নতুন ক্যাম্পেইন হলে এখানেই দেখতে পাবেন।"}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container-page space-y-10 py-10">
+      {groups.map((g) => (
+        <section key={g.state} aria-labelledby={`campaigns-${g.state}`}>
+          <h2 id={`campaigns-${g.state}`} className="text-heading-sm font-bold text-ink">
+            {t(STATE_LABEL[g.state])}
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {g.items.map((c) => (
+              <Card key={c.id} c={c} now={now} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

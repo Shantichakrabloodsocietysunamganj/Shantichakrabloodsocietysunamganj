@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isStaffRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
@@ -39,7 +39,7 @@ export default function AdminTrashPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!isStaffRole(prof?.role)) {
+    if (!roleHas(prof?.role, "donors.manage")) {
       setReady(true);
       return;
     }

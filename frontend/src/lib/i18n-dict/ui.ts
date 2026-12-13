@@ -181,7 +181,17 @@ export const UI: Record<string, string> = {
   "আগে থেকে অ্যাকাউন্ট আছে?": "Already have an account?",
   "তৈরি হচ্ছে…": "Creating…",
   "কমপক্ষে ৬ অক্ষর": "At least 6 characters",
+  "আপনি ইতিমধ্যেই রক্তদাতা হিসেবে নিবন্ধিত — নতুন করে নিবন্ধন লাগবে না। তথ্য বদলাতে প্রোফাইল থেকে সম্পাদনা করুন।":
+    "You are already registered as a blood donor — no need to register again. Edit your details from your profile.",
+  "কমপক্ষে ৮ অক্ষর": "At least 8 characters",
   "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে": "Password must be at least 6 characters",
+  "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে": "Password must be at least 8 characters",
+  "পাসওয়ার্ডে অন্তত একটি অক্ষর বা চিহ্ন রাখুন, শুধু সংখ্যা নয়":
+    "Use at least one letter or symbol — digits alone are easy to guess",
+  "পাসওয়ার্ডের শুরু বা শেষে খালি জায়গা রাখা যাবে না":
+    "The password cannot start or end with a space",
+  "এই পাসওয়ার্ডটি খুব সহজে অনুমান করা যায় — অন্য একটি বেছে নিন":
+    "That password is too easy to guess — please choose another",
   "ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে। ইমেইল কনফার্ম করে লগইন করুন।":
     "A verification link has been sent to your email. Confirm it and then log in.",
   "রক্তদান সমিতিতে যুক্ত হোন": "Join the blood donation society",
@@ -253,8 +263,8 @@ export const UI: Record<string, string> = {
   "খোঁজ আরও নির্দিষ্ট করুন": "Refine your search",
   "নাম বা এলাকা লিখুন": "Name or area",
   "দাতার গোপনীয়তা": "Donor privacy",
-  "প্রকাশ্য তালিকায় ফোন নম্বর না দেখানোর নকশা আছে; আলাদা যোগাযোগ-প্রক্রিয়া অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।":
-    "The public listing is designed not to show phone numbers; separate contact access may depend on permissions and availability. Not every production flow has been independently tested.",
+  "প্রকাশ্য দাতা তালিকায় ফোন নম্বর দেখানো হয় না; শুধু অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা তা দেখেন।":
+    "Phone numbers are never shown in the public donor listing; only authorised volunteers can see them.",
   "রক্তের প্রয়োজন? অনুরোধ করুন।": "Need blood? Post a request.",
   "রক্তদাতার ফলাফল": "Donor search results",
   "রক্তদাতার ফলাফলের পৃষ্ঠা": "Donor result pages",

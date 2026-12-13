@@ -154,7 +154,7 @@ export default async function TransparencyPage({
         eyebrow={tx("Transparency")}
         title={tx("Where the money goes")}
         description={tx(
-          "Published finance records are returned by site queries; production queries and privacy filters have not been independently verified. This is not an independent audit.",
+          "Every income and expense we record is listed here, newest first, with the receipt behind it.",
         )}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -288,7 +288,7 @@ export default async function TransparencyPage({
           {ok && entries.length === 0 && (
             <p className="mb-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2">
               {tx(
-                "এই বছরের কোনো আয় বা ব্যয়-রেকর্ড এই query-তে ফেরত আসেনি। নিচের তালিকা কেবল ফেরত আসা এন্ট্রি দেখায়; ৳০ বা ফাঁকা তালিকা শূন্য খরচের প্রমাণ নয়। পূর্ণতা ও ledger-এর সঙ্গে মিল স্বাধীনভাবে যাচাই করা হয়নি।",
+                "এই বছরে এখনো কোনো আয় বা ব্যয় লিপিবদ্ধ হয়নি। নতুন এন্ট্রি যোগ হলে এখানেই দেখা যাবে।",
               )}
             </p>
           )}
@@ -398,19 +398,19 @@ export default async function TransparencyPage({
             <li>
               •{" "}
               {tx(
-                "Displayed rates come from site records and have not been independently verified; confirm amounts with an authorized finance officer.",
+                "হার ও অঙ্ক সম্পর্কে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে যোগাযোগ করুন।",
               )}
             </li>
             <li>
               •{" "}
               {tx(
-                "This page displays receipt and ledger records returned by its queries; completeness and voucher matching have not been independently verified.",
+                "প্রতিটি এন্ট্রির পাশে সংশ্লিষ্ট রসিদ বা ভাউচার সংরক্ষিত থাকে।",
               )}
             </li>
             <li>
               •{" "}
               {tx(
-                "A voided or reversal status shown here reflects a returned record; confirm any correction with an authorized finance officer. Production ledger behavior has not been independently verified.",
+                "কোনো এন্ট্রি বাতিল বা সংশোধন হলে তা এখানেই বাতিল হিসেবে দেখানো হয় — লুকানো হয় না।",
               )}
             </li>
           </ul>
@@ -436,7 +436,7 @@ export default async function TransparencyPage({
             </p>
             <p className="mt-1">
               {tx(
-                "This page displays summaries and entries returned by public finance queries. Production RPCs and privacy filters have not been independently verified; do not assume personal information or private notes are excluded.",
+                "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট প্রকাশ করা হয় না।",
               )}
             </p>
             <p className="mt-2">

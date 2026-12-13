@@ -28,7 +28,18 @@ export const optionalBdPhoneSchema = z
   .transform((v) => (v ? normalizeBdPhone(v) : null))
   .nullable();
 
-export const fullNameSchema = z.string().min(2, "min").max(120, "max");
+/**
+ * নামের দুই পাশের ফাঁকা জায়গা বাদ দেওয়া হয়।
+ *
+ * আগে `" k.M.Hammad Ahmed "` পাস করত, ফলে ডোনার-তালিকায়, শংসাপত্রে আর
+ * সার্চে নামটা অদ্ভুত দেখাত (লাইভে ৬টি সারিতে এই সমস্যা ছিল)। শুধু `.trim()`
+ * যথেষ্ট নয় — শুধু ফাঁকা জায়গা দিয়ে গঠিত নাম (`"   "`) তখন `""`-তে পরিণত
+ * হয়ে `min(2)` পাস করে যেত, তাই ট্রিম করা মানটির ওপরেই দৈর্ঘ্য যাচাই।
+ */
+export const fullNameSchema = z
+  .string()
+  .transform((v) => v.trim())
+  .pipe(z.string().min(2, "min").max(120, "max"));
 export const emailSchema = z
   .string()
   .email("invalid")

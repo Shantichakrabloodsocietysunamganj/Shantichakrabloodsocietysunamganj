@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { isStaffRole } from "@/lib/roles";
+import { hasAnyPermission } from "@/lib/roles";
 import AdminShell from "@/components/admin/AdminShell";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +42,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <AdminShell
       profile={profile ?? { full_name: user.email ?? null, role }}
-      allowed={isStaffRole(role)}
+      allowed={hasAnyPermission(role, [
+        "content.manage",
+        "donors.manage",
+        "campaigns.manage",
+        "roster.manage",
+        "contact.request.review",
+        "finance.read",
+        "members.manage",
+        "organizations.manage",
+        "site.identity.manage",
+      ])}
     >
       {children}
     </AdminShell>

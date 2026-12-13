@@ -18,7 +18,7 @@ import type { PublicDonor } from "@/lib/types";
 import { canViewDonorPhone } from "@/lib/roles";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
-import { emptyOverview, toOverview, type OverviewMap } from "@/components/donors/BloodGroupOverview";
+import { emptyOverview, toOverview, totalOf, type OverviewMap } from "@/components/donors/BloodGroupOverview";
 import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
@@ -425,7 +425,7 @@ function DonorsContent() {
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-2">
-            {tx("প্রকাশ্য তালিকায় ফোন নম্বর না দেখানোর নকশা আছে; আলাদা যোগাযোগ-প্রক্রিয়া অনুমতি ও প্রাপ্যতার ওপর নির্ভর করতে পারে। সব বাস্তব প্রবাহ স্বাধীনভাবে যাচাই করা হয়নি।")}{" "}
+            {tx("তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।")}{" "}
             <Link
               href="/request-blood"
               className="font-bold text-brand underline underline-offset-2"
@@ -448,6 +448,8 @@ function DonorsContent() {
         pageCount={pageCount}
         resultCount={resultCount}
         pageSize={PAGE_SIZE}
+        registeredTotal={totalOf(overview).total}
+        availableTotal={totalOf(overview).available}
         onRetry={() => void fetchDonors()}
         onClearFilters={clearFilters}
         onPageChange={setPage}

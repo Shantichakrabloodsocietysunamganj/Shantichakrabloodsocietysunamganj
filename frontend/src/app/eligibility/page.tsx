@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     lang === "en"
       ? "General blood-donation information only. This self-check is not medical advice or clinical clearance; a blood service or qualified health professional makes the final eligibility decision."
-      : "রক্তদানের যোগ্যতা সম্পর্কে সাধারণ তথ্য। এই self-check চিকিৎসা পরামর্শ বা clinical clearance নয়; চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্র বা যোগ্য স্বাস্থ্যকর্মী নেবেন।";
+      : "রক্তদানের যোগ্যতা সম্পর্কে সাধারণ তথ্য। এই পরীক্ষা চিকিৎসা-পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত সিদ্ধান্ত নেবেন রক্তদান কেন্দ্র বা চিকিৎসক।";
   return {
     title: lang === "en" ? "Eligibility" : "রক্তদানের যোগ্যতা (Eligibility)",
     description,
@@ -42,7 +42,7 @@ export default async function EligibilityPage() {
         as="h1"
         eyebrow={tx("যোগ্যতা যাচাই")}
         title={tx("আমি কি এখন রক্ত দিতে পারব?")}
-        subtitle={tx("এই self-check চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা রক্তদান কেন্দ্র নির্ধারণ করে।")}
+        subtitle={tx("এই পরীক্ষা চিকিৎসা-পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা ঠিক করে রক্তদান কেন্দ্র।")}
       />
       <div className="mt-10">
         <EligibilityChecker />

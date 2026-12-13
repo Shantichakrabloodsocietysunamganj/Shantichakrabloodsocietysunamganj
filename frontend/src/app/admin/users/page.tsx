@@ -8,7 +8,7 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { fmtDate } from "@/lib/format";
-import { isAdminRole, roleLabelBn } from "@/lib/roles";
+import { roleLabelBn, roleHas } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
 import { Users } from "lucide-react";
 
@@ -22,6 +22,13 @@ export default function AdminUsersPage() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
+  /**
+   * কোন মডারেটরকে ডোনারের ফোন নম্বর দেখার বিশেষ অনুমতি দেওয়া আছে।
+   * আগে এই কাজটি শুধু SQL দিয়েই সম্ভব ছিল — `set_donor_contact_permission`।
+   * এখন admin/admin-স্তরের ব্যবহারকারী এখান থেকেই দিতে/ফেরাতে পারেন, আর
+   * প্রতিটি পরিবর্তন সার্ভারে activity_logs-এ লেখা হয়।
+   */
+  const [contactGrants, setContactGrants] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     const {
@@ -37,7 +44,7 @@ export default function AdminUsersPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!isAdminRole(me?.role)) {
+    if (!roleHas(me?.role, "members.manage")) {
       setReady(true);
       return;
     }
@@ -47,6 +54,16 @@ export default function AdminUsersPage() {
       .select("id, full_name, role, is_verified, is_active, created_at")
       .order("created_at", { ascending: false });
     setUsers(data ?? []);
+
+    // ফোন-অনুমতির বর্তমান অবস্থা (RLS: শুধু নিজের গ্র্যান্ট বা admin পড়তে পারে)
+    const { data: grants } = await supabase
+      .from("user_permission_grants")
+      .select("user_id, permission_key")
+      .eq("permission_key", "donor.contact.read");
+    const map: Record<string, boolean> = {};
+    for (const g of (grants ?? []) as { user_id: string }[]) map[g.user_id] = true;
+    setContactGrants(map);
+
     setReady(true);
   }, [supabase, router]);
 
@@ -87,6 +104,32 @@ export default function AdminUsersPage() {
     }
   }
 
+  /**
+   * ডোনার-ফোন দেখার অনুমতি চালু/বন্ধ। সার্ভারই চূড়ান্ত সীমা:
+   * শুধু সক্রিয় মডারেটরকে দেওয়া যায়, এবং `members.manage` লাগে।
+   */
+  async function toggleContactPermission(id: string, val: boolean, name: string) {
+    if (busy) return;
+    setBusy(true);
+    setStatus(null);
+    const { error } = await supabase.rpc("set_donor_contact_permission", {
+      p_user_id: id,
+      p_enabled: val,
+    });
+    setBusy(false);
+    if (error) {
+      setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+      return;
+    }
+    setStatus({
+      kind: "ok",
+      text: val
+        ? `${tx("ফোন দেখার অনুমতি দেওয়া হয়েছে")} — ${name || ""}`
+        : `${tx("ফোন দেখার অনুমতি প্রত্যাহার করা হয়েছে")} — ${name || ""}`,
+    });
+    await load();
+  }
+
   // রোলের নাম বাংলায় — `roleLabelBn` আগেই ছিল, কিন্তু এই তালিকা সেটা
   // ব্যবহার করত না, তাই বাংলা UI-তে ইংরেজি নাম দেখাত।
   const ROLES = ["member", "moderator", "cashier", "general_secretary", "president", "founder"].map(
@@ -107,7 +150,8 @@ export default function AdminUsersPage() {
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
-            <Users className="h-6 w-6 text-brand" aria-hidden />User & Role Management
+            <Users className="h-6 w-6 text-brand" aria-hidden />
+            {tx("ব্যবহারকারী ও রোল ব্যবস্থাপনা")}
           </h1>
           <p className="text-sm text-ink-2">
             {tx("সব নিবন্ধিত ইউজার ও তাদের role পরিচালনা করুন।")}
@@ -152,11 +196,11 @@ export default function AdminUsersPage() {
               </span>
               <div>
                 <p className="font-medium text-ink">
-                  {u.full_name ?? "Unknown"}{" "}
+                  {u.full_name ?? tx("অজানা")}{" "}
                   {u.is_verified && <span className="text-success">✓</span>}
                 </p>
                 <p className="text-xs text-ink-3">
-                  joined {fmtDate(u.created_at, lang)}
+                  {tx("যোগদান")} {fmtDate(u.created_at, lang)}
                 </p>
               </div>
             </div>
@@ -189,10 +233,27 @@ export default function AdminUsersPage() {
                 >
                   {ROLES.map((r) => (
                     <option key={r.value} value={r.value}>
-                      {r.label}
+                      {tx(r.label)}
                     </option>
                   ))}
                 </select>
+              )}
+              {/* ডোনারের ফোন দেখার বিশেষ অনুমতি — শুধু সক্রিয় মডারেটরের জন্য */}
+              {u.role === "moderator" && u.is_active && (
+                <button
+                  type="button"
+                  onClick={() => toggleContactPermission(u.id, !contactGrants[u.id], u.full_name)}
+                  disabled={busy}
+                  aria-pressed={!!contactGrants[u.id]}
+                  title={tx(
+                    "অনুমতি থাকলে এই মডারেটর ডোনারের ফোন নম্বর দেখতে পারবেন; প্রতিটি দেখা অডিট লগে থাকবে।",
+                  )}
+                  className={`btn-ghost px-2 py-1.5 text-xs ${
+                    contactGrants[u.id] ? "text-success" : "text-ink-3"
+                  }`}
+                >
+                  {contactGrants[u.id] ? tx("ফোন: অনুমতি আছে") : tx("ফোন: অনুমতি দিন")}
+                </button>
               )}
             </div>
           </div>

@@ -11,6 +11,8 @@
 --   2/4  authenticated-এর অত্যাশ্চিত write privilege
 --   3/4  consent-scoped ভিউ write-capable কি না
 --   4/4  public schema-র default privileges নতুন টেবিলে write দেয় কি না
+--   5/5  কলাম-স্তরের গ্র্যান্ট থাকা সত্ত্বেও টেবিল-স্তরের write আছে কি না
+--        (থাকলে ওই টেবিলের যেকোনো কলাম লেখা যায় — volunteers-এ এই বাগ ছিল)
 --
 -- চালান (কিছুই বদলায় না):
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/audit-privileges.sql
@@ -29,12 +31,11 @@ create temp table scbs_expected (
 -- অনুমোদিত write-এর সম্পূর্ণ তালিকা। এর বাইরে যা পাওয়া যায় = বাগ।
 insert into pg_temp.scbs_expected (role_name, rel_name, priv) values
   -- anon: শুধু পাবলিক ফর্মের INSERT
-  ('anon', 'donors', 'INSERT'),
+  -- ⚠️ donors/volunteers-এর টেবিল-স্তরের INSERT ইচ্ছাকৃতভাবে তালিকায় নেই:
+  --    ওই দুই টেবিলে ঢোকা হয় *কলাম-স্তরের* গ্র্যান্ট দিয়ে (নিচের ধারা ৫)।
   ('anon', 'blood_requests', 'INSERT'),
   ('anon', 'contacts', 'INSERT'),
-  ('anon', 'volunteers', 'INSERT'),
   -- authenticated: নিজের রেকর্ড + স্টাফ প্যানেল (RLS লাইন-স্তরে সীমা টানে)
-  ('authenticated', 'donors', 'INSERT'),
   ('authenticated', 'donors', 'UPDATE'),
   ('authenticated', 'donors', 'DELETE'),
   ('authenticated', 'blood_requests', 'INSERT'),
@@ -42,7 +43,6 @@ insert into pg_temp.scbs_expected (role_name, rel_name, priv) values
   ('authenticated', 'blood_requests', 'DELETE'),
   ('authenticated', 'contacts', 'INSERT'),
   ('authenticated', 'contacts', 'DELETE'),
-  ('authenticated', 'volunteers', 'INSERT'),
   ('authenticated', 'volunteers', 'UPDATE'),
   ('authenticated', 'volunteers', 'DELETE'),
   ('authenticated', 'testimonials', 'INSERT'),
@@ -101,6 +101,14 @@ where n.nspname = 'public'
     where e.role_name = r.role_name
       and e.rel_name = c.relname
       and e.priv = p.priv
+  )
+  -- টেবিল-স্তরের INSERT থাকলেই সব কলাম লেখা যায় — কলামে আলাদা গ্র্যান্ট
+  -- থাকলেও। তাই পাবলিক ফর্মের যে টেবিলগুলোতে কলাম-বাছাই করা হয়েছে, সেখানে
+  -- `volunteers`-এর মতো টেবিল-স্তরের রেখে দেওয়া মানেই ফাঁক (লাইভে কেউ
+  -- `deleted_at`/`status` বসাতে পারত; phase8-form-privileges.sql দেখুন)।
+  and not (
+    p.priv = 'INSERT'
+    and c.relname in ('donors', 'volunteers')
   );
 
 drop table if exists pg_temp.scbs_findings;
@@ -192,4 +200,11 @@ select
      where n.nspname = 'public' and c.relkind in ('r', 'v')) as relations_checked,
   (select count(*) from pg_temp.scbs_expected) as allowed_write_grants,
   0 as findings,
-  (select count(*) from pg_temp.scbs_platform_owned) as platform_owned_default_acl_rows;
+  (select count(*) from pg_temp.scbs_platform_owned) as platform_owned_default_acl_rows,
+  -- পাবলিক ফর্মের দুই টেবিলে কেবল কলাম-স্তরের INSERT (টেবিল-স্তরের নয়)
+  (select string_agg(table_name || '=' || count(*), ', ' order by table_name)
+     from information_schema.column_privileges
+    where table_schema = 'public'
+      and grantee = 'anon'
+      and privilege_type = 'INSERT'
+      and table_name in ('donors', 'volunteers')) as anon_column_insert_grants;
