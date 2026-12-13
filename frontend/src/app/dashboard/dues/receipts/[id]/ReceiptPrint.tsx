@@ -81,12 +81,25 @@ export default function ReceiptPrint({ id }: { id: string }) {
   }
 
   if (!row) {
+    // "পাওয়া যায়নি" আর "অনুমতি নেই" এক নয়। ডেটাবেস `get_dues_receipt()`-এ
+    // `dues.manage` ছাড়া কাউকে রসিদ দেয় না — তাই সেই অবস্থায় ব্যাখ্যা
+    // আলাদা করে দেওয়া হয়, যাতে সদস্য ভাবেন রসিদটাই হারিয়ে গেছে।
+    const noPermission = status?.text?.includes("42501") || status?.text?.includes("Not authorized");
     return (
       <div className="container-page py-16 text-center">
         <TriangleAlert className="mx-auto h-9 w-9 text-warning" aria-hidden />
         <p className="mt-3 font-semibold text-ink">
-          {tx("এই রসিদটি পাওয়া যায়নি, অথবা এটি আপনার নয়।")}
+          {noPermission
+            ? tx("রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।")
+            : tx("এই রসিদটি পাওয়া যায়নি, অথবা এটি আপনার নয়।")}
         </p>
+        {noPermission && (
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">
+            {tx(
+              "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।",
+            )}
+          </p>
+        )}
         {status && (
           <div className="mt-4 text-left">
             <StatusLine kind={status.kind}>{status.text}</StatusLine>

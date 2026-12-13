@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ClipboardList, Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isAdminRole, isStaffRole } from "@/lib/roles";
+import { isStaffRole, roleHas } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -77,13 +77,18 @@ export default function ApprovalsPage() {
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
+    // অনুমোদন-ডেস্ক স্টাফ-স্তরের; তবে নম্বর বদলের অনুমোদন কেবল
+    // admin-tier-এর (ডেটাবেসের `review_phone_change()`)।
     const staff = isStaffRole(profile?.role);
     if (!staff) {
       setLoading(false);
       return;
     }
     setUserId(user.id);
-    setIsAdmin(isAdminRole(profile?.role));
+    setIsAdmin(
+      roleHas(profile?.role, "members.manage") ||
+        roleHas(profile?.role, "site.identity.manage"),
+    );
 
     const [{ data: reqs }, { data: profs }] = await Promise.all([
       supabase

@@ -673,10 +673,22 @@ export const EN_COPY: Record<string, string> = {
   "✓ QR": "✓ কিউআর",
   "No phone number appears in this list. Only the society's authorised volunteers see numbers — they make the contact with the patient's family.":
     "তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।",
+  "Only a cashier or an office-holder can open a receipt copy.":
+    "রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।",
+  "Your own payments are listed on the “My dues” page; ask the cashier if you need a printed receipt.":
+    "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।",
+  "Receipts are seen by the cashier and office-holders. To see your own payments, open “My dues” in the dashboard.":
+    "চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।",
 };
 
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
+  "রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।":
+    "Only a cashier or an office-holder can open a receipt copy.",
+  "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।":
+    "Your own payments are listed on the “My dues” page; ask the cashier if you need a printed receipt.",
+  "চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।":
+    "Receipts are seen by the cashier and office-holders. To see your own payments, open “My dues” in the dashboard.",
   "তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।":
     "No phone number appears in this list. Only the society's authorised volunteers see numbers — they make the contact with the patient's family.",
   "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয় — নির্দিষ্ট রোগীর জন্য উপযুক্ততা ঠিক করে ব্লাড ব্যাংক।":

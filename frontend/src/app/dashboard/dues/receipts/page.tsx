@@ -23,6 +23,7 @@ import { MONTH_NAMES } from "@/lib/dues";
 import { dbErrorMessage } from "@/lib/dbError";
 import { exportCSV } from "@/lib/csv";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { roleHas } from "@/lib/roles";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -50,9 +51,29 @@ export default function ReceiptsPage() {
   const [rows, setRows] = useState<ReceiptRow[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
+  const [allowed, setAllowed] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
+    // ডেটাবেস `get_dues_receipts()` চায় `dues.manage`; না থাকলে ফাঁকা
+    // টেবিল দেখিয়ে ভুল ধারণা না দিয়ে স্পষ্ট বার্তা দেখানো হয়।
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (!roleHas(profile?.role, "dues.manage")) {
+      setAllowed(false);
+      setLoading(false);
+      return;
+    }
     const { data, error } = await supabase.rpc("get_dues_receipts", { p_year: year });
     if (error) {
       setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
@@ -98,6 +119,17 @@ export default function ReceiptsPage() {
         অবস্থা: r.voided ? tx("বাতিল") : tx("পরিশোধিত"),
       })),
     );
+
+  if (!allowed) {
+    return (
+      <div className="card p-10 text-center">
+        <p className="font-medium text-ink">{tx("এই পাতায় প্রবেশাধিকার নেই")}</p>
+        <p className="mt-1 text-sm text-ink-3">
+          {tx("চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।")}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

@@ -172,6 +172,39 @@ describe("each menu matches the permission its page enforces", () => {
     }
   });
 
+  it("each dashboard page asks the permission its database calls require", () => {
+    // প্রতিটি গার্ড ডেটাবেসের ফাংশন-শর্ত থেকে নেওয়া (১২ ডিসেম্বর ২০২৬-এ
+    // লাইভ সংজ্ঞা পড়ে যাচাই করা):
+    //   get_dues_receipts / get_dues_receipt / get_dues_arrears / record_dues_payment
+    //        → dues.manage (+ finance.read)
+    //   get_finance_summary / get_finance_monthly → finance.read
+    //   record_finance_transaction / void_finance_transaction → finance.manage
+    //   set_member_role / set_member_status → members.manage
+    //   set_monthly_dues_amount → site.identity.manage
+    //   get_donor_contact_events → is_admin() or donor.contact.read
+    //   set_donor_public_consent_bulk → donors.manage (সহযোগী সংগঠন নয়)
+    const expectations: [string, string[], string[]][] = [
+      ["app/dashboard/finance/page.tsx", ['"finance.read"'], ['"finance.manage"']],
+      ["app/dashboard/members/page.tsx", ['"members.manage"'], []],
+      ["app/dashboard/dues/page.tsx", ['"finance.read"', '"site.identity.manage"'], []],
+      ["app/dashboard/dues/receipts/page.tsx", ['"dues.manage"'], []],
+      ["app/dashboard/donors/consent/page.tsx", ['"donors.manage"', '"donor.contact.read"'], []],
+    ];
+    for (const [file, must, mustNot] of expectations) {
+      const source = src(file);
+      for (const needle of must) expect(source, `${file} must ask ${needle}`).toContain(needle);
+      for (const needle of mustNot) expect(source, `${file} must not gate on ${needle}`).toContain(needle);
+      // পুরোনো রোল-বাকেট ফিরে এলে ধরা পড়বে
+      expect(source, `${file} should not branch on isAdminRole`).not.toMatch(
+        /if \(isAdminRole\(/,
+      );
+    }
+
+    // রসিদের কপি না পেলে সদস্যকে ব্যাখ্যা দেওয়া হয়, "হারিয়ে গেছে" নয়
+    const receipt = src("app/dashboard/dues/receipts/[id]/ReceiptPrint.tsx");
+    expect(receipt).toContain("রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে");
+  });
+
   it("a member can open the donor form but is told the lists are elsewhere", () => {
     // নিবন্ধন ফর্ম কখনো নিজের অ্যাকাউন্টে দাতা-সারি বাঁধে না — তাই নম্বরও নয়
     const form = src("app/become-donor/BecomeDonorClient.tsx");

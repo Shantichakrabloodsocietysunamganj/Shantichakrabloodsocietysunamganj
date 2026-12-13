@@ -14,7 +14,7 @@ import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalenda
 import DuesMarkingPanel, { type MemberRow } from "./DuesMarkingPanel";
 import ArrearsPanel from "./ArrearsPanel";
 import { duesWindowLimit, reminderText } from "@/lib/dues";
-import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
+import { isAdminRole, isFinanceRole, roleHas, roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -103,7 +103,12 @@ export default function DuesPage() {
   const [payMethod, setPayMethod] = useState<PaymentMethod>("cash");
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
-  const finance = isFinanceRole(role);
+  // চাঁদার টাকা/বকেয়া দেখানো অর্থ-পাঠ (DB: dues.manage + finance.read);
+  // হার বদলানো সাইট-সেটিংসের কাজ (DB: set_monthly_dues_amount →
+  // site.identity.manage)। আগে হার-ফর্ম দেখানো হতো isAdminRole-এ, যা
+  // ডেটাবেসের সাথে মিলত না।
+  const finance = roleHas(role, "finance.read");
+  const canSetRate = roleHas(role, "site.identity.manage");
   const now = new Date();
   const thisMonth = now.getMonth() + 1;
   const thisYear = now.getFullYear();
@@ -158,7 +163,7 @@ export default function DuesPage() {
       );
     }
 
-    if (isFinanceRole(myRole)) {
+    if (roleHas(myRole, "finance.read")) {
       const [{ data: profs }, { data: dues }, { data: rates }] = await Promise.all([
         supabase
           .from("profiles")
@@ -383,7 +388,7 @@ export default function DuesPage() {
 
   const saveRate = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isAdminRole(role) || savingRate) return;
+    if (!canSetRate || savingRate) return;
     const amount = Number(rateInput);
     if (
       !Number.isFinite(amount) ||
@@ -440,7 +445,7 @@ export default function DuesPage() {
         )}
       </div>
 
-      {finance && isAdminRole(role) && (
+      {canSetRate && (
         <form onSubmit={saveRate} className="card flex flex-wrap items-end gap-3 p-4">
           <div>
             <label htmlFor="dues-366" className="label">{t("নতুন মাসিক হার")}</label>

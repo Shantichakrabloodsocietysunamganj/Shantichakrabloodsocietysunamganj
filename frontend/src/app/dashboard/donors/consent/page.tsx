@@ -29,7 +29,7 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isAdminRole, isFinanceRole, isPartnerRole, isStaffRole } from "@/lib/roles";
+import { isPartnerRole, isStaffRole, roleHas } from "@/lib/roles";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
 import { num } from "@/lib/format";
@@ -80,13 +80,18 @@ export default function DonorConsentPage() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
+  // ডেটাবেসের সাথে মিলিয়ে গার্ড:
+  //   • সম্মতি বদলানো (`set_donor_public_consent_bulk` → set_donor_public_consent)
+  //     চায় `donors.manage` — অর্থাৎ স্টাফ-স্তর, তবে সহযোগী সংগঠন নয়।
+  //   • "কে কখন নম্বর দেখল" রিপোর্ট (`get_donor_contact_events`) চায়
+  //     admin-tier অথবা `donor.contact.read`।
+  // আগে write-গার্ড ছিল admin/general_secretary, যা মডারেটরকেও ঠেকাত
+  // যদিও ডেটাবেস তাঁকে অনুমতি দেয়; আর audit-গার্ডে finance জড়ানো ছিল।
   const staff = isStaffRole(role);
-  const admin = isAdminRole(role);
-  const finance = isFinanceRole(role);
   const partner = isPartnerRole(role);
-  const canManageConsent = admin || role === "general_secretary";
-  const canRecordOffline = admin; // founder / president (admin legacy = founder)
-  const canSeeAudit = finance || staff;
+  const canManageConsent = roleHas(role, "donors.manage") && !partner;
+  const canRecordOffline = roleHas(role, "site.identity.manage");
+  const canSeeAudit = roleHas(role, "donor.contact.read");
 
   const load = useCallback(async () => {
     const {

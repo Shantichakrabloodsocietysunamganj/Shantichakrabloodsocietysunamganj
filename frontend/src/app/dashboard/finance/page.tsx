@@ -16,7 +16,7 @@ import TxnList from "./TxnList";
 import type { Txn } from "./types";
 import { createClient } from "@/lib/supabase/client";
 import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyChart";
-import { isFinanceRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -91,8 +91,10 @@ export default function FinancePage() {
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
-    const finance = isFinanceRole(profile?.role);
-    setCanEdit(finance);
+    // দুই স্তর আলাদা: দেখা `finance.read`, লেখা `finance.manage`
+    // (DB: get_finance_* / record_finance_transaction)।
+    const finance = roleHas(profile?.role, "finance.read");
+    setCanEdit(roleHas(profile?.role, "finance.manage"));
 
     const [ledgerResult, summaryResult, monthlyResult] = finance
       ? await Promise.all([
