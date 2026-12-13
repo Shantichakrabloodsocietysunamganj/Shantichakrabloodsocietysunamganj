@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
+  Megaphone,
   ReceiptText,
   CalendarCheck,
   Wallet,
@@ -54,6 +56,18 @@ export default function DashboardShell({
   const router = useRouter();
   const { lang, t } = useTr();
   const supabase = createClient();
+  const [campaignAccess, setCampaignAccess] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc("has_permission", {
+      p_permission_key: "campaigns.manage",
+      p_org_id: null,
+    }).then(({ data, error }) => {
+      if (active) setCampaignAccess(!error && data === true);
+    });
+    return () => { active = false; };
+  }, [supabase]);
 
   const role = profile.role ?? "member";
   const finance = isFinanceRole(role);
@@ -78,6 +92,8 @@ export default function DashboardShell({
   if (staff && !partner)
     nav.push({ href: "/dashboard/donors/consent", key: "সম্মতি ও গোপনীয়তা", Icon: ShieldCheck });
   if (staff) nav.push({ href: "/dashboard/approvals", key: "অনুমোদন", Icon: ClipboardList });
+  if (campaignAccess && !staff)
+    nav.push({ href: "/dashboard/campaigns", key: "ক্যাম্পেইন ব্যবস্থাপনা", Icon: Megaphone });
   nav.push({ href: "/dashboard/settings", key: "নিরাপত্তা", Icon: ShieldCheck });
   if (staff) nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
 

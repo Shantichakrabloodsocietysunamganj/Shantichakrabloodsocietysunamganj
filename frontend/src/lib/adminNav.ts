@@ -10,6 +10,7 @@ import {
   BarChart3,
   Bell,
   CalendarDays,
+  Megaphone,
   ClipboardList,
   Droplets,
   FileText,
@@ -73,6 +74,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     items: [
       { href: "/admin/blog", labelBn: "ব্লগ", labelEn: "Blog", Icon: FileText },
       { href: "/admin/events", labelBn: "কর্মসূচি", labelEn: "Events", Icon: CalendarDays },
+      { href: "/admin/campaigns", labelBn: "ক্যাম্পেইন ও দাতা তালিকা", labelEn: "Campaigns & donor rosters", Icon: Megaphone },
       { href: "/admin/media", labelBn: "মিডিয়া লাইব্রেরি", labelEn: "Media library", Icon: ImageIcon },
       { href: "/admin/media-coverage", labelBn: "মিডিয়া কভারেজ", labelEn: "Media coverage", Icon: Newspaper },
       { href: "/admin/testimonials", labelBn: "মতামত", labelEn: "Testimonials", Icon: ClipboardList },

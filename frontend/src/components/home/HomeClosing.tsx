@@ -1,13 +1,11 @@
-// হোম পেজের শেষাংশ — সাফল্যের গল্প, FAQ, সহযোগী তালিকা, নিউজলেটার ও
-// শেষ CTA। app/page.tsx থেকে আলাদা করা (পেজ হিরো ও ডেটা আনে)।
-import Link from "next/link";
-import { Handshake, Search } from "lucide-react";
+// হোম পেজের শেষাংশ — FAQ, সহযোগী তালিকা ও নিউজলেটার।
+// পুনরাবৃত্ত শেষ CTA সরানো হয়েছে; প্রধান কাজের CTA উপরে আছে।
 import Faq from "@/components/home/Faq";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Newsletter from "@/components/Newsletter";
 import PartnerStrip from "@/components/home/PartnerStrip";
 import EventCard from "@/components/home/EventCard";
-import { t, tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang } from "@/lib/i18n";
 
 type Props = {
   lang: Lang;
@@ -82,30 +80,6 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
 
   <Newsletter />
 
-  {/* ---- শেষ CTA ---- */}
-  <section className="container-page pb-6">
-    <div className="relative overflow-hidden rounded-2xl bg-brand-gradient px-5 py-9 text-center text-white sm:px-12 sm:py-12">
-      <h2 className="font-display text-title font-extrabold sm:text-title-lg">
-        {t("home.cta.title", lang)}
-      </h2>
-      <p className="mx-auto mt-2 max-w-lg text-ui-sm text-white/85">
-        {t("home.cta.sub", lang)}
-      </p>
-      <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-        <Link href="/become-donor" className="btn-white btn-lg">
-          <Handshake className="h-4 w-4" aria-hidden="true" />
-          {t("home.cta.btn", lang)}
-        </Link>
-        <Link
-          href="/donors"
-          className="btn btn-lg border border-white/35 text-white hover:bg-white/15"
-        >
-          <Search className="h-4 w-4" aria-hidden="true" />
-          {t("hero.findDonors", lang)}
-        </Link>
-      </div>
-    </div>
-  </section>
     </>
   );
 }

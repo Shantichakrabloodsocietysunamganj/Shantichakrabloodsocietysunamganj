@@ -32,6 +32,7 @@ export default function Footer({
           },
           { href: "/donors", label: ti("Find a donor") },
           { href: "/requests", label: ti("Active requests") },
+          { href: "/campaigns", label: ti("Blood campaigns & donor list") },
           {
             href: "/emergency",
             label: ti("Emergency numbers"),
@@ -199,8 +200,8 @@ export default function Footer({
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-line pt-5 text-ui-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-center sm:text-left">
+        <div className="mt-8 flex flex-col gap-4 border-t border-line pt-5 text-ui-xs leading-6 text-ink-3 sm:flex-row sm:items-start sm:justify-between">
+          <p className="max-w-2xl text-center sm:text-left">
             © {new Date().getFullYear()} Shantichakra Blood Society Sunamganj (
             {site.name})। {t("footer.rights", lang)}
           </p>

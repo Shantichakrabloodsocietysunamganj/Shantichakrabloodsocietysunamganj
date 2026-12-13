@@ -44,6 +44,7 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 8 | `phase5-privilege-hardening.sql` | Revokes inherited `anon`/`authenticated` write grants, makes consent views read-only, and removes permissive `postgres` default privileges. **Applied live 2026-12-07; verify with `supabase/tests/audit-privileges.sql`.** |
 | 9 | `phase6-2-partner-organizations.sql` | Partner organization profile updates and status changes; slug kept in sync with the name. |
 | 10 | `phase6-12-suspended-partner-write.sql` | **Supersedes the `update_organization_profile()` definition from #9.** A suspended partner organization can no longer be edited by its own representative — the function now requires `status = 'active'`, matching `has_permission()`. **Applied live 2026-12-09.** |
+| 11 | `phase6-13-campaigns-and-rosters.sql` | Extends the existing `campaigns` and `campaign_donors` tables with campaign status, consent, partner organization and private contact requests; adds phone-free public views and audited RPCs. **Applied live 2026-12-13 as `20261213160515`.** |
 
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The
@@ -82,6 +83,25 @@ avoid creating duplicate schedules.
   organization, with access logging.
 - Adds profile column restrictions, helper functions and RLS for dues,
   finance and organization boundaries.
+
+## Phase 6.13 campaign and donor-roster migration
+
+### `phase6-13-campaigns-and-rosters.sql`
+
+This additive migration was applied to the production project on 2026-12-13
+as migration version `20261213160515`, after inspecting the live schema. The
+project already had `campaigns`, `campaign_donors`, and a masked-phone public
+view; this migration extends those tables instead of creating parallel ones.
+
+- A campaign becomes live from its configured start timestamp and stops being
+  live at its configured end timestamp; no cron job is needed.
+- President/general-secretary roles have campaign-management access by default.
+  Member managers can grant individual campaign access for up to 365 days.
+- The new public roster projection omits phone numbers and includes only
+  entries where the recorder confirmed the donor's public-listing consent.
+  Signed-in visitors request access; an authorized campaign manager approves
+  or rejects it. Phone reveals and decisions are audited.
+- Partner organization names can be linked to roster entries.
 
 ## Phase 4 SQL summary and verification
 
