@@ -129,10 +129,6 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     bn: "স্থানীয় রক্তদান সমন্বয়ে যুক্ত হোন",
     en: "Support local blood donation coordination",
   },
-  "home.cta.sub": {
-    bn: "আপনার একটি নিবন্ধনই পারে কারও জীবন বাঁচাতে সাহায্য করতে — আজই যুক্ত হোন।",
-    en: "One registration from you can help save a life — join today.",
-  },
   "home.cta.btn": {
     bn: "রক্তদাতা হিসেবে নিবন্ধন করুন",
     en: "Register as a Donor",
