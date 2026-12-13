@@ -12,6 +12,7 @@ const GA_ID = "G-AB12CD34EF";
 
 describe("GoogleAnalytics consent gate", () => {
   beforeEach(() => {
+    window.history.replaceState(null, "", "/");
     localStorage.clear();
     document.head.querySelectorAll("script[data-shantichakra-ga]").forEach((node) => node.remove());
     const globals = window as unknown as Record<string, unknown>;
@@ -43,6 +44,22 @@ describe("GoogleAnalytics consent gate", () => {
     );
     expect((document.querySelector("script[data-shantichakra-ga]") as HTMLScriptElement).src)
       .toBe(`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`);
+  });
+
+  it("never sends private bearer tokens in analytics page locations", async () => {
+    window.history.replaceState(null, "", "/donor-contact#token=secret-bearer-token");
+    localStorage.setItem(COOKIE_CONSENT_KEY, "all");
+    const gtag = vi.fn();
+    (window as unknown as Record<string, unknown>).gtag = gtag;
+    render(createElement(GoogleAnalytics, { measurementId: GA_ID }));
+
+    await waitFor(() => expect(gtag).toHaveBeenCalledWith(
+      "config",
+      GA_ID,
+      expect.objectContaining({ page_location: expect.stringMatching(/\/donor-contact$/) }),
+    ));
+    const configCall = gtag.mock.calls.find(([event]) => event === "config");
+    expect(JSON.stringify(configCall)).not.toContain("secret-bearer-token");
   });
 
   it("rejects malformed IDs even when analytics consent is granted", async () => {

@@ -19,6 +19,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   Newspaper,
+  Phone,
   Search,
   Settings,
   ShieldCheck,
@@ -64,6 +65,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleEn: "Blood operations",
     items: [
       { href: "/admin/donations", labelBn: "রক্তদান রেকর্ড", labelEn: "Donation records", Icon: Droplets },
+      { href: "/admin/donor-requests", labelBn: "দাতার ফোন অনুরোধ", labelEn: "Donor phone requests", Icon: Phone },
       { href: "/admin/broadcast", labelBn: "নোটিফিকেশন প্রেরণ", labelEn: "Broadcast", Icon: Bell },
     ],
   },

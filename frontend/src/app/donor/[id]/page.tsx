@@ -7,7 +7,7 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site-url";
 
-// Reads use the `public_donors` projection; its deployed consent/privacy filters are not verified here.
+// Public profile reads use the explicit phone-free public_donor_directory projection.
 
 export async function generateMetadata({
   params,
@@ -18,7 +18,7 @@ export async function generateMetadata({
   const lang = await getLang();
   const supabase = await createClient();
   const { data: donor } = await supabase
-    .from("public_donors")
+    .from("public_donor_directory")
     .select("full_name, blood_group, district, upazila")
     .eq("id", id)
     .maybeSingle();
@@ -53,7 +53,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
   const tx = (value: string) => tr(value, lang);
   const supabase = await createClient();
   const { data: donor } = await supabase
-    .from("public_donors")
+    .from("public_donor_directory")
     .select("id, full_name, blood_group, district, upazila")
     .eq("id", id)
     .maybeSingle();
@@ -92,9 +92,10 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
                 <div>
                   <p className="text-xs text-ink-3">{tx("এলাকা")}</p>
                   <p className="font-medium text-ink">
-                    {donor.district}, {donor.upazila}
+                    {[donor.district, donor.upazila].filter(Boolean).join(", ")}
                   </p>
                 </div>
+
               </div>
             </div>
 

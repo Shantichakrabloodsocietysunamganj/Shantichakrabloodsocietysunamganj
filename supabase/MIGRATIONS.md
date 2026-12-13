@@ -45,6 +45,7 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 9 | `phase6-2-partner-organizations.sql` | Partner organization profile updates and status changes; slug kept in sync with the name. |
 | 10 | `phase6-12-suspended-partner-write.sql` | **Supersedes the `update_organization_profile()` definition from #9.** A suspended partner organization can no longer be edited by its own representative — the function now requires `status = 'active'`, matching `has_permission()`. **Applied live 2026-12-09.** |
 | 11 | `phase6-13-campaigns-and-rosters.sql` | Extends the existing `campaigns` and `campaign_donors` tables with campaign status, consent, partner organization and private contact requests; adds phone-free public views and audited RPCs. **Applied live 2026-12-13 as `20261213160515`.** |
+| 12 | `phase6-14-public-directory-and-anonymous-phone-requests.sql` | Adds an approved-active, still-public-visible phone-free donor directory limited to the existing consent scope (name, blood group, district and upazila); no-login contact requests with requester access link; designated reviewers, offline verification, 7-day approved access, audited reveals, and 90-day requester-record pruning with a dedicated daily `pg_cron` job (plus submission-time backstop). **Applied live 2026-12-13 as `20261213203837`; daily requester-data purge scheduled at 21:00 UTC.** |
 
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The
