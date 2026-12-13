@@ -8,7 +8,7 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { fmtDate } from "@/lib/format";
-import { isAdminRole, roleLabelBn } from "@/lib/roles";
+import { roleLabelBn, roleHas } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
 import { Users } from "lucide-react";
 
@@ -44,7 +44,7 @@ export default function AdminUsersPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!isAdminRole(me?.role)) {
+    if (!roleHas(me?.role, "members.manage")) {
       setReady(true);
       return;
     }

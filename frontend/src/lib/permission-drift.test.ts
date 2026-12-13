@@ -107,6 +107,13 @@ function sqlRoleSet(fn: string): Set<string> {
 
 const PERMS = seededPermissions();
 
+/** ইতিহ্যবাহী (inverse) ছক: role → permission keys, ডেটাবেস seed থেকে। */
+function seededForRole(role: string): Set<string> {
+  const out = new Set<string>();
+  for (const [key, roles] of PERMS) if (roles.has(role)) out.add(key);
+  return out;
+}
+
 describe("permission sources agree (DB seed ↔ DB helpers ↔ frontend)", () => {
   it("found the seed block at all", () => {
     expect(PERMS.size).toBeGreaterThan(4);
@@ -195,6 +202,34 @@ describe("permission sources agree (DB seed ↔ DB helpers ↔ frontend)", () =>
       expect(roles.has("moderator"), `moderator should not hold ${key}`).toBe(false);
     }
     expect(PERMS.get("donor.contact.read")?.has("moderator")).toBe(true);
+  });
+
+  it("the frontend permission table mirrors the DB seed exactly", () => {
+    // মেনু/ট্যাব/পাতার গার্ড এখন `roleHas()` দিয়ে চলে — ছকটি ডেটাবেসের
+    // `role_permissions` থেকে আলাদা হয়ে গেলে UI ভুল লোককে দরজা দেখাবে।
+    // তাই এখানে দুটোই মিলিয়ে দেখা হয়।
+    //
+    // ব্যতিক্রম: `staff.access` — ডেটাবেসের `is_staff()` স্তরের প্রতিচ্ছবি,
+    // `permission_catalog`-এ আলাদা কী নয়। তাই সেটি বাদ দিয়ে তুলনা।
+    const VIRTUAL = new Set(["staff.access"]);
+    const table = ROLES_TS.match(/const ROLE_PERMISSIONS[\s\S]*?\n\};/);
+    expect(table, "ROLE_PERMISSIONS not found in roles.ts").toBeTruthy();
+
+    const fromTs = new Map<string, Set<string>>();
+    for (const block of table![0].matchAll(/\[([A-Z_]+)\]: \[([\s\S]*?)\]/g)) {
+      const role = ALIASES.get(block[1]);
+      if (!role) continue;
+      const keys = new Set(
+        [...block[2].matchAll(/"([a-z._]+)"/g)].map((m) => m[1]).filter((k) => !VIRTUAL.has(k)),
+      );
+      fromTs.set(role, keys);
+    }
+    expect(fromTs.size).toBeGreaterThan(4);
+
+    for (const [role, keys] of fromTs) {
+      const seeded = PERMS.get("donors.manage") ? seededForRole(role) : new Set();
+      expect([...keys].sort(), `role ${role}: frontend vs DB seed`).toEqual([...seeded].sort());
+    }
   });
 
   it("an inactive founder seat is never grantable by itself (no self-escalation)", () => {

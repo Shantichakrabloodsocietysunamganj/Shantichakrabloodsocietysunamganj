@@ -5,8 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, LogOut, Menu, ShieldAlert, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { ADMIN_GROUPS, activeAdminItem } from "@/lib/adminNav";
-import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
+import { activeAdminItem, adminGroupsFor } from "@/lib/adminNav";
+import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
 type ShellProfile = {
@@ -37,8 +37,8 @@ export default function AdminShell({
   const [drawer, setDrawer] = useState(false);
 
   const role = profile?.role ?? null;
-  const isAdmin = isAdminRole(role);
-  const isFinance = isFinanceRole(role);
+  // একই ছক কেবল এই সাইডবারেই নয় — প্রতিটি অ্যাডমিন পাতার গার্ডেও খাটে।
+  const groups = adminGroupsFor(role);
   const current = activeAdminItem(pathname);
 
   useEffect(() => setDrawer(false), [pathname]);
@@ -65,13 +65,8 @@ export default function AdminShell({
 
   const nav = (
     <nav aria-label={label("অ্যাডমিন নেভিগেশন", "Admin navigation")} className="space-y-5">
-      {ADMIN_GROUPS.map((group) => {
-        const items = group.items.filter((item) => {
-          if (item.adminOnly && !isAdmin) return false;
-          if (item.finance && !isFinance) return false;
-          return true;
-        });
-        if (items.length === 0) return null;
+      {groups.map((group) => {
+        const items = group.items;
         return (
           <div key={group.id}>
             <p className="px-2.5 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-ink-3">

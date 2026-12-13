@@ -117,13 +117,16 @@ describe("donor phone access belongs to office-holders only", () => {
 
   it("shows staff-only pages only to staff in the dashboard navigation", () => {
     const shell = src("src/components/dashboard/DashboardShell.tsx");
-    // দাতা-ব্যবস্থাপনা ও সম্মতি-পাতা স্টাফ-শর্তের ভেতরে
-    expect(shell).toMatch(/if \(partner \|\| canReadDonorDirectory\(role\)\)/);
-    expect(shell).toMatch(/if \(staff && !partner\)/);
+    // দাতা-ব্যবস্থাপনা ও সম্মতি-পাতা এখন অনুমতির শর্তে (roles.ts ছক)
+    expect(shell).toMatch(/if \(partner \|\| roleHas\(role, "donors\.manage"\)\)/);
+    expect(shell).toMatch(/if \(staffDesk && !partner\)/);
+    // অ্যাডমিন প্যানেলের দরজাও অনুমতির ভিত্তিতে
+    expect(shell).toContain('roleHas(role, "staff.access")');
 
     // /admin পুরো গাছটাই স্টাফ-গেটেড
     const adminLayout = src("src/app/admin/layout.tsx");
-    expect(adminLayout).toContain("isStaffRole(role)");
+    // দরজা এখন অনুমতির ভিত্তিতে (hasAnyPermission) — ভেতরে প্রতি-মডিউল গার্ড
+    expect(adminLayout).toContain("hasAnyPermission(role");
   });
 
   it("the public donor list shows no number, and says so", () => {

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isAdminRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import { useToast } from "@/components/Toast";
 import { useTr } from "@/lib/useLang";
 import AdminGate from "@/components/admin/AdminGate";
@@ -33,7 +33,7 @@ export default function AdminBroadcastPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!isAdminRole(prof?.role)) {
+    if (!roleHas(prof?.role, "site.identity.manage")) {
       setReady(true);
       return;
     }

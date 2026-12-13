@@ -46,22 +46,19 @@ export default function BecomeDonorPage() {
   const [publicVisible, setPublicVisible] = useState(false);
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    void supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (active) setUserId(data.user?.id ?? null);
-      })
-      .catch(() => {
-        if (active) setUserId(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [supabase]);
+  /**
+   * নিবন্ধনের সারিটি কখনো নিজের অ্যাকাউন্টের সাথে যুক্ত করা হয় না।
+   *
+   * প্রতিষ্ঠাতার নিয়ম (২০২৬-১২-১২): "সাধারণ কেউ অ্যাকাউন্ট খুললে সে কিছুই
+   * দেখবে না।" কিন্তু আগে লগইন-করা যে কেউ এই ফর্ম দিয়ে `user_id = নিজের`
+   * বসিয়ে একটি দাতা-সারি বানাতে পারত, আর ওই সারিতে ফোন নম্বর থাকে —
+   * অর্থাৎ নিজের জন্য বানানো সারিটির ফোনটি সে পড়তে পারত (RLS: `user_id =
+   * auth.uid()`)। এখন নতুন সারি সর্বদা "অনুমোদনের অপেক্ষায়" থাকে; পদাধিকারী
+   * চাইলে পরে সেটি অ্যাকাউন্টের সাথে যুক্ত করতে পারেন। ফোন দেখার নিয়ম
+   * কোথাও ঢিল হয়নি।
+   */
+  const userId: string | null = null;
 
   useEffect(() => {
     const firstInvalid = document.querySelector<HTMLElement>(

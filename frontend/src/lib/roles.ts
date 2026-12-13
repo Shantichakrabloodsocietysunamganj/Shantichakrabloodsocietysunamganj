@@ -102,6 +102,124 @@ export function isPartnerRole(role: string | null | undefined): boolean {
   return role === PARTNER_ROLE;
 }
 
+// =============================================================
+//  কী দেখা যাবে — একটাই ছক
+//
+//  আগে প্রতিটি মেনু নিজের শর্ত লিখত (`item.adminOnly`, `item.finance`,
+//  `if (staff)`, `if (finance)`)। ফলে একই পদ একটি পাতায় ঢুকতে পারত, কিন্তু
+//  অন্য কোনো মেনুতে ঢোকার দরজা দেখত না — সবার ড্যাশবোর্ড দেখতে একই রকম
+//  লাগত, আর কোনো কোনো মেনু গিয়ে "প্রবেশাধিকার নেই" দেখাত।
+//
+//  প্রতিষ্ঠাতার নিয়ম (২০২৬-১২-১২): "সবার ড্যাশবোর্ড এক রকম থাকবে না;
+//  যাঁর যে অনুমতি আছে তাঁর কেবল সেই অপশনগুলো থাকবে, আর যাঁর নেই তাঁর
+//  সেগুলো থাকবে না।"
+//
+//  তাই এখন প্রতিটি অপশনের একটাই প্রশ্ন: *এই কাজের অনুমতি আছে কি?*
+//  রোল-তালিকা (`isStaffRole` ইত্যাদি) শুধু ডেটাবেসের `role_permissions`-এর
+//  প্রতিচ্ছবি; সিদ্ধান্ত নেওয়া হয় অনুমতি দিয়ে।
+// =============================================================
+
+/**
+ * ব্যবহারকারীর সব অনুমতি — ডেটাবেসের `role_permissions` লাইভ-অনুলয়
+ * (১২ ডিসেম্বর ২০২৬-এ যাচাই করা) + প্রতিষ্ঠাতার করা ব্যতিক্রম:
+ *   moderator    → donors.manage, donor.contact.read
+ *   partner_org  → donors.manage, organizations.manage, donor.contact.read
+ *                  (শুধু নিজের সংগঠনের সীমায় — RLS/C-তে বাধ্যতামূলক)
+ *   member       → কিছুই না
+ * `permission-drift.test.ts` এই ছক ডেটাবেসের seed-এর সাথে মিলিয়ে দেখে।
+ */
+const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
+  [ADMIN_ROLE]: [
+    "staff.access",
+    "donors.manage",
+    "donor.contact.read",
+    "members.manage",
+    "organizations.manage",
+    "site.identity.manage",
+    "finance.read",
+    "finance.manage",
+    "dues.manage",
+  ],
+  [FOUNDER_ROLE]: [
+    "staff.access",
+    "donors.manage",
+    "donor.contact.read",
+    "members.manage",
+    "organizations.manage",
+    "site.identity.manage",
+    "finance.read",
+    "finance.manage",
+    "dues.manage",
+  ],
+  [PRESIDENT_ROLE]: [
+    "staff.access",
+    "donors.manage",
+    "donor.contact.read",
+    "members.manage",
+    "organizations.manage",
+    "site.identity.manage",
+    "finance.read",
+    "finance.manage",
+    "dues.manage",
+  ],
+  [GENERAL_SECRETARY_ROLE]: [
+    "staff.access",
+    "donors.manage",
+    "donor.contact.read",
+    "finance.read",
+    "finance.manage",
+    "dues.manage",
+  ],
+  [CASHIER_ROLE]: [
+    "staff.access",
+    "donors.manage",
+    "donor.contact.read",
+    "finance.read",
+    "finance.manage",
+    "dues.manage",
+  ],
+  [MODERATOR_ROLE]: ["staff.access", "donors.manage", "donor.contact.read"],
+  [PARTNER_ROLE]: ["donors.manage", "organizations.manage", "donor.contact.read"],
+  [MEMBER_ROLE]: [],
+};
+
+export type Permission =
+  /**
+   * স্টাফের নিজের ডেস্ক — ব্লগ, FAQ, ছবি, কমিটি, রেকর্ড, ট্র্যাশ।
+   * এটি `permission_catalog`-এর একটি কী নয়; ডেটাবেসের `is_staff()` স্তরের
+   * নাম (সহযোগী সংগঠন এতে পড়ে না, সাধারণ সদস্যও না)। পাতাগুলো এখন আগের
+   * মতোই `isStaffRole()` ব্যবহার করে — দুটো একই তালিকা।
+   */
+  | "staff.access"
+  | "donors.manage"
+  | "donor.contact.read"
+  | "members.manage"
+  | "organizations.manage"
+  | "site.identity.manage"
+  | "finance.read"
+  | "finance.manage"
+  | "dues.manage";
+
+/** ওই পদটির এই অনুমতি আছে কি? (নতুন/অজানা পদ = কিছুই নেই) */
+export function roleHas(role: string | null | undefined, permission: Permission): boolean {
+  if (!role) return false;
+  return (ROLE_PERMISSIONS[role] ?? []).includes(permission);
+}
+
+/** ব্যবস্থাপনার নিজের কাজ (দাতা, সদস্য, সেটিংস, সংগঠন) — মেনুর জন্য। */
+export function canManageDonors(role: string | null | undefined): boolean {
+  return roleHas(role, "donors.manage");
+}
+
+/** এক বা একাধিক অনুমতির যেকোনো একটি থাকলেই সত্য — মেনু-অপশনের শর্ত। */
+export function hasAnyPermission(
+  role: string | null | undefined,
+  permissions: readonly Permission[] | undefined,
+): boolean {
+  if (!permissions || permissions.length === 0) return false;
+  return permissions.some((p) => roleHas(role, p));
+}
+
 /**
  * দাতার তালিকা (নাম, উপজেলা) পড়ার অনুমতি।
  *

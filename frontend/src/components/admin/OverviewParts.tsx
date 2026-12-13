@@ -8,8 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { BloodRequest, Donor } from "@/lib/types";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
-import { ADMIN_GROUPS } from "@/lib/adminNav";
-import { isAdminRole, isFinanceRole } from "@/lib/roles";
+import { adminGroupsFor } from "@/lib/adminNav";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 
 export function StatCard({
@@ -160,18 +159,12 @@ export function DonorActions({
 ------------------------------------------------------------------ */
 export function AdminModuleGrid({ role }: { role: string }) {
   const { t: tx } = useTr();
-  const admin = isAdminRole(role);
-  const finance = isFinanceRole(role);
 
   return (
     <div className="mt-6 space-y-5">
-      {ADMIN_GROUPS.map((group) => {
-        const items = group.items.filter((item) => {
-          if (item.href === "/admin") return false; // আমরা এখন overview-তে আছি
-          if (item.adminOnly && !admin) return false;
-          if (item.finance && !finance) return false;
-          return true;
-        });
+      {adminGroupsFor(role).map((group) => {
+        // আমরা এখন overview-তে আছি
+        const items = group.items.filter((item) => item.href !== "/admin");
         if (items.length === 0) return null;
         return (
           <section key={group.id}>
