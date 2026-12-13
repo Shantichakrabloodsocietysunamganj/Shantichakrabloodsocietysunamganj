@@ -63,6 +63,13 @@ export type AdminGroup = {
  */
 const STAFF_VIEW_PERMISSION: readonly Permission[] = ["staff.access"];
 
+/**
+ * প্রকাশ্য কনটেন্ট — ব্লগ, কর্মসূচি, ছবি, মিডিয়া কভারেজ, মতামত, FAQ, কমিটি।
+ * প্রতিষ্ঠাতা, অ্যাডমিন, সভাপতি, সাধারণ সম্পাদক; মডারেটর/ক্যাশিয়ার নয়
+ * (প্রয়াজনে ব্যক্তি-ভিত্তিক গ্র্যান্ট দিয়ে দেওয়া যায়)।
+ */
+const CONTENT_PERMISSION: readonly Permission[] = ["content.manage"];
+
 export const ADMIN_GROUPS: AdminGroup[] = [
   {
     id: "overview",
@@ -89,12 +96,12 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleBn: "কনটেন্ট",
     titleEn: "Content",
     items: [
-      { href: "/admin/blog", labelBn: "ব্লগ", labelEn: "Blog", Icon: FileText, permissions: STAFF_VIEW_PERMISSION },
-      { href: "/admin/events", labelBn: "কর্মসূচি", labelEn: "Events", Icon: CalendarDays, permissions: STAFF_VIEW_PERMISSION },
-      { href: "/admin/media", labelBn: "মিডিয়া লাইব্রেরি", labelEn: "Media library", Icon: ImageIcon, permissions: STAFF_VIEW_PERMISSION },
-      { href: "/admin/media-coverage", labelBn: "মিডিয়া কভারেজ", labelEn: "Media coverage", Icon: Newspaper, permissions: STAFF_VIEW_PERMISSION },
-      { href: "/admin/testimonials", labelBn: "মতামত", labelEn: "Testimonials", Icon: ClipboardList, permissions: STAFF_VIEW_PERMISSION },
-      { href: "/admin/faq", labelBn: "সাধারণ প্রশ্ন", labelEn: "FAQ", Icon: HelpCircle, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/blog", labelBn: "ব্লগ", labelEn: "Blog", Icon: FileText, permissions: CONTENT_PERMISSION },
+      { href: "/admin/events", labelBn: "কর্মসূচি", labelEn: "Events", Icon: CalendarDays, permissions: CONTENT_PERMISSION },
+      { href: "/admin/media", labelBn: "মিডিয়া লাইব্রেরি", labelEn: "Media library", Icon: ImageIcon, permissions: CONTENT_PERMISSION },
+      { href: "/admin/media-coverage", labelBn: "মিডিয়া কভারেজ", labelEn: "Media coverage", Icon: Newspaper, permissions: CONTENT_PERMISSION },
+      { href: "/admin/testimonials", labelBn: "মতামত", labelEn: "Testimonials", Icon: ClipboardList, permissions: CONTENT_PERMISSION },
+      { href: "/admin/faq", labelBn: "সাধারণ প্রশ্ন", labelEn: "FAQ", Icon: HelpCircle, permissions: CONTENT_PERMISSION },
     ],
   },
   {
@@ -102,7 +109,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleBn: "মানুষ",
     titleEn: "People",
     items: [
-      { href: "/admin/committee", labelBn: "কমিটি", labelEn: "Committee", Icon: Users, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/committee", labelBn: "কমিটি", labelEn: "Committee", Icon: Users, permissions: CONTENT_PERMISSION },
       { href: "/admin/volunteers", labelBn: "স্বেচ্ছাসেবক", labelEn: "Volunteers", Icon: Users, permissions: STAFF_VIEW_PERMISSION },
       // ব্যবহারকারী ও রোল — পদ দেওয়া/কাড়া; স্পষ্টভাবে members.manage
       { href: "/admin/users", labelBn: "ব্যবহারকারী ও রোল", labelEn: "Users & roles", Icon: ShieldCheck, permissions: ["members.manage"] },

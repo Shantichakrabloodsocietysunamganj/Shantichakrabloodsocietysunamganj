@@ -131,6 +131,7 @@ export function isPartnerRole(role: string | null | undefined): boolean {
 const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   [ADMIN_ROLE]: [
     "staff.access",
+    "content.manage",
     "donors.manage",
     "donor.contact.read",
     "members.manage",
@@ -142,6 +143,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [FOUNDER_ROLE]: [
     "staff.access",
+    "content.manage",
     "donors.manage",
     "donor.contact.read",
     "members.manage",
@@ -153,6 +155,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [PRESIDENT_ROLE]: [
     "staff.access",
+    "content.manage",
     "donors.manage",
     "donor.contact.read",
     "members.manage",
@@ -164,6 +167,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [GENERAL_SECRETARY_ROLE]: [
     "staff.access",
+    "content.manage",
     "donors.manage",
     "donor.contact.read",
     "finance.read",
@@ -191,6 +195,7 @@ export type Permission =
    * মতোই `isStaffRole()` ব্যবহার করে — দুটো একই তালিকা।
    */
   | "staff.access"
+  | "content.manage"
   | "donors.manage"
   | "donor.contact.read"
   | "members.manage"
@@ -204,6 +209,16 @@ export type Permission =
 export function roleHas(role: string | null | undefined, permission: Permission): boolean {
   if (!role) return false;
   return (ROLE_PERMISSIONS[role] ?? []).includes(permission);
+}
+
+/**
+ * প্রকাশ্য কনটেন্ট লেখা/প্রকাশ/মুছে ফেলা — ব্লগ, কর্মসূচি, ছবি, মিডিয়া
+ * কভারেজ, মতামত, FAQ, কমিটি। প্রতিষ্ঠাতা-সিদ্ধান্ত (২০২৬-১২-১২):
+ * মডারেটর ও ক্যাশিয়ার ডিফল্টে নয়; প্রয়াজনে দিন-মেয়াদসহ গ্র্যান্ট।
+ * ডেটাবেসেও একই শর্ত (`phase10-content-permission.sql`)।
+ */
+export function canManageContent(role: string | null | undefined): boolean {
+  return roleHas(role, "content.manage");
 }
 
 /** ব্যবস্থাপনার নিজের কাজ (দাতা, সদস্য, সেটিংস, সংগঠন) — মেনুর জন্য। */

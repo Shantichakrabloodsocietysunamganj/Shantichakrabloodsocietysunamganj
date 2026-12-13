@@ -33,6 +33,7 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   // অ্যাডমিন প্যানেলের দরজা: যাঁর অন্তত একটি মডিউলে ঢোকার অনুমতি আছে
   "/admin": (role) =>
     roleHas(role, "donors.manage") ||
+    roleHas(role, "content.manage") ||
     roleHas(role, "finance.read") ||
     roleHas(role, "members.manage") ||
     roleHas(role, "organizations.manage") ||
@@ -41,13 +42,13 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   "/admin/reports": (role) => roleHas(role, "finance.read"),
   "/admin/donations": (role) => isStaffRole(role),
   "/admin/broadcast": (role) => roleHas(role, "site.identity.manage"),
-  "/admin/blog": (role) => roleHas(role, "donors.manage"),
-  "/admin/events": (role) => isStaffRole(role),
-  "/admin/media": (role) => isStaffRole(role),
-  "/admin/media-coverage": (role) => isStaffRole(role),
-  "/admin/testimonials": (role) => isStaffRole(role),
-  "/admin/faq": (role) => isStaffRole(role),
-  "/admin/committee": (role) => isStaffRole(role),
+  "/admin/blog": (role) => roleHas(role, "content.manage"),
+  "/admin/events": (role) => roleHas(role, "content.manage"),
+  "/admin/media": (role) => roleHas(role, "content.manage"),
+  "/admin/media-coverage": (role) => roleHas(role, "content.manage"),
+  "/admin/testimonials": (role) => roleHas(role, "content.manage"),
+  "/admin/faq": (role) => roleHas(role, "content.manage"),
+  "/admin/committee": (role) => roleHas(role, "content.manage"),
   "/admin/volunteers": (role) => isStaffRole(role),
   "/admin/users": (role) => roleHas(role, "members.manage"),
   "/admin/partners": (role) => roleHas(role, "organizations.manage"),
@@ -118,10 +119,13 @@ describe("each menu matches the permission its page enforces", () => {
     }
   });
 
-  it("a moderator sees donor and content work, not money or settings", () => {
+  it("a moderator sees donor work but not content, money or settings", () => {
+    // প্রতিষ্ঠাতা-সিদ্ধান্ত (২০২৬-১২-১২): প্রকাশ্য কনটেন্ট (ব্লগ, কর্মসূচি,
+    // ছবি, FAQ, কমিটি) এখন `content.manage` — মডারেটরের ডিফল্টে নেই।
     const hrefs = adminGroupsFor("moderator").flatMap((g) => g.items.map((i) => i.href));
     expect(hrefs).toContain("/admin/donations");
-    expect(hrefs).toContain("/admin/blog");
+    expect(hrefs).not.toContain("/admin/blog");
+    expect(hrefs).not.toContain("/admin/events");
     for (const hidden of [
       "/admin/reports",
       "/admin/users",
@@ -130,18 +134,22 @@ describe("each menu matches the permission its page enforces", () => {
       "/admin/partners",
       "/admin/broadcast",
       "/admin/donation-methods",
+      "/admin/blog",
+      "/admin/faq",
+      "/admin/committee",
     ]) {
       expect(hrefs, `moderator must not see ${hidden}`).not.toContain(hidden);
     }
   });
 
-  it("a cashier sees money and donors, not roles or site settings", () => {
+  it("a cashier sees money and donors, not roles, settings or content", () => {
     const hrefs = adminGroupsFor("cashier").flatMap((g) => g.items.map((i) => i.href));
     expect(hrefs).toContain("/admin/donation-methods");
     expect(hrefs).toContain("/admin/reports");
     expect(hrefs).toContain("/admin/donations");
     expect(hrefs).not.toContain("/admin/users");
     expect(hrefs).not.toContain("/admin/settings");
+    expect(hrefs).not.toContain("/admin/blog");
   });
 
   it("the dashboard nav asks permissions, not role names", () => {

@@ -32,9 +32,17 @@ const PHASE3 = readFileSync(join(ROOT, "supabase", "phase3-roles-finance.sql"), 
 // কার্যকর (effective) seed = phase4 + phase7 — দুইটাই মিলিয়ে দেখতে হবে,
 // নইলে বৈধ পরিবর্তনকেও "ড্রিফট" ভেবে ভুল ব্যর্থতা আসবে।
 const PHASE7 = readFileSync(join(ROOT, "supabase", "phase7-founder-decisions.sql"), "utf8");
+// phase10 কনটেন্টের আলাদা অনুমতি যোগ করে (content.manage) — এটাও কার্যকর seed।
+const PHASE10 = readFileSync(
+  join(ROOT, "supabase", "phase10-content-permission.sql"),
+  "utf8",
+);
 const ROLES_TS = readFileSync(join(process.cwd(), "src", "lib", "roles.ts"), "utf8");
 
-/** phase4-এর `(role, key)` জোড়াগুলো + phase7-এর যোগ/বাদ। */
+/** phase10-এ বাদ দেওয়া জোড়া — seed পড়ার পরে বাদ দিতে হয়। */
+const PERMS_DELETED: [string, string][] = [];
+
+/** phase4-এর `(role, key)` জোড়াগুলো + phase7/phase10-এর যোগ/বাদ। */
 function seededPermissions(): Map<string, Set<string>> {
   const map = new Map<string, Set<string>>();
   const add = (role: string, key: string) => {
@@ -58,6 +66,21 @@ function seededPermissions(): Map<string, Set<string>> {
     /insert into public\.role_permissions[\s\S]*?values\s*\(\s*'([a-z_]+)'\s*,\s*'([a-z._]+)'\s*\)/gi,
   )) {
     add(m[1], m[2]);
+  }
+
+  // phase10: `select r, 'content.manage' from unnest(array[...])`
+  const p10 = PHASE10.match(
+    /insert into public\.role_permissions[\s\S]*?unnest\(array\[([^\]]*)\]\)[\s\S]*?'([a-z._]+)'/i,
+  );
+  if (p10) {
+    for (const role of p10[1].matchAll(/'([a-z_]+)'/g)) add(role[1], p10[2]);
+  }
+  // phase10-এ বাদ দেওয়া পদগুলো (moderator/cashier/...)
+  const p10del = PHASE10.match(
+    /delete from public\.role_permissions[\s\S]*?in \(([^)]*)\)/i,
+  );
+  if (p10del) {
+    for (const role of p10del[1].matchAll(/'([a-z_]+)'/g)) PERMS_DELETED.push([role[1], "content.manage"]);
   }
   return map;
 }
@@ -106,6 +129,7 @@ function sqlRoleSet(fn: string): Set<string> {
 }
 
 const PERMS = seededPermissions();
+for (const [role, key] of PERMS_DELETED) PERMS.get(key)?.delete(role);
 
 /** ইতিহ্যবাহী (inverse) ছক: role → permission keys, ডেটাবেস seed থেকে। */
 function seededForRole(role: string): Set<string> {

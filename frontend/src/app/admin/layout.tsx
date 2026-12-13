@@ -43,6 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <AdminShell
       profile={profile ?? { full_name: user.email ?? null, role }}
       allowed={hasAnyPermission(role, [
+        "content.manage",
         "donors.manage",
         "finance.read",
         "members.manage",

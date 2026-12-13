@@ -40,7 +40,7 @@ export default function AdminBlogPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!roleHas(prof?.role, "donors.manage")) {
+    if (!roleHas(prof?.role, "content.manage")) {
       setReady(true);
       return;
     }
