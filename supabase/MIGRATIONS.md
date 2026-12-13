@@ -56,6 +56,28 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 
 | 15 | `phase11-campaigns-and-reveals.sql` | blood donation campaigns with a start and end time (the website decides “ক্যাম্পেইন চলছে” from those times alone — there is no on/off switch), a campaign donor roster that replaces the paper khata, and phone reveal **by request only**. `campaigns`, `campaign_donors` (phone never readable by `anon`; the public `public_campaign_donors` view exposes `mask_phone()` → `017•••••78`), `contact_reveal_requests` + `contact_reveal_events`, and the RPCs `request_contact_reveal` (10/hour per number, errcode `42900`), `review_contact_reveal` (approve → **3 minutes**, max 1440), `get_contact_reveal`, `list_contact_reveal_requests`, `get_campaign_overview`. New permissions `campaigns.manage`, `roster.manage`, `contact.request.review` → admin/founder/president/general secretary only. **Applied live 2026-12-12** (five reviewed chunks); verified by impersonating the founder: pending → `phone = null`, approved → `phone = 01712345678, seconds_left = 180`. |
 
+## Public forms: write-only by design (verified 2026-12-12)
+
+`contacts`, `volunteers` and `blood_requests` grant `anon` INSERT but **no**
+SELECT. This is deliberate — a signed-out visitor may submit a form, nobody
+signed out may read submissions back.
+
+Verified live in a rolled-back transaction, as role `anon`:
+
+| statement | result |
+|---|---|
+| `insert into contacts (…)` | OK |
+| `insert into volunteers (…)` | OK |
+| `insert into blood_requests (…)` | OK |
+| `create_blood_request_with_access(jsonb, text)` | returns the request id |
+| `subscribe_to_newsletter(text)` | OK |
+| `insert … returning id` | **`42501 permission denied`** |
+
+That last row is the trap: `RETURNING` needs SELECT, which `anon` does not have.
+So a public form must never chain `.select()` onto `.insert()` — the form would
+fail for every signed-out visitor with a misleading "could not send" message.
+`frontend/src/lib/public-forms-write-only.test.ts` guards all three forms.
+
 `enable-realtime.sql` is deprecated and intentionally has no executable SQL.
 Do not add raw `blood_requests` or `donors` tables to Realtime publication. The
 public blood-seekers UI uses the safe `public_blood_requests` projection with
