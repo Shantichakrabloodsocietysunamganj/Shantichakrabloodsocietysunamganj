@@ -13,13 +13,10 @@ import {
 import Hero from "@/components/home/Hero";
 import LiveCampaignBanner from "@/components/home/LiveCampaignBanner";
 import BloodAvailability from "@/components/home/BloodAvailability";
-import CompatibilityChart from "@/components/home/CompatibilityChart";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StatTile from "@/components/ui/StatTile";
 import EmptyState from "@/components/ui/EmptyState";
 import DonorCard from "@/components/DonorCard";
-import TrustBand from "@/components/home/TrustBand";
-import LiveSeekers from "@/components/home/LiveSeekers";
 import ServicesPreview from "@/components/home/ServicesPreview";
 import EventCard from "@/components/home/EventCard";
 import HomeClosing from "@/components/home/HomeClosing";
@@ -216,12 +213,6 @@ export default async function Home() {
         )}
       </section>
 
-      <TrustBand
-        lang={lang}
-        donorCount={donorCount ?? undefined}
-        requestCount={openRequestCount ?? undefined}
-      />
-
       {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
       <section className="container-page py-8 sm:py-10">
         <div className="grid gap-3 lg:grid-cols-2">
@@ -334,54 +325,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ---- লাইভ রক্তপ্রার্থী ---- */}
-      <LiveSeekers lang={lang} />
-
       {/* ---- সেবা ---- */}
       <ServicesPreview lang={lang} />
 
-      {/* ---- সামঞ্জস্যতা + আস্থার তথ্য ---- */}
-      <section className="border-y border-line bg-surface py-10 sm:py-14">
-        <div className="container-page grid items-start gap-8 lg:grid-cols-2">
-          <div>
-            <SectionHeading
-              eyebrow={tx("Compatibility")}
-              title={tx("Which groups match?")}
-              subtitle={tx(
-                "কোন গ্রুপ কার সঙ্গে মেলে — এক নজরে দেখে নিন। চূড়ান্ত সিদ্ধান্ত হাসপাতাল বা ব্লাড ব্যাংক নিশ্চিত করে।",
-              )}
-            />
-            <ul className="mt-5 space-y-2.5">
-              {site.highlights.map((h) => (
-                <li
-                  key={h.title}
-                  className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-3"
-                >
-                  <ShieldCheck
-                    className="mt-0.5 h-4 w-4 shrink-0 text-brand"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <span className="block text-ui-sm font-semibold text-ink">
-                      {tx(h.title)}
-                    </span>
-                    <span className="block text-ui-xs text-ink-2">
-                      {tx(h.desc)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/compatibility" className="btn-outline btn-sm mt-4">
-              {tx("Full compatibility table")}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-          <CompatibilityChart lang={lang} />
-        </div>
-      </section>
-
-      {/* ---- ফিচার্ড দাতা ---- */}
+      {/* ---- তালিকা থেকে কয়েকজন (সামঞ্জস্যতার চার্ট ও লাইভ তালিকা আলাদা পৃষ্ঠায়) ---- */}
       <section className="container-page py-10 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <SectionHeading

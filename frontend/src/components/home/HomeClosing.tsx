@@ -73,7 +73,7 @@ export default function HomeClosing({ lang, testimonials, faqs }: Props) {
       title={tx("Frequently asked questions")}
     />
     <div className="mt-6">
-      <Faq items={faqs.length > 0 ? faqs : undefined} />
+      <Faq items={faqs.length > 0 ? faqs : undefined} limit={4} moreHref="/faq" />
     </div>
   </section>
 
