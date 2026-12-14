@@ -101,7 +101,8 @@ describe("who may schedule, list and approve", () => {
     expect(canManageCampaigns("general_secretary")).toBe(true);
     expect(canManageCampaigns("admin")).toBe(true);
     expect(canManageCampaigns("founder")).toBe(true);
-    expect(canManageCampaigns("cashier")).toBe(false);
+    // মালিকের সিদ্ধান্ত (১৪ ডিসেম্বর): ক্যাশিয়ার = সা. সম্পাদকের মতো
+    expect(canManageCampaigns("cashier")).toBe(true);
     expect(canManageCampaigns("moderator")).toBe(false);
     expect(canManageCampaigns(null)).toBe(false);
   });
@@ -112,14 +113,13 @@ describe("who may schedule, list and approve", () => {
     expect(canManageRoster("partner_org")).toBe(false);
   });
 
-  it("lets the admin tier and the general secretary approve, nobody else", () => {
+  it("lets the admin tier, the general secretary and the cashier approve, nobody else", () => {
     const allRoles = [
       "founder", "admin", "president", "general_secretary", "cashier",
       "moderator", "partner_org", "member", "user", "donor",
     ];
     const approvers = allRoles.filter((role) => canReviewContactRequests(role)).sort();
-    expect(approvers).toEqual(["admin", "founder", "general_secretary", "president"]);
-    expect(canReviewContactRequests("cashier")).toBe(false);
+    expect(approvers).toEqual(["admin", "cashier", "founder", "general_secretary", "president"]);
     expect(canReviewContactRequests("member")).toBe(false);
   });
 
