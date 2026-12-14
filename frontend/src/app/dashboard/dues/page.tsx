@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
 import DuesMarkingPanel, { type MemberRow } from "./DuesMarkingPanel";
 import ArrearsPanel from "./ArrearsPanel";
-import { duesWindowLimit, reminderText } from "@/lib/dues";
+import { duesWindowLimit, nextUnpaidMonth, reminderText } from "@/lib/dues";
 import { isAdminRole, isFinanceRole, roleHas, roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
@@ -269,6 +269,11 @@ export default function DuesPage() {
   const myArrear = apiArrears.find((r) => r.member_id === selfId) ?? null;
   const totalArrearsAmount = arrears.reduce((sum, r) => sum + r.dueAmount, 0);
   const windowLimit = duesWindowLimit(year, new Date());
+  // দ্রুত জমা: নির্বাচিত সদস্যের পরের বাকি মাস ও তার হার।
+  const quickMonth = selectedId
+    ? nextUnpaidMonth(new Set(Object.keys(memberDues).map(Number)), windowLimit)
+    : null;
+  const quickAmount = quickMonth !== null ? monthlyRates[quickMonth] ?? defaultAmount : 0;
 
   const exportArrears = () => {
     const header = [
@@ -566,6 +571,8 @@ export default function DuesPage() {
           onToggleMonth={toggleMonth}
           payMethod={payMethod}
           onPayMethodChange={setPayMethod}
+          quickMonth={quickMonth}
+          quickAmount={quickAmount}
         />
       )}
 

@@ -4,6 +4,7 @@ import {
   computeArrears,
   duesWindowLimit,
   monthListText,
+  nextUnpaidMonth,
   periodIndex,
   rateForPeriod,
   reminderText,
@@ -188,5 +189,26 @@ describe("dues arrears", () => {
     );
     expect(approx).toContain("approximate");
     expect(monthListText([1, 2], "en", "short")).toBe("Jan, Feb");
+  });
+});
+
+describe("nextUnpaidMonth (দ্রুত জমা)", () => {
+  it("returns the first unpaid month inside the window", () => {
+    expect(nextUnpaidMonth(new Set([1, 2, 3]), 6)).toBe(4);
+    expect(nextUnpaidMonth(new Set(), 6)).toBe(1);
+  });
+
+  it("skips gaps instead of assuming a contiguous run", () => {
+    expect(nextUnpaidMonth(new Set([1, 3]), 6)).toBe(2);
+  });
+
+  it("returns null when everything in the window is paid or the window is empty", () => {
+    expect(nextUnpaidMonth(new Set([1, 2, 3, 4, 5, 6]), 6)).toBeNull();
+    expect(nextUnpaidMonth(new Set(), 0)).toBeNull();
+  });
+
+  it("never goes past December", () => {
+    expect(nextUnpaidMonth(new Set(), 99)).toBe(1);
+    expect(nextUnpaidMonth(new Set([1,2,3,4,5,6,7,8,9,10,11,12]), 99)).toBeNull();
   });
 });
