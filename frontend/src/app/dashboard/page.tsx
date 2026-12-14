@@ -8,6 +8,7 @@ import { GridSkeleton } from "@/components/ui/Skeleton";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import MyProfileCard from "@/components/dashboard/MyProfileCard";
 import QuickActions from "@/components/dashboard/QuickActions";
+import TodayTasks from "@/components/dashboard/TodayTasks";
 import { roleLabelBn } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
@@ -121,6 +122,8 @@ export default function DashboardPage() {
           </Link>
         </div>
       </header>
+
+      <TodayTasks role={profile?.role ?? null} />
 
       <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />
 
