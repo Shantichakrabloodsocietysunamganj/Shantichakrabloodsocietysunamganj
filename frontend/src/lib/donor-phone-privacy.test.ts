@@ -107,7 +107,7 @@ describe("phone numbers stay with the society, never with the public", () => {
       "src/components/home/Leaderboard.tsx",
     ]) {
       const source = FRONTEND(file);
-      expect(source, file).toContain("public_donors");
+      expect(source, file).toMatch(/public_donors|public_donor_directory/);
     }
     // তালিকার নির্বাচিত কলামে ফোন নেই
     const client = FRONTEND("src/app/donors/DonorsClient.tsx");

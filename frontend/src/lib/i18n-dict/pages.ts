@@ -4,6 +4,11 @@
 // =============================================================
 
 export const PAGES: Record<string, string> = {
+  "দাতা নম্বর অনুরোধের অবস্থা": "Donor phone request status",
+  "প্রকাশ্য দাতা তালিকা বা প্রোফাইলে দাতার ফোন নম্বর দেখানো হয় না। যে কেউ লগইন ছাড়াই নিজের নাম, যোগাযোগ নম্বর ও কারণ দিয়ে নম্বরের অনুরোধ পাঠাতে পারেন। মনোনীত সংগঠন-দায়িত্বশীলরা অনুরোধ দেখে অফলাইনে ফোনে যাচাই করবেন; অনুমোদন না হওয়া পর্যন্ত দাতার নম্বর প্রকাশ হবে না। অনুমোদিত হলে জমার পর পাওয়া ব্যক্তিগত লিংকে সর্বোচ্চ ৭ দিন নম্বর দেখা যায়। লিংক যার কাছে থাকবে সে নম্বর দেখতে পারে, তাই এটি গোপন রাখুন। অনুরোধ ও আবেদনকারীর যোগাযোগের তথ্য ৯০ দিনের মধ্যে মুছে ফেলার লক্ষ্য আছে; প্রকৃত মুছে ফেলা পরিচ্ছন্নতার প্রক্রিয়া চালু থাকার ওপর নির্ভর করে।":
+    "Donor phone numbers are not shown in the public directory or profiles. Anyone can request a number without logging in by providing their name, contact number, and reason. Designated society officers review requests and verify them by phone offline; the donor's number stays hidden unless approved. If approved, the private link provided after submission can show the number for up to 7 days. Anyone with the link can view it, so keep it secret. Requests and requester contact details are targeted for deletion within 90 days; actual deletion depends on the cleanup process running.",
+  "দাতা নম্বর অনুরোধ ও আবেদনকারীর যোগাযোগ তথ্য: ৯০ দিন":
+    "Donor phone requests and requester contact details: 90 days",
   // ---- Home ----
   "রক্তের গ্রুপ ও এলাকা জানিয়ে নাম লিখুন — প্রয়োজনে আমরা আপনার সঙ্গে যোগাযোগ করব। কে দেখবেন, তা আপনি নিজেই ঠিক করেন।":
     "Add your name, blood group and area — we will contact you when someone needs it. You decide who can see your details.",

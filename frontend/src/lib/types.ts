@@ -1,11 +1,10 @@
 // =============================================================
 //  ডেটাবেস টাইপ (Supabase schema-র সাথে মিল রাখে)
 //
-//  IMPORTANT (Phase 2): sensitive fields (phone, contact_phone, email,
-//  notes, area, union_name, disease, hemoglobin, user_id/requested_by, …)
-//  must NEVER appear on a public-facing type. Public components use the
-//  `Public*` types below, so accidentally reading a sensitive field
-//  becomes a TypeScript error.
+//  IMPORTANT: public-facing types never contain phone, email, internal notes,
+//  user_id, approval/consent metadata, or private clinical/request fields.
+//  The donor directory intentionally exposes the approved profile details
+//  listed in PublicDonor, while keeping phone access behind its audited request flow.
 // =============================================================
 
 // ---------------------------------------------------------------
@@ -36,7 +35,7 @@ export type Donor = {
   created_at: string;
 };
 
-/** Consent-scoped allow-list returned by the `public_donors` view. */
+/** Phone-free projection limited to the exact fields donors agreed to publish. */
 export type PublicDonor = {
   id: string;
   full_name: string;

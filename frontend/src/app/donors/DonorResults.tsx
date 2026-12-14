@@ -28,7 +28,6 @@ type Props = {
   loading: boolean;
   error: boolean;
   hasFilter: boolean;
-  canContact: boolean;
   lang: Lang;
   page: number;
   pageCount: number;
@@ -41,6 +40,7 @@ type Props = {
   registeredTotal: number;
   availableTotal: number;
   onRetry: () => void;
+  onRequestContact: (donor: PublicDonor) => void;
   onClearFilters: () => void;
   onPageChange: (page: number) => void;
 };
@@ -51,7 +51,6 @@ export default function DonorResults({
   loading,
   error,
   hasFilter,
-  canContact,
   lang,
   page,
   pageCount,
@@ -60,6 +59,7 @@ export default function DonorResults({
   registeredTotal,
   availableTotal,
   onRetry,
+  onRequestContact,
   onClearFilters,
   onPageChange,
 }: Props) {
@@ -178,7 +178,7 @@ export default function DonorResults({
                     <DonorCard
                       donor={donor}
                       lang={lang}
-                      canContact={canContact}
+                      onContactRequest={() => onRequestContact(donor)}
                     />
                   </Reveal>
                 ))}

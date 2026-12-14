@@ -61,6 +61,7 @@ async function getData() {
       events,
       faqItems,
       impact,
+      activeCampaigns,
     ] = await Promise.all([
       // একটাই canonical aggregate: total + available + public সব একসাথে।
       supabase.rpc("get_donor_group_overview"),
@@ -84,6 +85,12 @@ async function getData() {
         .select("question, answer")
         .order("order", { ascending: true }),
       supabase.rpc("impact_stats"),
+      supabase
+        .from("public_blood_campaigns")
+        .select("id,title,venue,starts_at,ends_at")
+        .eq("is_live", true)
+        .order("starts_at", { ascending: true })
+        .limit(2),
     ]);
 
     const donorCount = groupCountOrUnknown(
@@ -102,6 +109,7 @@ async function getData() {
       openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
+      activeCampaigns: (activeCampaigns.data as Array<{ id: string; title: string; venue: string | null; starts_at: string; ends_at: string }> | null) ?? [],
       // Approval alone is not evidence of source consent or provenance; suppress testimonials until that is verifiable.
       testimonials: [],
       faqs: (faqItems.data as any[] | null) ?? [],
@@ -114,6 +122,7 @@ async function getData() {
       openRequestCount: null,
       featuredDonors: [],
       events: [],
+      activeCampaigns: [],
       testimonials: [],
       faqs: [],
       completedRequestCount: null,
@@ -128,6 +137,7 @@ export default async function Home() {
     openRequestCount,
     featuredDonors,
     events,
+    activeCampaigns,
     testimonials,
     faqs,
     completedRequestCount,
@@ -173,6 +183,18 @@ export default async function Home() {
         heroBadge={settings.hero_badge}
         heroDesc={settings.hero_desc}
       />
+
+      {activeCampaigns.length > 0 && (
+        <section className="container-page pt-5" aria-label={en ? "Live blood campaigns" : "চলমান রক্তদান ক্যাম্পেইন"}>
+          <div className="rounded-2xl border border-success-200 bg-success-50 p-4 shadow-xs dark:border-success-800 dark:bg-success-950 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="relative mt-1 flex h-3 w-3 shrink-0"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60"/><span className="relative inline-flex h-3 w-3 rounded-full bg-success"/></span>
+              <div><p className="text-xs font-extrabold uppercase tracking-wide text-success">{en ? "Live now" : "এখন ক্যাম্পেইন চলছে"}</p><h2 className="mt-1 font-display text-lg font-extrabold text-ink">{activeCampaigns.map((campaign) => campaign.title).join(" · ")}</h2><p className="mt-1 text-sm text-ink-2">{en ? "Visit the campaign page for schedule, location, and donor list." : "সময়সূচি, স্থান ও দাতা তালিকা দেখতে ক্যাম্পেইন পাতায় যান।"}</p></div>
+            </div>
+            <Link href="/campaigns" className="btn-primary btn-sm mt-3 shrink-0 sm:mt-0">{en ? "View campaign" : "ক্যাম্পেইন দেখুন"}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+          </div>
+        </section>
+      )}
 
       {/* ---- এক নজরে পরিসংখ্যান ---- */}
       <section className="container-page -mt-5 pb-2">

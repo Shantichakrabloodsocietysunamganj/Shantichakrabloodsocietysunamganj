@@ -38,11 +38,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .maybeSingle();
 
   const role = profile?.role ?? null;
+  const { data: canReviewDonorRequests } = await supabase.rpc("has_permission", {
+    p_permission_key: "donor.contact.requests.manage",
+    p_org_id: null,
+  });
 
   return (
     <AdminShell
       profile={profile ?? { full_name: user.email ?? null, role }}
-      allowed={hasAnyPermission(role, [
+      allowed={canReviewDonorRequests === true || hasAnyPermission(role, [
         "content.manage",
         "donors.manage",
         "campaigns.manage",

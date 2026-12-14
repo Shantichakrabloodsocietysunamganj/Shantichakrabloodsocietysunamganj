@@ -87,6 +87,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleEn: "Blood operations",
     items: [
       { href: "/admin/donations", labelBn: "রক্তদান রেকর্ড", labelEn: "Donation records", Icon: Droplets, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/donor-requests", labelBn: "দাতার ফোন অনুরোধ", labelEn: "Donor phone requests", Icon: Bell, permissions: ["donor.contact.requests.manage"] },
       // নোটিফিকেশন পাঠানো অর্থ ও সদস্য-তথ্য ছুঁতে পারে — অ্যাডমিন-স্তরের কাজ
       { href: "/admin/broadcast", labelBn: "নোটিফিকেশন প্রেরণ", labelEn: "Broadcast", Icon: Bell, permissions: ["site.identity.manage"] },
     ],

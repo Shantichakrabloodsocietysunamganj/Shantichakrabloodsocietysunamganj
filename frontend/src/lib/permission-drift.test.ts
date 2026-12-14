@@ -44,6 +44,10 @@ const PHASE11 = readFileSync(
   join(ROOT, "supabase", "phase11-campaigns-and-reveals.sql"),
   "utf8",
 );
+const PHASE14 = readFileSync(
+  join(ROOT, "supabase", "phase6-14-public-directory-and-anonymous-phone-requests.sql"),
+  "utf8",
+);
 const ROLES_TS = readFileSync(join(process.cwd(), "src", "lib", "roles.ts"), "utf8");
 
 /** phase10-এ বাদ দেওয়া জোড়া — seed পড়ার পরে বাদ দিতে হয়। */
@@ -104,6 +108,15 @@ function seededPermissions(): Map<string, Set<string>> {
     for (const role of m[2].matchAll(/'([a-z_]+)'/g)) {
       for (const key of m[1].matchAll(/'([a-z._]+)'/g)) PERMS_DELETED.push([role[1], key[1]]);
     }
+  }
+
+  // Phase 6.14 seeds anonymous donor-request review for the four office roles.
+  const p14 = PHASE14.match(
+    /insert into public\.role_permissions\s*\(role,\s*permission_key\)[\s\S]*?select role,\s*'([a-z._]+)'[\s\S]*?from\s*\(values\s*([\s\S]*?)\)\s+as\s+v\(role\)/i,
+  );
+  if (p14) {
+    const key = p14[1];
+    for (const role of p14[2].matchAll(/'([a-z_]+)'/g)) add(role[1], key);
   }
 
   return map;

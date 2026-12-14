@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, LogOut, Menu, ShieldAlert, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { activeAdminItem, adminGroupsFor } from "@/lib/adminNav";
+import { ADMIN_ITEMS, activeAdminItem, adminGroupsFor } from "@/lib/adminNav";
 import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
@@ -33,12 +33,43 @@ export default function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { lang, en, t } = useTr();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [drawer, setDrawer] = useState(false);
+  const [canReviewDonorRequests, setCanReviewDonorRequests] = useState(false);
 
   const role = profile?.role ?? null;
+  useEffect(() => {
+    let active = true;
+    void supabase
+      .rpc("has_permission", {
+        p_permission_key: "donor.contact.requests.manage",
+        p_org_id: null,
+      })
+      .then(({ data, error }) => {
+        if (active) setCanReviewDonorRequests(!error && data === true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
+
   // একই ছক কেবল এই সাইডবারেই নয় — প্রতিটি অ্যাডমিন পাতার গার্ডেও খাটে।
-  const groups = adminGroupsFor(role);
+  const roleGroups = adminGroupsFor(role);
+  const donorRequestItem = ADMIN_ITEMS.find((item) => item.href === "/admin/donor-requests");
+  const groups = canReviewDonorRequests && donorRequestItem
+    ? roleGroups.some((group) => group.items.some((item) => item.href === donorRequestItem.href))
+      ? roleGroups
+      : roleGroups.some((group) => group.id === "blood")
+        ? roleGroups.map((group) => group.id === "blood"
+            ? { ...group, items: [...group.items, donorRequestItem] }
+            : group)
+        : [...roleGroups, {
+            id: "donor-requests",
+            titleBn: "রক্ত সেবা",
+            titleEn: "Blood operations",
+            items: [donorRequestItem],
+          }]
+    : roleGroups;
   const current = activeAdminItem(pathname);
 
   useEffect(() => setDrawer(false), [pathname]);

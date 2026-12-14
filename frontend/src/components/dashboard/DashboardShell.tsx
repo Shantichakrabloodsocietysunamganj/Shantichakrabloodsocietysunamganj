@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard,
   ReceiptText,
@@ -51,7 +52,23 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const { lang, t } = useTr();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
+  const [canReviewDonorRequests, setCanReviewDonorRequests] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void supabase
+      .rpc("has_permission", {
+        p_permission_key: "donor.contact.requests.manage",
+        p_org_id: null,
+      })
+      .then(({ data, error }) => {
+        if (active) setCanReviewDonorRequests(!error && data === true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
 
   const role = profile.role ?? "member";
   const partner = isPartnerRole(role);
@@ -83,6 +100,7 @@ export default function DashboardShell({
   // অ্যাডমিন প্যানেলের দরজা — ভেতরে ঢুকে কী দেখবেন তা adminGroupsFor ঠিক করে;
   // কেবল সেই দরজাই দেখানো হয় যাঁর অন্তত একটি মডিউলে ঢোকার অনুমতি আছে।
   if (
+    canReviewDonorRequests ||
     hasAnyPermission(role, [
       "staff.access",
       "campaigns.manage",

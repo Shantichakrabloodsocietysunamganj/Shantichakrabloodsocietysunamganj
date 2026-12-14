@@ -2,7 +2,6 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   AlertCircle,
   ChevronLeft,
@@ -15,7 +14,6 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
-import { canViewDonorPhone } from "@/lib/roles";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
 import { emptyOverview, toOverview, totalOf, type OverviewMap } from "@/components/donors/BloodGroupOverview";
@@ -23,6 +21,7 @@ import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import DonorPhoneRequestDialog from "@/components/donors/DonorPhoneRequestDialog";
 
 const PAGE_SIZE = 24;
 const PUBLIC_DONOR_FIELDS = "id, full_name, blood_group, district, upazila";
@@ -58,6 +57,8 @@ function DonorsContent() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const params = useSearchParams();
+  const searchParamsString = params.toString();
+  const requestedDonorId = params.get("request");
   const lang = useLang();
   const locale = numLocaleOf(lang);
 
@@ -76,21 +77,17 @@ function DonorsContent() {
   });
 
   const [donors, setDonors] = useState<PublicDonor[]>([]);
+  const [contactRequestDonor, setContactRequestDonor] = useState<PublicDonor | null>(null);
   const [resultCount, setResultCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Aggregate counts only; query source uses the public_donors projection.
-  // Production SQL filters and privacy behavior are not verified here.
+  // Aggregate counts only; donor rows come from the phone-free directory projection.
+  // Production SQL filters and privacy behavior remain subject to migration review.
   const [overview, setOverview] = useState<OverviewMap>(emptyOverview);
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [overviewFailed, setOverviewFailed] = useState(false);
   const [availabilityKnown, setAvailabilityKnown] = useState(false);
-
-  // Contact actions are gated by role + scoped permission checks in this code;
-  // production authorization behavior still needs end-to-end verification.
-  const [canContact, setCanContact] = useState(false);
-  const [permissionResolved, setPermissionResolved] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,44 +137,6 @@ function DonorsContent() {
   }, [supabase]);
 
   useEffect(() => {
-    let cancelled = false;
-    const loadPermission = async () => {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) {
-          if (!cancelled) setCanContact(false);
-          return;
-        }
-
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role, org_id")
-          .eq("id", user.id)
-          .maybeSingle();
-        let allowed = canViewDonorPhone(profile?.role ?? null);
-        if (!allowed) {
-          const { data: permission } = await supabase.rpc("has_permission", {
-            p_permission_key: "donor.contact.read",
-            p_org_id: profile?.org_id ?? null,
-          });
-          allowed = permission === true;
-        }
-        if (!cancelled) setCanContact(allowed);
-      } catch {
-        if (!cancelled) setCanContact(false);
-      } finally {
-        if (!cancelled) setPermissionResolved(true);
-      }
-    };
-    void loadPermission();
-    return () => {
-      cancelled = true;
-    };
-  }, [supabase]);
-
-  useEffect(() => {
     const timer = window.setTimeout(() => {
       const next = searchInput.trim();
       if (next !== q) {
@@ -193,7 +152,7 @@ function DonorsContent() {
     setError(false);
     try {
       let query = supabase
-        .from("public_donors")
+        .from("public_donor_directory")
         .select(PUBLIC_DONOR_FIELDS, { count: "exact" })
         .order("full_name", { ascending: true });
       if (group) query = query.eq("blood_group", group);
@@ -228,8 +187,29 @@ function DonorsContent() {
   }, [supabase, group, district, upazila, q, page]);
 
   useEffect(() => {
+    if (!requestedDonorId) return;
+    let cancelled = false;
+    const openRequest = async () => {
+      const { data, error: requestError } = await supabase
+        .from("public_donor_directory")
+        .select(PUBLIC_DONOR_FIELDS)
+        .eq("id", requestedDonorId)
+        .maybeSingle();
+      if (!cancelled && !requestError && data) setContactRequestDonor(data as PublicDonor);
+      if (!cancelled) {
+        const next = new URLSearchParams(searchParamsString);
+        next.delete("request");
+        router.replace(next.size ? `/donors?${next.toString()}` : "/donors", { scroll: false });
+      }
+    };
+    void openRequest();
+    return () => { cancelled = true; };
+  }, [requestedDonorId, searchParamsString, router, supabase]);
+
+  useEffect(() => {
     void fetchDonors();
     const searchParams = new URLSearchParams();
+    if (requestedDonorId) searchParams.set("request", requestedDonorId);
     if (group) searchParams.set("group", group);
     if (district) searchParams.set("district", district);
     if (upazila) searchParams.set("upazila", upazila);
@@ -239,7 +219,7 @@ function DonorsContent() {
     router.replace(queryString ? `/donors?${queryString}` : "/donors", {
       scroll: false,
     });
-  }, [fetchDonors, group, district, upazila, q, page, router]);
+  }, [fetchDonors, group, district, upazila, q, page, requestedDonorId, router]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, PublicDonor[]>();
@@ -415,26 +395,18 @@ function DonorsContent() {
         </div>
       </section>
 
-      {permissionResolved && !canContact && (
-        <aside
-          className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
-          aria-label={tx("দাতার গোপনীয়তা")}
-        >
-          <LockKeyhole
-            className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-            aria-hidden="true"
-          />
-          <p className="text-sm leading-6 text-ink-2">
-            {tx("তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।")}{" "}
-            <Link
-              href="/request-blood"
-              className="font-bold text-brand underline underline-offset-2"
-            >
-              {tx("রক্তের প্রয়োজন? অনুরোধ করুন।")}
-            </Link>
-          </p>
-        </aside>
-      )}
+      <aside
+        className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
+        aria-label={tx("দাতার গোপনীয়তা")}
+      >
+        <LockKeyhole
+          className="mt-0.5 h-5 w-5 shrink-0 text-brand"
+          aria-hidden="true"
+        />
+        <p className="text-sm leading-6 text-ink-2">
+          {tx("প্রকাশ্য তালিকায় ফোন নম্বর দেখা যায় না। লগইন ছাড়াই নম্বরের অনুরোধ পাঠান; মনোনীত দায়িত্বশীল অফলাইনে যাচাই করে অনুমোদন দিলে ব্যক্তিগত লিংকে নম্বর দেখা যাবে।")}
+        </p>
+      </aside>
 
       <DonorResults
         donors={donors}
@@ -442,7 +414,6 @@ function DonorsContent() {
         loading={loading}
         error={error}
         hasFilter={hasFilter}
-        canContact={canContact}
         lang={lang}
         page={page}
         pageCount={pageCount}
@@ -451,9 +422,16 @@ function DonorsContent() {
         registeredTotal={totalOf(overview).total}
         availableTotal={totalOf(overview).available}
         onRetry={() => void fetchDonors()}
+        onRequestContact={setContactRequestDonor}
         onClearFilters={clearFilters}
         onPageChange={setPage}
       />
+      {contactRequestDonor && (
+        <DonorPhoneRequestDialog
+          donor={contactRequestDonor}
+          onClose={() => setContactRequestDonor(null)}
+        />
+      )}
     </div>
   );
 }

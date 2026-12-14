@@ -33,6 +33,7 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   // অ্যাডমিন প্যানেলের দরজা: যাঁর অন্তত একটি মডিউলে ঢোকার অনুমতি আছে
   "/admin": (role) =>
     roleHas(role, "donors.manage") ||
+    roleHas(role, "donor.contact.requests.manage") ||
     roleHas(role, "content.manage") ||
     roleHas(role, "finance.read") ||
     roleHas(role, "members.manage") ||
@@ -61,6 +62,7 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   "/admin/campaigns": (role) => roleHas(role, "campaigns.manage"),
   "/admin/roster": (role) => roleHas(role, "roster.manage"),
   "/admin/contact-requests": (role) => roleHas(role, "contact.request.review"),
+  "/admin/donor-requests": (role) => roleHas(role, "donor.contact.requests.manage"),
 };
 
 const ROLES = [

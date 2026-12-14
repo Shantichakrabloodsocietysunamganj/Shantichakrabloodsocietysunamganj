@@ -143,6 +143,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.read",
     "finance.manage",
     "dues.manage",
+    "donor.contact.requests.manage",
   ],
   [FOUNDER_ROLE]: [
     "staff.access",
@@ -158,6 +159,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.read",
     "finance.manage",
     "dues.manage",
+    "donor.contact.requests.manage",
   ],
   [PRESIDENT_ROLE]: [
     "staff.access",
@@ -173,6 +175,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.read",
     "finance.manage",
     "dues.manage",
+    "donor.contact.requests.manage",
   ],
   [GENERAL_SECRETARY_ROLE]: [
     "staff.access",
@@ -185,6 +188,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.read",
     "finance.manage",
     "dues.manage",
+    "donor.contact.requests.manage",
   ],
   [CASHIER_ROLE]: [
     "staff.access",
@@ -210,6 +214,7 @@ export type Permission =
   | "campaigns.manage"
   | "roster.manage"
   | "contact.request.review"
+  | "donor.contact.requests.manage"
   | "content.manage"
   | "donors.manage"
   | "donor.contact.read"

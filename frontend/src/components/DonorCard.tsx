@@ -2,20 +2,21 @@ import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import BloodGroupBadge from "./BloodGroupBadge";
 import Link from "next/link";
-import { MapPin, UsersRound } from "lucide-react";
+import { MapPin, Phone, UsersRound } from "lucide-react";
 
-import { tr, trFor } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 export default function DonorCard({
   donor,
   lang = "bn",
-  canContact = false,
+  onContactRequest,
 }: {
   donor: PublicDonor;
   lang?: Lang;
-  canContact?: boolean;
+  onContactRequest?: () => void;
 }) {
   const en = lang === "en";
   const initials = donor.full_name.trim().charAt(0).toUpperCase();
+  const place = [donor.district, donor.upazila].filter(Boolean).join(", ");
 
   return (
     <article className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card">
@@ -33,7 +34,7 @@ export default function DonorCard({
               aria-hidden="true"
             />
             <span className="truncate">
-              {donor.district}, {donor.upazila}
+              {place}
             </span>
           </p>
         </div>
@@ -52,39 +53,15 @@ export default function DonorCard({
           <Link href={`/donor/${donor.id}`} className="btn-ghost btn-sm">
             {tr("View", lang)}
           </Link>
-          {canContact ? (
-            <>
-              <a
-                href={`/api/donors/${donor.id}/contact?channel=whatsapp`}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#25D366] text-white transition-colors hover:bg-[#1eae54]"
-                aria-label={
-                  en
-                    ? `WhatsApp ${donor.full_name}`
-                    : `${donor.full_name}-কে WhatsApp`
-                }
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 0 1 8.413 3.488 11.82 11.82 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24z" />
-                </svg>
-              </a>
-              <a
-                href={`/api/donors/${donor.id}/contact?channel=call`}
-                className="btn-primary btn-sm"
-                aria-label={
-                  en ? `Call ${donor.full_name}` : `${donor.full_name}-কে কল`
-                }
-              >
-                {tr("Call", lang)}
-              </a>
-            </>
+          {onContactRequest ? (
+            <button type="button" onClick={onContactRequest} className="btn-outline btn-sm" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              {en ? "Request number" : "নম্বরের অনুরোধ"}
+            </button>
           ) : (
-            <Link href="/request-blood" className="btn-outline btn-sm">
-              {trFor("components/DonorCard", "Request", lang)}
+            <Link href={`/donors?request=${encodeURIComponent(donor.id)}`} className="btn-outline btn-sm" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              {en ? "Request number" : "নম্বরের অনুরোধ"}
             </Link>
           )}
         </div>

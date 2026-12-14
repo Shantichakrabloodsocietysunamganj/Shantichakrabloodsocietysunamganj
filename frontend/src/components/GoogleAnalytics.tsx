@@ -13,6 +13,17 @@ type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
 };
 
+function analyticsPageLocation() {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  if (url.pathname.startsWith("/donor-contact")) url.search = "";
+  if (url.pathname.startsWith("/invite/")) {
+    url.pathname = "/invite/[token]";
+    url.search = "";
+  }
+  return url.toString();
+}
+
 const DENIED_CONSENT = {
   analytics_storage: "denied",
   ad_storage: "denied",
@@ -69,7 +80,10 @@ export default function GoogleAnalytics({
       analytics_storage: "granted",
     });
     analyticsWindow.gtag("js", new Date());
-    analyticsWindow.gtag("config", gaId, { anonymize_ip: true });
+    analyticsWindow.gtag("config", gaId, {
+      anonymize_ip: true,
+      page_location: analyticsPageLocation(),
+    });
 
     if (document.querySelector(`script[data-shantichakra-ga="${gaId}"]`)) return;
     const script = document.createElement("script");

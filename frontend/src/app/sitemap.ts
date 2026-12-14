@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/donors",
+    "/campaigns",
     "/request-blood",
     "/requests",
     "/blood-seekers",

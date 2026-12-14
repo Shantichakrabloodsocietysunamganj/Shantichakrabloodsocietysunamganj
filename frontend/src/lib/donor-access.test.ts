@@ -135,6 +135,8 @@ describe("donor phone access belongs to office-holders only", () => {
     expect(fields).toBeTruthy();
     expect(fields![1]).not.toContain("phone");
     // নিয়মটি পাঠকের ভাষায় লেখা আছে
-    expect(client + src("src/lib/i18n.ts")).toMatch(/ফোন নম্বর নয়|ফোন নম্বর নেই/);
+    expect(client + src("src/lib/i18n.ts")).toMatch(
+      /ফোন নম্বর নয়|ফোন নম্বর নেই|ফোন নম্বর দেখা যায় না|ফোন নম্বর গোপন থাকে/,
+    );
   });
 });
