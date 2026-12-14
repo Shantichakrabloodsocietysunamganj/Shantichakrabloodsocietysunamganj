@@ -234,7 +234,7 @@ export function StepContact({ step, form, set, tx, errorMessage }: RequestStepPr
             {tx("Contact details")}
           </h2>
           <p className="mt-2 text-sm leading-6 text-ink-2">
-            {tx("This step collects contact details. Production display and contact-access behavior have not been independently verified; provide only the minimum information needed.")}
+            {tx("This step collects contact details. Please give only what is needed.")}
           </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -257,7 +257,7 @@ export function StepContact({ step, form, set, tx, errorMessage }: RequestStepPr
             label={tx("Contact mobile *")}
             error={errorMessage("contact_phone")}
             help={tx(
-              "A contact number is required for this form. Production display and contact-access behavior have not been independently verified; do not add sensitive details.",
+              "A contact number is required for this form. Please do not add sensitive details beyond it.",
             )}
           >
             <input
@@ -363,7 +363,7 @@ export function StepMedical({
           />
           <p className="text-sm leading-6 text-ink-2">
             {tx(
-              "The form collects health and contact details. Production request queries and privacy filters have not been independently verified; some request details or notes may be public. Submit only necessary information and avoid sensitive details, especially in the optional note.",
+              "The form collects health and contact details, and some of it appears publicly. Submit only what is necessary and keep sensitive details out of the optional note.",
             )}
           </p>
         </aside>

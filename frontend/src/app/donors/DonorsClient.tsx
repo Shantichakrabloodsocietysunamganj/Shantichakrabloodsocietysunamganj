@@ -16,7 +16,7 @@ import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
-import { emptyOverview, toOverview, type OverviewMap } from "@/components/donors/BloodGroupOverview";
+import { emptyOverview, toOverview, totalOf, type OverviewMap } from "@/components/donors/BloodGroupOverview";
 import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
@@ -419,6 +419,8 @@ function DonorsContent() {
         pageCount={pageCount}
         resultCount={resultCount}
         pageSize={PAGE_SIZE}
+        registeredTotal={totalOf(overview).total}
+        availableTotal={totalOf(overview).available}
         onRetry={() => void fetchDonors()}
         onRequestContact={setContactRequestDonor}
         onClearFilters={clearFilters}

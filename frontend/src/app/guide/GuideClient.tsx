@@ -287,7 +287,7 @@ export default function GuideClient() {
               {!lastDate ? (
                 <p className="text-sm text-ink-2">
                   {tx(
-                    "তারিখ না দিলে এই টুল সময়ের অনুমান দিতে পারে না; রক্তকেন্দ্রের screening-ই যোগ্যতা নির্ধারণ করে।",
+                    "তারিখ না দিলে এই টুল সময়ের হিসাব দিতে পারে না; যোগ্যতা ঠিক করে রক্তকেন্দ্রের পরীক্ষাই।",
                   )}
                 </p>
               ) : elig.eligible ? (

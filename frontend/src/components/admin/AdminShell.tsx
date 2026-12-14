@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, LogOut, Menu, ShieldAlert, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { ADMIN_GROUPS, activeAdminItem } from "@/lib/adminNav";
-import { isAdminRole, isFinanceRole, roleLabelBn } from "@/lib/roles";
+import { ADMIN_ITEMS, activeAdminItem, adminGroupsFor } from "@/lib/adminNav";
+import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
 type ShellProfile = {
@@ -33,12 +33,43 @@ export default function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { lang, en, t } = useTr();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [drawer, setDrawer] = useState(false);
+  const [canReviewDonorRequests, setCanReviewDonorRequests] = useState(false);
 
   const role = profile?.role ?? null;
-  const isAdmin = isAdminRole(role);
-  const isFinance = isFinanceRole(role);
+  useEffect(() => {
+    let active = true;
+    void supabase
+      .rpc("has_permission", {
+        p_permission_key: "donor.contact.requests.manage",
+        p_org_id: null,
+      })
+      .then(({ data, error }) => {
+        if (active) setCanReviewDonorRequests(!error && data === true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
+
+  // একই ছক কেবল এই সাইডবারেই নয় — প্রতিটি অ্যাডমিন পাতার গার্ডেও খাটে।
+  const roleGroups = adminGroupsFor(role);
+  const donorRequestItem = ADMIN_ITEMS.find((item) => item.href === "/admin/donor-requests");
+  const groups = canReviewDonorRequests && donorRequestItem
+    ? roleGroups.some((group) => group.items.some((item) => item.href === donorRequestItem.href))
+      ? roleGroups
+      : roleGroups.some((group) => group.id === "blood")
+        ? roleGroups.map((group) => group.id === "blood"
+            ? { ...group, items: [...group.items, donorRequestItem] }
+            : group)
+        : [...roleGroups, {
+            id: "donor-requests",
+            titleBn: "রক্ত সেবা",
+            titleEn: "Blood operations",
+            items: [donorRequestItem],
+          }]
+    : roleGroups;
   const current = activeAdminItem(pathname);
 
   useEffect(() => setDrawer(false), [pathname]);
@@ -65,13 +96,8 @@ export default function AdminShell({
 
   const nav = (
     <nav aria-label={label("অ্যাডমিন নেভিগেশন", "Admin navigation")} className="space-y-5">
-      {ADMIN_GROUPS.map((group) => {
-        const items = group.items.filter((item) => {
-          if (item.adminOnly && !isAdmin) return false;
-          if (item.finance && !isFinance) return false;
-          return true;
-        });
-        if (items.length === 0) return null;
+      {groups.map((group) => {
+        const items = group.items;
         return (
           <div key={group.id}>
             <p className="px-2.5 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-ink-3">
@@ -125,7 +151,7 @@ export default function AdminShell({
                     {label("অ্যাডমিন প্যানেল", "Admin panel")}
                   </p>
                   <p className="truncate text-xs text-ink-3">
-                    {profile?.full_name ?? "—"} · {roleLabelBn(role)}
+                    {profile?.full_name ?? "—"} · {t(roleLabelBn(role))}
                   </p>
                 </div>
               </div>
@@ -185,7 +211,7 @@ export default function AdminShell({
               <p className="mx-auto mt-1.5 max-w-md text-ui-sm text-ink-2">
                 {label(
                   `আপনার ভূমিকা (${roleLabelBn(role)}) এই মডিউল ব্যবহার করতে পারে না। প্রয়োজনে সাধারণ সম্পাদক বা সভাপতির সঙ্গে যোগাযোগ করুন।`,
-                  `Your role (${roleLabelBn(role)}) cannot use this module. Contact the general secretary or president if you need access.`,
+                  `Your role (${t(roleLabelBn(role))}) cannot use this module. Contact the general secretary or president if you need access.`,
                 )}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -215,7 +241,7 @@ export default function AdminShell({
               <div className="min-w-0">
                 <p className="truncate text-ui-sm font-bold text-ink">{label("অ্যাডমিন প্যানেল", "Admin panel")}</p>
                 <p className="truncate text-xs text-ink-3">
-                  {profile?.full_name ?? "—"} · {roleLabelBn(role)}
+                  {profile?.full_name ?? "—"} · {t(roleLabelBn(role))}
                 </p>
               </div>
               <button

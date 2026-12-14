@@ -31,7 +31,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
-import { isAdminRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import { num } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
@@ -89,7 +89,7 @@ export default function AdminPartnerOrgsPage() {
       .eq("id", user.id)
       .maybeSingle();
 
-    if (!isAdminRole(profile?.role)) {
+    if (!roleHas(profile?.role, "organizations.manage")) {
       setReady(true);
       return;
     }

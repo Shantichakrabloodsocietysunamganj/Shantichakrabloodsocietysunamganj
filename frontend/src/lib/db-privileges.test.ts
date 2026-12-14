@@ -82,6 +82,40 @@ describe("database privilege hardening", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("keeps the public forms on column-level INSERT only", () => {
+    // লাইভে পাওয়া ফাঁক: `volunteers`-এ `anon`-এর **টেবিল-স্তরের** INSERT ছিল,
+    // আর RLS নীতি ছিল `with check (true)`. ফলে ফর্মের বাইরের কলাম (status,
+    // deleted_at) বসিয়ে ভলান্টিয়ার-তালিকা থেকে রেকর্ড লুকানো যেত, বা ভুল
+    // অবস্থায় রাখা যেত। donors-এ ঠিক এই ভুল আগেই ঠিক হয়েছিল; volunteers-এ
+    // থেকে গিয়েছিল, আর কোনো পরীক্ষা তা ধরত না — কারণ অডিট-তালিকায় ওই
+    // টেবিল-স্তরের গ্র্যান্টকেই "অনুমোদিত" ধরা হচ্ছিল।
+    //
+    // এখন: যে টেবিলের জন্য ফর্মের নির্দিষ্ট কলাম বাছা হয়েছে, সেখানে
+    // টেবিল-স্তরের INSERT থাকলে এই পরীক্ষা ব্যর্থ হয়। টেবিল-স্তরের গ্র্যান্ট
+    // থাকলে কলাম-তালিকা অর্থহীন — সব কলামই লেখা যায়।
+    const offender: string[] = [];
+    for (const { name, sql } of sqlFiles()) {
+      for (const statement of grantStatements(sql)) {
+        const privs = privilegesTo(statement, "anon");
+        if (privs.length !== 1 || privs[0] !== "insert") continue;
+        const table = statement.match(
+          /\bon\s+(?:table\s+)?public\.([a-z_]+)\b(?![\s\S]*\()/i,
+        );
+        if (!table) continue;
+        if (["donors", "volunteers"].includes(table[1])) {
+          offender.push(`${name}: table-level insert on ${table[1]} (use a column list)`);
+        }
+      }
+    }
+    expect(offender).toEqual([]);
+
+    const phase8 = readFileSync(join(supabaseDir, "phase8-form-privileges.sql"), "utf8");
+    expect(phase8).toMatch(
+      /grant\s+insert\s*\([^)]*full_name[^)]*\)\s+on\s+public\.volunteers\s+to\s+anon/i,
+    );
+    expect(phase8).toMatch(/revoke\s+insert[^;]*on\s+public\.volunteers\s+from\s+anon/i);
+  });
+
   it("never grants TRUNCATE or REFERENCES to the public roles", () => {
     const offenders: string[] = [];
     for (const { name, sql } of sqlFiles()) {

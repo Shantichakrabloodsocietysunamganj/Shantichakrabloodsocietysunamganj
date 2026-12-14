@@ -33,6 +33,12 @@ type Props = {
   pageCount: number;
   resultCount: number;
   pageSize: number;
+  /**
+   * লাইভে নিবন্ধিত ও প্রস্তুত দাতার সংখ্যা। তালিকা খালি দেখালে এই সংখ্যা
+   * দিয়েই বলা যায় "কেউ নেই" নাকি "কেউ সম্মতি দেননি" — দুটো খুব আলাদা কথা।
+   */
+  registeredTotal: number;
+  availableTotal: number;
   onRetry: () => void;
   onRequestContact: (donor: PublicDonor) => void;
   onClearFilters: () => void;
@@ -50,6 +56,8 @@ export default function DonorResults({
   pageCount,
   resultCount,
   pageSize,
+  registeredTotal,
+  availableTotal,
   onRetry,
   onRequestContact,
   onClearFilters,
@@ -108,12 +116,18 @@ export default function DonorResults({
           <h2 className="mt-4 text-lg font-bold text-ink">
             {hasFilter
               ? tx("No donors match these filters")
-              : tx("No donor records are currently listed")}
+              : registeredTotal > 0
+                ? tx("No donor has agreed to be listed publicly yet")
+                : tx("No donor records are currently listed")}
           </h2>
           <p className="mt-2 text-sm text-ink-2">
             {hasFilter
               ? tx("Try changing a blood group or location.")
-              : tx("Listing filters and donor availability have not been independently verified.")}
+              : registeredTotal > 0
+                ? `${tx(
+                    "The society has registered donors, but a name appears here only with that donor's consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
+                  )} ${registeredTotal.toLocaleString(locale)} ${tx("donors registered")}, ${availableTotal.toLocaleString(locale)} ${tx("marked available")}.`
+                : tx("Not everyone listed is free to donate right now — confirm by phone before you rely on it.")}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {hasFilter && (
@@ -126,8 +140,15 @@ export default function DonorResults({
               </button>
             )}
             {!hasFilter && (
-              <Link href="/become-donor" className="btn-primary min-h-11">
-                {t("nav.becomeDonor", lang)}
+              // দাতা আছেন কিন্তু সম্মতি নেই → "রক্তদাতা হোন" ভুল আহ্বান;
+              // তখন রক্তের অনুরোধই সঠিক পথ।
+              <Link
+                href={registeredTotal > 0 ? "/request-blood" : "/become-donor"}
+                className="btn-primary min-h-11"
+              >
+                {registeredTotal > 0
+                  ? tx("রক্তের প্রয়োজন? অনুরোধ করুন।")
+                  : t("nav.becomeDonor", lang)}
               </Link>
             )}
           </div>

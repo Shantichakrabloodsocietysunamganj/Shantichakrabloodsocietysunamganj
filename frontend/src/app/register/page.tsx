@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { useTr } from "@/lib/useLang";
 import { authErrorMessage } from "@/lib/authError";
+import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-policy";
 
 export default function RegisterPage() {
   const { t: tx, lang } = useTr();
@@ -30,8 +31,9 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     setInfo(null);
-    if (password.length < 6) {
-      setError(tx("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"));
+    const pwProblem = passwordProblem(password);
+    if (pwProblem) {
+      setError(tx(pwProblem));
       return;
     }
     setLoading(true);
@@ -102,10 +104,11 @@ export default function RegisterPage() {
             id="reg-password"
             type="password"
             required
+            minLength={MIN_PASSWORD_LENGTH}
             className="input"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder={tx("কমপক্ষে ৬ অক্ষর")}
+            placeholder={tx("কমপক্ষে ৮ অক্ষর")}
           />
         </div>
 

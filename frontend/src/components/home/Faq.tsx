@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useTr } from "@/lib/useLang";
 
@@ -8,12 +9,12 @@ const DEFAULT_FAQS = [
   {
     question: "রক্তদাতা হিসেবে নিবন্ধন করতে কী লাগে?",
     answer:
-      "রক্তদাতা নিবন্ধন ফর্মে প্রয়োজনীয় তথ্য ও প্রকাশ্য তালিকার পছন্দ দেওয়া যায়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি; শুধু প্রয়োজনীয় তথ্য দিন। দাতা পাওয়া বা সাড়া নিশ্চিত নয়।",
+      "নাম, রক্তের গ্রুপ, জেলা ও উপজেলা আর একটি ফোন নম্বর — এই চারটি তথ্যই যথেষ্ট। আপনি নিজেই বেছে নেবেন আপনার তথ্য প্রকাশ্য তালিকায় দেখা যাবে কি না; ফোন নম্বর সেখানে কখনো দেখানো হয় না।",
   },
   {
     question: "রক্ত দিতে বয়সের সীমা কত?",
     answer:
-      "রক্তদানের যোগ্যতা ব্যক্তির স্বাস্থ্য, স্থানীয় নীতি ও রক্তকেন্দ্রের screening-এর ওপর নির্ভর করে। এই সাইট যোগ্যতা নির্ধারণ করে না; রক্তদানের আগে রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।",
+      "রক্তদানের যোগ্যতা নির্ভর করে আপনার স্বাস্থ্য, স্থানীয় নিয়ম ও রক্তকেন্দ্রের পরীক্ষার ওপর। এই সাইট যোগ্যতা ঠিক করে না; রক্ত দেওয়ার আগে রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।",
   },
   {
     question: "কতদিন পর পর রক্ত দেওয়া যায়?",
@@ -33,7 +34,7 @@ const DEFAULT_FAQS = [
   {
     question: "এই পরিষেবা কি ফ্রি?",
     answer:
-      "এই ফর্মগুলোর জন্য কোনো ফি দেখানো হয়নি; আর্থিক সহায়তার পদ্ধতি আলাদা পৃষ্ঠায় তালিকাভুক্ত। অর্থ পাঠানোর আগে প্রাপক ও হিসাব যাচাই করুন। দাতা পাওয়া বা সাড়া নিশ্চিত নয়।",
+      "হ্যাঁ, সম্পূর্ণ ফ্রি। রক্তদাতা খোঁজা বা রক্তের অনুরোধ জানানোর জন্য কোনো টাকা লাগে না। কেউ টাকা চাইলে আমাদের জানান।",
   },
 ];
 
@@ -45,13 +46,23 @@ const DEFAULT_FAQS = [
 export default function Faq({
   items,
   headingLevel: Heading = "h3",
+  limit,
+  moreHref,
 }: {
   items?: { question: string; answer: string }[];
   headingLevel?: "h2" | "h3";
+  /**
+   * হোমপেজে সব প্রশ্ন নয় — প্রথম কয়েকটি। বাকিগুলো `/faq`-এ।
+   * (ধাপ ১১-এর হোম-পরিচ্ছন্নতা: লম্বা কুইজ পৃষ্ঠাকে ভারী করছিল।)
+   */
+  limit?: number;
+  moreHref?: string;
 }) {
   const { t: tx, lang } = useTr();
   const [open, setOpen] = useState<number | null>(0);
-  const faqs = items && items.length > 0 ? items : DEFAULT_FAQS;
+  const all = items && items.length > 0 ? items : DEFAULT_FAQS;
+  const faqs = limit ? all.slice(0, limit) : all;
+  const hidden = all.length - faqs.length;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -97,6 +108,17 @@ export default function Faq({
           );
         })}
       </div>
+      {limit && hidden > 0 && moreHref && (
+        <Link
+          href={moreHref}
+          className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand"
+        >
+          {lang === "en"
+            ? `All ${all.length} questions`
+            : `সব ${all.length.toLocaleString("bn-BD")}টি প্রশ্ন`}
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
       <p role="note" className="mt-4 rounded-xl bg-surface-2 p-4 text-xs leading-relaxed text-ink-3">
         {lang === "en"
           ? "FAQ answers are general and may be outdated. For medical or eligibility questions, confirm current guidance with a hospital, blood bank or qualified health professional."

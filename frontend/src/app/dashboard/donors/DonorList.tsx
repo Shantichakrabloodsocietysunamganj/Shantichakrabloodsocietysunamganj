@@ -5,6 +5,7 @@
 import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
+import { genderLabel } from "@/data/payment";
 
 export type DonorRow = {
   id: string;
@@ -71,7 +72,7 @@ export default function DonorList({
                 {revealed[d.id] ? `${revealed[d.id]} · ` : `${t("ফোন গোপন")} · `}
                 {d.upazila}
                 {d.area ? ` · ${d.area}` : ""}
-                {d.gender ? ` · ${d.gender}` : ""}
+                {d.gender ? ` · ${genderLabel(d.gender, lang)}` : ""}
                 {d.age ? ` · ${num(d.age, lang)}` : ""}
               </p>
             </div>

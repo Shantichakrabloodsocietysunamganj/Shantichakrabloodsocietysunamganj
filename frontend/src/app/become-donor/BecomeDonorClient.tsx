@@ -46,22 +46,19 @@ export default function BecomeDonorPage() {
   const [publicVisible, setPublicVisible] = useState(false);
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    void supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (active) setUserId(data.user?.id ?? null);
-      })
-      .catch(() => {
-        if (active) setUserId(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [supabase]);
+  /**
+   * নিবন্ধনের সারিটি কখনো নিজের অ্যাকাউন্টের সাথে যুক্ত করা হয় না।
+   *
+   * প্রতিষ্ঠাতার নিয়ম (২০২৬-১২-১২): "সাধারণ কেউ অ্যাকাউন্ট খুললে সে কিছুই
+   * দেখবে না।" কিন্তু আগে লগইন-করা যে কেউ এই ফর্ম দিয়ে `user_id = নিজের`
+   * বসিয়ে একটি দাতা-সারি বানাতে পারত, আর ওই সারিতে ফোন নম্বর থাকে —
+   * অর্থাৎ নিজের জন্য বানানো সারিটির ফোনটি সে পড়তে পারত (RLS: `user_id =
+   * auth.uid()`)। এখন নতুন সারি সর্বদা "অনুমোদনের অপেক্ষায়" থাকে; পদাধিকারী
+   * চাইলে পরে সেটি অ্যাকাউন্টের সাথে যুক্ত করতে পারেন। ফোন দেখার নিয়ম
+   * কোথাও ঢিল হয়নি।
+   */
+  const userId: string | null = null;
 
   useEffect(() => {
     const firstInvalid = document.querySelector<HTMLElement>(
@@ -106,11 +103,18 @@ export default function BecomeDonorPage() {
       scrollToPageTop();
     } catch (submitError: unknown) {
       // কাঁচা Postgres এরর নয় — ব্যবহারকারীর বোঝার মতো বার্তা
-      const dbErr = (submitError as { dbError?: unknown })?.dbError;
+      const dbErr = (submitError as { dbError?: { code?: string } })?.dbError;
+      /**
+       * একই অ্যাকাউন্টের দ্বিতীয় দাতা-সারি এখন অনুমোদিত নয় (ডুপ্লিকেট জমা
+       * দাতা-সংখ্যা ফুলিয়ে দিচ্ছিল)। তখন জেনেরিক "এটি আগেই আছে" নয় —
+       * ব্যবহারকারীকে বলতে হবে ইতিমধ্যেই নিবন্ধিত, আর কী করতে হবে।
+       */
       setServerError(
-        dbErr
-          ? dbErrorMessage(dbErr as never, lang)
-          : tx("নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।"),
+        dbErr?.code === "23505" && userId
+          ? tx("আপনি ইতিমধ্যেই রক্তদাতা হিসেবে নিবন্ধিত — নতুন করে নিবন্ধন লাগবে না। তথ্য বদলাতে প্রোফাইল থেকে সম্পাদনা করুন।")
+          : dbErr
+            ? dbErrorMessage(dbErr as never, lang)
+            : tx("নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।"),
       );
     } finally {
       setSubmitting(false);
@@ -134,11 +138,11 @@ export default function BecomeDonorPage() {
           <p className="mt-3 leading-7 text-ink-2">
             {en
               ? publicVisible
-                ? "Your submission included a request for public listing. Production consent, listing, and phone-privacy behavior have not been independently verified."
-                : "Your submission did not request public listing. Production listing and privacy behavior have not been independently verified."
+                ? "Your name, blood group and area will appear in the public donor list. Your phone number stays hidden."
+                : "Your details are saved with us but will not appear in the public donor list."
               : publicVisible
-                ? "আপনার ফর্মে প্রকাশ্য তালিকায় দেখানোর পছন্দ পাঠানো হয়েছে। চালু সাইটে সম্মতি, তালিকা ও ফোন-গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি।"
-                : "আপনার ফর্মে প্রকাশ্য তালিকা নির্বাচন করা হয়নি। চালু সাইটে তালিকা ও গোপনীয়তার আচরণ স্বাধীনভাবে যাচাই করা হয়নি।"}
+                ? "আপনার নাম, রক্তের গ্রুপ ও এলাকা প্রকাশ্য দাতা তালিকায় দেখা যাবে। আপনার ফোন নম্বর গোপন থাকবে।"
+                : "আপনার তথ্য আমাদের কাছে সংরক্ষিত থাকবে, তবে প্রকাশ্য দাতা তালিকায় দেখা যাবে না।"}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/donors" className="btn-primary min-h-12">

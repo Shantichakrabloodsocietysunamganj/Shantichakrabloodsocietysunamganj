@@ -326,7 +326,7 @@ export default function RequestBloodPage() {
           <h1 className="page-title mt-3">{tx("Request blood")}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
             {tx(
-              "Submit only necessary details. Some request information may appear in a public list; production visibility rules have not been independently verified.",
+              "Submit only necessary details — some request information appears in the public list.",
             )}
           </p>
         </header>
@@ -338,7 +338,7 @@ export default function RequestBloodPage() {
           />
           <p className="text-sm leading-6 text-ink-2">
             {tx(
-              "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. Display shortening is not an access control. Production view, permissions, and contact-access behavior have not been independently verified. Submit only necessary details; do not put phone numbers, private health details, or other sensitive information in the note.",
+              "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
             )}
           </p>
         </aside>

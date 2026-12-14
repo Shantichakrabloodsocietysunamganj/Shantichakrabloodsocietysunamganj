@@ -111,8 +111,8 @@ export default function ActivityFeed({ lang }: { lang: Lang }) {
           </div>
           <p className="-mt-4 mb-5 text-xs text-ink-3">
             {en
-              ? "Entries come from site records and may be delayed or inaccurate; source and privacy filters have not been independently verified."
-              : "এন্ট্রিগুলো সাইটের রেকর্ড থেকে আসে; তথ্য দেরিতে বা ভুলভাবে আসতে পারে, আর উৎস ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।"}
+              ? "Live from our own records — new registrations and blood requests appear here."
+              : "আমাদের নিজেদের রেকর্ড থেকে সরাসরি — নতুন নিবন্ধন ও রক্তের অনুরোধ এখানে দেখা যায়।"}
           </p>
         </Reveal>
         <div className="space-y-2">

@@ -71,7 +71,7 @@ export const SERVICES_UI: Record<string, string> = {
   "এই হিসাব অনুযায়ী বিরতি পূর্ণ; রক্তকেন্দ্রে যাচাই করুন":
     "The estimate has passed; confirm with a blood service",
   "প্রাথমিক আনুমানিক তারিখ (চূড়ান্ত নয়)": "Preliminary estimated date (not final)",
-  "তারিখ না দিলে এই টুল সময়ের অনুমান দিতে পারে না; রক্তকেন্দ্রের screening-ই যোগ্যতা নির্ধারণ করে।":
+  "তারিখ না দিলে এই টুল সময়ের হিসাব দিতে পারে না; যোগ্যতা ঠিক করে রক্তকেন্দ্রের পরীক্ষাই।":
     "Without a date, this tool cannot estimate an interval; a blood service determines eligibility.",
   "দিন বাকি": "days left",
   "কেন্দ্রের পরামর্শ": "Guidance from the donation centre",

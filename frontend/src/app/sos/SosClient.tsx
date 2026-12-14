@@ -206,7 +206,7 @@ export default function SosClient() {
             <p className="font-semibold">{tx("অনুরোধও পোস্ট করুন")}</p>
             <p className="mt-1 text-on-tint/90">
               {tx(
-                "Posting a request may add information to a public list; production visibility rules have not been independently verified, and donor availability or response is not guaranteed.",
+                "Posting a request adds the patient's name, hospital and your note to the public list.",
               )}
             </p>
             <Link href={requestHref} className="btn-primary mt-3">

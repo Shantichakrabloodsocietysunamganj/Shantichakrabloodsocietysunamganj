@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ClipboardList, Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isAdminRole, isStaffRole } from "@/lib/roles";
+import { isStaffRole, roleHas } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -30,6 +30,15 @@ type ApprovalRow = {
   review_note: string | null;
   created_at: string;
   reviewed_at: string | null;
+};
+
+/** request_type → পড়ার মতো লেবেল (ফোন-পরিবর্তন এখন নিজস্ব ধরন)। */
+const REQUEST_TYPE_LABELS: Record<string, string> = {
+  donor_change: "ডোনার তথ্য পরিবর্তন",
+  settings_change: "সেটিংস পরিবর্তন",
+  org_change: "সংগঠন পরিবর্তন",
+  phone_change: "ফোন নম্বর পরিবর্তন",
+  other: "অন্যান্য",
 };
 
 const REQUEST_TYPES = [
@@ -68,13 +77,18 @@ export default function ApprovalsPage() {
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
+    // অনুমোদন-ডেস্ক স্টাফ-স্তরের; তবে নম্বর বদলের অনুমোদন কেবল
+    // admin-tier-এর (ডেটাবেসের `review_phone_change()`)।
     const staff = isStaffRole(profile?.role);
     if (!staff) {
       setLoading(false);
       return;
     }
     setUserId(user.id);
-    setIsAdmin(isAdminRole(profile?.role));
+    setIsAdmin(
+      roleHas(profile?.role, "members.manage") ||
+        roleHas(profile?.role, "site.identity.manage"),
+    );
 
     const [{ data: reqs }, { data: profs }] = await Promise.all([
       supabase
@@ -128,6 +142,34 @@ export default function ApprovalsPage() {
     if (!userId) return;
     setSaving(true);
     setStatus(null);
+
+    /**
+     * ফোন-পরিবর্তনের অনুরোধ শুধু status বদলালে হবে না — নম্বরটাও বদলাতে
+     * হবে। সেটি `review_phone_change()` RPC করে (atomic + audited)।
+     * বাকি অনুরোধ আগের মতোই সরাসরি আপডেট হয়।
+     */
+    if (r.request_type === "phone_change") {
+      const { error } = await supabase.rpc("review_phone_change", {
+        p_request_id: r.id,
+        p_approve: decision === "approved",
+        p_note: reviewNote[r.id]?.trim() || null,
+      });
+      setSaving(false);
+      if (error) {
+        setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+        return;
+      }
+      setStatus({
+        kind: "ok",
+        text:
+          decision === "approved"
+            ? t("ফোন নম্বর পরিবর্তন অনুমোদিত ও প্রয়োগ হয়েছে।")
+            : t("ফোন পরিবর্তনের অনুরোধ প্রত্যাখ্যাত হয়েছে।"),
+      });
+      await load();
+      return;
+    }
+
     const { error } = await supabase
       .from("approval_requests")
       .update({
@@ -247,7 +289,13 @@ export default function ApprovalsPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  {REQUEST_TYPES.find((rt) => rt.value === r.request_type)?.label ?? r.request_type}
+                  {t(REQUEST_TYPE_LABELS[r.request_type] ?? r.request_type)}
+                  {/* ফোন-পরিবর্তনে কোন নম্বর চাওয়া হয়েছে তা দেখানো জরুরি */}
+                  {r.request_type === "phone_change" && typeof r.payload?.phone === "string" && (
+                    <span className="ml-1 font-mono text-xs text-ink-2">
+                      → {r.payload.phone}
+                    </span>
+                  )}
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       r.status === "pending"

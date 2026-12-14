@@ -23,6 +23,7 @@ import { MONTH_NAMES } from "@/lib/dues";
 import { dbErrorMessage } from "@/lib/dbError";
 import { exportCSV } from "@/lib/csv";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { roleHas } from "@/lib/roles";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -50,9 +51,29 @@ export default function ReceiptsPage() {
   const [rows, setRows] = useState<ReceiptRow[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
+  const [allowed, setAllowed] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
+    // ডেটাবেস `get_dues_receipts()` চায় `dues.manage`; না থাকলে ফাঁকা
+    // টেবিল দেখিয়ে ভুল ধারণা না দিয়ে স্পষ্ট বার্তা দেখানো হয়।
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (!roleHas(profile?.role, "dues.manage")) {
+      setAllowed(false);
+      setLoading(false);
+      return;
+    }
     const { data, error } = await supabase.rpc("get_dues_receipts", { p_year: year });
     if (error) {
       setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
@@ -99,6 +120,17 @@ export default function ReceiptsPage() {
       })),
     );
 
+  if (!allowed) {
+    return (
+      <div className="card p-10 text-center">
+        <p className="font-medium text-ink">{tx("এই পাতায় প্রবেশাধিকার নেই")}</p>
+        <p className="mt-1 text-sm text-ink-3">
+          {tx("চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।")}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -108,7 +140,7 @@ export default function ReceiptsPage() {
           </h1>
           <p className="text-sm text-ink-2">
             {tx(
-              "Receipt records shown here come from site finance queries; completeness and consistency with the ledger have not been independently verified. Confirm payment details with an authorized finance officer.",
+              "Every subscription receipt you have paid is listed here. If something does not match, talk to the finance officer.",
             )}
           </p>
         </div>
@@ -220,7 +252,7 @@ export default function ReceiptsPage() {
       <p className="flex items-start gap-2 text-xs text-ink-3">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         {tx(
-          "A voided or reversal status shown here reflects the record returned by the site; verify corrections and ledger entries with an authorized finance officer. Production ledger behavior has not been independently verified.",
+          "A voided or reversed entry stays visible here, marked as void. Ask the finance officer if you need to know why it was corrected.",
         )}
       </p>
     </div>

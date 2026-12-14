@@ -9,7 +9,7 @@ import type { BloodRequest, Donor } from "@/lib/types";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
-import { isAdminRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
 
 type ReportDonor = Pick<
@@ -51,7 +51,7 @@ export default function AdminReportsPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!isAdminRole(prof?.role)) {
+    if (!roleHas(prof?.role, "finance.read")) {
       setReady(true);
       return;
     }

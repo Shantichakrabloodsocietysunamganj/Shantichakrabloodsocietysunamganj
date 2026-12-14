@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isAdminRole } from "@/lib/roles";
+import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { normalizeGa4MeasurementId } from "@/lib/analytics-consent";
@@ -42,7 +42,7 @@ export default function AdminSeoPage() {
       .select("role")
       .eq("id", user.id)
       .single();
-    if (!isAdminRole(prof?.role)) {
+    if (!roleHas(prof?.role, "site.identity.manage")) {
       setReady(true);
       return;
     }

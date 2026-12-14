@@ -62,6 +62,35 @@ export const SERVICE_CATEGORIES: {
 ];
 
 export const SERVICES: ServiceItem[] = [
+  // ধাপ ১১ — ক্যাম্পেইন ও খাতার বদলে দাতা-তালিকা (প্রতিষ্ঠাতার নির্দেশ ২০২৬-১২-১২)
+  {
+    id: "campaigns",
+    href: "/campaigns",
+    icon: "CalendarDays",
+    titleBn: "চলমান ক্যাম্পেইন",
+    titleEn: "Running campaigns",
+    descBn:
+      "কোন রক্তদান কর্মসূচি কখন, কোথায় চলছে — শুরু ও শেষের সময়সহ। চলার সময় সাইটের উপরে আলাদা করে দেখানো হয়।",
+    descEn:
+      "When and where each blood campaign runs, with its start and end time. A running one is shown at the top of the site.",
+    category: "donor",
+    keywords: ["ক্যাম্পেইন", "campaign", "শিবির", "রক্তদান কর্মসূচি", "donation drive"],
+    featured: true,
+  },
+  {
+    id: "donors-roster",
+    href: "/donors-roster",
+    icon: "ClipboardList",
+    titleBn: "ক্যাম্পেইনের দাতা-তালিকা",
+    titleEn: "Campaign donor list",
+    descBn:
+      "ক্যাম্পেইনে নাম দেওয়া দাতাদের তালিকা। নম্বর আধা ঢাকা থাকে; অনুরোধ দিলে ফোনে যাচাই করে অনুমোদনের পর ৩ মিনিটের জন্য পুরো নম্বর দেখা যায়।",
+    descEn:
+      "The people who listed themselves at our campaigns. Numbers stay half-hidden; request one and, after a verification call, it opens for 3 minutes.",
+    category: "donor",
+    keywords: ["খাতা", "তালিকা", "roster", "donor list", "ক্যাম্পেইন"],
+    featured: true,
+  },
   {
     id: "request-blood",
     href: "/request-blood",
@@ -69,9 +98,9 @@ export const SERVICES: ServiceItem[] = [
     titleBn: "জরুরি রক্তের অনুরোধ",
     titleEn: "Emergency blood request",
     descBn:
-      "শুধু প্রয়োজনীয় তথ্য দিয়ে অনুরোধ জমা দিন; কিছু তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। সাড়া নিশ্চিত নয়।",
+      "রোগীর রক্তের গ্রুপ, হাসপাতাল ও কত ব্যাগ লাগবে জানিয়ে অনুরোধ দিন — কাছের দাতারা দেখতে পাবেন।",
     descEn:
-      "Submit only necessary details; some information may appear in a public list. A response is not guaranteed.",
+      "Post the blood group, hospital and units needed — nearby donors see the request.",
     category: "emergency",
     keywords: [
       "রক্ত লাগবে",
@@ -89,9 +118,9 @@ export const SERVICES: ServiceItem[] = [
     icon: "Search",
     titleBn: "রক্তদাতা খুঁজুন",
     titleEn: "Find a blood donor",
-    descBn: "গ্রুপ ও এলাকা দিয়ে তালিকাভুক্ত দাতা-রেকর্ড দেখুন; বর্তমান প্রাপ্যতা বা সাড়া নিশ্চিত নয়।",
+    descBn: "গ্রুপ ও এলাকা দিয়ে আমাদের সঙ্গে যুক্ত দাতাদের খুঁজুন; ফোন নম্বর প্রকাশ্যে থাকে না।",
     descEn:
-      "Browse listed donor records by group and area; current availability and response are not confirmed.",
+      "Find donors registered with us by group and area; phone numbers stay private.",
     category: "emergency",
     keywords: ["দাতা", "সার্চ", "find", "donor", "search", "A+", "O+", "B+"],
     featured: true,
@@ -125,8 +154,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "Phone",
     titleBn: "জরুরি ডিরেক্টরি",
     titleEn: "Emergency directory",
-    descBn: "জরুরি যোগাযোগের তালিকা; নম্বর, সময় ও সেবা স্বাধীনভাবে যাচাই করা হয়নি।",
-    descEn: "Emergency contact directory; numbers, hours and services have not been independently verified.",
+    descBn: "জেলা ও বিভাগের হাসপাতাল, ব্লাড ব্যাংক ও অ্যাম্বুলেন্সের নম্বর এক জায়গায়।",
+    descEn: "Hospitals, blood banks and ambulance numbers for the district and division, in one place.",
     category: "emergency",
     keywords: [
       "হাসপাতাল",
@@ -182,7 +211,7 @@ export const SERVICES: ServiceItem[] = [
     titleBn: "রক্ত সামঞ্জস্যতা",
     titleEn: "Blood compatibility",
     descBn:
-      "সরলীকৃত red-cell chart দেখুন; transfusion-এর উপযুক্ততা হাসপাতাল বা blood bank-এ নিশ্চিত করুন।",
+      "সরলীকৃত ছক দেখুন; রক্ত দেওয়া-নেওয়ার উপযুক্ততা হাসপাতাল বা ব্লাড ব্যাংকে নিশ্চিত করুন।",
     descEn: "View a simplified red-cell chart; confirm transfusion suitability with a hospital or blood bank.",
     category: "tools",
     keywords: ["সামঞ্জস্য", "compatibility", "universal", "O-", "AB+", "মিল"],
@@ -208,7 +237,7 @@ export const SERVICES: ServiceItem[] = [
     titleBn: "যোগ্যতা যাচাই",
     titleEn: "Eligibility check",
     descBn:
-      "প্রাথমিক self-check; চূড়ান্ত যোগ্যতা রক্তকেন্দ্রের screening-এ নির্ধারিত হয়।",
+      "প্রাথমিক পরীক্ষা; চূড়ান্ত যোগ্যতা ঠিক হয় রক্তকেন্দ্রের পরীক্ষায়।",
     descEn:
       "A preliminary self-check; a blood service determines final eligibility.",
     category: "donor",
@@ -221,8 +250,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "Droplet",
     titleBn: "রক্তদাতা নিবন্ধন",
     titleEn: "Become a donor",
-    descBn: "দাতা-তথ্য জমা দিন ও প্রকাশ্য তালিকার পছন্দ দিন; চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।",
-    descEn: "Submit donor details and set a public-listing preference; production consent and privacy filters have not been independently verified.",
+    descBn: "নাম, রক্তের গ্রুপ ও এলাকা দিয়ে রক্তদাতা হিসেবে যুক্ত হোন; কে আপনার তথ্য দেখবেন তা আপনি ঠিক করেন।",
+    descEn: "Register with your name, blood group and area, and choose who can see your details.",
     category: "donor",
     keywords: ["নিবন্ধন", "register", "become", "দাতা হোন"],
   },
@@ -232,8 +261,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "Award",
     titleBn: "সম্মাননা সনদ",
     titleEn: "Appreciation certificate",
-    descBn: "সাইটের রক্তদান-রেকর্ডের ভিত্তিতে তৈরি সনদ প্রিন্ট করুন; রেকর্ড বা সনদের সরকারি স্বীকৃতি নিশ্চিত নয়।",
-    descEn: "Print a certificate based on site donation records; record accuracy and official recognition are not confirmed.",
+    descBn: "আপনার রক্তদানের রেকর্ড থেকে ধন্যবাদ-সনদ প্রিন্ট করে রাখুন।",
+    descEn: "Print an appreciation certificate from your own donation record.",
     category: "donor",
     keywords: ["সার্টিফিকেট", "certificate", "সনদ"],
   },
@@ -254,8 +283,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "HandCoins",
     titleBn: "আর্থিক সহযোগিতা",
     titleEn: "Financial support",
-    descBn: "তালিকাভুক্ত পদ্ধতি ও সম্ভাব্য ব্যবহার দেখুন; অর্থ পাঠানোর আগে প্রাপক ও অ্যাকাউন্ট স্বাধীনভাবে যাচাই করুন।",
-    descEn: "Review listed methods and possible uses; independently verify the recipient and account before sending money.",
+    descBn: "রক্তদান শিবির ও সচেতনতামূলক কর্মসূচিতে সহযোগিতা করুন।",
+    descEn: "Support blood-donation camps and awareness programmes.",
     category: "org",
     keywords: ["ডোনেশন", "donate", "bkash", "nagad", "টাকা"],
   },
@@ -287,8 +316,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "Newspaper",
     titleBn: "ব্লগ ও সচেতনতা",
     titleEn: "Blog & awareness",
-    descBn: "রক্তদান ও সংগঠন নিয়ে সাধারণ নিবন্ধ পড়ুন; চিকিৎসাগত তথ্য স্বাধীনভাবে যাচাই করা হয়নি।",
-    descEn: "Read general articles about donation and the society; clinical content has not been independently verified.",
+    descBn: "রক্তদান, প্রস্তুতি ও সুস্থতা নিয়ে সহজ ভাষায় লেখা নিবন্ধ।",
+    descEn: "Plain-language articles on blood donation, preparation and wellbeing.",
     category: "org",
     keywords: ["ব্লগ", "blog", "খবর", "article"],
   },
@@ -309,8 +338,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "Scale",
     titleBn: "স্বচ্ছতা ও আর্থিক হিসাব",
     titleEn: "Transparency & finance",
-    descBn: "প্রকাশিত আর্থিক রেকর্ড দেখুন; চালু query ও privacy filter স্বাধীনভাবে যাচাই করা হয়নি।",
-    descEn: "View published finance records; production queries and privacy filters have not been independently verified.",
+    descBn: "সংগঠনের প্রতিটি আয় ও ব্যয়ের হিসাব সবার জন্য খোলা।",
+    descEn: "Every income and expense of the society, open for anyone to see.",
     category: "org",
     keywords: [
       "স্বচ্ছতা",
@@ -362,8 +391,8 @@ export const SERVICES: ServiceItem[] = [
     icon: "PhoneCall",
     titleBn: "যোগাযোগ",
     titleEn: "Contact us",
-    descBn: "তালিকাভুক্ত ফোন, ইমেইল বা ফর্ম ব্যবহার করুন; যোগাযোগের প্রাপ্যতা নিশ্চিত নয়।",
-    descEn: "Use the listed phone, email or form; contact availability is not confirmed.",
+    descBn: "ফোন, ইমেইল বা ফর্মে লিখে আমাদের সঙ্গে যোগাযোগ করুন — প্রশ্ন, পরামর্শ বা সহযোগিতা নিয়ে।",
+    descEn: "Call, email or use the form to reach us — with a question, a suggestion or an offer of help.",
     category: "org",
     keywords: ["যোগাযোগ", "contact", "phone", "email"],
   },

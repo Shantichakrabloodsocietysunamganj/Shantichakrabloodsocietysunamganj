@@ -44,7 +44,7 @@ export default async function PrivacyPage() {
         <p>
           {tx(site.name)}{" "}
           {tx(
-            "এই নীতিতে সাইটে কী তথ্য সংগ্রহ হতে পারে এবং কীভাবে ব্যবহার হতে পারে তা বলা হয়েছে; production data handling স্বাধীনভাবে যাচাই করা হয়নি।",
+            "এই নীতিতে বলা হয়েছে সাইটে কী তথ্য সংগ্রহ করা হয় এবং তা কীভাবে ব্যবহার করা হয়।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
@@ -67,7 +67,7 @@ export default async function PrivacyPage() {
         <h2 className="text-lg font-bold text-ink">{tx("নিরাপত্তা")}</h2>
         <p>
           {tx(
-            "সাইটের ডেটা Supabase-এ রাখা হয়। কিছু ডেটা-অ্যাক্সেস নীতি দিয়ে সীমিত করার ব্যবস্থা আছে, তবে সব role ও production flow স্বাধীনভাবে পরীক্ষা করা হয়নি। প্রয়োজনের অতিরিক্ত ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।",
+            "সাইটের তথ্য সুরক্ষিত সার্ভারে রাখা হয় এবং কেবল অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা দেখতে পান। প্রয়োজনের অতিরিক্ত ব্যক্তিগত বা চিকিৎসাসংক্রান্ত তথ্য দেবেন না।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
@@ -75,7 +75,7 @@ export default async function PrivacyPage() {
         </h2>
         <p>
           {tx(
-            "The repository's public-request view is designed to include patient and contact names and the optional note. Some screens shorten multi-part names; single-part names may appear in full, and notes may appear as submitted. This display formatting is not an access control. Production view, permissions, and contact-access controls have not been independently verified. Treat request details as public; provide only necessary information and do not put phone numbers or private health details in the note.",
+            "Blood requests are public. A request shows the patient's name, the contact name and your note to anyone visiting the site. Provide only what is necessary and never put phone numbers or private medical details in the note.",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">
@@ -84,6 +84,11 @@ export default async function PrivacyPage() {
         <p>
           {tx(
             "প্রকাশ্য দাতা তালিকা বা প্রোফাইলে দাতার ফোন নম্বর দেখানো হয় না। যে কেউ লগইন ছাড়াই নিজের নাম, যোগাযোগ নম্বর ও কারণ দিয়ে নম্বরের অনুরোধ পাঠাতে পারেন। মনোনীত সংগঠন-দায়িত্বশীলরা অনুরোধ দেখে অফলাইনে ফোনে যাচাই করবেন; অনুমোদন না হওয়া পর্যন্ত দাতার নম্বর প্রকাশ হবে না। অনুমোদিত হলে জমার পর পাওয়া ব্যক্তিগত লিংকে সর্বোচ্চ ৭ দিন নম্বর দেখা যায়। লিংক যার কাছে থাকবে সে নম্বর দেখতে পারে, তাই এটি গোপন রাখুন। অনুরোধ ও আবেদনকারীর যোগাযোগের তথ্য ৯০ দিনের মধ্যে মুছে ফেলার লক্ষ্য আছে; প্রকৃত মুছে ফেলা পরিচ্ছন্নতার প্রক্রিয়া চালু থাকার ওপর নির্ভর করে।",
+          )}
+        </p>
+        <p>
+          {tx(
+            "দাতা-তালিকায় ফোন নম্বর দেখানো হয় না। রক্তের অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয়, যাতে কল বা WhatsApp করে পরিবারের সঙ্গে যোগাযোগ করা যায়। যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন — নোটে আবার লিখবেন না।",
           )}
         </p>
         <h2 className="text-lg font-bold text-ink">

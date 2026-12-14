@@ -176,6 +176,14 @@ export const PLACES: Record<string, string> = {
     "Confirm nearby facility locations, referrals and transport information with the local health authority.",
   "উপজেলা স্বাস্থ্য কমপ্লেক্স": "Upazila Health Complex",
   "🏥 সরকারি": "🏥 Government",
+  // জরুরি ডিরেক্টরির ব্যাজ — emoji ছাড়া রূপটাই পর্দায় যায়
+  "সরকারি": "Government",
+  "বেসরকারি": "Private",
   "🏨 বেসরকারি": "🏨 Private",
+  // জরুরি ডিরেক্টরির ব্যাজ ও নোট — ইংরেজি পাতায় বাংলা থেকে যাচ্ছিল
+  "যোগাযোগ ও খোলা থাকার সময় নিশ্চিত করুন":
+    "Confirm the contact number and opening hours",
+  সংগঠন: "Organisation",
+  "ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত": "Listed as a blood bank",
   "🤝 সংগঠন": "🤝 Organisation",
 };

@@ -29,8 +29,8 @@ export async function generateMetadata({
   if (!donor) return { title };
 
   const description = lang === "en"
-    ? "A public donor-listing record. Production consent and privacy filters have not been independently verified."
-    : "প্রকাশ্য দাতা-তালিকার রেকর্ড। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।";
+    ? "A donor registered with the society. The phone number is never shown publicly."
+    : "সমিতির সঙ্গে যুক্ত একজন রক্তদাতা। ফোন নম্বর কখনো প্রকাশ্যে দেখানো হয় না।";
 
   return {
     title,
@@ -101,7 +101,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
 
             <p className="mt-5 rounded-xl bg-surface-2 p-4 text-center text-sm text-ink-2">
               {tx(
-                "এই পাতায় public listing query থেকে নাম, রক্তের গ্রুপ ও এলাকা দেখানো হয়। চালু সাইটে সম্মতি ও গোপনীয়তার ফিল্টার স্বাধীনভাবে যাচাই করা হয়নি।",
+                "এই পাতায় দাতার নাম, রক্তের গ্রুপ ও এলাকা দেখা যায় — ফোন নম্বর নয়।",
               )}
             </p>
           </div>

@@ -1,142 +1,407 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { useTr } from "@/lib/useLang";
-import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
-import { isValidBdPhone, normalizeBdPhone } from "@/lib/phone";
-import { useToast } from "@/components/Toast";
-import { CalendarDays, Check, LockKeyhole, Plus, Users } from "lucide-react";
+// =============================================================
+//  ক্যাম্পেইন ব্যবস্থাপনা — `/admin/campaigns`
+//
+//  প্রতিষ্ঠাতার নির্দেশ: "নির্দিষ্ট ক্ষমতাপ্রাপ্তরা প্যানেল থেকে ক্যাম্পেইন
+//  কখন হবে সেটা ঠিক করতে পারবেন — শুরু ও শেষের সময়।"
+//
+//  এখানে সময় দিলেই সাইট নিজেই বুঝে নেয় কখন "ক্যাম্পেইন চলছে" দেখাতে হবে।
+//  আলাদা করে "চালু/বন্ধ" করতে হয় না।
+// =============================================================
 
-type Campaign = { id: string; title: string; description: string | null; location: string | null; starts_at: string; ends_at: string; status: string };
-type Roster = { id: string; campaign_id: string | null; organization_id: string | null; full_name: string; phone: string; blood_group: string; district: string; upazila: string; created_at: string };
-type ContactRequest = { id: string; roster_id: string; donor_name: string; blood_group: string; requester_id: string; requester_name: string | null; requester_phone: string | null; request_message: string | null; status: string; created_at: string };
-type Permission = { user_id: string; full_name: string | null; role: string; has_grant: boolean; expires_at: string | null; role_access: boolean };
-type Partner = { id: string; name: string };
-const localInput = (date?: string) => date ? new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { canManageCampaigns } from "@/lib/roles";
+import { useTr } from "@/lib/useLang";
+import { useToast } from "@/components/Toast";
+import { dbErrorMessage } from "@/lib/dbError";
+import { shortDate } from "@/lib/format";
+import AdminGate from "@/components/admin/AdminGate";
+import {
+  CAMPAIGN_KIND_BN,
+  stateOf,
+  timeLeftLabel,
+  type Campaign,
+  type CampaignKind,
+} from "@/lib/campaigns";
+
+const KINDS: CampaignKind[] = ["blood_grouping", "donation_drive", "awareness", "other"];
+
+const EMPTY = {
+  title: "",
+  kind: "donation_drive" as CampaignKind,
+  starts_at: "",
+  ends_at: "",
+  venue: "",
+  district: "সুনামগঞ্জ",
+  upazila: "",
+  details: "",
+  is_public: true,
+};
+
+type Form = typeof EMPTY;
+
+/** datetime-local মান → ISO (লোকাল সময় ধরে) */
+function toIso(local: string): string {
+  if (!local) return "";
+  const d = new Date(local);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : "";
+}
+
+/** ISO → datetime-local মান */
+function toLocalInput(iso: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export default function AdminCampaignsPage() {
-  const { t, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
+  const { t: tx, lang } = useTr();
   const toast = useToast();
-  const [loading, setLoading] = useState(true);
-  const [allowed, setAllowed] = useState(false);
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [rosters, setRosters] = useState<Roster[]>([]);
-  const [requests, setRequests] = useState<ContactRequest[]>([]);
-  const [permissions, setPermissions] = useState<Permission[]>([]);
-  const [canManageMembers, setCanManageMembers] = useState(false);
-  const [partners, setPartners] = useState<Partner[]>([]);
-  const [showCampaignForm, setShowCampaignForm] = useState(false);
-  const [editing, setEditing] = useState<Campaign | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [campaignForm, setCampaignForm] = useState({ title: "", description: "", location: "", starts_at: "", ends_at: "", status: "scheduled" });
-  const [donorForm, setDonorForm] = useState({ campaign_id: "", organization_id: "", full_name: "", phone: "", blood_group: "", district: DISTRICTS[0] ?? "সুনামগঞ্জ", upazila: "", consent: false });
-  const [permissionSearch, setPermissionSearch] = useState("");
+  const supabase = createClient();
+  const router = useRouter();
+
+  const [ready, setReady] = useState(false);
+  const [authed, setAuthed] = useState(false);
+  const [items, setItems] = useState<Campaign[]>([]);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [form, setForm] = useState<Form>(EMPTY);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => new Date());
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user) { setLoading(false); return; }
-    const { data: allowedData, error: authError } = await supabase.rpc("has_permission", { p_permission_key: "campaigns.manage", p_org_id: null });
-    setAllowed(!authError && allowedData === true);
-    if (authError || !allowedData) { setLoading(false); return; }
-    const [c, d, r, o, p] = await Promise.all([
-      supabase.from("campaigns").select("id,title,description:details,location:venue,starts_at,ends_at,status").is("deleted_at", null).order("starts_at", { ascending: false }),
-      supabase.rpc("list_campaign_donors_private"),
-      supabase.rpc("list_campaign_contact_requests"),
-      supabase.from("public_partner_organizations").select("id,name").order("name"),
-      supabase.rpc("list_campaigns_permissions"),
-    ]);
-    setCampaigns((c.data ?? []) as Campaign[]);
-    setRosters((d.data ?? []) as Roster[]);
-    setRequests((r.data ?? []) as ContactRequest[]);
-    setPartners((o.data ?? []) as Partner[]);
-    setPermissions((p.data ?? []) as Permission[]);
-    setCanManageMembers(!p.error);
-    setLoading(false);
-  }, [supabase]);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const resetCampaign = () => {
-    setEditing(null);
-    setCampaignForm({ title: "", description: "", location: "", starts_at: "", ends_at: "", status: "scheduled" });
-    setShowCampaignForm(false);
-  };
-  const editCampaign = (campaign: Campaign) => {
-    setEditing(campaign);
-    setCampaignForm({ title: campaign.title, description: campaign.description ?? "", location: campaign.location ?? "", starts_at: localInput(campaign.starts_at), ends_at: localInput(campaign.ends_at), status: campaign.status });
-    setShowCampaignForm(true);
-  };
-  const saveCampaign = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (saving) return;
-    setSaving(true);
-    const { error } = await supabase.rpc("save_blood_campaign", {
-      p_id: editing?.id ?? null, p_title: campaignForm.title, p_description: campaignForm.description || null,
-      p_location: campaignForm.location || null, p_starts_at: new Date(campaignForm.starts_at).toISOString(),
-      p_ends_at: new Date(campaignForm.ends_at).toISOString(), p_status: campaignForm.status,
-    });
-    setSaving(false);
-    if (error) toast("error", t("ক্যাম্পেইন সংরক্ষণ করা যায়নি। সময় ও অনুমতি যাচাই করুন।"));
-    else { toast("success", t("ক্যাম্পেইন সংরক্ষিত হয়েছে।")); resetCampaign(); await load(); }
-  };
-  const addDonor = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!isValidBdPhone(donorForm.phone) || !normalizeBdPhone(donorForm.phone)) {
-      toast("error", t("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"));
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/login");
       return;
     }
-    const { error } = await supabase.rpc("add_campaign_donor", {
-      p_campaign_id: donorForm.campaign_id || null, p_organization_id: donorForm.organization_id || null,
-      p_full_name: donorForm.full_name.trim(), p_phone: normalizeBdPhone(donorForm.phone)!, p_blood_group: donorForm.blood_group,
-      p_district: donorForm.district, p_upazila: donorForm.upazila, p_consent: donorForm.consent,
-    });
-    if (error) toast("error", t("তথ্য সংরক্ষণ করা যায়নি। প্রয়োজনীয় তথ্য ও সম্মতি যাচাই করুন।"));
-    else {
-      toast("success", t("দাতা তালিকায় যোগ হয়েছে।"));
-      setDonorForm({ campaign_id: "", organization_id: "", full_name: "", phone: "", blood_group: "", district: DISTRICTS[0] ?? "সুনামগঞ্জ", upazila: "", consent: false });
-      await load();
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (!canManageCampaigns(prof?.role)) {
+      setReady(true);
+      return;
     }
-  };
-  const review = async (id: string, approve: boolean) => {
-    const { error } = await supabase.rpc("review_campaign_contact_request", { p_request_id: id, p_approve: approve });
-    if (error) toast("error", t("অনুরোধ হালনাগাদ করা যায়নি।")); else { toast("success", approve ? t("নম্বর দেখার অনুরোধ অনুমোদন হয়েছে।") : t("অনুরোধ প্রত্যাখ্যান হয়েছে।")); await load(); }
-  };
-  const grantPermission = async (userId: string, grant: boolean) => {
-    const { error } = await supabase.rpc("grant_campaigns_permission", { p_user_id: userId, p_grant: grant, p_days: 90, p_note: "Campaign and roster access" });
-    if (error) toast("error", t("অনুমতি পরিবর্তন করা যায়নি।")); else { toast("success", t("অনুমতি হালনাগাদ হয়েছে।")); await load(); }
-  };
-  const pendingRequests = requests.filter((r) => r.status === "pending");
-  const filteredPermissions = permissions.filter((p) => `${p.full_name ?? ""} ${p.role}`.toLowerCase().includes(permissionSearch.toLowerCase()));
+    setAuthed(true);
 
-  if (loading) return <div className="card animate-pulse p-10 text-center">{t("লোড হচ্ছে…")}</div>;
-  if (!allowed) return <div className="card p-8 text-center"><LockKeyhole className="mx-auto h-8 w-8 text-ink-3"/><h1 className="mt-3 text-xl font-bold">{t("ক্যাম্পেইন পরিচালনার অনুমতি নেই")}</h1><p className="mt-2 text-sm text-ink-2">{t("সভাপতি বা সাধারণ সম্পাদক অ্যাডমিন প্যানেল থেকে এই অনুমতি দিতে পারেন।")}</p></div>;
+    const [{ data }, { data: overview }] = await Promise.all([
+      supabase
+        .from("campaigns")
+        .select("id, title, kind, starts_at, ends_at, venue, district, upazila, details, is_public")
+        .is("deleted_at", null)
+        .order("starts_at", { ascending: false }),
+      supabase.rpc("get_campaign_overview"),
+    ]);
 
-  return <div className="space-y-6">
-    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="font-display text-2xl font-extrabold text-ink">{t("ক্যাম্পেইন ও দাতা তালিকা")}</h1><p className="mt-1 text-sm text-ink-2">{t("সময় নির্ধারণ করুন, তালিকা সংরক্ষণ করুন এবং যোগাযোগের অনুরোধ পর্যালোচনা করুন।")}</p></div><button className="btn-primary btn-sm" onClick={() => { resetCampaign(); setShowCampaignForm(true); }}><Plus className="h-4 w-4"/>{t("নতুন ক্যাম্পেইন")}</button></header>
+    setItems((data as Campaign[]) ?? []);
+    const map: Record<string, number> = {};
+    for (const r of (overview as { campaign_id: string | null; donor_count: number }[]) ?? []) {
+      if (r.campaign_id) map[r.campaign_id] = Number(r.donor_count);
+    }
+    setCounts(map);
+    setReady(true);
+  }, [supabase, router]);
 
-    {showCampaignForm && <form onSubmit={saveCampaign} className="card space-y-3 p-5">
-      <h2 className="font-bold text-ink">{editing ? t("ক্যাম্পেইন সম্পাদনা") : t("ক্যাম্পেইনের সময়সূচি")}</h2>
-      <div className="grid gap-3 sm:grid-cols-2"><input className="input" required minLength={2} maxLength={160} placeholder={t("ক্যাম্পেইনের নাম *")} value={campaignForm.title} onChange={(e) => setCampaignForm({ ...campaignForm, title: e.target.value })}/><input className="input" placeholder={t("স্থান")} value={campaignForm.location} onChange={(e) => setCampaignForm({ ...campaignForm, location: e.target.value })}/><label className="text-sm text-ink-2">{t("শুরু") }<input className="input mt-1" type="datetime-local" required value={campaignForm.starts_at} onChange={(e) => setCampaignForm({ ...campaignForm, starts_at: e.target.value })}/></label><label className="text-sm text-ink-2">{t("শেষ") }<input className="input mt-1" type="datetime-local" required min={campaignForm.starts_at || undefined} value={campaignForm.ends_at} onChange={(e) => setCampaignForm({ ...campaignForm, ends_at: e.target.value })}/></label></div>
-      <textarea className="input" rows={3} placeholder={t("ক্যাম্পেইনের বিবরণ")} value={campaignForm.description} onChange={(e) => setCampaignForm({ ...campaignForm, description: e.target.value })}/>
-      <select className="input" value={campaignForm.status} onChange={(e) => setCampaignForm({ ...campaignForm, status: e.target.value })}><option value="scheduled">{t("নির্ধারিত")}</option><option value="completed">{t("সম্পন্ন")}</option><option value="cancelled">{t("বাতিল")}</option></select>
-      <div className="flex gap-2"><button className="btn-primary btn-sm" disabled={saving}>{saving ? t("সংরক্ষণ…") : t("সংরক্ষণ")}</button><button type="button" className="btn-outline btn-sm" onClick={resetCampaign}>{t("বাতিল")}</button></div>
-    </form>}
+  useEffect(() => {
+    load();
+  }, [load]);
 
-    <section className="space-y-3"><h2 className="flex items-center gap-2 text-lg font-bold text-ink"><CalendarDays className="h-5 w-5 text-brand"/>{t("ক্যাম্পেইন সময়সূচি")}</h2>
-      {campaigns.length ? <div className="grid gap-3 md:grid-cols-2">{campaigns.map((c) => { const now = Date.now(); const live = c.status === "scheduled" && new Date(c.starts_at).getTime() <= now && new Date(c.ends_at).getTime() > now; return <article key={c.id} className="card p-4"><div className="flex justify-between gap-3"><div><span className={`badge ${live ? "bg-success-50 text-success-700" : "bg-surface-2 text-ink-2"}`}>{live ? t("এখন চলছে") : c.status === "cancelled" ? t("বাতিল") : c.status === "completed" ? t("সম্পন্ন") : t("নির্ধারিত")}</span><h3 className="mt-2 font-bold text-ink">{c.title}</h3><p className="mt-1 text-xs text-ink-2">{new Date(c.starts_at).toLocaleString(lang === "en" ? "en-GB" : "bn-BD")} — {new Date(c.ends_at).toLocaleString(lang === "en" ? "en-GB" : "bn-BD")}</p>{c.location && <p className="text-sm text-ink-2">{c.location}</p>}{c.description && <p className="mt-2 text-sm text-ink-2">{c.description}</p>}</div><button className="btn-outline btn-sm h-fit" onClick={() => editCampaign(c)}>{t("সম্পাদনা")}</button></div></article>; })}</div> : <p className="card p-5 text-sm text-ink-3">{t("এখনো কোনো ক্যাম্পেইন নির্ধারিত হয়নি।")}</p>}
-    </section>
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-    <section className="card space-y-4 p-5"><div><h2 className="flex items-center gap-2 text-lg font-bold text-ink"><Users className="h-5 w-5 text-brand"/>{t("দাতা তালিকায় যোগ করুন")}</h2><p className="text-sm text-ink-2">{t("ক্যাম্পেইন চলুক বা না চলুক, দাতার সম্মতি নিয়ে তথ্য যোগ করা যাবে।")}</p></div>
-      <form onSubmit={addDonor} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><input required className="input" placeholder={t("দাতার নাম *")} value={donorForm.full_name} onChange={(e) => setDonorForm({ ...donorForm, full_name: e.target.value })}/><input required className="input" type="tel" maxLength={24} placeholder={t("মোবাইল নম্বর *")} value={donorForm.phone} onChange={(e) => setDonorForm({ ...donorForm, phone: e.target.value })}/><select required className="input" value={donorForm.blood_group} onChange={(e) => setDonorForm({ ...donorForm, blood_group: e.target.value })}><option value="">{t("রক্তের গ্রুপ *")}</option>{BLOOD_GROUPS.map((g) => <option key={g}>{g}</option>)}</select><select className="input" value={donorForm.campaign_id} onChange={(e) => setDonorForm({ ...donorForm, campaign_id: e.target.value })}><option value="">{t("কোনো ক্যাম্পেইন নয় / সাধারণ তালিকা")}</option>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select><select className="input" value={donorForm.organization_id} onChange={(e) => setDonorForm({ ...donorForm, organization_id: e.target.value })}><option value="">{t("শান্তিচক্র ব্লাড সোসাইটি")}</option>{partners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select><select className="input" value={donorForm.district} onChange={(e) => setDonorForm({ ...donorForm, district: e.target.value as (typeof DISTRICTS)[number] })}>{DISTRICTS.map((d) => <option key={d}>{d}</option>)}</select><select required className="input" value={donorForm.upazila} onChange={(e) => setDonorForm({ ...donorForm, upazila: e.target.value })}><option value="">{t("উপজেলা *")}</option>{upazilasOf(donorForm.district).map((u) => <option key={u}>{u}</option>)}</select><label className="flex items-start gap-2 text-sm text-ink-2 sm:col-span-2 lg:col-span-3"><input required type="checkbox" checked={donorForm.consent} onChange={(e) => setDonorForm({ ...donorForm, consent: e.target.checked })}/><span>{t("দাতা তার নাম, রক্তের গ্রুপ ও এলাকা পাবলিক তালিকায় দেখাতে সম্মতি দিয়েছেন। ফোন নম্বর গোপন থাকবে।")}</span></label><button className="btn-primary btn-sm sm:col-span-2 lg:col-span-3"><Plus className="h-4 w-4"/>{t("দাতা যোগ করুন")}</button></form>
-    </section>
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
 
-    <section className="card p-5"><h2 className="text-lg font-bold text-ink">{t("নম্বর দেখার অনুরোধ")} <span className="badge ml-2">{pendingRequests.length}</span></h2><div className="mt-3 divide-y divide-line">{requests.length ? requests.map((r) => <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold text-ink">{r.donor_name} · {r.blood_group} — {r.requester_name ?? t("সদস্য")}</p><p className="text-sm text-ink-2">{r.requester_phone ?? "—"}{r.request_message ? ` · ${r.request_message}` : ""}</p><p className="text-xs text-ink-3">{r.status === "pending" ? t("অপেক্ষমাণ") : r.status === "approved" ? t("অনুমোদিত") : t("প্রত্যাখ্যাত")}</p></div>{r.status === "pending" && <div className="flex gap-2"><button className="btn-primary btn-sm" onClick={() => void review(r.id,true)}><Check className="h-4 w-4"/>{t("অনুমোদন")}</button><button className="btn-outline btn-sm" onClick={() => void review(r.id,false)}>{t("প্রত্যাখ্যান")}</button></div>}</div>) : <p className="py-4 text-sm text-ink-3">{t("এখনো কোনো অনুরোধ আসেনি।")}</p>}</div></section>
+  function startEdit(c: Campaign) {
+    setEditing(c.id);
+    setForm({
+      title: c.title,
+      kind: c.kind,
+      starts_at: toLocalInput(c.starts_at),
+      ends_at: toLocalInput(c.ends_at),
+      venue: c.venue ?? "",
+      district: c.district ?? "",
+      upazila: c.upazila ?? "",
+      details: c.details ?? "",
+      is_public: c.is_public,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    {canManageMembers && <section className="card p-5"><h2 className="text-lg font-bold text-ink">{t("ব্যক্তিভিত্তিক ক্যাম্পেইন অনুমতি")}</h2><p className="mt-1 text-sm text-ink-2">{t("সভাপতি/সাধারণ সম্পাদক সদস্যকে ৯০ দিনের জন্য অনুমতি দিতে বা বাতিল করতে পারবেন।")}</p><input className="input mt-3 max-w-md" placeholder={t("সদস্যের নাম বা পদ খুঁজুন")} value={permissionSearch} onChange={(e) => setPermissionSearch(e.target.value)}/><div className="mt-3 max-h-80 divide-y divide-line overflow-auto">{filteredPermissions.map((p) => <div key={p.user_id} className="flex items-center justify-between gap-3 py-2"><div><p className="font-semibold text-ink">{p.full_name ?? t("নাম নেই")}</p><p className="text-xs text-ink-3">{p.role}{p.has_grant && p.expires_at ? ` · ${t("মেয়াদ")}: ${new Date(p.expires_at).toLocaleDateString(lang === "en" ? "en-GB" : "bn-BD")}` : ""}</p></div><button disabled={p.role_access} className={p.has_grant || p.role_access ? "btn-outline btn-sm" : "btn-primary btn-sm"} onClick={() => void grantPermission(p.user_id,!p.has_grant)}>{p.role_access ? t("পদ অনুযায়ী অনুমতি") : p.has_grant ? t("অনুমতি বাতিল") : t("অনুমতি দিন")}</button></div>)}</div></section>}
+  function reset() {
+    setEditing(null);
+    setForm(EMPTY);
+  }
 
-    <section className="card overflow-hidden"><div className="border-b border-line p-4"><h2 className="font-bold text-ink">{t("সংরক্ষিত দাতা তালিকা")} ({rosters.length})</h2></div><div className="overflow-x-auto"><table aria-label={t("সংরক্ষিত দাতা তালিকা")} className="w-full min-w-[680px] text-left text-sm"><thead className="bg-surface-2 text-ink-2"><tr><th scope="col" className="p-3">{t("নাম")}</th><th scope="col" className="p-3">{t("রক্তের গ্রুপ")}</th><th scope="col" className="p-3">{t("এলাকা")}</th><th scope="col" className="p-3">{t("ফোন")}</th><th scope="col" className="p-3">{t("তারিখ")}</th></tr></thead><tbody className="divide-y divide-line">{rosters.map((d) => <tr key={d.id}><td className="p-3">{d.full_name}</td><td className="p-3">{d.blood_group}</td><td className="p-3">{d.upazila}, {d.district}</td><td className="p-3" dir="ltr">{d.phone}</td><td className="p-3">{new Date(d.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "bn-BD")}</td></tr>)}</tbody></table>{rosters.length === 0 && <p className="p-5 text-sm text-ink-3">{t("এখনো কোনো দাতা যোগ করা হয়নি।")}</p>}</div></section>
-  </div>;
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+
+    const startsAt = toIso(form.starts_at);
+    const endsAt = toIso(form.ends_at);
+
+    if (!startsAt || !endsAt) {
+      toast("error", tx("শুরুর ও শেষের সময় দুটোই দিন।"));
+      return;
+    }
+    if (new Date(endsAt) <= new Date(startsAt)) {
+      toast("error", tx("শেষের সময় শুরুর সময়ের পরে হতে হবে।"));
+      return;
+    }
+
+    setBusy(true);
+    const payload = {
+      title: form.title.trim(),
+      kind: form.kind,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      venue: form.venue.trim() || null,
+      district: form.district.trim() || null,
+      upazila: form.upazila.trim() || null,
+      details: form.details.trim() || null,
+      is_public: form.is_public,
+    };
+
+    const { error } = editing
+      ? await supabase.from("campaigns").update(payload).eq("id", editing)
+      : await supabase.from("campaigns").insert(payload);
+
+    setBusy(false);
+
+    if (error) {
+      toast("error", dbErrorMessage(error as never, lang));
+      return;
+    }
+    toast("success", editing ? tx("ক্যাম্পেইন আপডেট হয়েছে।") : tx("ক্যাম্পেইন যোগ হয়েছে।"));
+    reset();
+    load();
+  }
+
+  async function remove(c: Campaign) {
+    if (!window.confirm(tx("এই ক্যাম্পেইনটি সরিয়ে ফেলবেন? তালিকা ও অনুরোধ অটুট থাকবে।"))) return;
+    const { error } = await supabase
+      .from("campaigns")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", c.id);
+    if (error) {
+      toast("error", dbErrorMessage(error as never, lang));
+      return;
+    }
+    toast("success", tx("ক্যাম্পেইন সরানো হয়েছে।"));
+    if (editing === c.id) reset();
+    load();
+  }
+
+  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!authed) return <AdminGate />;
+
+  const live = items.filter((c) => stateOf(c, now) === "running");
+
+  return (
+    <div className="space-y-5">
+      <header className="mb-4">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          {tx("ক্যাম্পেইন")}
+        </h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">
+          {tx("শুরু ও শেষের সময় দিন — সময় হলে সাইটে নিজেই “ক্যাম্পেইন চলছে” দেখাবে, শেষ হলে মিলিয়ে যাবে।")}
+        </p>
+      </header>
+
+      {live.length > 0 && (
+        <p className="rounded-xl border border-blood/30 bg-blood-50 px-4 py-3 text-sm text-blood dark:border-blood-500/30 dark:bg-blood-950 dark:text-blood-300">
+          {tx("এখন চলছে")}: {live.map((c) => c.title).join(" · ")}
+        </p>
+      )}
+
+      <form onSubmit={submit} className="card p-5">
+        <h2 className="mb-3 font-semibold text-ink">
+          {editing ? tx("ক্যাম্পেইন সম্পাদনা") : tx("নতুন ক্যাম্পেইন")}
+        </h2>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <input
+            className="input"
+            placeholder={tx("ক্যাম্পেইনের নাম *")}
+            required
+            minLength={3}
+            maxLength={120}
+            value={form.title}
+            onChange={(e) => set("title", e.target.value)}
+          />
+          <select
+            className="input"
+            value={form.kind}
+            onChange={(e) => set("kind", e.target.value as CampaignKind)}
+            aria-label={tx("ধরন")}
+          >
+            {KINDS.map((k) => (
+              <option key={k} value={k}>
+                {tx(CAMPAIGN_KIND_BN[k])}
+              </option>
+            ))}
+          </select>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-ink-2">{tx("শুরু *")}</span>
+            <input
+              type="datetime-local"
+              className="input"
+              required
+              value={form.starts_at}
+              onChange={(e) => set("starts_at", e.target.value)}
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-ink-2">{tx("শেষ *")}</span>
+            <input
+              type="datetime-local"
+              className="input"
+              required
+              value={form.ends_at}
+              onChange={(e) => set("ends_at", e.target.value)}
+            />
+          </label>
+
+          <input
+            className="input"
+            placeholder={tx("স্থান / ভেন্যু")}
+            value={form.venue}
+            onChange={(e) => set("venue", e.target.value)}
+          />
+          <input
+            className="input"
+            placeholder={tx("উপজেলা")}
+            value={form.upazila}
+            onChange={(e) => set("upazila", e.target.value)}
+          />
+          <input
+            className="input"
+            placeholder={tx("জেলা")}
+            value={form.district}
+            onChange={(e) => set("district", e.target.value)}
+          />
+        </div>
+
+        <textarea
+          className="input mt-3"
+          placeholder={tx("বিস্তারিত (ঐচ্ছিক)")}
+          maxLength={1000}
+          rows={2}
+          value={form.details}
+          onChange={(e) => set("details", e.target.value)}
+        />
+
+        <label className="mt-3 flex items-center gap-2 text-sm text-ink-2">
+          <input
+            type="checkbox"
+            checked={form.is_public}
+            onChange={(e) => set("is_public", e.target.checked)}
+          />
+          {tx("ওয়েবসাইটে দেখান")}
+        </label>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="btn-primary" disabled={busy}>
+            {editing ? tx("আপডেট করুন") : tx("যোগ করুন")}
+          </button>
+          {editing && (
+            <button type="button" onClick={reset} className="btn-ghost">
+              <X className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              {tx("বাতিল")}
+            </button>
+          )}
+        </div>
+      </form>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((c) => {
+          const state = stateOf(c, now);
+          return (
+            <div key={c.id} className="card flex flex-col p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    className={
+                      state === "running"
+                        ? "text-xs font-bold text-blood"
+                        : state === "upcoming"
+                          ? "text-xs font-bold text-accent-700"
+                          : "text-xs font-bold text-ink-3"
+                    }
+                  >
+                    {state === "running"
+                      ? tx("চলছে")
+                      : state === "upcoming"
+                        ? tx("আসছে")
+                        : tx("শেষ")}
+                    {state !== "ended" && ` · ${timeLeftLabel(state === "running" ? c.ends_at : c.starts_at, now, lang)}`}
+                  </span>
+                  <h2 className="mt-1 font-semibold text-ink">{c.title}</h2>
+                  <p className="text-xs text-ink-2">{tx(CAMPAIGN_KIND_BN[c.kind])}</p>
+                </div>
+                {!c.is_public && (
+                  <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-ink-2">
+                    {tx("অপ্রকাশিত")}
+                  </span>
+                )}
+              </div>
+
+              <dl className="mt-3 space-y-1 text-xs text-ink-2">
+                <div className="flex items-center gap-1.5">
+                  <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {shortDate(c.starts_at, lang)} — {shortDate(c.ends_at, lang)}
+                </div>
+                {(c.venue || c.upazila) && (
+                  <div className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {[c.venue, c.upazila].filter(Boolean).join(", ")}
+                  </div>
+                )}
+                <div className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {tx("তালিকায় নাম")}: {counts[c.id] ?? 0}
+                </div>
+              </dl>
+
+              <div className="mt-3 flex gap-1 border-t border-line pt-3">
+                <button
+                  type="button"
+                  onClick={() => startEdit(c)}
+                  className="btn-ghost btn-sm text-xs"
+                >
+                  <Pencil className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
+                  {tx("সম্পাদনা")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(c)}
+                  className="btn-ghost btn-sm ml-auto text-xs text-blood"
+                >
+                  <Trash2 className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
+                  {tx("সরান")}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+        {items.length === 0 && (
+          <p className="col-span-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-line py-10 text-sm text-ink-3">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {tx("এখনো কোনো ক্যাম্পেইন নেই — উপরের ফর্ম দিয়ে প্রথমটি যোগ করুন।")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
 }

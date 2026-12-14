@@ -140,8 +140,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             )}
             <div role="note" className="mt-5 rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
               {lang === "en"
-                ? "Article content may be outdated or unverified for clinical accuracy, current services, consent and privacy filters, donor availability, contact access, response, or patient outcomes. Do not use it to make medical decisions; confirm current guidance with a hospital or blood bank."
-                : "নিবন্ধের তথ্য পুরোনো হতে পারে বা চিকিৎসাগত নির্ভুলতা, বর্তমান সেবা, সম্মতি ও গোপনীয়তার ফিল্টার, দাতার প্রাপ্যতা, যোগাযোগ, সাড়া বা রোগীর ফলাফলের জন্য স্বাধীনভাবে যাচাই করা হয়নি। চিকিৎসা সিদ্ধান্তে এটি নির্ভর করবেন না; বর্তমান নির্দেশনা হাসপাতাল বা ব্লাড ব্যাংকের কাছে নিশ্চিত করুন।"}
+                ? "This article is general information about blood donation, not medical advice. Do not use it to make medical decisions — ask a doctor or the blood bank."
+                : "এই নিবন্ধটি রক্তদান নিয়ে সাধারণ তথ্য, চিকিৎসা-পরামর্শ নয়। এর ভিত্তিতে চিকিৎসার সিদ্ধান্ত নেবেন না — চিকিৎসক বা ব্লাড ব্যাংকের পরামর্শ নিন।"}
             </div>
             {contentParagraphs.length > 0 && (
               <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2">
