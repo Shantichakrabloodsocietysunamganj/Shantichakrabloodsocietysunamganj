@@ -66,9 +66,9 @@ export default function SosClient() {
         </p>
       </header>
 
-      <div className="mx-auto mt-10 grid max-w-5xl gap-6 lg:grid-cols-2">
+      <div className="mx-auto mt-10 grid min-w-0 max-w-5xl gap-6 lg:grid-cols-2">
         <form
-          className="card space-y-4 p-6"
+          className="card min-w-0 space-y-4 p-6"
           onSubmit={(e) => e.preventDefault()}
         >
           <Field name="patientName" label={tx("Patient name")}>
@@ -171,7 +171,7 @@ export default function SosClient() {
           </Field>
         </form>
 
-        <div className="card flex flex-col p-6">
+        <div className="card flex min-w-0 flex-col p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-lg font-bold text-ink">
               {tx("বার্তা প্রিভিউ")}
