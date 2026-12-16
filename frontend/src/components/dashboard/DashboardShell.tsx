@@ -53,10 +53,13 @@ export default function DashboardShell({
   const router = useRouter();
   const { lang, t } = useTr();
   const supabase = useMemo(() => createClient(), []);
+  const [campaignAccess, setCampaignAccess] = useState(false);
   const [canReviewDonorRequests, setCanReviewDonorRequests] = useState(false);
 
   useEffect(() => {
     let active = true;
+    void supabase.rpc("has_permission", { p_permission_key: "campaigns.manage", p_org_id: null })
+      .then(({data, error}) => { if (active) setCampaignAccess(!error && data === true); });
     void supabase
       .rpc("has_permission", {
         p_permission_key: "donor.contact.requests.manage",
@@ -82,6 +85,7 @@ export default function DashboardShell({
     { href: "/dashboard/dues", key: "আমার চাঁদা", Icon: CalendarCheck },
     { href: "/dashboard/dues/receipts", key: "চাঁদার রসিদ", Icon: ReceiptText },
   ];
+  if (campaignAccess) nav.push({ href: "/dashboard/campaigns", key: "ক্যাম্পেইন", Icon: CalendarCheck });
   if (roleHas(role, "finance.read"))
     nav.push({ href: "/dashboard/finance", key: "আর্থিক হিসাব", Icon: Wallet });
   if (roleHas(role, "members.manage"))

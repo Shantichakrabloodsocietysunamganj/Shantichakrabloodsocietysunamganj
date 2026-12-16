@@ -6,7 +6,9 @@
 //  সবার। সীমাটা RPC-তেই (`get_dues_receipts`) — মেনু লুকানো নয়।
 // =============================================================
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { reviewReceipts } from "@/lib/receiptReview";
+import { todayDateOnly } from "@/lib/date";
+import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -47,40 +49,37 @@ export default function ReceiptsPage() {
   const { t: tx, lang } = useTr();
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
-  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [year, setYear] = useState(() => Number(todayDateOnly().slice(0,4)));
   const [rows, setRows] = useState<ReceiptRow[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
-  const [allowed, setAllowed] = useState(true);
-
+  const [mode, setMode] = useState("all");
+  const generation = useRef(0);
+  const review = useMemo(() => reviewReceipts(rows), [rows]);
+  const en = lang === "en";
   const load = useCallback(async () => {
+    const attempt = ++generation.current;
     setLoading(true);
-    // ডেটাবেস `get_dues_receipts()` চায় `dues.manage`; না থাকলে ফাঁকা
-    // টেবিল দেখিয়ে ভুল ধারণা না দিয়ে স্পষ্ট বার্তা দেখানো হয়।
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    setRows([]);
+    setStatus(null);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (attempt !== generation.current) return;
     if (!user) {
+      setStatus({kind:"error", text: lang === "en" ? "Please sign in again." : "আবার লগইন করুন।"});
       setLoading(false);
       return;
     }
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (!roleHas(profile?.role, "dues.manage")) {
-      setAllowed(false);
-      setLoading(false);
-      return;
-    }
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    const staff = roleHas(profile?.role, "dues.manage") || roleHas(profile?.role, "finance.read");
+    // The RPC enforces scope; further restrict the response for ordinary members.
     const { data, error } = await supabase.rpc("get_dues_receipts", { p_year: year });
+    if (attempt !== generation.current) return;
     if (error) {
       setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
       setRows([]);
     } else {
       setStatus(null);
-      setRows((data ?? []) as ReceiptRow[]);
+      setRows(((data ?? []) as ReceiptRow[]).filter(r => staff || r.member_id === user.id));
     }
     setLoading(false);
   }, [supabase, year, lang]);
@@ -91,15 +90,16 @@ export default function ReceiptsPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(
+    const scoped = rows.filter(r => mode === "all" || (mode === "review" ? review.has(r.id) : mode === "void" ? r.voided : !r.voided));
+    if (!q) return scoped;
+    return scoped.filter(
       (r) =>
         (r.full_name ?? "").toLowerCase().includes(q) ||
         (r.member_no ?? "").toLowerCase().includes(q) ||
         r.receipt_code.toLowerCase().includes(q) ||
         (r.voucher_no ?? "").toLowerCase().includes(q),
     );
-  }, [rows, search]);
+  }, [rows, search, mode, review]);
 
   const total = filtered
     .filter((r) => !r.voided)
@@ -120,17 +120,6 @@ export default function ReceiptsPage() {
       })),
     );
 
-  if (!allowed) {
-    return (
-      <div className="card p-10 text-center">
-        <p className="font-medium text-ink">{tx("এই পাতায় প্রবেশাধিকার নেই")}</p>
-        <p className="mt-1 text-sm text-ink-3">
-          {tx("চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।")}
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -150,10 +139,10 @@ export default function ReceiptsPage() {
             <select
               className="input w-28 py-1.5"
               value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
+              onChange={(e) => { generation.current++; setRows([]); setLoading(true); setYear(Number(e.target.value)); }}
             >
               {[0, 1, 2].map((d) => {
-                const y = new Date().getFullYear() - d;
+                const y = Number(todayDateOnly().slice(0,4)) - d;
                 return (
                   <option key={y} value={y}>
                     {num(y, lang)}
@@ -166,7 +155,7 @@ export default function ReceiptsPage() {
             type="button"
             onClick={exportRows}
             className="btn-ghost btn-sm text-xs"
-            disabled={filtered.length === 0}
+            disabled={loading || !!status || filtered.length === 0}
           >
             <Download className="h-3.5 w-3.5" />
             {tx("Excel/CSV")}
@@ -189,11 +178,18 @@ export default function ReceiptsPage() {
             aria-label={tx("রসিদ খুঁজুন")}
           />
         </div>
+        <select className="input w-full sm:w-auto" aria-label={en ? "Receipt status" : "রসিদের অবস্থা"} value={mode} onChange={e => setMode(e.target.value)}>
+          <option value="all">{en ? "All receipts" : "সব রসিদ"}</option>
+          <option value="paid">{tx("পরিশোধিত")}</option>
+          <option value="void">{tx("বাতিল")}</option>
+          <option value="review">{en ? "Review" : "যাচাই দরকার"} ({num(review.size,lang)})</option>
+        </select>
         <span className="ml-auto text-sm text-ink-2">
           {num(filtered.length, lang)} {tx("রসিদ")} · ৳{num(total, lang)}
         </span>
       </div>
 
+      {review.size > 0 && <p className="card p-3 text-sm">{en ? "Review missing vouchers or repeated member-month entries. Flags do not change totals." : "ভাউচার নম্বর নেই অথবা একই সদস্যের একই মাসে একাধিক রসিদ আছে। চিহ্নিত রসিদ যাচাই করুন। এতে মোট হিসাব পরিবর্তিত হয়নি।"}</p>}
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 
       {loading ? (
@@ -201,7 +197,7 @@ export default function ReceiptsPage() {
           <CardSkeleton />
           <CardSkeleton />
         </div>
-      ) : filtered.length === 0 ? (
+      ) : status ? <button type="button" className="btn-outline" onClick={load}>{en ? "Retry" : "আবার চেষ্টা করুন"}</button> : filtered.length === 0 ? (
         <EmptyState
           icon={<ReceiptIcon className="h-6 w-6" />}
           title={rows.length === 0 ? tx("No receipt records were returned for this year") : tx("কিছু পাওয়া যায়নি")}
@@ -241,6 +237,7 @@ export default function ReceiptsPage() {
                 </span>
                 <span className="block text-xs text-ink-3">
                   {r.voucher_no ?? "—"}
+                  {review.has(r.id) && <strong className="block text-brand">{en ? "Review" : "যাচাই দরকার"}</strong>}
                   {r.voided ? ` · ${tx("বাতিল")}` : ""}
                 </span>
               </span>

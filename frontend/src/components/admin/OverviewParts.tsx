@@ -2,6 +2,9 @@
 
 // অ্যাডমিন ওভারভিউ-এর পুনঃব্যবহৃত ব্লক — আগে AdminPage-এর ভেতরেই ছিল।
 
+import { useState } from "react";
+import { useToast } from "@/components/Toast";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import Link from "next/link";
 import { ChevronRight, Eye, EyeOff, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -104,52 +107,57 @@ export function DonorActions({
   donor,
   onChanged,
 }: {
-  donor: Pick<Donor, "id" | "full_name" | "approved">;
+  donor: Pick<Donor, "id" | "full_name" | "approved" | "is_verified">;
   onChanged: () => void;
 }) {
-  const { t: tx } = useTr();
-  const supabase = createClient();
-  async function toggleApproved() {
-    await supabase
-      .from("donors")
-      .update({ approved: !donor.approved })
-      .eq("id", donor.id);
-    logActivity(
-      donor.approved
-        ? tx("দাতা অনুমোদন বাতিল করেছেন")
-        : tx("দাতা অনুমোদন করেছেন"),
-      donor.full_name,
-    );
-    onChanged();
+  const { t: tx, lang } = useTr();
+  const en = lang === "en";
+  const confirm = useConfirm();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const labels = {
+    approved: donor.approved ? tx("দাতা অনুমোদন বাতিল করেছেন") : tx("দাতা অনুমোদন করেছেন"),
+    is_verified: donor.is_verified ? (en ? "Verification withdrawn" : "যাচাই বাতিল করেছেন") : (en ? "Donor verified" : "দাতা যাচাই করেছেন"),
+    deleted_at: tx("রক্তদাতা মুছেছেন"),
+  };
+  const actions = {
+    approved: donor.approved ? (en ? "Revoke approval" : "অনুমোদন বাতিল") : tx("অনুমোদন করুন"),
+    is_verified: donor.is_verified ? (en ? "Revoke verification" : "যাচাই বাতিল") : (en ? "Mark verified" : "যাচাইকৃত করুন"),
+    deleted_at: en ? "Archive" : "আর্কাইভ করুন",
+  };
+  async function change(field: keyof typeof actions) {
+    const verifying = field === "is_verified" && !donor.is_verified;
+    if (!await confirm({
+      title: `${actions[field]} — ${donor.full_name}`,
+      description: verifying
+        ? (en ? "Confirm only after checking identity and blood group. This does not grant public consent or medical clearance." : "পরিচয় ও রক্তের গ্রুপ যাচাই করার পরেই নিশ্চিত করুন। এটি তথ্য প্রকাশের সম্মতি বা চিকিৎসাগত ছাড়পত্র নয়।")
+        : (en ? "Apply this change to this donor only?" : "শুধু এই দাতার জন্য পরিবর্তনটি প্রয়োগ করবেন?"),
+      confirmLabel: actions[field],
+      tone: field === "deleted_at" ? "danger" : "default",
+    })) return;
+    setBusy(true);
+    try {
+      const patch = field === "deleted_at" ? { deleted_at: new Date().toISOString() } : { [field]: !donor[field] };
+      let query = createClient().from("donors").update(patch).eq("id", donor.id).is("deleted_at", null);
+      if (field !== "deleted_at") query = query.eq(field, donor[field]);
+      const { error } = await query.select("id").single();
+      if (error) throw error;
+      logActivity(labels[field], donor.full_name);
+      onChanged();
+    } catch {
+      toast("error", en ? "Change not confirmed. Refresh and check permissions." : "পরিবর্তন নিশ্চিত হয়নি। পেইজ রিফ্রেশ করে অনুমতি যাচাই করুন।");
+    } finally {
+      setBusy(false);
+    }
   }
-  async function remove() {
-    await supabase
-      .from("donors")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("id", donor.id);
-    logActivity(tx("রক্তদাতা মুছেছেন"), donor.full_name);
-    onChanged();
-  }
-  return (
-    <div className="flex items-center justify-end gap-1">
-      <button
-        onClick={toggleApproved}
-        className={
-          donor.approved
-            ? "btn-ghost px-2 py-1 text-xs text-success"
-            : "btn-primary px-2 py-1 text-xs"
-        }
-      >
-        {donor.approved ? tx("✓ অনুমোদিত") : tx("অনুমোদন করুন")}
+  return <div className="flex flex-wrap justify-end gap-1">
+    {(["approved", "is_verified", "deleted_at"] as const).map(field => (
+      <button type="button" key={field} disabled={busy} onClick={() => change(field)}
+        className={`btn-ghost min-h-10 px-2 text-xs ${field === "deleted_at" ? "text-blood" : "text-brand"}`}>
+        {actions[field]}
       </button>
-      <button
-        onClick={remove}
-        className="btn-ghost btn-sm text-xs text-blood"
-      >
-        ✕
-      </button>
-    </div>
-  );
+    ))}
+  </div>;
 }
 
 /* ------------------------------------------------------------------

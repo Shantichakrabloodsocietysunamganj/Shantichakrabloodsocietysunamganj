@@ -10,9 +10,11 @@ import { useTr } from "@/lib/useLang";
 import { BellOff } from "lucide-react";
 
 export default function NotificationsPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
+  const [pageSize, setPageSize] = useState(50);
   const router = useRouter();
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<any[]>([]);
 
@@ -24,15 +26,16 @@ export default function NotificationsPage() {
       router.push("/login");
       return;
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("notifications")
       .select("*")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
-      .limit(50);
+      .order("id").limit(pageSize);
+    setFailed(Boolean(error));
     setItems(data ?? []);
     setLoading(false);
-  }, [supabase, router]);
+  }, [supabase, router, pageSize]);
 
   useEffect(() => {
     load();
@@ -43,14 +46,19 @@ export default function NotificationsPage() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
-    await supabase
+    const { error } = await supabase
       .from("notifications")
       .update({ is_read: true })
       .eq("user_id", user.id)
       .eq("is_read", false);
+    if (error) return setFailed(true);
     load();
   };
 
+  if (failed) return <div className="container-page py-10" role="alert">
+    <p>{lang === "en" ? "Notifications could not be updated." : "বিজ্ঞপ্তি আপডেট করা যায়নি।"}</p>
+    <button type="button" className="btn-outline mt-3" onClick={load}>{lang === "en" ? "Reload" : "আবার দেখুন"}</button>
+  </div>;
   if (loading)
     return (
       <div className="container-page py-12">
@@ -60,7 +68,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="container-page py-10">
-      <header className="mb-6 flex items-center justify-between">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
             <Bell className="h-6 w-6 text-brand" /> {tx("বিজ্ঞপ্তি")}
@@ -107,6 +115,11 @@ export default function NotificationsPage() {
             </div>
           ))}
         </div>
+      )}
+      {items.length === pageSize && pageSize < 1000 && (
+        <button type="button" className="btn-outline mt-4 min-h-11" onClick={() => setPageSize(n => n + 50)}>
+          {lang === "en" ? "Load older records" : "পুরোনো রেকর্ড দেখুন"}
+        </button>
       )}
     </div>
   );

@@ -502,3 +502,7 @@ export function roleLabelBn(role: string | null | undefined): string {
       return "সদস্য";
   }
 }
+
+export function defaultPermissions(role: string) {
+  return Object.hasOwn(ROLE_PERMISSIONS, role) ? [...ROLE_PERMISSIONS[role]] : [];
+}

@@ -102,7 +102,7 @@ export default function DashboardPage() {
 
   return (
     <div className="container-page py-10">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <header className="mb-6 rounded-2xl border border-line bg-app-hero p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
             {tx("স্বাগতম,")} {profile?.full_name ?? tx("রক্তদাতা")}
@@ -123,6 +123,18 @@ export default function DashboardPage() {
         </div>
       </header>
 
+      {profile?.is_active && profile?.member_no?.trim() && (
+        <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xs font-bold text-brand">{lang === "en" ? "Digital membership card" : "ডিজিটাল সদস্য কার্ড"}</h2>
+              <p className="mt-1 break-words text-lg font-bold text-ink">{profile.full_name}</p>
+              <p className="text-sm text-ink-2">{tx(roleLabelBn(profile.role))}</p>
+            </div>
+            <strong className="rounded-xl bg-tint px-4 py-3 font-mono text-on-tint">{profile.member_no}</strong>
+          </div>
+        </section>
+      )}
       <TodayTasks role={profile?.role ?? null} />
 
       <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />

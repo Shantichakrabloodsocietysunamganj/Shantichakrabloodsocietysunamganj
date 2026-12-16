@@ -321,7 +321,7 @@ export default function RequestBloodPage() {
   return (
     <div className="container-page py-8 sm:py-12">
       <div className="mx-auto max-w-4xl">
-        <header className="max-w-3xl">
+        <header className="rounded-2xl border border-line bg-app-hero p-5 sm:p-7">
           <span className="eyebrow">{tx("Urgent assistance")}</span>
           <h1 className="page-title mt-3">{tx("Request blood")}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
@@ -329,6 +329,10 @@ export default function RequestBloodPage() {
               "Submit only necessary details — some request information appears in the public list.",
             )}
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link className="btn-outline min-h-11" href="/emergency">{en ? "Emergency contacts" : "জরুরি যোগাযোগ"}</Link>
+            <Link className="btn-ghost min-h-11" href="/track">{en ? "Track an existing request →" : "আগের আবেদন খুঁজুন →"}</Link>
+          </div>
         </header>
 
         <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4">
@@ -344,6 +348,7 @@ export default function RequestBloodPage() {
         </aside>
 
         <div className="border border-line bg-surface shadow-xs mt-6 rounded-2xl p-4 shadow-sm sm:p-6">
+          <p role="status" className="mb-3 text-sm font-semibold text-ink-2">{en ? "Step" : "ধাপ"} {(step+1).toLocaleString(locale)}/{steps.length.toLocaleString(locale)} · {steps[step].title}</p>
           <ol
             className="grid grid-cols-3 gap-2"
             aria-label={tx("Request steps")}
@@ -357,7 +362,7 @@ export default function RequestBloodPage() {
                   aria-current={current ? "step" : undefined}
                   className={`min-w-0 rounded-2xl border p-2.5 sm:p-3 ${current ? "border-brand-300 bg-tint " : "border-line bg-surface "}`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col items-center gap-2 sm:flex-row">
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${complete ? "bg-success-600 text-white" : current ? "bg-brand-700 text-white" : "bg-surface-2 text-ink-2 "}`}
                     >
@@ -368,7 +373,7 @@ export default function RequestBloodPage() {
                       )}
                     </span>
                     <span
-                      className={`min-w-0 truncate text-xs font-bold sm:text-sm ${current ? "text-brand " : "text-ink-2"}`}
+                      className={`min-w-0 break-words text-center text-xs font-bold sm:text-left sm:text-sm ${current ? "text-brand " : "text-ink-2"}`}
                     >
                       {item.title}
                     </span>

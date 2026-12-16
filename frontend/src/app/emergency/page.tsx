@@ -100,7 +100,7 @@ export default async function EmergencyPage() {
 
       {/* ⚠️ সতর্ক বার্তা */}
       <Reveal className="mx-auto mt-8 max-w-3xl">
-        <div className="flex flex-col items-center gap-3 rounded-2xl bg-blood-500 px-6 py-5 text-center text-white shadow-lg sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center gap-3 rounded-2xl bg-blood-700 px-6 py-5 text-center text-white shadow-lg sm:flex-row sm:text-left">
           <ServiceIcon name="Ambulance" className="h-7 w-7 shrink-0" strokeWidth={1.6} />
           <p className="text-sm leading-relaxed">
             <span className="font-bold">

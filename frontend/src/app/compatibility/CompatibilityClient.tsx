@@ -48,7 +48,7 @@ export default function CompatibilityClient() {
               <button
                 key={g}
                 type="button"
-                onClick={() => setGroup(g)}
+                aria-pressed={group === g} onClick={() => setGroup(g)}
                 className={`h-12 min-w-12 rounded-xl px-3 text-sm font-bold transition ${
                   group === g
                     ? "bg-brand-600 text-white shadow-card"
@@ -140,7 +140,7 @@ export default function CompatibilityClient() {
         <p className="mt-1 text-sm text-ink-3">
           {tx("Rows are donor groups and columns are recipient groups; this simplified chart does not replace blood-bank testing.")}
         </p>
-        <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-line">
+        <div className="relative mt-4 overflow-x-auto rounded-2xl ring-1 ring-line">
           <table className="min-w-full border-collapse text-center text-sm">
             <caption className="sr-only">
               {tx("Simplified red-cell compatibility chart — rows are donors and columns are recipients; confirm suitability with a hospital or blood bank.")}

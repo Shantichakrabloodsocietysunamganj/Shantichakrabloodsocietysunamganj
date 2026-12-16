@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
+import { useToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
@@ -15,7 +15,8 @@ import AdminGate from "@/components/admin/AdminGate";
 type TrashTab = "donors" | "requests";
 
 export default function AdminTrashPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const toast = useToast();
   const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
@@ -52,7 +53,7 @@ export default function AdminTrashPage() {
         .order("deleted_at", { ascending: false }),
       supabase
         .from("blood_requests")
-        .select("*")
+        .select("id, patient_name, blood_group, deleted_at")
         .not("deleted_at", "is", null)
         .order("deleted_at", { ascending: false }),
     ]);
@@ -65,50 +66,31 @@ export default function AdminTrashPage() {
     load();
   }, [load]);
 
-  async function restoreDonor(id: string, name: string) {
+  async function changeArchive(table: "donors" | "blood_requests", id: string, name: string, permanent: boolean) {
+    const en = lang === "en";
+    const label = permanent ? tx("স্থায়ীভাবে মুছুন") : (en ? "Restore" : "ফিরিয়ে আনুন");
+    if (!await confirmDialog({
+      title: `${label} — ${name}`,
+      description: permanent ? tx("এটি আর ফেরত আনা যাবে না।") : (en ? "Check for an existing record and review visibility before restoring." : "ফিরিয়ে আনার আগে একই রেকর্ড আছে কি না ও প্রকাশের অনুমতি যাচাই করুন।"),
+      confirmLabel: label,
+      tone: permanent ? "danger" : "default",
+    })) return;
     setBusy(true);
-    await supabase.from("donors").update({ deleted_at: null }).eq("id", id);
-    logActivity(tx("দাতা restore করেছেন"), name);
-    setBusy(false);
-    load();
-  }
-  async function restoreReq(id: string, name: string) {
-    setBusy(true);
-    await supabase
-      .from("blood_requests")
-      .update({ deleted_at: null })
-      .eq("id", id);
-    logActivity(tx("অনুরোধ restore করেছেন"), name);
-    setBusy(false);
-    load();
-  }
-  async function permDeleteDonor(id: string, name: string) {
-    const ok = await confirmDialog({
-      title: `"${name}" ${tx("স্থায়ীভাবে মুছবেন?")}`,
-      description: tx("এটি আর ফেরত আনা যাবে না।"),
-      confirmLabel: tx("স্থায়ীভাবে মুছুন"),
-      tone: "danger",
-    });
-    if (!ok) return;
-    setBusy(true);
-    await supabase.from("donors").delete().eq("id", id);
-    logActivity(tx("দাতা স্থায়ীভাবে মুছেছেন"), name);
-    setBusy(false);
-    load();
-  }
-  async function permDeleteReq(id: string, name: string) {
-    const ok = await confirmDialog({
-      title: `"${name}" ${tx("স্থায়ীভাবে মুছবেন?")}`,
-      description: tx("এটি আর ফেরত আনা যাবে না।"),
-      confirmLabel: tx("স্থায়ীভাবে মুছুন"),
-      tone: "danger",
-    });
-    if (!ok) return;
-    setBusy(true);
-    await supabase.from("blood_requests").delete().eq("id", id);
-    logActivity(tx("অনুরোধ স্থায়ীভাবে মুছেছেন"), name);
-    setBusy(false);
-    load();
+    try {
+      const source = supabase.from(table);
+      const query = permanent ? source.delete() : source.update({ deleted_at: null });
+      const { error } = await query.eq("id", id).not("deleted_at", "is", null).select("id").single();
+      if (error) {
+        toast("error", error.code === "23505"
+          ? (en ? "Duplicate record. Review the existing entry first." : "একই রেকর্ড রয়েছে। আগে বর্তমান তথ্য যাচাই করুন।")
+          : (en ? "Change not confirmed. Check permissions and reload." : "পরিবর্তন নিশ্চিত হয়নি। অনুমতি যাচাই করে রিফ্রেশ করুন।"));
+        return;
+      }
+      logActivity(`${table}: ${label}`, name);
+      await load();
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!ready)
@@ -184,14 +166,14 @@ export default function AdminTrashPage() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => restoreDonor(d.id, d.full_name)}
+                    onClick={() => changeArchive("donors", d.id, d.full_name, false)}
                     disabled={busy}
                     className="btn-outline btn-sm text-xs text-success"
                   >
-                    ↩️ Restore
+                    ↩️ {lang === "en" ? "Restore" : "ফিরিয়ে আনুন"}
                   </button>
                   <button
-                    onClick={() => permDeleteDonor(d.id, d.full_name)}
+                    onClick={() => changeArchive("donors", d.id, d.full_name, true)}
                     disabled={busy}
                     className="btn-ghost btn-sm text-xs text-blood"
                   >
@@ -220,14 +202,14 @@ export default function AdminTrashPage() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => restoreReq(r.id, r.patient_name)}
+                    onClick={() => changeArchive("blood_requests", r.id, r.patient_name, false)}
                     disabled={busy}
                     className="btn-outline btn-sm text-xs text-success"
                   >
-                    ↩️ Restore
+                    ↩️ {lang === "en" ? "Restore" : "ফিরিয়ে আনুন"}
                   </button>
                   <button
-                    onClick={() => permDeleteReq(r.id, r.patient_name)}
+                    onClick={() => changeArchive("blood_requests", r.id, r.patient_name, true)}
                     disabled={busy}
                     className="btn-ghost btn-sm text-xs text-blood"
                   >

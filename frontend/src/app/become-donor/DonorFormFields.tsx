@@ -91,7 +91,7 @@ export default function DonorFormFields({
           </span>
           <div>
             <h2
-              id="donor-form-heading"
+              id="donor-form-heading" tabIndex={-1} style={{scrollMarginTop:"7rem"}}
               className="font-display text-lg font-bold text-ink"
             >
               {tx("Your details")}
@@ -234,7 +234,7 @@ export default function DonorFormFields({
           </span>
           <div>
             <h2
-              id="donor-location-heading"
+              id="donor-location-heading" tabIndex={-1} style={{scrollMarginTop:"7rem"}}
               className="font-display text-lg font-bold text-ink"
             >
               {tx("Where can you donate?")}
@@ -311,7 +311,7 @@ export default function DonorFormFields({
           </span>
           <div>
             <h2
-              id="donor-availability-heading"
+              id="donor-availability-heading" tabIndex={-1} style={{scrollMarginTop:"7rem"}}
               className="font-display text-lg font-bold text-ink"
             >
               {tx("Donation availability")}
@@ -400,7 +400,7 @@ export default function DonorFormFields({
           </span>
           <div className="min-w-0 flex-1">
             <h2
-              id="donor-privacy-heading"
+              id="donor-privacy-heading" tabIndex={-1} style={{scrollMarginTop:"7rem"}}
               className="font-display text-lg font-bold text-ink"
             >
               {tx("Public listing preference")}

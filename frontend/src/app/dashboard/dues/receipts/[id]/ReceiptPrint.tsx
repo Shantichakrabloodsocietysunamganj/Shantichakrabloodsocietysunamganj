@@ -13,6 +13,7 @@
 // =============================================================
 
 import { useCallback, useEffect, useState } from "react";
+import ReceiptLookup from "@/components/dashboard/ReceiptLookup";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Printer, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -81,25 +82,14 @@ export default function ReceiptPrint({ id }: { id: string }) {
   }
 
   if (!row) {
-    // "পাওয়া যায়নি" আর "অনুমতি নেই" এক নয়। ডেটাবেস `get_dues_receipt()`-এ
-    // `dues.manage` ছাড়া কাউকে রসিদ দেয় না — তাই সেই অবস্থায় ব্যাখ্যা
-    // আলাদা করে দেওয়া হয়, যাতে সদস্য ভাবেন রসিদটাই হারিয়ে গেছে।
-    const noPermission = status?.text?.includes("42501") || status?.text?.includes("Not authorized");
     return (
       <div className="container-page py-16 text-center">
         <TriangleAlert className="mx-auto h-9 w-9 text-warning" aria-hidden />
         <p className="mt-3 font-semibold text-ink">
-          {noPermission
-            ? tx("রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।")
-            : tx("এই রসিদটি পাওয়া যায়নি, অথবা এটি আপনার নয়।")}
+          {status ? (en ? "Could not load this receipt" : "রসিদ লোড করা যায়নি") : tx("এই রসিদটি পাওয়া যায়নি, অথবা এটি আপনার নয়।")}
         </p>
-        {noPermission && (
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">
-            {tx(
-              "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।",
-            )}
-          </p>
-        )}
+        <p className="mt-2 text-sm text-ink-2">{en ? "Sign in with the paying member’s account. Viewing another member’s receipt requires authorized finance access." : "নিজের চাঁদার রসিদ দেখতে সংশ্লিষ্ট অ্যাকাউন্টে লগইন করুন। অন্য সদস্যের রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।"}</p>
+        {status && <button className="btn-outline mt-3" type="button" onClick={load}>{en ? "Retry" : "আবার চেষ্টা করুন"}</button>}
         {status && (
           <div className="mt-4 text-left">
             <StatusLine kind={status.kind}>{status.text}</StatusLine>
@@ -173,14 +163,15 @@ export default function ReceiptPrint({ id }: { id: string }) {
         </dl>
 
         <div className="mt-6 flex items-center justify-between rounded-xl bg-tint px-4 py-3">
-          <span className="text-sm font-semibold text-on-tint">{tx("মোট পরিশোধিত")}</span>
-          <span className="font-display text-2xl font-extrabold text-brand">
+          <span className="text-sm font-semibold text-on-tint">{row.voided ? (en ? "Voided amount" : "বাতিল রসিদের পরিমাণ") : tx("মোট পরিশোধিত")}</span>
+          <span className={`font-display text-2xl font-extrabold text-brand ${row.voided ? "line-through" : ""}`}>
             ৳{num(Number(row.amount), lang)}
           </span>
         </div>
 
+        <ReceiptLookup id={row.id} en={en} />
         <footer className="mt-6 flex items-start gap-2 border-t border-line pt-4 text-xs text-ink-3">
-          <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
+          {row.voided || !row.voucher_no ? <TriangleAlert className="h-4 w-4 shrink-0 text-warning" aria-hidden /> : <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />}
           <p>
             {en
               ? `Receipt for voucher ${row.voucher_no ?? "—"}. If any amount looks wrong, contact the finance officer with this voucher number.`
@@ -196,7 +187,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-ink-3">{label}</dt>
-      <dd className="font-medium text-ink">{value}</dd>
+      <dd className="break-words font-medium text-ink">{value}</dd>
     </div>
   );
 }

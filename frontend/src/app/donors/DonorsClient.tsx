@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -249,12 +250,16 @@ function DonorsContent() {
 
   return (
     <div className="container-page py-8 sm:py-12">
-      <header className="max-w-3xl">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-app-hero p-5 sm:p-7"><div className="max-w-2xl">
         <span className="eyebrow">{t("donors.group", lang)}</span>
         <h1 className="page-title mt-3">{t("donors.title", lang)}</h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-ink-2">
           {t("donors.desc", lang)}
         </p>
+        </div><div className="flex flex-wrap gap-2">
+          <a href="#directory-filters" className="btn-primary min-h-11">{lang === "en" ? "Filter by area" : "এলাকা বেছে নিন"}</a>
+          <Link href="/request-blood" className="btn-outline min-h-11">{lang === "en" ? "Request blood" : "রক্তের আবেদন"}</Link>
+        </div>
       </header>
 
       <div className="mt-7">
@@ -272,7 +277,7 @@ function DonorsContent() {
       </div>
 
       <section
-        className="border border-line bg-surface shadow-xs mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
+        id="directory-filters" className="scroll-mt-28 border border-line bg-surface mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
         aria-label={tx("রক্তদাতা ফিল্টার")}
       >
         <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
@@ -379,10 +384,11 @@ function DonorsContent() {
           >
             {loading
               ? tx("রক্তদাতা খোঁজা হচ্ছে…")
-              : `${resultCount.toLocaleString(locale)} ${tx(
+              : error ? (lang === "en" ? "Search unavailable" : "অনুসন্ধান করা যায়নি") : `${resultCount.toLocaleString(locale)} ${tx(
                   resultCount === 1 ? "donor found" : "donors found",
                 )}`}
           </p>
+          {!loading && !error && resultCount > 0 && <a href="#directory-results" className="btn-outline min-h-11">{lang === "en" ? "See results ↓" : "ফলাফল দেখুন ↓"}</a>}
           {hasFilter && (
             <button
               type="button"
@@ -408,6 +414,7 @@ function DonorsContent() {
         </p>
       </aside>
 
+      <div id="directory-results" className="scroll-mt-28" tabIndex={-1} />
       <DonorResults
         donors={donors}
         grouped={grouped}

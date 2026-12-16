@@ -187,7 +187,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               </a>
               <a
                 href={`/api/requests/${id}/contact?channel=whatsapp`}
-                className="btn bg-[#25D366] text-white hover:opacity-90"
+                className="btn bg-[#087749] text-white hover:opacity-90"
               >
                 {tx("WhatsApp-এ যোগাযোগ করুন")}
               </a>
@@ -195,7 +195,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 href={waUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn bg-[#25D366] text-white hover:opacity-90"
+                className="btn bg-[#087749] text-white hover:opacity-90"
               >
                 {tx("WhatsApp-এ শেয়ার করুন")}
               </a>
