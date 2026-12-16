@@ -241,3 +241,16 @@ export function reminderText(
     `অনুগ্রহ করে দ্রুত পরিশোধ করুন — ধন্যবাদ।`
   );
 }
+
+/**
+ * দ্রুত চাঁদা-জমার জন্য: বছরের প্রথম যে মাসটি এখনো পরিশোধ হয়নি এবং
+ * হিসাবের সীমার (`limit`) মধ্যে — সেটি। কোনো বাকি না থাকলে `null`।
+ *
+ * `paidMonths` = ইতিমধ্যে পরিশোধিত মাসের সেট (1–12)।
+ */
+export function nextUnpaidMonth(paidMonths: Set<number>, limit: number): number | null {
+  for (let m = 1; m <= Math.min(12, limit); m++) {
+    if (!paidMonths.has(m)) return m;
+  }
+  return null;
+}

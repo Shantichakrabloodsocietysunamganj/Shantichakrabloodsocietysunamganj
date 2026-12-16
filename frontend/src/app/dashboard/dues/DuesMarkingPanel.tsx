@@ -2,7 +2,7 @@
 
 // ক্যাশিয়ারের চাঁদা-মার্কিং প্যানেল — সদস্য তালিকা, সার্চ, নির্বাচিত সদস্যের
 // ক্যালেন্ডার। dashboard/dues/page.tsx থেকে আলাদা করা।
-import { Search, Users, Pointer } from "lucide-react";
+import { Search, Users, Pointer, Zap } from "lucide-react";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
 import { roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
@@ -37,6 +37,9 @@ type Props = {
   /** চাঁদা কোন মাধ্যমে এল — আগে সবসময় cash ধরা হতো। */
   payMethod: PaymentMethod;
   onPayMethodChange: (method: PaymentMethod) => void;
+  /** দ্রুত জমার জন্য: পরের বাকি মাস (null = কোনো বাকি নেই) ও তার হার। */
+  quickMonth: number | null;
+  quickAmount: number;
 };
 
 export default function DuesMarkingPanel({
@@ -56,6 +59,8 @@ export default function DuesMarkingPanel({
   onToggleMonth,
   payMethod,
   onPayMethodChange,
+  quickMonth,
+  quickAmount,
 }: Props) {
   return (
     <section className="space-y-4">
@@ -161,6 +166,30 @@ export default function DuesMarkingPanel({
                   {t("মাসে ক্লিক = মার্ক/আনমার্ক")}
                 </span>
               </div>
+              {/* দ্রুত জমা: এক ট্যাপে পরের বাকি মাসের চাঁদা নেওয়া */}
+              {quickMonth !== null ? (
+                <div className="card flex flex-wrap items-center gap-3 border-brand-200 bg-tint p-4">
+                  <Zap className="h-5 w-5 text-brand" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs text-ink-2">{t("পরের বাকি মাস")}</p>
+                    <p className="font-display text-base font-bold text-ink">
+                      {num(quickMonth, lang)} · ৳{num(quickAmount, lang)} · {methodLabel(payMethod, lang)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onToggleMonth(quickMonth)}
+                    disabled={busyMonth !== null}
+                    className="btn btn-primary min-h-[44px] px-5 disabled:opacity-60"
+                  >
+                    {busyMonth === quickMonth ? t("জমা হচ্ছে…") : t("জমা নিন")}
+                  </button>
+                </div>
+              ) : (
+                <p className="card p-3 text-center text-sm text-success">
+                  {t("এই সদস্যের চাঁদা হিসাবের সীমা পর্যন্ত সব পরিশোধিত।")}
+                </p>
+              )}
               <DuesCalendar
                 lang={lang}
                 year={year}

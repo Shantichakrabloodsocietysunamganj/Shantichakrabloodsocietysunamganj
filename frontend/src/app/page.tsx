@@ -196,47 +196,8 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ---- এক নজরে পরিসংখ্যান ---- */}
-      <section className="container-page -mt-5 pb-2">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <StatTile
-            icon={<Droplets className="h-4 w-4" aria-hidden="true" />}
-            label={t("home.stats.donors", lang)}
-            value={donorCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
-            hint={tx("Registered donors")}
-          />
-          <StatTile
-            icon={<Siren className="h-4 w-4" aria-hidden="true" />}
-            label={t("home.stats.requests", lang)}
-            value={openRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
-            hint={tx("Requests marked active")}
-            tone="blood"
-            href="/requests"
-          />
-          <StatTile
-            icon={<Users className="h-4 w-4" aria-hidden="true" />}
-            label={t("home.stats.lives", lang)}
-            value={completedRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
-            hint={tx("Requests marked completed")}
-            tone="success"
-            href="/impact"
-          />
-          <StatTile
-            icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
-            label={t("home.stats.upazilas", lang)}
-            value={site.stats.upazilas.toLocaleString(numLocaleOf(lang))}
-            hint={tx("Sunamganj upazilas")}
-          />
-        </div>
-        {(donorCount === null || openRequestCount === null || completedRequestCount === null) && (
-          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2" role="status">
-            {en ? "Some statistics could not be loaded. Please refresh the page." : "কিছু পরিসংখ্যান লোড করা যায়নি। অনুগ্রহ করে পেজটি আবার লোড করুন।"}
-          </p>
-        )}
-      </section>
-
       {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
-      <section className="container-page py-8 sm:py-10">
+      <section className="container-page pb-2 pt-6 sm:pt-8">
         <div className="grid gap-3 lg:grid-cols-2">
           <Link
             href="/request-blood"
@@ -286,6 +247,45 @@ export default async function Home() {
             </span>
           </Link>
         </div>
+      </section>
+
+      {/* ---- এক নজরে পরিসংখ্যান ---- */}
+      <section className="container-page pb-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <StatTile
+            icon={<Droplets className="h-4 w-4" aria-hidden="true" />}
+            label={t("home.stats.donors", lang)}
+            value={donorCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
+            hint={tx("Registered donors")}
+          />
+          <StatTile
+            icon={<Siren className="h-4 w-4" aria-hidden="true" />}
+            label={t("home.stats.requests", lang)}
+            value={openRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
+            hint={tx("Requests marked active")}
+            tone="blood"
+            href="/requests"
+          />
+          <StatTile
+            icon={<Users className="h-4 w-4" aria-hidden="true" />}
+            label={t("home.stats.lives", lang)}
+            value={completedRequestCount?.toLocaleString(numLocaleOf(lang)) ?? "—"}
+            hint={tx("Requests marked completed")}
+            tone="success"
+            href="/impact"
+          />
+          <StatTile
+            icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
+            label={t("home.stats.upazilas", lang)}
+            value={site.stats.upazilas.toLocaleString(numLocaleOf(lang))}
+            hint={tx("Sunamganj upazilas")}
+          />
+        </div>
+        {(donorCount === null || openRequestCount === null || completedRequestCount === null) && (
+          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-ui-xs leading-relaxed text-ink-2" role="status">
+            {en ? "Some statistics could not be loaded. Please refresh the page." : "কিছু পরিসংখ্যান লোড করা যায়নি। অনুগ্রহ করে পেজটি আবার লোড করুন।"}
+          </p>
+        )}
       </section>
 
       {/* ---- কীভাবে কাজ করে: তিন ধাপ ---- */}

@@ -48,6 +48,11 @@ const PHASE14 = readFileSync(
   join(ROOT, "supabase", "phase6-14-public-directory-and-anonymous-phone-requests.sql"),
   "utf8",
 );
+// phase13 (মালিকের ১৪ ডিসেম্বর সিদ্ধান্ত): ক্যাশিয়ার/সা. সম্পাদকের নতুন seed।
+const PHASE13 = readFileSync(
+  join(ROOT, "supabase", "phase13-owner-decisions-2026-12-14.sql"),
+  "utf8",
+);
 const ROLES_TS = readFileSync(join(process.cwd(), "src", "lib", "roles.ts"), "utf8");
 
 /** phase10-এ বাদ দেওয়া জোড়া — seed পড়ার পরে বাদ দিতে হয়। */
@@ -168,6 +173,17 @@ function sqlRoleSet(fn: string): Set<string> {
 const PERMS = seededPermissions();
 for (const [role, key] of PERMS_DELETED) PERMS.get(key)?.delete(role);
 
+// phase13 (মালিকের ১৪ ডিসেম্বর সিদ্ধান্ত) — অবশ্যই পুরোনো delete-এর পরে যোগ
+// হয়, কারণ phase10/11 ক্যাশিয়ারের একই কয়েকটি অনুমতি মুছে দেয়।
+{
+  const p13 = PHASE13.match(/insert into public\.role_permissions[\s\S]*?on conflict/i);
+  expect(p13, "phase13 seed block not found").not.toBeNull();
+  for (const m of p13![0].matchAll(/\(\s*'([a-z_]+)'\s*,\s*'([a-z._]+)'\s*\)/g)) {
+    if (!PERMS.has(m[2])) PERMS.set(m[2], new Set());
+    PERMS.get(m[2])!.add(m[1]);
+  }
+}
+
 /** ইতিহ্যবাহী (inverse) ছক: role → permission keys, ডেটাবেস seed থেকে। */
 function seededForRole(role: string): Set<string> {
   const out = new Set<string>();
@@ -230,12 +246,18 @@ describe("permission sources agree (DB seed ↔ DB helpers ↔ frontend)", () =>
     );
   });
 
-  it("members.manage stays with founders and the president only", () => {
+  it("members.manage: founders, president and general secretary only (owner decision 2026-12-14); cashier never", () => {
     expect([...(PERMS.get("members.manage") ?? [])].sort()).toEqual([
       "admin",
       "founder",
+      "general_secretary",
       "president",
     ]);
+  });
+
+  it("phase13 guard: senior-role changes need founder/admin or president actor", () => {
+    expect(PHASE13).toMatch(/senior roles/);
+    expect(PHASE13).toMatch(/'admin','founder','president'/);
   });
 
   it("is_staff() matches STAFF_ROLES exactly", () => {

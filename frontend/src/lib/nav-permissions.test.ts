@@ -148,14 +148,15 @@ describe("each menu matches the permission its page enforces", () => {
     }
   });
 
-  it("a cashier sees money and donors, not roles, settings or content", () => {
+  it("a cashier sees money, donors and content, but not roles or settings", () => {
     const hrefs = adminGroupsFor("cashier").flatMap((g) => g.items.map((i) => i.href));
     expect(hrefs).toContain("/admin/donation-methods");
     expect(hrefs).toContain("/admin/reports");
     expect(hrefs).toContain("/admin/donations");
     expect(hrefs).not.toContain("/admin/users");
     expect(hrefs).not.toContain("/admin/settings");
-    expect(hrefs).not.toContain("/admin/blog");
+    // মালিকের সিদ্ধান্ত (১৪ ডিসেম্বর): ক্যাশিয়ার কনটেন্টও দেখবে/সম্পাদনা করবে
+    expect(hrefs).toContain("/admin/blog");
   });
 
   it("the dashboard nav asks permissions, not role names", () => {
