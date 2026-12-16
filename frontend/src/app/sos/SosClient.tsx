@@ -186,7 +186,7 @@ export default function SosClient() {
               href={whatsappShareUrl(message)}
               target="_blank"
               rel="noreferrer"
-              className="btn bg-[#25D366] text-white hover:opacity-90"
+              className="btn bg-[#087749] text-white hover:opacity-90"
             >
               WhatsApp
             </a>
@@ -197,7 +197,7 @@ export default function SosClient() {
               href={facebookShareUrl(message)}
               target="_blank"
               rel="noreferrer"
-              className="btn bg-[#1877F2] text-white hover:opacity-90"
+              className="btn bg-[#1459B8] text-white hover:brightness-95"
             >
               Facebook
             </a>

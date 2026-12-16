@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import Link from "next/link";
+import { useState, useMemo, useEffect } from "react";
+import { reviewDonors } from "@/lib/donorImport";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
@@ -51,103 +52,36 @@ export default function AdminImportPage() {
     })();
   }, [supabase, router]);
 
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setText(reader.result as string);
-    reader.readAsText(file);
-  };
-
+  const confirm = useConfirm();
+  const review = useMemo(() => reviewDonors(text, lang === "en"), [text, lang]);
+  function edit(value: string) {
+    setResults(null);
+    setText(value);
+  }
   const doImport = async () => {
+    const { rows, errors } = review;
+    if (importing || errors.length || !rows.length) return;
     setImporting(true);
     setResults(null);
-    const lines = text.trim().split("\n");
-    const header = lines[0]
-      .toLowerCase()
-      .trim()
-      .split(",")
-      .map((s) => s.trim());
-    const nameIdx = header.findIndex(
-      (h) => h.includes("name") || h.includes("নাম"),
-    );
-    const phoneIdx = header.findIndex(
-      (h) => h.includes("phone") || h.includes("ফোন"),
-    );
-    const groupIdx = header.findIndex(
-      (h) => h.includes("group") || h.includes("গ্রুপ"),
-    );
-    const districtIdx = header.findIndex(
-      (h) => h.includes("district") || h.includes("জেলা"),
-    );
-    const upazilaIdx = header.findIndex(
-      (h) => h.includes("upazila") || h.includes("উপজেলা"),
-    );
-
-    // আগে হেডার ভুল থাকলে প্রতিটি সারি শুধু "missing required field" বলত —
-    // কোন কলাম দরকার, কোনটা পাওয়া গেল, কিছুই বলা হতো না।
-    const missing = [
-      nameIdx < 0 ? L("নাম (name)", "name") : null,
-      phoneIdx < 0 ? L("ফোন (phone)", "phone") : null,
-      groupIdx < 0 ? L("রক্তের গ্রুপ (blood group)", "blood group") : null,
-    ].filter(Boolean);
-    if (missing.length === 3) {
-      setResults({
-        ok: 0,
-        fail: 0,
-        errors: [
-          L(
-            "প্রথম লাইনে কলামের নাম পাওয়া যায়নি। অন্তত name, phone, group — এই তিনটে কলাম থাকতে হবে।",
-            "No column names found on the first line. It needs at least name, phone and group.",
-          ),
-        ],
-      });
-      setImporting(false);
-      return;
-    }
-
-    let ok = 0,
-      fail = 0;
-    const errors: string[] = [];
-
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i]
-        .split(",")
-        .map((s) => s.trim().replace(/^"|"$/g, ""));
-      const row = {
-        full_name: nameIdx >= 0 ? cols[nameIdx] : cols[0],
-        phone: phoneIdx >= 0 ? cols[phoneIdx] : cols[1],
-        blood_group: groupIdx >= 0 ? cols[groupIdx] : cols[2],
-        district: districtIdx >= 0 ? cols[districtIdx] : "সুনামগঞ্জ",
-        upazila: upazilaIdx >= 0 ? cols[upazilaIdx] : (cols[3] ?? ""),
-      };
-      const blank = [
-        !row.full_name ? L("নাম", "name") : null,
-        !row.phone ? L("ফোন", "phone") : null,
-        !row.blood_group ? L("রক্তের গ্রুপ", "blood group") : null,
-      ].filter(Boolean);
-      if (blank.length) {
-        fail++;
-        errors.push(
-          L(
-            `লাইন ${i + 1}: ${blank.join(", ")} খালি আছে`,
-            `Line ${i + 1}: ${blank.join(", ")} is empty`,
-          ),
-        );
-        continue;
-      }
-      const { error } = await supabase.from("donors").insert(row);
+    try {
+      if (!await confirm({
+        title: L(`${rows.length} জন দাতা ইমপোর্ট করবেন?`, `Import ${rows.length} donors?`),
+        description: L("সম্মতি ও প্রাপ্যতা নিশ্চিত না হওয়া পর্যন্ত নতুন রেকর্ড ব্যক্তিগত ও অনুপলব্ধ থাকবে।", "New records start private and unavailable pending review."),
+        confirmLabel: tx("ইমপোর্ট করুন"),
+      })) return;
+      const { error } = await supabase.from("donors").insert(rows);
       if (error) {
-        fail++;
-        // কাঁচা Postgres কোড (23505…) ব্যবহারকারীকে কিছু বলে না — বাদ
-        errors.push(L(`লাইন ${i + 1}: ${dbErrorMessage(error, "bn")}`, `Line ${i + 1}: ${dbErrorMessage(error, "en")}`));
-      } else {
-        ok++;
+        setResults({ ok: 0, fail: rows.length, errors: [error.code === "23505"
+          ? L("বিদ্যমান রেকর্ডের সঙ্গে মিলেছে। তালিকা যাচাই করুন।", "Duplicate record. Review existing donors.")
+          : dbErrorMessage(error, lang)] });
+        return;
       }
+      setText("");
+      setResults({ ok: rows.length, fail: 0, errors: [] });
+      logActivity(`CSV import করেছেন — ${rows.length} জন দাতা`);
+    } finally {
+      setImporting(false);
     }
-    logActivity(`CSV import করেছেন — ${ok} জন দাতা`);
-    setResults({ ok, fail, errors });
-    setImporting(false);
   };
 
   if (!ready)
@@ -184,7 +118,17 @@ export default function AdminImportPage() {
         <input
           type="file"
           accept=".csv,text/csv"
-          onChange={onFile}
+          disabled={importing}
+          onChange={async e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            e.target.value = "";
+            setImporting(true);
+            edit("");
+            try { edit(await file.text()); }
+            catch { setResults({ok:0, fail:1, errors:[L("ফাইল পড়া যায়নি", "Cannot read file")]}); }
+            finally { setImporting(false); }
+          }}
           className="input mb-4"
         />
         <p className="mb-3 text-xs text-ink-3">
@@ -196,11 +140,20 @@ export default function AdminImportPage() {
             "full_name,phone,blood_group,district,upazila&#10;রহিম,017xxxxxx,O+,সুনামগঞ্জ,ছাতক",
           )}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          disabled={importing}
+          onChange={(e) => edit(e.target.value)}
         />
+        {text.trim() && <section className="mb-4 rounded-xl border border-line p-4">
+          <h3 className="font-bold">{L("ফাইলের প্রাথমিক যাচাই", "File review")} · {review.rows.length} {L("সঠিক সারি", "valid rows")}</h3>
+          <p className="text-sm text-ink-2">{L("একই ফাইলের পুনরাবৃত্ত নম্বর পরীক্ষা করা হয়েছে। সব ভুল ঠিক করে তারপর জমা দিন।", "Repeated numbers checked within this file. Fix all errors before submitting.")}</p>
+          <ul role="status" className="max-h-40 overflow-auto text-sm text-blood">
+            {review.errors.map(msg => <li key={msg}>{msg}</li>)}
+          </ul>
+          {review.rows.slice(0,5).map(row => <p key={row.phone} className="mt-2 break-words text-sm">{row.full_name} · {row.blood_group} · •••{row.phone.slice(-4)} · {row.district} {row.upazila}</p>)}
+        </section>}
         <button
           onClick={doImport}
-          disabled={!text.trim() || importing}
+          disabled={!review.rows.length || !!review.errors.length || importing}
           className="btn-primary"
         >
           {importing ? tx("ইমপোর্ট হচ্ছে…") : tx("ইমপোর্ট করুন")}

@@ -9,6 +9,19 @@ import { getLang } from "@/lib/i18n-server";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
 import { localeOf } from "@/lib/format";
 
+import { cache } from "react";
+
+const getPost = cache(async (slug: string) => {
+  const reviewed = getReviewedStaticBlogArticle(slug);
+  if (reviewed) return reviewed;
+  const supabase = await createClient();
+  const find = (key: "slug" | "id") => supabase.from("blogs").select("*")
+    .eq("published", true).is("deleted_at", null).eq(key, slug).maybeSingle();
+  const { data } = await find("slug");
+  if (data || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(slug)) return data;
+  return (await find("id")).data;
+});
+
 export async function generateMetadata({
   params,
 }: {
@@ -16,16 +29,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang();
-  let post: any = getReviewedStaticBlogArticle(slug) ?? null;
-  if (!post) {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("blogs")
-      .select("title, title_en, excerpt, excerpt_en, cover_url")
-      .eq("slug", slug)
-      .maybeSingle();
-    post = data;
-  }
+  const post = await getPost(slug);
   if (!post) return { title: "ব্লগ | শান্তিচক্র ব্লাড সোসাইটি" };
 
   const p = post as any;
@@ -51,16 +55,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  let post: any = getReviewedStaticBlogArticle(slug) ?? null;
-  if (!post) {
-    const supabase = await createClient();
-    const { data } = await supabase.from("blogs").select("*").eq("slug", slug).maybeSingle();
-    post = data;
-    if (!post) {
-      const { data: byId } = await supabase.from("blogs").select("*").eq("id", slug).maybeSingle();
-      post = byId;
-    }
-  }
+  const post = await getPost(slug);
   if (!post) notFound();
   const p = post as any;
   const articleTitle = lang === "en" ? p.title_en || tx(p.title) : tx(p.title);

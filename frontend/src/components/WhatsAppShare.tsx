@@ -27,7 +27,7 @@ export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2 text-xs font-semibold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128C7E]"
+      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#087749] px-3 py-2 text-xs font-semibold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128C7E]"
       aria-label={tx("WhatsApp-এ শেয়ার করুন")}
     >
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

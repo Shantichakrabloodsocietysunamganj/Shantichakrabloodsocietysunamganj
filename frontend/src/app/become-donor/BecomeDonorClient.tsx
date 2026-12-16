@@ -166,7 +166,7 @@ export default function BecomeDonorPage() {
             className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-surface blur-3xl"
             aria-hidden="true"
           />
-          <div className="relative flex items-start gap-4 sm:gap-5">
+          <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 sm:h-14 sm:w-14">
               <HeartHandshake
                 className="h-6 w-6 sm:h-7 sm:w-7"
@@ -180,7 +180,7 @@ export default function BecomeDonorPage() {
               <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                 {tx("Register as a blood donor")}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-white sm:text-base sm:leading-7">
                 {tx(
                   "Join the Sylhet donor-information network. Your registration may support volunteer coordination; donor availability and patient outcomes cannot be guaranteed.",
                 )}
@@ -190,14 +190,17 @@ export default function BecomeDonorPage() {
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {tx("Public listing is optional in this form")}
                 </span>
-                <span className="inline-flex min-h-8 items-center rounded-full bg-white/15 px-3 text-xs font-semibold text-white">
-                  {tx("Public listing preference")}
-                </span>
+                <Link href="/eligibility" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-brand-900">{en ? "Check eligibility →" : "যোগ্যতা যাচাই করুন →"}</Link>
               </div>
             </div>
           </div>
         </header>
 
+        <nav className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={en ? "Jump to section" : "ফর্মের অংশ বাছুন"}>
+          {["form", "location", "availability", "privacy"].map((key,i) => <a key={key} className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold hover:bg-tint" href={`#donor-${key}-heading`}>
+            <span className="font-mono text-brand">0{i+1}</span>
+            {(en ? ["Personal details","Location","Availability","Privacy"] : ["পরিচয়","ঠিকানা","প্রাপ্যতা","গোপনীয়তা"])[i]}</a>)}
+        </nav>
         <form
           onSubmit={submit}
           className="mt-5 space-y-5 sm:mt-7"

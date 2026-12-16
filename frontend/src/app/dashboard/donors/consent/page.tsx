@@ -162,7 +162,7 @@ export default function DonorConsentPage() {
       if (!q) return true;
       return (
         row.full_name.toLowerCase().includes(q) ||
-        row.upazila.toLowerCase().includes(q)
+        (row.upazila ?? "").toLowerCase().includes(q)
       );
     });
   }, [rows, search, groupFilter, onlyMissing]);
@@ -187,7 +187,7 @@ export default function DonorConsentPage() {
 
   const applyOffline = async () => {
     if (busy) return;
-    const ids = Array.from(selected);
+    const ids = filtered.filter(row => selected.has(row.id)).map(row => row.id);
     if (ids.length === 0) {
       setStatus({ kind: "info", text: t("আগে অন্তত একজন দাতা নির্বাচন করুন।") });
       return;
@@ -236,7 +236,7 @@ export default function DonorConsentPage() {
 
   const revoke = async () => {
     if (busy) return;
-    const ids = Array.from(selected);
+    const ids = filtered.filter(row => selected.has(row.id)).map(row => row.id);
     if (ids.length === 0) {
       setStatus({ kind: "info", text: t("আগে অন্তত একজন দাতা নির্বাচন করুন।") });
       return;
@@ -373,14 +373,14 @@ export default function DonorConsentPage() {
                 className="input min-h-11 pl-9"
                 placeholder={t("নাম বা উপজেলা খুঁজুন…")}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { clearSelection(); setSearch(e.target.value); }}
               />
             </div>
             <select
               aria-label={t("রক্তের গ্রুপ")}
               className="input min-h-11 w-32"
               value={groupFilter}
-              onChange={(e) => setGroupFilter(e.target.value)}
+              onChange={(e) => { clearSelection(); setGroupFilter(e.target.value); }}
             >
               <option value="">{t("সব গ্রুপ")}</option>
               {BLOOD_GROUPS.map((g) => (
@@ -394,7 +394,7 @@ export default function DonorConsentPage() {
                 type="checkbox"
                 className="h-4 w-4"
                 checked={onlyMissing}
-                onChange={(e) => setOnlyMissing(e.target.checked)}
+                onChange={(e) => { clearSelection(); setOnlyMissing(e.target.checked); }}
               />
               {t("শুধু সম্মতি বাকি")}
             </label>

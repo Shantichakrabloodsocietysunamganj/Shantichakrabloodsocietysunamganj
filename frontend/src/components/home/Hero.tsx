@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Droplet,
   Search,
+  PhoneCall,
   UserPlus,
 } from "lucide-react";
 import BloodGroupFinder from "./BloodGroupFinder";
@@ -27,10 +28,10 @@ export default function Hero({
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-ui-xs font-semibold text-ink-2 shadow-xs">
             <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blood-500 opacity-60" />
+              <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-blood-500 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-blood-600" />
             </span>
-            <span className="truncate">
+            <span className="break-words">
               {heroBadge || t("home.hero.kicker", lang)}
             </span>
           </span>
@@ -60,7 +61,7 @@ export default function Hero({
             </Link>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-xs text-ink-3">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-sm text-ink-3">
             <span className="inline-flex items-center gap-1.5">
               <UserPlus
                 className="h-3.5 w-3.5 text-brand"
@@ -68,18 +69,22 @@ export default function Hero({
               />
               <Link
                 href="/become-donor"
-                className="font-semibold text-brand hover:underline"
+                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
               >
                 {t("nav.becomeDonor", lang)}
               </Link>
             </span>
+            <Link href="/emergency" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink hover:underline">
+              <PhoneCall className="h-4 w-4 text-brand" aria-hidden="true" />
+              {lang === "en" ? "Emergency contacts" : "জরুরি যোগাযোগ"}
+            </Link>
           </div>
         </div>
 
         {/* গ্রুপ বাছাই — নিবন্ধিত দাতার সংখ্যা সহ */}
-        <div className="mx-auto mt-8 max-w-3xl">
+        <div className="mx-auto mt-5 max-w-3xl">
           <div className="rounded-2xl border border-line bg-surface p-3 shadow-card sm:p-4">
-            <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-ui-sm font-semibold text-ink">
                 {t("home.hero.searchTitle", lang)}
               </p>
@@ -92,6 +97,9 @@ export default function Hero({
               </Link>
             </div>
             <BloodGroupFinder lang={lang} />
+            <p className="mt-3 px-1 text-xs leading-relaxed text-ink-2">
+              {lang === "en" ? "Counts include registered donors outside the public directory. Select a group to search public listings." : "সংখ্যায় ব্যক্তিগত তালিকার দাতারাও অন্তর্ভুক্ত। প্রকাশ্য তালিকা দেখতে রক্তের গ্রুপ বেছে নিন।"}
+            </p>
           </div>
         </div>
       </div>

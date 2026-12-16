@@ -9,8 +9,9 @@ import { useTr } from "@/lib/useLang";
 import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminActivityPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = createClient();
+  const [pageSize, setPageSize] = useState(100);
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -38,7 +39,7 @@ export default function AdminActivityPage() {
       .from("activity_logs")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(100);
+      .order("id").limit(pageSize);
     const rows = data ?? [];
     const uuid =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,7 +69,7 @@ export default function AdminActivityPage() {
       })),
     );
     setReady(true);
-  }, [supabase, router]);
+  }, [supabase, router, pageSize]);
 
   useEffect(() => {
     load();
@@ -114,6 +115,11 @@ export default function AdminActivityPage() {
           </p>
         )}
       </div>
+      {logs.length === pageSize && pageSize < 1000 && (
+        <button type="button" className="btn-outline mt-4 min-h-11" onClick={() => setPageSize(n => n + 100)}>
+          {lang === "en" ? "Load older records" : "পুরোনো রেকর্ড দেখুন"}
+        </button>
+      )}
     </div>
   );
 }

@@ -41,6 +41,8 @@ export default async function BlogPage() {
     const { data, error } = await supabase
       .from("blogs")
       .select("*")
+      .eq("published", true)
+      .is("deleted_at", null)
       .order("created_at", { ascending: false });
     if (!error) {
       dbPosts = data ?? [];

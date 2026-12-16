@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
+import { getEligibility } from "@/lib/donation";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { exportCSV } from "@/lib/csv";
@@ -33,6 +33,8 @@ export default function AdminReportsPage() {
   const { t: tx, lang } = useTr();
   const supabase = createClient();
   const router = useRouter();
+  const [shown, setShown] = useState(10);
+  const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [donors, setDonors] = useState<ReportDonor[]>([]);
@@ -65,9 +67,15 @@ export default function AdminReportsPage() {
         .is("deleted_at", null),
       supabase
         .from("blood_requests")
-        .select("*")
+        .select("id, patient_name, blood_group, hospital, status, created_at")
+        .is("deleted_at", null)
         .order("created_at", { ascending: false }),
     ]);
+    if (d.error || r.error) {
+      setFailed(true);
+      setReady(true);
+      return;
+    }
     setDonors((d.data as ReportDonor[] | null) ?? []);
     setRequests((r.data as BloodRequest[]) ?? []);
     setReady(true);
@@ -86,6 +94,8 @@ export default function AdminReportsPage() {
       <AdminGate />
     );
 
+  if (failed) return <p role="alert">{lang === "en" ? "Report unavailable. Reload to retry." : "রিপোর্ট লোড হয়নি। আবার পেইজটি খুলুন।"}</p>;
+  const en = lang === "en";
   const completed = requests.filter(
     (r) => (r as any).status === "completed",
   ).length;
@@ -118,7 +128,7 @@ export default function AdminReportsPage() {
         </div>
       </header>
 
-      <div className="card p-8">
+      <div className="card min-w-0 p-4 sm:p-8">
         <div className="border-b border-line pb-4 text-center">
           <h2 className="text-2xl font-bold text-brand">
             {tx(site.name)}
@@ -132,8 +142,18 @@ export default function AdminReportsPage() {
           <Box label={tx("মোট রক্তদাতা")} value={donors.length} />
           <Box label={tx("মোট অনুরোধ")} value={requests.length} />
           <Box label={tx("সম্পন্ন অনুরোধ")} value={completed} />
-          <Box label={tx("Requests marked completed")} value={completed} />
+          <Box label={en ? "Verified donors" : "যাচাইকৃত দাতা"} value={donors.filter(d => d.is_verified).length} />
         </div>
+        <section className="mt-6 rounded-xl border border-line p-4">
+          <h3 className="font-bold">{en ? "Donor records to review" : "দাতার যে তথ্যগুলো পর্যালোচনা দরকার"}</h3>
+          <p className="text-sm text-ink-2">{en ? "Archived donors and requests are excluded from this report and CSV files." : "রিপোর্ট ও CSV থেকে আর্কাইভ করা দাতা ও আবেদন বাদ দেওয়া হয়েছে।"}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <Box label={en ? "Not verified" : "যাচাই হয়নি"} value={donors.filter(d => !d.is_verified).length} />
+            <Box label={en ? "No last donation date" : "শেষ রক্তদানের তারিখ নেই"} value={donors.filter(d => !d.last_donation_date).length} />
+            <Box label={en ? "Available during waiting period" : "অপেক্ষার সময়েও উপলব্ধ চিহ্নিত"} value={donors.filter(d => d.is_available && !getEligibility(d.last_donation_date).eligible).length} />
+          </div>
+        </section>
+
 
         <div className="mt-8">
           <h3 className="mb-2 font-bold text-ink">
@@ -168,9 +188,9 @@ export default function AdminReportsPage() {
           </table>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6 overflow-x-auto">
           <h3 className="mb-2 font-bold text-ink">
-            {tx("সাম্প্রতিক অনুরোধ (সর্বোচ্চ ১০)")}
+            {en ? "Recent requests" : "সাম্প্রতিক অনুরোধ"}
           </h3>
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">{tx("সাম্প্রতিক রক্তের অনুরোধ")}</caption>
@@ -183,7 +203,8 @@ export default function AdminReportsPage() {
               </tr>
             </thead>
             <tbody>
-              {requests.slice(0, 10).map((r) => (
+              {!requests.length && <tr><td colSpan={4} className="p-4 text-center">{en ? "No current requests" : "বর্তমানে কোনো আবেদন নেই"}</td></tr>}
+              {requests.slice(0, shown).map((r) => (
                 <tr key={r.id}>
                   <td className="border border-line p-2">{r.patient_name}</td>
                   <td className="border border-line p-2">{r.blood_group}</td>
@@ -195,6 +216,9 @@ export default function AdminReportsPage() {
               ))}
             </tbody>
           </table>
+          {shown < requests.length && <button type="button" className="btn-outline mt-3 print:hidden" onClick={() => setShown(n => n+10)}>
+            {en ? "Show older requests" : "পুরোনো আবেদন দেখুন"} ({shown}/{requests.length})
+          </button>}
         </div>
       </div>
     </div>

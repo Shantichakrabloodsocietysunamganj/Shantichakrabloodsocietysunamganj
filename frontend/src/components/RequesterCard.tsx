@@ -158,7 +158,7 @@ export default function RequesterCard({
           <div className="flex items-center gap-2">
             <a
               href={`/api/requests/${req.id}/contact?channel=whatsapp`}
-              className="inline-flex h-11 min-w-11 items-center justify-center rounded-xl bg-[#25D366] px-3 text-white transition hover:brightness-95"
+              className="inline-flex h-11 min-w-11 items-center justify-center rounded-xl bg-[#087749] px-3 text-white transition hover:brightness-95"
               aria-label={
                 en
                   ? `WhatsApp about ${patientName}'s request`

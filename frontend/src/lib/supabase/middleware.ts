@@ -39,8 +39,10 @@ export async function updateSession(request: NextRequest) {
     if (!profile || !isStaffRole(profile.role)) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
-  } else if (!user && (path === "/admin" || path.startsWith("/admin/"))) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  } else if (!user && /^\/(admin|dashboard|notifications)(\/|$)/.test(path)) {
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", path);
+    return NextResponse.redirect(login);
   }
 
   return supabaseResponse;

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ledgerPages } from "@/lib/ledgerPages";
+import { todayDateOnly } from "@/lib/date";
+import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -50,7 +52,7 @@ export default function FinancePage() {
 
   const [loading, setLoading] = useState(true);
   const [canEdit, setCanEdit] = useState(false);
-  const [year, setYear] = useState<number>(new Date().getFullYear());
+  const [year, setYear] = useState<number>(Number(todayDateOnly().slice(0, 4)));
   const [txns, setTxns] = useState<Txn[]>([]);
   const [summary, setSummary] = useState<FinanceSummary>({ income: 0, expense: 0, balance: 0 });
   const [monthly, setMonthly] = useState<MonthlyPoint[]>(() =>
@@ -64,6 +66,7 @@ export default function FinancePage() {
    * "হিসাব নেই" নয়, "টাকা নেই"। তাই ব্যর্থতা আলাদা করে ধরা হয় এবং সংখ্যার
    * জায়গায় "—" বসে।
    */
+  const generation = useRef(0);
   const [loadFailed, setLoadFailed] = useState(false);
 
   // ভাউচার ফর্ম
@@ -71,7 +74,7 @@ export default function FinancePage() {
     txn_type: "expense" as "income" | "expense",
     amount: "",
     category: EXPENSE_CATEGORIES[0],
-    txn_date: new Date().toISOString().slice(0, 10),
+    txn_date: todayDateOnly(),
     description: "",
     method: "cash",
     public_visible: false,
@@ -79,6 +82,8 @@ export default function FinancePage() {
   });
 
   const load = useCallback(async () => {
+    const request = ++generation.current;
+    const current = () => generation.current === request;
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -94,11 +99,12 @@ export default function FinancePage() {
     // দুই স্তর আলাদা: দেখা `finance.read`, লেখা `finance.manage`
     // (DB: get_finance_* / record_finance_transaction)।
     const finance = roleHas(profile?.role, "finance.read");
+    if (!current()) return;
     setCanEdit(roleHas(profile?.role, "finance.manage"));
 
     const [ledgerResult, summaryResult, monthlyResult] = finance
       ? await Promise.all([
-          supabase
+          ledgerPages((offset, size) => supabase
             .from("finance_transactions")
             .select(
               "id, txn_type, amount, category, txn_date, description, voucher_no, method, deleted_at, voided_at, reversal_of, public_visible",
@@ -107,16 +113,18 @@ export default function FinancePage() {
             .gte("txn_date", `${year}-01-01`)
             .lte("txn_date", `${year}-12-31`)
             .order("txn_date", { ascending: false })
-            .limit(200),
+            .order("id", { ascending: false })
+            .range(offset, offset + size - 1), current),
           supabase.rpc("get_finance_summary", { p_year: year }),
           supabase.rpc("get_finance_monthly", { p_year: year }),
         ])
       : await Promise.all([
-          supabase.rpc("get_public_finance_entries", { p_year: year, p_limit: 100, p_offset: 0 }),
+          ledgerPages((offset, size) => supabase.rpc("get_public_finance_entries", { p_year: year, p_limit: size, p_offset: offset }), current),
           supabase.rpc("get_public_finance_summary", { p_year: year }),
           supabase.rpc("get_public_finance_monthly", { p_year: year }),
         ]);
 
+    if (!current()) return;
     const firstError =
       ledgerResult.error ?? summaryResult.error ?? monthlyResult.error ?? null;
     setLoadFailed(Boolean(firstError));
@@ -339,18 +347,17 @@ export default function FinancePage() {
           <select
             className="input w-28 py-1.5"
             value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
+            onChange={(e) => { generation.current++; setLoading(true); setStatus(null); setYear(Number(e.target.value)); }}
           >
             {[0, 1, 2].map((d) => (
-              <option key={d} value={new Date().getFullYear() - d}>
-                {num(new Date().getFullYear() - d, lang)}
+              <option key={d} value={Number(todayDateOnly().slice(0, 4)) - d}>
+                {num(Number(todayDateOnly().slice(0, 4)) - d, lang)}
               </option>
             ))}
           </select>
         </label>
       </div>
 
-      {/* সামারি কার্ড */}
       <div className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={<TrendingUp className="h-5 w-5" />}

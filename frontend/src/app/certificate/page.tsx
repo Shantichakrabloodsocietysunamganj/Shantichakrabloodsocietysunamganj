@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { certificateCheck } from "@/lib/certificateCheck";
+import { absoluteUrl } from "@/lib/site-url";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -16,18 +19,22 @@ export default function CertificatePage() {
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [donor, setDonor] = useState<any>(null);
+  const [code, setCode] = useState("");
+  const [scan, setScan] = useState("");
   const [count, setCount] = useState(0);
   const [units, setUnits] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setReady(false);
+    const check = new URLSearchParams(window.location.search).get("check") ?? "";
+    setScan(check);
     setLoadError(false);
     (async () => {
       try {
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (!user && (!authError || authError.name === "AuthSessionMissingError")) {
-          router.push("/login");
+          router.replace("/login?next=" + encodeURIComponent("/certificate" + (/^[a-f0-9]{64}$/.test(check) ? `?check=${check}` : "")));
           return;
         }
         if (authError) throw authError;
@@ -49,7 +56,9 @@ export default function CertificatePage() {
           nextCount = list.length;
           nextUnits = list.reduce((sum: number, row: { units: number | null }) => sum + (row.units ?? 0), 0);
         }
+        const digest = d && nextCount ? await certificateCheck(d, nextCount, nextUnits) : "";
         if (!cancelled) {
+          setCode(digest);
           setDonor(d);
           setCount(nextCount);
           setUnits(nextUnits);
@@ -90,9 +99,20 @@ export default function CertificatePage() {
       </div>
     );
 
+  if (!count || units <= 0) return (
+    <div className="container-page py-16 text-center">
+      <h1 className="text-xl font-bold">{lang === "en" ? "No recorded donations yet" : "এখনও রক্তদানের ইতিহাস নথিভুক্ত হয়নি"}</h1>
+      <p className="mx-auto my-4 max-w-lg text-ink-2">{lang === "en" ? "A last donation date alone cannot confirm units donated. Contact the society to verify your history before printing a certificate." : "শুধু শেষ রক্তদানের তারিখ থেকে ইউনিট নিশ্চিত করা যায় না। সনদের জন্য সংগঠনের সঙ্গে যোগাযোগ করে রক্তদানের ইতিহাস যাচাই করান।"}</p>
+      <Link href="/contact" className="btn-primary">{lang === "en" ? "Contact us" : "যোগাযোগ করুন"}</Link>
+    </div>
+  );
+
   return (
     <div className="container-page py-10">
-      <div className="mb-4 flex justify-end print:hidden">
+      {scan && <p role="status" className="card mb-4 p-4 font-semibold print:hidden">
+        {scan === code ? (lang === "en" ? "Code matches your current record. Compare the printed details below." : "কোডটি আপনার বর্তমান রেকর্ডের সঙ্গে মিলে গেছে। ছাপানো তথ্য নিচের সঙ্গে মিলিয়ে নিন।") : (lang === "en" ? "Code mismatch. This account or record may differ. Contact the society." : "কোড মেলেনি। অ্যাকাউন্ট বা রেকর্ড ভিন্ন হতে পারে। সংগঠনের সঙ্গে যোগাযোগ করুন।")}
+      </p>}
+      <div className="mb-4 flex flex-wrap justify-end gap-2 print:hidden">
         <Link href="/dashboard" className="btn-outline btn-sm text-xs">
           {tx("← ড্যাশবোর্ড")}
         </Link>
@@ -105,7 +125,7 @@ export default function CertificatePage() {
       </div>
 
       <div className="mx-auto max-w-3xl">
-        <div className="relative overflow-hidden rounded-2xl border-4 border-double border-brand-600 bg-surface p-10 text-center">
+        <div className="relative overflow-hidden rounded-2xl border-4 border-double border-brand-600 bg-surface p-4 sm:p-10 text-center">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-tint" />
           <div className="pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-blood-50 dark:bg-blood-950" />
 
@@ -160,30 +180,23 @@ export default function CertificatePage() {
               </div>
             </div>
 
-            <div className="mt-10 flex items-end justify-between">
+            <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
               <div className="text-left">
-                <div className="h-12 w-32 border-b border-ink/30" />
+                <div className="h-12 w-full max-w-32 border-b border-ink/30" />
                 <p className="mt-1 text-xs text-ink-3">
                   {tx("সভাপতি,")} {tx(site.shortName)}
                 </p>
               </div>
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 text-white">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-8 w-8"
-                  fill="currentColor"
-                >
-                  <path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
-                </svg>
-              </div>
+              <QRCodeSVG title={lang === "en" ? "Compare certificate" : "সনদ মিলিয়ে দেখুন"} value={absoluteUrl(`/certificate?check=${code}`)} size={124} level="M" marginSize={4} />
               <div className="text-right">
-                <div className="h-12 w-32 border-b border-ink/30" />
+                <div className="h-12 w-full max-w-32 border-b border-ink/30" />
                 <p className="mt-1 text-xs text-ink-3">
                   {tx("সাধারণ সম্পাদক")}
                 </p>
               </div>
             </div>
 
+            <p className="mt-3 text-xs text-ink-2">{lang === "en" ? "Scan and sign in as the donor to compare current records. Not a digital signature." : "বর্তমান তথ্য মেলাতে স্ক্যান করে দাতার অ্যাকাউন্টে লগইন করুন। এটি ডিজিটাল স্বাক্ষর নয়।"}</p>
             <p className="mt-6 text-xs text-ink-3">
               {tx("প্রদানের তারিখ:")} {fmtDate(new Date(), lang)}
             </p>

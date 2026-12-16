@@ -12,6 +12,7 @@ import type { BloodRequest, Donor } from "@/lib/types";
 import { exportCSV } from "@/lib/csv";
 import { logActivity } from "@/lib/activity";
 import DonutChart from "@/components/DonutChart";
+import { getEligibility } from "@/lib/donation";
 import { useTr } from "@/lib/useLang";
 import { isAdminRole, isFinanceRole, isStaffRole } from "@/lib/roles";
 import { ADMIN_GROUPS } from "@/lib/adminNav";
@@ -54,7 +55,8 @@ type DonorListRow = Pick<
 type Tab = "overview" | "requests" | "donors" | "contacts";
 
 export default function AdminPage() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
+  const en = lang === "en";
   const confirmDialog = useConfirm();
   const supabase = createClient();
   const router = useRouter();
@@ -267,7 +269,7 @@ export default function AdminPage() {
 
   return (
     <div className="container-page py-10">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <header className="mb-6 rounded-2xl border border-line bg-app-hero p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
             {tx("ব্যবস্থাপনা ড্যাশবোর্ড")}
@@ -276,7 +278,7 @@ export default function AdminPage() {
             {tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href="/" className="btn-outline">
             {tx("হোমে যান")}
           </Link>
@@ -288,12 +290,12 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <nav className="mb-6 flex flex-wrap gap-2">
+      <nav className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(["overview", "requests", "donors", "contacts"] as Tab[]).map((t) => (
           <button
             key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint"}`}
+            aria-pressed={tab === t} onClick={() => setTab(t)}
+            className={`min-h-11 rounded-xl px-2 py-2 text-sm font-medium transition ${tab === t ? "bg-brand-600 text-white" : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint"}`}
           >
             {t === "overview"
               ? tx("ওভারভিউ")
@@ -461,7 +463,11 @@ export default function AdminPage() {
                     </td>
                     <td className="p-3 font-medium text-ink">
                       {d.full_name}
-                      {d.is_verified && <span title="verified"> ✓</span>}
+                      <div className="mt-1 text-xs text-ink-2">
+                        {d.is_verified ? (en ? "✓ Verified" : "✓ যাচাইকৃত") : (en ? "Not verified" : "যাচাই হয়নি")}
+                        {d.approved && (en ? " · Approved" : " · অনুমোদিত")}
+                        {d.public_visible ? (en ? " · Public setting on" : " · প্রকাশ চালু") : (en ? " · Private" : " · ব্যক্তিগত")}
+                      </div>
                       {!d.approved && (
                         <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                           {tx("⏳ অপেক্ষমাণ")}
@@ -497,7 +503,9 @@ export default function AdminPage() {
                     <td className="p-3">
                       {d.is_available ? (
                         <span className="text-success">
-                          {tx("প্রস্তুত")}
+                          {!d.last_donation_date ? (en ? "Willing · date unknown" : "আগ্রহী · তারিখ অজানা")
+                            : getEligibility(d.last_donation_date).eligible ? (en ? "Willing" : "আগ্রহী")
+                            : (en ? "Waiting period" : "অপেক্ষার সময় চলছে")}
                         </span>
                       ) : (
                         <span className="text-ink-3">{tx("অনুপস্থিত")}</span>

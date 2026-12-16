@@ -3,10 +3,12 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { todayDateOnly } from "@/lib/date";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -15,8 +17,10 @@ import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminDonationsPage() {
   const { t: tx, lang } = useTr();
+  const confirmAction = useConfirm();
   const toast = useToast();
   const supabase = createClient();
+  const [pageSize, setPageSize] = useState(50);
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -25,7 +29,7 @@ export default function AdminDonationsPage() {
   const [form, setForm] = useState({
     donor_id: "",
     units: 1,
-    donated_at: new Date().toISOString().slice(0, 10),
+    donated_at: todayDateOnly(),
     note: "",
   });
 
@@ -51,6 +55,7 @@ export default function AdminDonationsPage() {
       supabase
         .from("donors")
         .select("id, full_name, blood_group")
+        .is("deleted_at", null)
         .order("full_name"),
       supabase
         .from("donations")
@@ -58,12 +63,12 @@ export default function AdminDonationsPage() {
           "id, units, donated_at, note, donor:donors(full_name, blood_group)",
         )
         .order("donated_at", { ascending: false })
-        .limit(50),
+        .order("id").limit(pageSize),
     ]);
     setDonors(d.data ?? []);
     setItems(dons.data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [supabase, router, pageSize]);
 
   useEffect(() => {
     load();
@@ -71,33 +76,51 @@ export default function AdminDonationsPage() {
 
   async function record(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.donated_at || form.donated_at > todayDateOnly()) {
+      toast("error", lang === "en" ? "Choose today or an earlier date." : "আজ বা আগের কোনো তারিখ দিন।");
+      return;
+    }
     const { error } = await supabase.from("donations").insert({
       donor_id: form.donor_id,
       units: Number(form.units),
       donated_at: form.donated_at,
       note: form.note || null,
     });
-    if (!error) {
+    if (error) {
+      toast("error", dbErrorMessage(error, lang));
+      return;
+    }
+    // Compatibility path for sites that have not yet installed the history trigger.
+    if (process.env.NEXT_PUBLIC_DONATION_HISTORY_SYNC !== "true") {
       // দাতার সর্বশেষ রক্তদানের তারিখ আপডেট
-      await supabase
+      const { error: dateError } = await supabase
         .from("donors")
         .update({ last_donation_date: form.donated_at })
-        .eq("id", form.donor_id);
-      const dn = donors.find((x) => x.id === form.donor_id);
-      logActivity(tx("রক্তদান রেকর্ড করেছেন"), dn?.full_name);
-      setForm({
-        donor_id: "",
-        units: 1,
-        donated_at: new Date().toISOString().slice(0, 10),
-        note: "",
-      });
-      load();
-    } else {
-      toast("error", dbErrorMessage(error as any, lang));
+        .eq("id", form.donor_id)
+        .or(`last_donation_date.is.null,last_donation_date.lt.${form.donated_at}`);
+      if (dateError) toast("error", lang === "en" ? "Donation saved, but the last date could not be updated. Do not submit again." : "রক্তদান সংরক্ষিত হয়েছে, কিন্তু শেষ তারিখ আপডেট হয়নি। আবার জমা দেবেন না।");
     }
+    const dn = donors.find((x) => x.id === form.donor_id);
+    logActivity(tx("রক্তদান রেকর্ড করেছেন"), dn?.full_name);
+    setForm({
+      donor_id: "",
+      units: 1,
+      donated_at: todayDateOnly(),
+      note: "",
+    });
+    load();
   }
   async function remove(id: string) {
-    await supabase.from("donations").delete().eq("id", id);
+    if (!await confirmAction({
+      title: lang === "en" ? "Delete donation record?" : "রক্তদানের রেকর্ড মুছবেন?",
+      description: lang === "en" ? "This changes certificate totals. Review the donor’s last donation date separately." : "সনদের হিসাব বদলে যাবে। দাতার শেষ রক্তদানের তারিখ আলাদাভাবে যাচাই করুন।",
+      tone: "danger", confirmLabel: lang === "en" ? "Delete" : "মুছুন",
+    })) return;
+    const { error } = await supabase.from("donations").delete().eq("id", id).select("id").single();
+    if (error) {
+      toast("error", dbErrorMessage(error, lang));
+      return;
+    }
     logActivity(tx("রক্তদান রেকর্ড মুছেছেন"));
     load();
   }
@@ -149,7 +172,7 @@ export default function AdminDonationsPage() {
             }
           />
           <input
-            type="date"
+            type="date" max={todayDateOnly()}
             className="input"
             value={form.donated_at}
             onChange={(e) => setForm({ ...form, donated_at: e.target.value })}
@@ -186,6 +209,7 @@ export default function AdminDonationsPage() {
               </div>
             </div>
             <button
+              aria-label={lang === "en" ? "Delete donation record" : "রক্তদানের রেকর্ড মুছুন"}
               onClick={() => remove(it.id)}
               className="btn-ghost btn-sm text-xs text-blood"
             >
@@ -199,6 +223,11 @@ export default function AdminDonationsPage() {
           </p>
         )}
       </div>
+      {items.length === pageSize && pageSize < 1000 && (
+        <button type="button" className="btn-outline mt-4 min-h-11" onClick={() => setPageSize(n => n + 50)}>
+          {lang === "en" ? "Load older records" : "পুরোনো রেকর্ড দেখুন"}
+        </button>
+      )}
     </div>
   );
 }

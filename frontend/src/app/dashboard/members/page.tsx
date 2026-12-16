@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ShieldCheck, UserCog, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { roleHas, roleLabelBn, type Role } from "@/lib/roles";
+import { defaultPermissions, roleHas, roleLabelBn, type Role } from "@/lib/roles";
 import { num } from "@/lib/format";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { LockKeyhole } from "lucide-react";
-import PhoneAccessPanel from "@/components/dashboard/PhoneAccessPanel";
+import PermissionCenter from "@/components/dashboard/PermissionCenter";
 
 // =============================================================
 // সদস্য ব্যবস্থাপনা — রোল প্রদান/পরিবর্তন (শুধু প্রতিষ্ঠাতা/সভাপতি)
@@ -42,6 +43,7 @@ const ASSIGNABLE_ROLES: Role[] = [
 
 export default function MembersPage() {
   const { lang, t } = useTr();
+  const confirmAction = useConfirm();
   const supabase = createClient();
   const router = useRouter();
 
@@ -51,6 +53,7 @@ export default function MembersPage() {
   const [organizations, setOrganizations] = useState<OrganizationOption[]>([]);
   const [partnerAssignment, setPartnerAssignment] = useState<MemberRow | null>(null);
   const [selectedOrgId, setSelectedOrgId] = useState("");
+  const [missingOnly, setMissingOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
@@ -94,21 +97,40 @@ export default function MembersPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return members;
-    return members.filter(
+    const candidates = missingOnly ? members.filter(m => !m.member_no?.trim()) : members;
+    if (!q) return candidates;
+    return candidates.filter(
       (m) =>
         (m.full_name ?? "").toLowerCase().includes(q) ||
         (m.member_no ?? "").toLowerCase().includes(q),
     );
-  }, [members, search]);
+  }, [members, search, missingOnly]);
+
+  const issueNumber = async (member: MemberRow) => {
+    if (busyId || !member.is_active || member.member_no?.trim()) return;
+    if (!await confirmAction({title: lang === "en" ? "Confirm membership before assigning a number" : "সদস্যপদ যাচাই করে নম্বর বরাদ্দ করুন",
+      description: member.full_name, confirmLabel: lang === "en" ? "Assign number" : "নম্বর দিন"})) return;
+    setBusyId(member.id);
+    try {
+      const {error, data} = await supabase.rpc("issue_member_number", {p_target: member.id});
+      if (error) return setStatus({kind:"error",text:dbErrorMessage(error,lang)});
+      setStatus({kind:"ok",text:`${lang === "en" ? "Member number" : "সদস্য নম্বর"}: ${data}`});
+      await load();
+    } finally { setBusyId(null); }
+  };
 
   const changeRole = async (m: MemberRow, newRole: string) => {
     if (!m.id || busyId) return;
     if (newRole === "partner_org") {
       setPartnerAssignment(m);
-      setSelectedOrgId(m.org_id ?? organizations[0]?.id ?? "");
+      setSelectedOrgId(m.org_id ?? "");
       return;
     }
+    if (!await confirmAction({
+      title: lang === "en" ? "Change member role?" : "সদস্যের রোল পরিবর্তন করবেন?",
+      description: `${m.full_name ?? m.member_no ?? ""}: ${t(roleLabelBn(m.role))} → ${t(roleLabelBn(newRole))}`,
+      confirmLabel: lang === "en" ? "Change role" : "রোল পরিবর্তন করুন",
+    })) return;
     setBusyId(m.id);
     setStatus(null);
     const { error } = await supabase.rpc("set_member_role", {
@@ -128,6 +150,12 @@ export default function MembersPage() {
 
   const assignPartnerRole = async () => {
     if (!partnerAssignment || !selectedOrgId || busyId) return;
+    const org = organizations.find(o => o.id === selectedOrgId);
+    if (!org || !await confirmAction({
+      title: lang === "en" ? "Assign partner access?" : "সহযোগী সংগঠনের অনুমতি দেবেন?",
+      description: `${partnerAssignment.full_name ?? ""} → ${org.name}`,
+      confirmLabel: lang === "en" ? "Assign" : "অনুমতি দিন",
+    })) return;
     setBusyId(partnerAssignment.id);
     setStatus(null);
     const { error } = await supabase.rpc("set_member_role_scoped", {
@@ -149,6 +177,12 @@ export default function MembersPage() {
 
   const toggleActive = async (m: MemberRow) => {
     if (busyId) return;
+    if (!await confirmAction({
+      title: m.is_active ? (lang === "en" ? "Deactivate member?" : "সদস্য নিষ্ক্রিয় করবেন?") : (lang === "en" ? "Activate member?" : "সদস্য সক্রিয় করবেন?"),
+      description: m.full_name ?? m.member_no,
+      tone: m.is_active ? "danger" : "default",
+      confirmLabel: lang === "en" ? "Confirm" : "নিশ্চিত করুন",
+    })) return;
     setBusyId(m.id);
     setStatus(null);
     const { error } = await supabase.rpc("set_member_status", {
@@ -199,7 +233,7 @@ export default function MembersPage() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input
-            className="input w-64 py-2 pl-9"
+            className="input w-full sm:w-64 py-2 pl-9" aria-label={t("নাম বা সদস্য নং খুঁজুন…")}
             placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -207,6 +241,18 @@ export default function MembersPage() {
         </div>
       </div>
 
+      <details className="card p-4">
+        <summary className="cursor-pointer font-semibold">{lang === "en" ? "Role permissions (defaults only)" : "রোল অনুযায়ী মূল অনুমতি"}</summary>
+        <p className="mt-2 text-sm text-ink-2">{lang === "en" ? "Individual grants and organization scope can differ." : "ব্যক্তিগত অনুমতি ও সংগঠন অনুযায়ী কার্যকর ক্ষমতা ভিন্ন হতে পারে।"}</p>
+        {ASSIGNABLE_ROLES.map(role => <div key={role} className="mt-3 border-t border-line pt-2 text-sm">
+          <strong>{t(roleLabelBn(role))}</strong>
+          <p className="break-words text-ink-2">{defaultPermissions(role).join(" · ") || "—"}</p>
+        </div>)}
+      </details>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input type="checkbox" checked={missingOnly} onChange={e => setMissingOnly(e.target.checked)} />
+        {lang === "en" ? "Missing member number" : "সদস্য নম্বর নেই"} ({members.filter(m => !m.member_no?.trim()).length})
+      </label>
       {status && (
         <StatusLine kind={status.kind}>{status.text}</StatusLine>
       )}
@@ -227,11 +273,12 @@ export default function MembersPage() {
                 )}
               </p>
               <p className="text-xs text-ink-3">
-                {m.member_no ?? "—"} · {m.blood_group ?? "—"}
+                {m.member_no || (lang === "en" ? "No member number" : "সদস্য নম্বর নেই")} · {m.blood_group ?? "—"}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {process.env.NEXT_PUBLIC_MEMBER_NUMBER_RPC === "true" && m.is_active && !m.member_no?.trim() && <button type="button" className="btn-outline btn-sm" disabled={!!busyId} onClick={() => issueNumber(m)}>{lang === "en" ? "Assign number" : "নম্বর দিন"}</button>}
               <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-on-tint">
                 <ShieldCheck className="h-3 w-3" />
                 {t(roleLabelBn(m.role))}
@@ -326,7 +373,7 @@ export default function MembersPage() {
         </div>
       )}
 
-      <PhoneAccessPanel />
+      <PermissionCenter members={members} />
 
       <p className="flex items-start gap-2 text-xs text-ink-3">
         <UserCog className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
