@@ -25,6 +25,7 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
 import { PAYMENT_METHODS, methodLabel } from "@/data/payment";
+import { needsFinanceApproval } from "@/lib/finance-approval";
 import { LockKeyhole } from "lucide-react";
 
 // =============================================================
@@ -269,6 +270,49 @@ export default function FinancePage() {
     }
     setSaving(true);
     setStatus(null);
+
+    // G6: ১০,০০০+ টাকা সরাসরি লেখা যায় না — অনুমোদন-অনুরোধ পাঠানো হয়।
+    if (needsFinanceApproval(amount)) {
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId) {
+        setSaving(false);
+        setStatus({
+          kind: "error",
+          text: t("ব্যবহারকারী সনাক্ত করা যায়নি — আবার লগইন করুন।"),
+        });
+        return;
+      }
+      const { error } = await supabase.from("approval_requests").insert({
+        requested_by: userId,
+        request_type: "finance_entry",
+        payload: {
+          txn_type: form.txn_type,
+          amount,
+          category: form.category,
+          txn_date: form.txn_date,
+          description: form.description || null,
+          method: form.method,
+          public_visible: form.public_visible,
+          public_category: form.public_visible ? form.category : null,
+          public_note: form.public_visible ? form.public_note.trim() || null : null,
+        },
+      });
+      setSaving(false);
+      if (error) {
+        setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+      } else {
+        setStatus({
+          kind: "ok",
+          text: t(
+            "৳১০,০০০ বা বেশি — প্রতিষ্ঠাতা/সভাপতির দ্বিতীয় অনুমোদনে পাঠানো হয়েছে।",
+          ),
+        });
+        setForm({ ...form, amount: "", description: "", public_note: "" });
+      }
+      return;
+    }
+
     const { error } = await supabase.rpc("record_finance_transaction", {
       p_txn_type: form.txn_type,
       p_amount: amount,
@@ -290,7 +334,7 @@ export default function FinancePage() {
     }
   };
 
-  const voidTransaction = async (id: string) => {
+  const voidTransaction = async (id: string, amount: number) => {
     if (!canEdit) return;
     const reason = await askReason({
       title: t("লেনদেন বাতিল করবেন?"),
@@ -307,6 +351,38 @@ export default function FinancePage() {
         });
     if (!reason) return;
     setStatus(null);
+
+    // G6: ১০,০০০+ টাকার বাতিলও দ্বিতীয় অনুমোদন ছাড়া নয়।
+    if (needsFinanceApproval(amount)) {
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId) {
+        setStatus({
+          kind: "error",
+          text: t("ব্যবহারকারী সনাক্ত করা যায়নি — আবার লগইন করুন।"),
+        });
+        return;
+      }
+      const { error } = await supabase.from("approval_requests").insert({
+        requested_by: userId,
+        request_type: "finance_void",
+        payload: {
+          transaction_id: id,
+          reason: reason.trim(),
+          amount: Number(amount),
+        },
+      });
+      if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+      else
+        setStatus({
+          kind: "ok",
+          text: t(
+            "বাতিলের অনুরোধ প্রতিষ্ঠাতা/সভাপতির দ্বিতীয় অনুমোদনে পাঠানো হয়েছে।",
+          ),
+        });
+      return;
+    }
+
     const { error } = await supabase.rpc("void_finance_transaction", {
       p_transaction_id: id,
       p_reason: reason.trim(),

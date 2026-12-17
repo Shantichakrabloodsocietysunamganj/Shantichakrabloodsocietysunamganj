@@ -109,6 +109,5 @@ export function useFocusTrap({
     return () => {
       document.removeEventListener("keydown", onKey);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs are stable on purpose
   }, [active]);
 }

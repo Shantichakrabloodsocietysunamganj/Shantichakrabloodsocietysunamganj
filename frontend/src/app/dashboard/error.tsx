@@ -23,7 +23,6 @@ export default function DashboardError({
   const { t: tx } = useTr();
 
   useEffect(() => {
-    // eslint-disable-next-line no-console
     console.error(error);
   }, [error]);
 

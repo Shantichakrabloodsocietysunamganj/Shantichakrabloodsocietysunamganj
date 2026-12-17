@@ -38,6 +38,8 @@ const REQUEST_TYPE_LABELS: Record<string, string> = {
   settings_change: "সেটিংস পরিবর্তন",
   org_change: "সংগঠন পরিবর্তন",
   phone_change: "ফোন নম্বর পরিবর্তন",
+  finance_entry: "আর্থিক এন্ট্রির অনুমোদন (১০,০০০+)",
+  finance_void: "আর্থিক বাতিলের অনুমোদন (১০,০০০+)",
   other: "অন্যান্য",
 };
 
@@ -165,6 +167,34 @@ export default function ApprovalsPage() {
           decision === "approved"
             ? t("ফোন নম্বর পরিবর্তন অনুমোদিত ও প্রয়োগ হয়েছে।")
             : t("ফোন পরিবর্তনের অনুরোধ প্রত্যাখ্যাত হয়েছে।"),
+      });
+      await load();
+      return;
+    }
+
+    /**
+     * আর্থিক ১০,০০০+ এন্ট্রি/বাতিল শুধু status বদলালে হবে না — সেই কাজটাও
+     * হতে হবে (G6)। `review_finance_approval()` অনুমোদনসহ এন্ট্রি/বাতিল
+     * করে এবং নিজের অনুরোধ নিজে অনুমোদন দেওয়া যায় না। সরাসরি update
+     * RLS-এই ব্লক করে।
+     */
+    if (r.request_type === "finance_entry" || r.request_type === "finance_void") {
+      const { error } = await supabase.rpc("review_finance_approval", {
+        p_request_id: r.id,
+        p_approve: decision === "approved",
+        p_note: reviewNote[r.id]?.trim() || null,
+      });
+      setSaving(false);
+      if (error) {
+        setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+        return;
+      }
+      setStatus({
+        kind: "ok",
+        text:
+          decision === "approved"
+            ? t("অনুমোদিত — সংশ্লিষ্ট আর্থিক কাজ সম্পন্ন হয়েছে।")
+            : t("⛔ অনুরোধ প্রত্যাখ্যাত হয়েছে।"),
       });
       await load();
       return;
@@ -312,7 +342,28 @@ export default function ApprovalsPage() {
                         : t("প্রত্যাখ্যাত")}
                   </span>
                 </p>
-                <p className="mt-1 max-w-xl text-sm text-ink-2">{String(r.payload?.note ?? "")}</p>
+                <p className="mt-1 max-w-xl text-sm text-ink-2">
+                  {/* finance অনুরোধের পেলোড-বিবরণ আলাদা — অঙ্ক/খাত/কারণ দেখা জরুরি */}
+                  {r.request_type === "finance_entry" ? (
+                    <>
+                      {r.payload?.txn_type === "income" ? t("আয়") : t("ব্যয়")} ·{" "}
+                      {num(Number(r.payload?.amount ?? 0), lang)}৳ ·{" "}
+                      {String(r.payload?.category ?? "")} ·{" "}
+                      {String(r.payload?.txn_date ?? "")}
+                      {typeof r.payload?.description === "string" &&
+                      r.payload.description
+                        ? ` — ${r.payload.description}`
+                        : ""}
+                    </>
+                  ) : r.request_type === "finance_void" ? (
+                    <>
+                      ৳{num(Number(r.payload?.amount ?? 0), lang)} ·{" "}
+                      {String(r.payload?.reason ?? "")}
+                    </>
+                  ) : (
+                    String(r.payload?.note ?? "")
+                  )}
+                </p>
                 <p className="mt-1.5 text-xs text-ink-3">
                   {t("অনুরোধকারী")}: {names[r.requested_by] ?? "—"} ·{" "}
                   {new Date(r.created_at).toLocaleDateString("bn-BD")}
