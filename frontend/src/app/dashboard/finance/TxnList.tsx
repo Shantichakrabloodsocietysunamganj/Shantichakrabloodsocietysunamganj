@@ -16,7 +16,8 @@ type Props = {
   filter: TxnFilter;
   onFilter: (filter: TxnFilter) => void;
   canEdit: boolean;
-  onVoid: (id: string) => void;
+  /** বাতিল অনুরোধে অঙ্কও যায় — ১০,০০০+ হলে approvals-এ পাঠাতে হবে। */
+  onVoid: (id: string, amount: number) => void;
 };
 
 export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVoid }: Props) {
@@ -76,7 +77,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
                 </p>
                 {canEdit && !x.voided_at && !x.is_reversal && (
                   <button
-                    onClick={() => onVoid(x.id)}
+                    onClick={() => onVoid(x.id, Number(x.amount))}
                     className="rounded-lg p-1.5 text-ink-3 transition hover:bg-blood-50 hover:text-blood"
                     aria-label={t("বাতিল করুন")}
                     title={t("বাতিল করুন")}

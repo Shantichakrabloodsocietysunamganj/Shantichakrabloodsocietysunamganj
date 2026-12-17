@@ -7,7 +7,7 @@
     "build": "next build",
     "vercel-build": "tsc --noEmit && node ../scripts/check-release-suite.mjs && next build && CHECKS_BUILT_CSS=1 NODE_ENV=test vitest run",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

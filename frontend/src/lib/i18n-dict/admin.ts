@@ -548,6 +548,8 @@ export const ADMIN: Record<string, string> = {
   "অনুরোধের বিবরণ লিখুন।": "Enter a description of the request.",
   "অনুরোধ জমা হয়েছে — পদাধিকারীরা দেখবেন।": "Request submitted — officers will review it.",
   "অনুরোধ অনুমোদিত হয়েছে।": "Request approved.",
+  "অনুমোদিত — সংশ্লিষ্ট আর্থিক কাজ সম্পন্ন হয়েছে।":
+    "Approved — the related finance action is complete.",
   "⛔ অনুরোধ প্রত্যাখ্যাত হয়েছে।": "⛔ Request rejected.",
   "অ্যাপ্রুভাল ওয়ার্কফ্লো শুধু পদাধিকারীরা ব্যবহার করতে পারেন।":
     "Only officers can use the approval workflow.",
@@ -672,6 +674,12 @@ export const ADMIN: Record<string, string> = {
     "A reversal entry will be created; the reason will be retained for audit.",
   "লেনদেন বাতিল করে বিপরীত এন্ট্রি তৈরি হয়েছে।":
     "The transaction was cancelled and a reversal entry was created.",
+  "ব্যবহারকারী সনাক্ত করা যায়নি — আবার লগইন করুন।":
+    "Could not identify the user — please log in again.",
+  "৳১০,০০০ বা বেশি — প্রতিষ্ঠাতা/সভাপতির দ্বিতীয় অনুমোদনে পাঠানো হয়েছে।":
+    "৳10,000 or more — sent for the founder's or president's second approval.",
+  "বাতিলের অনুরোধ প্রতিষ্ঠাতা/সভাপতির দ্বিতীয় অনুমোদনে পাঠানো হয়েছে।":
+    "The void request was sent for the founder's or president's second approval.",
   "ভাউচার যোগ করুন — মোট আয়-ব্যয় স্বয়ংক্রিয়ভাবে হিসাব হয়। চাঁদার এন্ট্রি নিজে থেকেই আয়ে যুক্ত হয়।":
     "Add vouchers — total income and expenses are calculated automatically. Dues entries are added to income automatically.",
   "প্রকাশযোগ্য আয়-ব্যয়ের নিরাপদ হিসাব; ব্যক্তিগত ভাউচার তথ্য দেখানো হয় না।":
@@ -714,6 +722,15 @@ export const ADMIN: Record<string, string> = {
     "🔐 Scan the QR code, then confirm with the six-digit code.",
   "৬-সংখ্যার কোড দিন।": "Enter the six-digit code.",
   "২FA সফলভাবে চালু হয়েছে!": "Two-factor authentication is now enabled.",
+  "⚠️ এই ভূমিকায় ২FA বাধ্যতামূলক — চালু না থাকলে নিচের বোতামে চালু করুন, চালু থাকলে কোড দিয়ে সেশন যাচাই করুন।":
+    "⚠️ Two-factor authentication is mandatory for this role — turn it on with the button below, or verify with a code if it is already on.",
+  "সেশন যাচাই — ড্যাশবোর্ডে যাওয়ার আগে কোড দিন।":
+    "Verify your session — enter the code before going to the dashboard.",
+  "অথেন্টিকেটর অ্যাপে (Google/Microsoft Authenticator) দেখা ৬-সংখ্যার কোডটি লিখুন।":
+    "Enter the 6-digit code shown in your authenticator app (Google/Microsoft Authenticator).",
+  "অ্যাপের ৬-সংখ্যার কোড": "6-digit code from your app",
+  "ড্যাশবোর্ডে যান": "Go to dashboard",
+  "সেশন যাচাই সফল — ড্যাশবোর্ডে যাচ্ছেন।": "Session verified — heading to the dashboard.",
   "২FA বন্ধ করবেন?": "Turn off two-factor authentication?",
   "নিরাপত্তা কমে যাবে — আপনার অ্যাকাউন্ট শুধু পাসওয়ার্ডে সুরক্ষিত থাকবে।":
     "This will reduce security — your account will be protected by password only.",

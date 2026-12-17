@@ -4,8 +4,17 @@ Migration files are managed manually. Do not run the entire list blindly against
 an existing database; first inspect its schema and migration history, then apply
 only reviewed, missing changes. Never execute migrations from application code.
 
-## Live state (checked 2026-12-07)
+## Live state (checked 2026-12-17)
 
+- **Phase 12 (`get_my_dues_year`) applied live on 2026-12-17** — see row #19.
+  Dry-run in a `BEGIN … ROLLBACK` transaction first, then applied, then verified:
+  `anon` → `42501 permission denied for function get_my_dues_year`;
+  `authenticated` (impersonated with jwt claims) → 12 month rows, 0 paid.
+- **Phase 13 behavioural negative tests passed on 2026-12-17** (5/5, all inside
+  one rolled-back transaction): cashier cannot change roles; general secretary
+  cannot appoint or remove a president; general secretary can appoint a plain
+  member as moderator; founder can remove a president. Roles were unchanged
+  after rollback. Phase 13 itself was applied live on 2026-12-14 — see row #18.
 - **Phase 11 (campaigns, roster, phone reveal) applied live on 2026-12-12** — see row #15.
 - **Phase 10 (content permission) applied live on 2026-12-12** — see row #14.
 - **Phase 9 (contact privacy) applied live on 2026-12-12** — see the table row
@@ -57,6 +66,9 @@ future migrations without review, backup, a rollback plan, and appropriate tests
 | 15 | `phase11-campaigns-and-reveals.sql` | blood donation campaigns with a start and end time (the website decides “ক্যাম্পেইন চলছে” from those times alone — there is no on/off switch), a campaign donor roster that replaces the paper khata, and phone reveal **by request only**. `campaigns`, `campaign_donors` (phone never readable by `anon`; the public `public_campaign_donors` view exposes `mask_phone()` → `017•••••78`), `contact_reveal_requests` + `contact_reveal_events`, and the RPCs `request_contact_reveal` (10/hour per number, errcode `42900`), `review_contact_reveal` (approve → **3 minutes**, max 1440), `get_contact_reveal`, `list_contact_reveal_requests`, `get_campaign_overview`. New permissions `campaigns.manage`, `roster.manage`, `contact.request.review` → admin/founder/president/general secretary only. **Applied live 2026-12-12** (five reviewed chunks); verified by impersonating the founder: pending → `phone = null`, approved → `phone = 01712345678, seconds_left = 180`. |
 | 16 | `phase6-13-campaigns-and-rosters.sql` | Extends the existing `campaigns` and `campaign_donors` tables with campaign status, consent, partner organization and private contact requests; adds phone-free public views and audited RPCs. **Applied live 2026-12-13 as `20261213160515`.** |
 | 17 | `phase6-14-public-directory-and-anonymous-phone-requests.sql` | Adds an approved-active, still-public-visible phone-free donor directory limited to the existing consent scope (name, blood group, district and upazila); no-login contact requests with requester access link; designated reviewers, offline verification, 7-day approved access, audited reveals, and 90-day requester-record pruning with a dedicated daily `pg_cron` job (plus submission-time backstop). **Applied live 2026-12-13 as `20261213203837`; daily requester-data purge scheduled at 21:00.** |
+| 18 | `phase13-owner-decisions-2026-12-14.sql` | Owner decisions (2026-12-14): cashier receives the general-secretary permission set **without** `members.manage`; general secretary gains `members.manage`; `set_member_role_scoped()` gains the senior-role guard — appointing or removing a `president`/`general_secretary` requires founder/admin/president. **Applied live 2026-12-14 as `20261214191238`.** Role-behavioural negative tests (5/5) passed on 2026-12-17 inside a rolled-back transaction — see Live state. |
+| 19 | `phase12-member-dues-year.sql` | G8: read-only `get_my_dues_year(year)` — a member's own twelve-month dues grid (own rows only via `auth.uid()`; `anon` revoked, `authenticated` granted). Additive: no table, column or policy change. **Applied live 2026-12-17** after a `BEGIN … ROLLBACK` dry-run; verified `anon` → `42501`, `authenticated` → 12 rows. Applied after #18 because the founder had placed it on hold on 2026-12-14 and released it on 2026-12-17. |
+| 20 | `phase14-dual-approval-amounts.sql` | G6: second approval for ৳10,000+ finance entries **and** voids — `record_finance_transaction` gains a 10th arg (`p_created_by`) + amount guard, `_create_finance_reversal` gets the same guard, new `review_finance_approval()` (founder/president only, requester ≠ reviewer), RLS tightened so `finance_entry`/`finance_void` requests can only be decided via the RPC (direct status flips blocked; reviewed requests undeletable). | **Applied live 2026-12-17** after `BEGIN … ROLLBACK` dry-run; **13/13 behavioural tests PASS** (all in a rolled-back transaction): direct 15000 entry/void denied, 5000 allowed, request→founder-RPC-approval creates entry with `created_by`=cashier, self-approval denied, GS/moderator denied, direct status update 0 rows. Ledger `20261217123500`. Frontend submit/void/approvals-UI wired to the new flow. |
 
 ## Public forms: write-only by design (verified 2026-12-12)
 

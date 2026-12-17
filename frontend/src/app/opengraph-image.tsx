@@ -36,7 +36,6 @@ export default async function OpenGraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center" }}>
           {logoSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={logoSrc}
               alt="Shantichakra Blood Society Logo"

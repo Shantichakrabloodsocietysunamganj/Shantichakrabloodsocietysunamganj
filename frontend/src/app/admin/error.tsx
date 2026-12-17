@@ -16,7 +16,6 @@ export default function AdminError({
   const { t: tx } = useTr();
 
   useEffect(() => {
-    // eslint-disable-next-line no-console
     console.error(error);
   }, [error]);
 

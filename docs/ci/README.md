@@ -8,8 +8,8 @@
 | স্তর | কী | কোথায় |
 | --- | --- | --- |
 | Build gate | `tsc --noEmit` → `vitest run` → সুইট-গঠন → `next build` | `frontend/package.json` → `vercel-build` (Vercel-এ প্রতিটি deploy) |
-| Lint | `next lint` (`no-console`, `prefer-const`, `no-var` errors) | নিজে `npm run lint` চালান, অথবা নিচের workflow যোগ করলেই auto |
-| Unit tests | ২৩৯টি টেস্ট (৩১ ফাইল) | `npm test` (Vercel deploy gate-এও চলে) |
+| Lint | `eslint .` (ESLint 9 flat config; `next lint` থেকে সরানো হয়েছে ২০২৬-১২-১৭-এ) | নিজে `npm run lint` চালান, অথবা নিচের workflow যোগ করলেই auto |
+| Unit tests | ৪০৬+১ skip টেস্ট (৬২ ফাইল) | `npm test` (Vercel deploy gate-এও চলে) |
 | সুইট-গঠন + লিপি-যাচাই | `node ../scripts/check-release-suite.mjs` | `npm run check:suite` (Vercel gate-এও চলে) |
 
 `check:suite` চারটি SQL সুইটের গঠন দেখে (single transaction, `rollback`,
@@ -40,10 +40,12 @@
 
 ## workflow চালু করতে
 
-> **যাচাই করা হয়েছে (২০২৬-১২-১০):** এই এজেন্টের token-এ `workflows` scope নেই —
+> **যাচাই করা হয়েছে (২০২৬-১২-১০ ও ২০২৬-১২-১৭):** এই এজেন্টের token-এ `workflows` scope নেই —
 > `.github/workflows/ci.yml` push করতে গেলে GitHub সরাসরি প্রত্যাখ্যান করে:
 > `refusing to allow a GitHub App to create or update workflow … without
-> workflows permission`. নিচের ধাপটি তাই নিজের মেশিন থেকে করতে হবে।
+> workflows permission`। ২০২৬-১২-১৭-এ আবার একই ফল পাওয়া গেছে — তাই PR #103-এ
+> workflow ফাইলটি ছাড়া সব কাজ গেছে; ফাইলটি লোকাল `.github/workflows/ci.yml`-এ
+> প্রস্তুত পড়ে আছে। নিচের ধাপটি তাই নিজের মেশিন/GitHub web UI থেকে করতে হবে।
 
 `.github/workflows` লেখার অনুমতি দিলে (GitHub App installation → Repository
 permissions → Workflows) এই ফাইলটা সরাসরি সেখানে বসিয়ে দিন:
@@ -64,8 +66,11 @@ git add .github/workflows/ci.yml && git commit -m "ci: enable the workflow"
 > **৩৯৩টি বাংলা স্ট্রিং অপরিবর্তিত**, ০ drift — এবং পুরো সুইট ২৩৯টি টেস্ট
 > পাস করে, একটিও skip ছাড়া।
 
-ওয়ার্কফ্লোর সাতটি ধাপই আলাদা করে চালিয়ে দেখা হয়েছে: `npm ci` (৪১৬ প্যাকেজ),
-`tsc --noEmit`, `next lint`, `vitest run`, `check:suite` — সবই সবুজ।
+ওয়ার্কফ্লোর চারটি ধাপই আলাদা করে চালিয়ে দেখা হয়েছে: `npm ci` (৪১৬ প্যাকেজ),
+`tsc --noEmit`, `npm run lint` (এখন `eslint .`), `vitest run`, `check:suite` — সবই সবুজ।
 
-> ⚠️ `npm run lint` (`next lint`) Next.js ১৬-এ সরিয়ে ফেলা হবে — Next আপগ্রেডের
-> আগে ESLint CLI-তে সরানো দরকার, নইলে CI লাল হবে।
+> ~~⚠️ `npm run lint` (`next lint`) Next.js ১৬-এ সরিয়ে ফেলা হবে — Next আপগ্রেডের
+> আগে ESLint CLI-তে সরানো দরকার, নইলে CI লাল হবে।~~
+> **✅ সম্পন্ন (২০২৬-১২-১৭):** `npm run lint` এখন `eslint .` (flat config
+> `eslint.config.mjs`), কারণ `.eslintrc.json` মুছে ফেলা হয়েছে; CI workflow-এর
+> `npm run lint -- --max-warnings=999` নতুন স্ক্রিপ্টের সাথে সরাসরি চলে।

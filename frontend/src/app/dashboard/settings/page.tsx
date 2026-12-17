@@ -35,6 +35,13 @@ export default function SecuritySettingsPage() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
+  /**
+   * মিডলওয়্যারের MFA গেট থেকে `?mfa=required` দিয়ে পাঠানো হয় — সেশন aal1
+   * থাকলে এখানেই 2FA চালু/যাচাই করতে হবে, তার আগে ড্যাশবোর্ডে যাওয়া যাবে না।
+   */
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [aal1, setAal1] = useState(false);
+  const [upgradeCode, setUpgradeCode] = useState("");
 
   const load = useCallback(async () => {
     const {
@@ -43,6 +50,14 @@ export default function SecuritySettingsPage() {
     if (!user) {
       router.push("/login");
       return;
+    }
+    const required =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("mfa") === "required";
+    setMfaRequired(required);
+    if (required) {
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      setAal1(aal?.currentLevel === "aal1");
     }
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (!error && data) {
@@ -102,7 +117,38 @@ export default function SecuritySettingsPage() {
       setSecret(null);
       setPendingId(null);
       setCode("");
+      // গেট থেকে এলে সেশন এখন aal2 — সরাসরি ড্যাশবোর্ডে।
+      if (mfaRequired) {
+        router.push("/dashboard");
+        return;
+      }
       await load();
+    }
+  };
+
+  /**
+   * ইতিমধ্যে চালু 2FA-র কোড দিয়ে বর্তমান সেশন aal1 → aal2 উন্নয়ন।
+   * মিডলওয়্যারের গেট এই ধাপটাই চায় (চালু থাকা অ্যাকাউন্টে নতুন লগইন aal1 হয়)।
+   */
+  const upgradeSession = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verified || busy) return;
+    if (upgradeCode.trim().length < 6) {
+      setStatus({ kind: "info", text: t("৬-সংখ্যার কোড দিন।") });
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: verified.id,
+      code: upgradeCode.trim(),
+    });
+    setBusy(false);
+    if (error) {
+      setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
+    } else {
+      setStatus({ kind: "ok", text: t("সেশন যাচাই সফল — ড্যাশবোর্ডে যাচ্ছেন।") });
+      router.push("/dashboard");
     }
   };
 
@@ -141,6 +187,47 @@ export default function SecuritySettingsPage() {
 
       {status && (
         <StatusLine kind={status.kind}>{status.text}</StatusLine>
+      )}
+
+      {/* MFA গেটের বাধ্যতামূলক অবস্থা (মিডলওয়্যার থেকে ?mfa=required) */}
+      {mfaRequired && aal1 && (
+        <StatusLine kind="info">
+          {t(
+            "⚠️ এই ভূমিকায় ২FA বাধ্যতামূলক — চালু না থাকলে নিচের বোতামে চালু করুন, চালু থাকলে কোড দিয়ে সেশন যাচাই করুন।",
+          )}
+        </StatusLine>
+      )}
+
+      {mfaRequired && aal1 && verified && !pendingId && (
+        <form onSubmit={upgradeSession} className="card space-y-3 p-6">
+          <h2 className="flex items-center gap-2 font-semibold text-ink">
+            <ShieldCheck className="h-4 w-4 text-brand" />
+            {t("সেশন যাচাই — ড্যাশবোর্ডে যাওয়ার আগে কোড দিন।")}
+          </h2>
+          <p className="text-sm text-ink-2">
+            {t("অথেন্টিকেটর অ্যাপে (Google/Microsoft Authenticator) দেখা ৬-সংখ্যার কোডটি লিখুন।")}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor="mfa-upgrade-code" className="mb-1 block text-xs font-semibold text-ink-2">
+                {t("অ্যাপের ৬-সংখ্যার কোড")}
+              </label>
+              <input
+                id="mfa-upgrade-code"
+                className="input w-44 py-2 text-center tracking-[0.4em]"
+                placeholder="১২৩৪৫৬"
+                inputMode="numeric"
+                maxLength={8}
+                autoComplete="one-time-code"
+                value={upgradeCode}
+                onChange={(e) => setUpgradeCode(e.target.value)}
+              />
+            </div>
+            <button disabled={busy} className="btn-primary">
+              {busy ? t("যাচাই হচ্ছে…") : t("ড্যাশবোর্ডে যান")}
+            </button>
+          </div>
+        </form>
       )}
 
       {/* ২FA স্ট্যাটাস */}
