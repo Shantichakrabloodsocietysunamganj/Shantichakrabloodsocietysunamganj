@@ -722,6 +722,15 @@ export const ADMIN: Record<string, string> = {
     "🔐 Scan the QR code, then confirm with the six-digit code.",
   "৬-সংখ্যার কোড দিন।": "Enter the six-digit code.",
   "২FA সফলভাবে চালু হয়েছে!": "Two-factor authentication is now enabled.",
+  "⚠️ এই ভূমিকায় ২FA বাধ্যতামূলক — চালু না থাকলে নিচের বোতামে চালু করুন, চালু থাকলে কোড দিয়ে সেশন যাচাই করুন।":
+    "⚠️ Two-factor authentication is mandatory for this role — turn it on with the button below, or verify with a code if it is already on.",
+  "সেশন যাচাই — ড্যাশবোর্ডে যাওয়ার আগে কোড দিন।":
+    "Verify your session — enter the code before going to the dashboard.",
+  "অথেন্টিকেটর অ্যাপে (Google/Microsoft Authenticator) দেখা ৬-সংখ্যার কোডটি লিখুন।":
+    "Enter the 6-digit code shown in your authenticator app (Google/Microsoft Authenticator).",
+  "অ্যাপের ৬-সংখ্যার কোড": "6-digit code from your app",
+  "ড্যাশবোর্ডে যান": "Go to dashboard",
+  "সেশন যাচাই সফল — ড্যাশবোর্ডে যাচ্ছেন।": "Session verified — heading to the dashboard.",
   "২FA বন্ধ করবেন?": "Turn off two-factor authentication?",
   "নিরাপত্তা কমে যাবে — আপনার অ্যাকাউন্ট শুধু পাসওয়ার্ডে সুরক্ষিত থাকবে।":
     "This will reduce security — your account will be protected by password only.",
