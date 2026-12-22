@@ -53,6 +53,20 @@ const FILE_FOR: Record<string, string> = {
 };
 // মাইগ্রেশনের আগের শেষ কমিট (self-hosted fonts).
 const BASE = "f0dbae0";
+// Release baseline already retired/reworded old copy (privacy and medical claims).
+// Compare identities, not an obsolete 393-era count of *live* call sites.
+const RELEASE_BASE = "1ca0e8353a9974170833607dc5b15ec5676ea5d6";
+
+function releaseCallSites(): Set<string> {
+  const calls = new Set<string>();
+  const files = execSync(`git ls-tree -r --name-only ${RELEASE_BASE}`, { encoding: "utf8" })
+    .split("\n").filter(file => /^src\/.*\.tsx?$/.test(file));
+  for (const file of files) {
+    const source = execSync(`git show ${RELEASE_BASE}:./${file}`, { encoding: "utf8" });
+    for (const match of source.matchAll(CALL)) calls.add(match[1]);
+  }
+  return calls;
+}
 
 /**
  * Git ইতিহাস পাওয়া যাচ্ছে কি না।
@@ -65,12 +79,13 @@ const BASE = "f0dbae0";
  * ⚠️ আগে এখানে একটি `full-history` job-এর কথা লেখা ছিল, যেটি কখনো ছিলই না —
  * বাস্তবে একটি job-ই আছে (`check`), আর সেটিই `fetch-depth: 0` নেয়।
  * সঠিকভাবে যাচাই করা হয়েছে (২০২৬-১২-১০): রিপো unshallow করে
- * `f0dbae0` আনার পর টেস্টটি skip না হয়ে চলে এবং ৩৯৩টি স্ট্রিং মেলায়।
+ * `f0dbae0` আনার পর টেস্টটি skip না হয়ে চলে এবং তৎকালীন স্ট্রিংগুলো মেলাত; বর্তমান release-এ ৩০৪টি অবশিষ্ট আছে।
  */
 function hasMigrationBase(): boolean {
   // `git` নিজেই উপরের ফোল্ডারে রিপো খুঁজে নেয়, তাই ".git" নিজে খোঁজার দরকার নেই।
   try {
     execSync(`git cat-file -e ${BASE}^{commit}`, { stdio: "ignore" });
+    execSync(`git cat-file -e ${RELEASE_BASE}^{commit}`, { stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -85,8 +100,12 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
       .split("\n")
       .filter((f) => f.endsWith(".tsx"));
     const drift: string[] = [];
-    let checked = 0;
+    const expectedCalls = releaseCallSites();
+    const checked: string[] = [];
+    const expected: string[] = [];
+    let sourcePairs = 0;
     const treeCalls = currentCallSites();
+
 
     for (const file of files) {
       let before: string;
@@ -103,8 +122,11 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
       for (const m of before.matchAll(PAIR)) {
         const [, en, bn] = m;
         if (!/[\u0980-\u09FF]/.test(bn) || en === bn) continue;
+        sourcePairs++;
+        const identity = `${file}: ${en}`;
+        if (expectedCalls.has(en)) expected.push(identity);
         if (!calls.has(en)) continue;
-        checked++;
+        checked.push(identity);
         const got =
           key && COPY_OVERRIDES[key]?.[en]
             ? trFor(key, en, "bn")
@@ -114,11 +136,13 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
       }
     }
 
-    // shallow clone-এ পুরনো ফাইল পড়া যায় না; milestone সংখ্যার দিকে তাকিয়ে
-    // নীরবে পাশ করানো এই গার্ডের সবচেয়ে বড় ঝুঁকি ছিল।
-    // ৩৯৩টি স্ট্রিং এখন ট্রি-জুড়ে মিলছে; থ্রেশহোল্ড তার সামান্য নিচে রাখা
-    // হলো যাতে ভবিষ্যতে কভারেজ আবার নীরবে কমে গেলে গার্ড লাল হয়।
-    expect(checked, "মাইগ্রেশন-উৎস পাওয়া যায়নি — ইতিহাসহীন checkout?").toBeGreaterThan(380);
+    // The historical source has 413 bilingual pairs. Its complete inventory
+    // must be readable, while live-copy coverage must not silently shrink (or
+    // grow unreviewed) relative to the release baseline. Reworded/deleted unsafe
+    // copy need not be resurrected merely to satisfy an old numeric threshold.
+    expect(sourcePairs).toBe(413);
+    expect(expected).toHaveLength(304);
+    expect(checked.sort()).toEqual(expected.sort());
     expect(drift).toEqual([]);
   });
 });

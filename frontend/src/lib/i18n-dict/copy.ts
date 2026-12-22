@@ -1872,6 +1872,7 @@ export const COPY_OVERRIDES: Record<string, Record<string, string>> = {
     "Needed by": "প্রয়োজনের তারিখ",
   },
   "components/RequesterCard": {
+    "Requested by": "অনুরোধকারী",
     "Request details": "অনুরোধের বিস্তারিত",
   },
 };
