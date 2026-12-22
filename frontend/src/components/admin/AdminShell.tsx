@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, LogOut, Menu, ShieldAlert, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_ITEMS, activeAdminItem, adminGroupsFor } from "@/lib/adminNav";
-import { roleLabelBn } from "@/lib/roles";
+import { isStaffRole, roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
 type ShellProfile = {
@@ -54,7 +54,7 @@ export default function AdminShell({
   }, [supabase]);
 
   // একই ছক কেবল এই সাইডবারেই নয় — প্রতিটি অ্যাডমিন পাতার গার্ডেও খাটে।
-  const roleGroups = adminGroupsFor(role);
+  const roleGroups = isStaffRole(role) ? adminGroupsFor(role) : [];
   const donorRequestItem = ADMIN_ITEMS.find((item) => item.href === "/admin/donor-requests");
   const groups = canReviewDonorRequests && donorRequestItem
     ? roleGroups.some((group) => group.items.some((item) => item.href === donorRequestItem.href))

@@ -808,3 +808,31 @@ write অনুমতি (মোট ২১০)। `phase5-privilege-hardening.sq
 বদলানো যায় না (`42501` প্রমাণিত)। সেগুলো কেবল ওই role-এর তৈরি নতুন টেবিলে
 প্রযোজ্য — তাই অডিট সেগুলো আলাদা করে দেখায়, ব্যর্থ হয় না। স্থায়ী সমাধান
 ড্যাশবোর্ডে default privileges পর্যালোচনা করা।
+
+## নতুন Chromium regression gate (Phase 2–3)
+
+`frontend/scripts/browser-smoke.mjs` বাস্তব headless Chromium চালায়, CSS/DOM source
+অনুমান নয়। `npm run build && npm run test:browser` দিয়ে চালান (Node 22.17+,
+Linux, tar, free loopback port 3217)। Pinned npm packages-এর browser ও bundled
+NSS/NSPR ব্যবহার করে; browser/CDN/system-package download দরকার হয় না।
+
+সর্বশেষ স্থানীয় ফল: **২৪টি scenario PASS**:
+
+- 360/390/768/1280px × বাংলা/ইংরেজি Services hub: তিনটি journey/six links,
+  empty search-এ পথ অক্ষত, no horizontal overflow, actual Tab focus order।
+- প্রতিটি combination-এ light/dark axe WCAG 2 A/AA + 2.1 AA scan: violation 0।
+  Reduced-motion preference সক্রিয় ছিল।
+- Request form-এর প্রথম ধাপে synthetic patient name দিয়ে incomplete Continue:
+  validation আটকায়, লেখা থাকে; চার width/দুই ভাষায় no horizontal overflow।
+- Track/reveal/invite/certificate response privacy headers যাচাই।
+- Uncaught page errors 0। Report: `.browser-results/report.json` (gitignored)।
+
+এটি **Services hub + request initial validation + selected HTTP headers**-এর
+প্রমাণ। সব 79 route, full request publish, retry-after-save, real Auth roles,
+consent/approval/token lifecycle, screen reader, iOS/Safari/Firefox, বাস্তব mobile
+hardware বা clinical-content review-এর প্রমাণ নয়। Axe pass মানে সম্পূর্ণ WCAG
+conformance নয়। Browser external network blocked থাকে; hosted data/Auth পরীক্ষা
+চালানো হয় না। কোনো real name/phone/medical data fixture দেবেন না।
+
+CI এই gate production build-এর পরে চালিয়ে report artifact রাখে। বর্তমান
+Workflows permission blocker-এর কারণে remote CI চালানো হয়েছে বলা হচ্ছে না।

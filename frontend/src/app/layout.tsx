@@ -71,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: desc,
       type: "website",
-      locale: "bn_BD",
+      locale: lang === "en" ? "en_US" : "bn_BD",
       siteName: "Shantichakra Blood Society Sunamganj",
       url: absoluteUrl("/"),
       images: [

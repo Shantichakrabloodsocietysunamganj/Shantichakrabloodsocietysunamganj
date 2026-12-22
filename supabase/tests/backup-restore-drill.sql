@@ -8,7 +8,9 @@
 --
 --   ১) প্ল্যাটফর্ম-স্তর: WAL আর্কাইভিং চালু কি না (archive_mode = on)।
 --      চালু থাকলে Supabase-এর PITR/দৈনিক ব্যাকআপ আসলে "পিছিয়ে যাওয়ার"
---      উপায় আছে। এটিই আসল ব্যাকআপ-গ্যারান্টি; নিচের স্তর দুটি মহড়া।
+--      জন্য কিছু engine prerequisite আছে। এগুলো backup/PITR entitlement,
+--      snapshot freshness বা সফল restore-এর নিশ্চয়তা নয়। নিচের স্তর দুটি
+--      transaction-local copy exercise; external backup restore নয়।
 --
 --   ২) লজিক্যাল রিস্টোর মহড়া: একটি বাস্তব টেবিলের (donors) সারি
 --      `create table … as select` দিয়ে কপি করে, কপিতে ইচ্ছাকৃত পরিবর্তন

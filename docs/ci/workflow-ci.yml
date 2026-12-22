@@ -1,3 +1,5 @@
+# Historical CI example. Active workflow: .github/workflows/ci.yml.
+# Edit the active workflow for release gates; this file is not executed.
 name: CI
 
 # Vercel already runs `vercel-build` (tsc + vitest + next build) on every

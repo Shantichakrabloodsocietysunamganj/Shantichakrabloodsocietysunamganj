@@ -24,6 +24,8 @@ import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
 import DonorPhoneRequestDialog from "@/components/donors/DonorPhoneRequestDialog";
 
+import SavedDirectoryFilter from "@/components/donors/SavedDirectoryFilter";
+
 const PAGE_SIZE = 24;
 const PUBLIC_DONOR_FIELDS = "id, full_name, blood_group, district, upazila";
 
@@ -261,6 +263,7 @@ function DonorsContent() {
           <Link href="/request-blood" className="btn-outline min-h-11">{lang === "en" ? "Request blood" : "রক্তের আবেদন"}</Link>
         </div>
       </header>
+      <SavedDirectoryFilter group={group} district={district} upazila={upazila} />
 
       <div className="mt-7">
         <BloodGroupOverview

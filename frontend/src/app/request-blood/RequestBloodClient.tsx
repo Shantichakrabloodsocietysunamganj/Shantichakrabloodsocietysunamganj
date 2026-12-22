@@ -1,5 +1,7 @@
 "use client";
 
+import { useSubmissionLock } from "@/lib/useSubmissionLock";
+
 import {
   cloneElement,
   isValidElement,
@@ -74,6 +76,7 @@ export default function RequestBloodPage() {
     blood_component: "whole_blood",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const submission = useSubmissionLock();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [step, setStep] = useState(0);
@@ -194,6 +197,7 @@ export default function RequestBloodPage() {
       return;
     }
 
+    if (!submission.acquire()) return;
     setSubmitting(true);
     try {
       // Keep a stable id for the ownership and follow-up flow.
@@ -258,6 +262,7 @@ export default function RequestBloodPage() {
     } catch {
       setServerError(tx("We couldn't post the request. Please try again."));
     } finally {
+      submission.release();
       setSubmitting(false);
     }
   };

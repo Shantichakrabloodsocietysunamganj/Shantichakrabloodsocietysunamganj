@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
 import { normalizeGa4MeasurementId } from "@/lib/analytics-consent";
 
+// Optional branding must not hold the entire streamed layout open through retries.
+export const SETTINGS_FETCH_TIMEOUT_MS = 2000;
+
 export type SiteSettings = {
   logo_url: string | null;
   phone: string;
@@ -55,7 +58,9 @@ export const getSettings = cache(async function getSettings(): Promise<SiteSetti
         "logo_url,phone,email,address,facebook,whatsapp,hero_image,hero_badge,hero_desc,mission,vision,meta_title,meta_description,meta_keywords,og_image,ga_id",
       )
       .eq("id", 1)
-      .single();
+      .abortSignal(AbortSignal.timeout(SETTINGS_FETCH_TIMEOUT_MS))
+      .single()
+      .retry(false);
     if (error || !data) return fb;
     return {
       logo_url: data.logo_url || fb.logo_url,

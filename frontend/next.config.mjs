@@ -15,7 +15,15 @@ const nextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    const privateHeaders = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cache-Control", value: "private, no-store, max-age=0" },
+    ];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      ...["/invite/:path*", "/reveal/:path*", "/donor-contact/:path*", "/track/:path*", "/certificate/:path*", "/auth/:path*", "/reset-password/:path*"].map(source => ({ source, headers: privateHeaders })),
+    ];
   },
 };
 

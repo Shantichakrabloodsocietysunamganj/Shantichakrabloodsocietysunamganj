@@ -1,0 +1,129 @@
+{
+  "status": "REVIEW_INPUT_ONLY_NOT_AN_EXECUTABLE_MIGRATION",
+  "date": "2026-12-17",
+  "approved_scope": "plan only: preserve staging fixtures then propose rebuild; no hosted writes",
+  "staging_project_ref": "yzrbizhxugzvfnffnqeu",
+  "production_project_ref_forbidden": "shwtkhmaxemldmsvgvdp",
+  "git_branch": "arena/e7832b02-shantichakrabloodsocietysunamg",
+  "git_head": "1ca0e8353a9974170833607dc5b15ec5676ea5d6",
+  "warning": "Hashes include working-tree SQL and do not imply commit, deployment, review approval, safe replay or recovery readiness. Existing staging data must not receive raw baseline replay.",
+  "baseline_order": [
+    {
+      "path": "supabase/schema.sql",
+      "sha256": "694b43ef0862925c958bb0c05136deed2e8bc43f9f31f2fddd0e6e54b7ca21dc"
+    },
+    {
+      "path": "supabase/donor-privacy.sql",
+      "sha256": "3741bba7a25c363fccd0ed46934c3db052dac67ea066ab37959253208a28709d"
+    },
+    {
+      "path": "supabase/requester-followup.sql",
+      "sha256": "8efec8b6e9025438c2d8bdb7487be169a6b41da088fe1a3facbaec8b28c2481c"
+    },
+    {
+      "path": "supabase/phase2-privacy.sql",
+      "sha256": "4ee82d60e73865fa993c142fc8e2207a776dbb938f1988e4a7be1d8213441ab8"
+    },
+    {
+      "path": "supabase/phase2-consent-retention.sql",
+      "sha256": "5de46005836ff472613622c300551ace5cc105475bfb00ca9726c88aaa65fe0a"
+    },
+    {
+      "path": "supabase/phase3-roles-finance.sql",
+      "sha256": "661a18b2ada154e96fdfdf5c5e24ec462e2630f3ac95ef95715c11b27a55aff9"
+    },
+    {
+      "path": "supabase/phase4-public-ledger-permissions.sql",
+      "sha256": "a72edcfaf12ae94e3b0214ae6c403c1de771612a01ecf461bdf46fa3325e55da"
+    },
+    {
+      "path": "supabase/phase5-privilege-hardening.sql",
+      "sha256": "d5c6cb973a3969f3b0f52cae203d751984a9d9a675b9b128f1371a6cd6795266"
+    },
+    {
+      "path": "supabase/phase6-donor-visibility-and-profile.sql",
+      "sha256": "b4683382867d8a3bec278e2585e9894c958c90bbb31e55be892b777af93cadbc"
+    },
+    {
+      "path": "supabase/phase6-1-consent-campaign.sql",
+      "sha256": "1fbe03d04ba0db3f99690718d442a4babe2aa4fc934db9c1711e8de346eb7a2c"
+    },
+    {
+      "path": "supabase/phase6-2-partner-organizations.sql",
+      "sha256": "749d3318d60e3fa87dcd3d4edec3f94aedb8d8ab0d6d8d2e864ffc8856c3224a"
+    },
+    {
+      "path": "supabase/phase6-6-invitations-and-grants.sql",
+      "sha256": "0c2eb2d03e4025a17794e35282f41eaf4047a098918d636bad4cca2814504ab6"
+    },
+    {
+      "path": "supabase/phase6-8-dues-billing-start-and-receipts.sql",
+      "sha256": "615afb6203623b6d161d3f73e7abd156f81137eecfc8fb7f5ac9c31d701bd8d6"
+    },
+    {
+      "path": "supabase/phase6-11-invitation-seat-parity.sql",
+      "sha256": "f2241a179bb1f2397595a941d8111a5f4f342212f6a2d0701c81c489ed443acf"
+    },
+    {
+      "path": "supabase/phase6-12-suspended-partner-write.sql",
+      "sha256": "57ddc0b3f5a931f0ac162c27119ec07af230d301fb24d697a5ba07b8f55ceeed"
+    },
+    {
+      "path": "supabase/phase7-founder-decisions.sql",
+      "sha256": "c16c3a8b9453e6aba24f329ccb3c9842f7c52764ed532b6428ca6af5943d1b8a"
+    },
+    {
+      "path": "supabase/phase8-form-privileges.sql",
+      "sha256": "684df2d78c03685dd3123b770697dcc1a6c63d6ecaadb61679ac9ce1819fa866"
+    },
+    {
+      "path": "supabase/phase9-contact-privacy.sql",
+      "sha256": "bf972eb1b2fba3a98ff87ddc8363f7c8b3482ce7bc544a8f9246f67942ee20a3"
+    },
+    {
+      "path": "supabase/phase10-content-permission.sql",
+      "sha256": "234e97a66a912882e3696ba0775a50ae23c6c05cb9c0c9021e837332050424ce"
+    },
+    {
+      "path": "supabase/phase11-campaigns-and-reveals.sql",
+      "sha256": "9406f54ab9cd00f6d4c2b27e7160c4b809fb8f61902d3211fc9b1eaeb6cfbee3"
+    },
+    {
+      "path": "supabase/phase6-13-campaigns-and-rosters.sql",
+      "sha256": "72ad67753cb8aeb86f208ebbbdad81ab4b4e3c65839e7d2b2e98edc03e15eacb"
+    },
+    {
+      "path": "supabase/phase6-14-public-directory-and-anonymous-phone-requests.sql",
+      "sha256": "dc24312d5a11f405548d6981d159c8a5ce005811c7f3cbf40ad080fd56730db0"
+    },
+    {
+      "path": "supabase/phase13-owner-decisions-2026-12-14.sql",
+      "sha256": "dc447d135792e55d0aac5df416183b6632ca6b287bcc1cc678aadba6eecfa919"
+    },
+    {
+      "path": "supabase/phase12-member-dues-year.sql",
+      "sha256": "5bb4f3742346dd21ebd80614a03e9677ee0005a0a44fcd04ee8eaf0a95707701"
+    },
+    {
+      "path": "supabase/phase14-dual-approval-amounts.sql",
+      "sha256": "abe9fc1b89bd7616728f2b396ee889de3ce1f972762c75a0a086bf22a4b7a26f"
+    },
+    {
+      "path": "supabase/phase15-release-security.sql",
+      "sha256": "9bb0aa0c250670474dede5fba2a21beb5034edd9a51e47af3832964c9fa8ba9f"
+    },
+    {
+      "path": "supabase/phase16-import-review.sql",
+      "sha256": "354e7ceb7661351df34560e5281c112fa812fa46e178260b5a885a99f7ebd5a2"
+    }
+  ],
+  "staging_preserve_tables": [
+    "activity_logs",
+    "donations",
+    "donors",
+    "organizations",
+    "profiles",
+    "role_permissions",
+    "user_permission_grants"
+  ]
+}

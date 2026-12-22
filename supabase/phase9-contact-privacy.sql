@@ -34,7 +34,7 @@
 --       স্বেচ্ছাসেবকের ফোন নম্বর দিত — শুধু `is_staff()`-এর জন্য রাখা হচ্ছে।
 --    ৪) নিবন্ধন ফর্মে `user_id` কলামে SELECT/UPDATE থাকলেও RLS কেবল
 --       `user_id = auth.uid()` সারি দেয় — অর্থাৎ কেউ নিজের ফোন ছাড়া
-       অন্যদের ফোন পড়তে পারে না। (এই পথটি ঠিকই আছে, বদলানো হয়নি।)
+--       অন্যদের ফোন পড়তে পারে না। (এই পথটি ঠিকই আছে, বদলানো হয়নি।)
 --
 --  ⚠️ যা বদলাচ্ছে না:
 --    • সদস্য নিজের দাতা-প্রোফাইল (উপজেলা, এলাকা, শেষ রক্তদানের তারিখ,
@@ -73,6 +73,7 @@ revoke select (phone) on public.contacts from anon;
 -- ৩) volunteers: ফোন শুধু স্টাফ
 -- ---------------------------------------------------------------------
 drop policy if exists "Public volunteers read" on public.volunteers;
+drop policy if exists "Staff volunteers read" on public.volunteers;
 create policy "Staff volunteers read"
   on public.volunteers for select
   using (public.is_staff());

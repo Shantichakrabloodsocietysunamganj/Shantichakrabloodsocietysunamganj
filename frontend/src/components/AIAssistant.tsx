@@ -14,16 +14,17 @@ import {
   type Msg,
 } from "@/components/ai/knowledge";
 import { cleanForSpeech } from "@/components/ai/speech";
+import { readChatStream } from "@/lib/chat-sse";
 import { localReply } from "@/lib/reply";
 import { useVoiceEngine } from "@/components/ai/useVoiceEngine";
 import QuickReplies from "@/components/ai/QuickReplies";
 import VoicePanel from "@/components/ai/VoicePanel";
 
-export default function AIAssistant() {
+export default function AIAssistant({ initiallyOpen = false }: { initiallyOpen?: boolean } = {}) {
   const router = useRouter();
   const lang = useLang();
   const en = lang === "en";
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   // কুকি-ব্যানার খোলা থাকলে বাটনটা তার উপরে ওঠে — নইলে দুটো এক জায়গায় পড়ে
   const cookieBanner = useCookieBannerVisible();
   const [input, setInput] = useState("");
@@ -149,76 +150,23 @@ export default function AIAssistant() {
         res.body &&
         res.headers.get("content-type")?.includes("text/event-stream")
       ) {
-        streamed = true;
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buf = "";
-        let acc = "";
-        // botMsg index = msgs.length + 1 (we just added user + bot)
-        // We need to find the bot message we just added and update it.
-        setTyping(false);
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          let idx;
-          while ((idx = buf.indexOf("\n\n")) !== -1) {
-            const event = buf.slice(0, idx);
-            buf = buf.slice(idx + 2);
-            const lines = event.split("\n");
-            const ev = lines
-              .find((l) => l.startsWith("event:"))
-              ?.slice(6)
-              .trim();
-            const dataLine = lines
-              .find((l) => l.startsWith("data:"))
-              ?.slice(5)
-              .trim();
-            if (!dataLine) continue;
-            if (ev === "token") {
-              try {
-                const { t } = JSON.parse(dataLine);
-                if (typeof t === "string") acc += t;
-              } catch {
-                /* skip */
-              }
-            } else if (ev === "error") {
-              streamed = false; // fall through to local
-              break;
-            }
-          }
-          if (!streamed) break;
-          // Update the streaming bot message
-          setMsgs((cur) => {
-            const next = [...cur];
-            // Find the most recent bot message that's empty (the one we just appended)
-            for (let i = next.length - 1; i >= 0; i--) {
-              if (
-                next[i].from === "bot" &&
-                next[i].text === "" &&
-                next[i].time === botMsg.time
-              ) {
-                next[i] = { ...next[i], text: acc };
-                break;
-              }
-            }
-            return next;
-          });
-        }
-        // After stream ends, ensure the bot message has the full accumulated text
-        if (streamed && acc) {
+        const updateReply = (text: string) => {
           setMsgs((cur) => {
             const next = [...cur];
             for (let i = next.length - 1; i >= 0; i--) {
               if (next[i].from === "bot" && next[i].time === botMsg.time) {
-                if (!next[i].text) next[i] = { ...next[i], text: acc };
+                next[i] = { ...next[i], text };
                 break;
               }
             }
             return next;
           });
-          return;
-        }
+        };
+        const answer = await readChatStream(res.body, updateReply);
+        updateReply(answer);
+        streamed = true;
+        setTyping(false);
+        return;
       }
     } catch {
       /* fall through to non-streaming */
@@ -405,7 +353,7 @@ export default function AIAssistant() {
       {/* Chat panel */}
       {open && (
         <div
-          className={`fixed right-4 z-floating flex w-[min(23rem,calc(100vw-2rem))] h-[min(30rem,calc(100dvh-9rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:right-6 ${floatingSlot(0, cookieBanner)}`}
+          className={`fixed right-4 z-floating flex w-[min(23rem,calc(100vw-2rem))] h-[min(30rem,calc(100dvh-var(--cookie-banner-clearance,9rem)-1rem))] origin-bottom-right animate-panel-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:right-6 ${floatingSlot(0, cookieBanner)}`}
         >
           {/* Header */}
           <div className="flex items-center justify-between bg-brand-800 px-4 py-3 text-white">
@@ -579,6 +527,7 @@ export default function AIAssistant() {
                 send(input);
               }}
               className="flex items-center gap-2"
+              aria-busy={typing}
             >
               <button
                 type="button"
@@ -607,11 +556,13 @@ export default function AIAssistant() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                aria-label={tr("Type or / shortcuts…", lang)}
                 placeholder={tr("Type or / shortcuts…", lang)}
                 className="input py-2 text-sm"
               />
               <button
                 type="submit"
+                disabled={typing}
                 aria-label={tr("Send", lang)}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 text-white hover:opacity-90"
               >

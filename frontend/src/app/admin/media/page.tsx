@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { useSubmissionLock } from "@/lib/useSubmissionLock";
+import { loadedMediaReferences, mediaTarget, sameMediaReference } from "@/lib/media-reference";
 import AdminGate from "@/components/admin/AdminGate";
 
 type Item = { id: string; url: string; source: string; label: string };
@@ -20,13 +23,17 @@ const CAT_LABEL: Record<string, string> = {
 };
 
 export default function AdminMediaPage() {
-  const { t: tx } = useTr();
-  const supabase = createClient();
+  const { t: tx, en } = useTr();
+  const confirm = useConfirm();
+  const mutation = useSubmissionLock();
+  const [mutationError, setMutationError] = useState("");
+  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
   const [cat, setCat] = useState<(typeof CATS)[number]>("all");
+  const [indexIncomplete, setIndexIncomplete] = useState(false);
   const [preview, setPreview] = useState<Item | null>(null);
 
   const load = useCallback(async () => {
@@ -56,6 +63,7 @@ export default function AdminMediaPage() {
       supabase.from("committee_members").select("id, photo_url, name"),
     ]);
 
+    setIndexIncomplete([g, d, b, e, c].some(result => !!result.error));
     const list: Item[] = [];
     (g.data ?? []).forEach(
       (x: any) =>
@@ -116,24 +124,31 @@ export default function AdminMediaPage() {
   }, [load]);
 
   async function remove(it: Item) {
-    const map: Record<string, { table: string; col: string }> = {
-      gallery: { table: "gallery", col: "" }, // delete row
-      donor: { table: "donors", col: "photo_url" },
-      blog: { table: "blogs", col: "cover_url" },
-      event: { table: "events", col: "cover_url" },
-      committee: { table: "committee_members", col: "photo_url" },
-    };
-    const m = map[it.source];
-    if (it.source === "gallery") {
-      await supabase.from(m.table).delete().eq("id", it.id);
-    } else {
-      await supabase
-        .from(m.table)
-        .update({ [m.col]: null })
-        .eq("id", it.id);
-    }
-    setItems((prev) => prev.filter((x) => x.id !== it.id));
-    setPreview(null);
+    if (!mutation.acquire()) return;
+    setMutationError("");
+    try {
+      const target = mediaTarget(it.source);
+      if (!target) throw new Error("Unsupported media source");
+      const references = loadedMediaReferences(items, it.url);
+      const ok = await confirm({
+        title: en ? "Remove this media reference?" : "এই ছবির সংযোগ সরাবেন?",
+        description: en
+          ? `This URL has ${references} reference(s) in the loaded authorized index; this is not a complete site scan. Only this record is changed. The original file and other references are not deleted. Gallery removal deletes its listing row.`
+          : `অনুমোদিত লোড-করা তালিকায় এই URL-এর ${references}টি সংযোগ আছে; এটি পুরো সাইটের পরীক্ষা নয়। শুধু এই রেকর্ড বদলাবে। মূল ফাইল বা অন্য সংযোগ মোছা হবে না। গ্যালারির ক্ষেত্রে তালিকার সারি মোছা হবে।`,
+        confirmLabel: en ? "Remove reference" : "সংযোগ সরান",
+        cancelLabel: en ? "Cancel" : "বাতিল",
+        tone: "danger",
+      });
+      if (!ok) return;
+      const result = target.column === null
+        ? await supabase.from(target.table).delete().eq("id", it.id).select("id")
+        : await supabase.from(target.table).update({ [target.column]: null }).eq("id", it.id).select("id");
+      if (result.error || result.data?.length !== 1) throw new Error("Media update not confirmed");
+      setItems(prev => prev.filter(item => !sameMediaReference(item, it)));
+      setPreview(null);
+    } catch {
+      setMutationError(en ? "Removal was not confirmed. Refresh and check before retrying." : "সরানো নিশ্চিত করা যায়নি। আবার চেষ্টা করার আগে রিফ্রেশ করে যাচাই করুন।");
+    } finally { mutation.release(); }
   }
 
   const filtered =
@@ -150,6 +165,8 @@ export default function AdminMediaPage() {
 
   return (
     <div className="space-y-5">
+      {indexIncomplete && <p role="status" className="rounded-xl border border-line p-4">{en ? "Some media sources could not be loaded. The index and reference counts are incomplete." : "কিছু ছবির উৎস লোড করা যায়নি। তালিকা ও সংযোগের সংখ্যা অসম্পূর্ণ।"}</p>}
+      {mutationError && <p role="alert" className="mb-4 rounded-xl border border-line p-4 text-blood">{mutationError}</p>}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -197,7 +214,7 @@ export default function AdminMediaPage() {
               </span>
               <button
                 onClick={() => remove(it)}
-                className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-lg bg-black/60 text-white opacity-0 transition group-hover:opacity-100"
+                className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg bg-black/60 text-white transition"
                 aria-label={tx("মুছুন")}
               >
                 ✕

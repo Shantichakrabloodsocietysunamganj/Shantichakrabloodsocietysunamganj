@@ -3,6 +3,8 @@ import { tr, type Lang } from "@/lib/i18n";
 import { v2 as cloudinary } from "cloudinary";
 import { getSession } from "@/lib/auth";
 import { isStaffRole } from "@/lib/roles";
+import { createClient } from "@/lib/supabase/server";
+import { mfaEnforcedFor } from "@/lib/mfa";
 import { getClientIp } from "@/lib/ip";
 
 // সার্ভার-সাইড Cloudinary কনফিগ (secret ব্রাউজারে যায় না)
@@ -54,8 +56,18 @@ function rateLimited(ip: string): boolean {
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
-  if (!session.user || !isStaffRole(session.profile?.role)) {
+  if (!session.user || !session.profile?.is_active || !isStaffRole(session.profile.role)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // API paths do not pass through the dashboard MFA gate. Validate the
+  // privileged session before parsing bytes or calling the upload provider.
+  if (mfaEnforcedFor(session.profile.role)) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || data?.currentLevel !== "aal2") {
+      return NextResponse.json({ error: "MFA required" }, { status: 403 });
+    }
   }
 
   // Error strings are shown directly to the user, so honour the
@@ -110,9 +122,9 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ url: result.secure_url });
-  } catch (e: unknown) {
+  } catch {
     // Generic error — never leak Cloudinary/stack details to the client.
-    console.error("Upload error:", e instanceof Error ? e.message : e);
+    console.error("upload_failed");
     return NextResponse.json({ error: msg("ছবি আপলোডে সমস্যা হয়েছে") }, { status: 500 });
   }
 }

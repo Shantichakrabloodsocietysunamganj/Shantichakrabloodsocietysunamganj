@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { roleLabelBn, defaultPermissions } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import PermissionHistory from "./PermissionHistory";
 import CampaignAccess from "./CampaignAccess";
 import PhoneAccessPanel from "./PhoneAccessPanel";
 
@@ -280,8 +281,8 @@ export default function PermissionCenter({ members }: { members: Member[] }) {
       </h2>
       <div className="flex flex-wrap gap-2">
         {(en
-          ? ["Member overview", "Campaign access", "Phone access"]
-          : ["সদস্যের অনুমতি", "ক্যাম্পেইন পরিচালনা", "ফোন নম্বর দেখা"]
+          ? ["Member overview", "Campaign access", "Phone access", "Change history"]
+          : ["সদস্যের অনুমতি", "ক্যাম্পেইন পরিচালনা", "ফোন নম্বর দেখা", "পরিবর্তনের ইতিহাস"]
         ).map((label, i) => (
           <button
             key={i}
@@ -298,9 +299,9 @@ export default function PermissionCenter({ members }: { members: Member[] }) {
         <Overview members={members} />
       ) : view === 1 ? (
         <CampaignAccess />
-      ) : (
+      ) : view === 2 ? (
         <PhoneAccessPanel />
-      )}
+      ) : <PermissionHistory />}
     </section>
   );
 }

@@ -202,9 +202,9 @@ select
   0 as findings,
   (select count(*) from pg_temp.scbs_platform_owned) as platform_owned_default_acl_rows,
   -- পাবলিক ফর্মের দুই টেবিলে কেবল কলাম-স্তরের INSERT (টেবিল-স্তরের নয়)
-  (select string_agg(table_name || '=' || count(*), ', ' order by table_name)
-     from information_schema.column_privileges
-    where table_schema = 'public'
-      and grantee = 'anon'
-      and privilege_type = 'INSERT'
-      and table_name in ('donors', 'volunteers')) as anon_column_insert_grants;
+  (select string_agg(table_name || '=' || column_count, ', ' order by table_name)
+     from (select table_name, count(*) as column_count
+       from information_schema.column_privileges
+       where table_schema = 'public' and grantee = 'anon'
+         and privilege_type = 'INSERT' and table_name in ('donors', 'volunteers')
+       group by table_name) counts) as anon_column_insert_grants;

@@ -1,3 +1,4 @@
+import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import { site } from "@/data/site";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -37,6 +38,7 @@ export default async function PrivacyPage() {
           { name: tx("গোপনীয়তা নীতি"), href: "/privacy" },
         ]}
       />
+      <ContentReviewNotice page="privacy" lang={lang} />
       <span className="eyebrow">{tx("গোপনীয়তা")}</span>
       <h1 className="page-title mt-3">{tx("গোপনীয়তা নীতি")}</h1>
       <p className="mt-2 text-sm text-ink-3">{tx("সর্বশেষ আপডেট: ২০২৬")}</p>

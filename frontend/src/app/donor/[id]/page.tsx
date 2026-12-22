@@ -5,6 +5,7 @@ import { site } from "@/data/site";
 import { notFound } from "next/navigation";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import PublicRecordQr from "@/components/PublicRecordQr";
 import { SITE_URL } from "@/lib/site-url";
 
 // Public profile reads use the explicit phone-free public_donor_directory projection.
@@ -17,16 +18,17 @@ export async function generateMetadata({
   const { id } = await params;
   const lang = await getLang();
   const supabase = await createClient();
-  const { data: donor } = await supabase
+  const { data: donor, error } = await supabase
     .from("public_donor_directory")
     .select("full_name, blood_group, district, upazila")
     .eq("id", id)
     .maybeSingle();
+  if (error) throw new Error("Public record unavailable");
 
   const title = lang === "en"
     ? "Public donor listing record | Shantichakra Blood Society"
     : "রক্তদাতার তালিকার তথ্য | শান্তিচক্র ব্লাড সোসাইটি";
-  if (!donor) return { title };
+  if (!donor) return { title, robots: { index: false, follow: false, googleBot: { index: false, follow: false } } };
 
   const description = lang === "en"
     ? "A donor registered with the society. The phone number is never shown publicly."
@@ -52,16 +54,16 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
   const lang = await getLang();
   const tx = (value: string) => tr(value, lang);
   const supabase = await createClient();
-  const { data: donor } = await supabase
+  const { data: donor, error } = await supabase
     .from("public_donor_directory")
     .select("id, full_name, blood_group, district, upazila")
     .eq("id", id)
     .maybeSingle();
+  if (error) throw new Error("Public record unavailable");
 
   if (!donor) notFound();
 
   const pageUrl = `${SITE_URL}/donor/${donor.id}`;
-  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(pageUrl)}`;
 
   return (
     <div className="container-page py-12">
@@ -77,8 +79,7 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
           <div className="p-6">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <div className="rounded-2xl bg-surface p-3 ring-1 ring-line">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={tx("প্রকাশ্য দাতা-তালিকার QR কোড")} width={150} height={150} />
+                <PublicRecordQr value={pageUrl} label={tx("প্রকাশ্য দাতা-তালিকার QR কোড")} />
               </div>
 
               <div className="flex-1 space-y-4">

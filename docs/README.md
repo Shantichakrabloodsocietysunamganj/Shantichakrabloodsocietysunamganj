@@ -6,11 +6,22 @@
 
 ## এখন যা প্রামাণ্য (canonical)
 
+**বর্তমান নির্দেশ: ঠিক ২টি Phase।** ব্যবহারকারীর নতুন পরিকল্পনা ও implementation
+status-এর প্রধান নথি **[`WEBSITE-PLAN-2-PHASE-2026-12-17.md`](WEBSITE-PLAN-2-PHASE-2026-12-17.md)**:
+Phase 1 বিদ্যমান ভুল/নিরাপত্তা/সঠিক workflow সংশোধন, Phase 2 advanced উন্নয়ন।
+আগের **[`WEBSITE-AUDIT-3-PHASE-2026-12-17.md`](WEBSITE-AUDIT-3-PHASE-2026-12-17.md)**
+৭৯-route inventory ও তারিখযুক্ত test/evidence history হিসেবে রাখুন; তার তিন-ধাপের
+execution plan superseded। পুরোনো findings-কে progress না পড়ে বর্তমান bug বলবেন
+না। DB rollout-এর সত্যের জন্য migration register পড়ুন। ব্যবহারকারী নিজে PR/merge
+করবেন; local code/test pass-কে hosted deployment বা external sign-off বলা যাবে না।
+
 | নথি | কী দিয়ে কাজে লাগবে |
 |---|---|
-| **[`PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md`](PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md)** | **এখনকার প্রধান নথি।** ভূমিকা/পারমিশন ম্যাট্রিক্স, ভুল ও দ্বিরুক্তির প্রমাণসহ তালিকা, চাঁদা/ফিন্যান্স, এবং "অ্যাপ-স্টাইল" UI রোডম্যাপ। লাইভ Supabase ও কোড — দুটোই যাচাই করা। |
+| **[`PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md`](PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md)** | **১২ ডিসেম্বরের role/finance baseline ও সিদ্ধান্তের ইতিহাস; বর্তমান দুই-ধাপের plan উপরে।** ভূমিকা/পারমিশন ম্যাট্রিক্স, ভুল ও দ্বিরুক্তির প্রমাণসহ তালিকা, চাঁদা/ফিন্যান্স, এবং "অ্যাপ-স্টাইল" UI রোডম্যাপ। লাইভ Supabase ও কোড — দুটোই যাচাই করা। |
 | [`../supabase/MIGRATIONS.md`](../supabase/MIGRATIONS.md) | ডেটাবেস migration-এর ক্রম, কোনটা লাইভে প্রয়োগ হয়েছে, এবং নিরাপত্তা-নোট। **DB বদলানোর আগে এটাই পড়ুন।** |
 | [`../DEPLOYMENT.md`](../DEPLOYMENT.md) | ডিপ্লয়মেন্ট ও environment variable-এর নির্দেশনা। |
+| [`PHASE1-HOSTED-PREFLIGHT-2026-12-17.md`](PHASE1-HOSTED-PREFLIGHT-2026-12-17.md) | Phase 1 hosted schema blockers, metadata evidence ও offline comparison tool; deployment approval নয়। |
+| [`PHASE1-RECOVERY-DRILL-2026-12-17.md`](PHASE1-RECOVERY-DRILL-2026-12-17.md) | Local cold-archive restore-এর প্রমাণ ও hosted recovery সীমা। |
 | [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) | রিলিজের আগে যাচাইয়ের তালিকা। |
 | [`A11Y-AUDIT.md`](A11Y-AUDIT.md) | অ্যাক্সেসিবিলিটি সংক্রান্ত বিস্তারিত। |
 

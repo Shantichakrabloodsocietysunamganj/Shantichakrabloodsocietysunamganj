@@ -1,5 +1,7 @@
 "use client";
 
+import { useSubmissionLock } from "@/lib/useSubmissionLock";
+
 import { useMemo, useRef, useState } from "react";
 import { Check, Copy, Phone, X } from "lucide-react";
 import type { PublicDonor } from "@/lib/types";
@@ -19,6 +21,7 @@ export default function DonorPhoneRequestDialog({ donor, onClose }: Props) {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [trap, setTrap] = useState("");
+  const submission = useSubmissionLock();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [accessUrl, setAccessUrl] = useState("");
@@ -32,6 +35,7 @@ export default function DonorPhoneRequestDialog({ donor, onClose }: Props) {
       setError(en ? "Enter a valid Bangladesh mobile number." : "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।");
       return;
     }
+    if (!submission.acquire()) return;
     setSubmitting(true);
     try {
       const { data, error: requestError } = await supabase.rpc("submit_donor_phone_request", {
@@ -49,6 +53,7 @@ export default function DonorPhoneRequestDialog({ donor, onClose }: Props) {
     } catch {
       setError(en ? "Could not send the request. Check your connection and try again." : "অনুরোধ পাঠানো যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।");
     } finally {
+      submission.release();
       setSubmitting(false);
     }
   };
@@ -78,7 +83,7 @@ export default function DonorPhoneRequestDialog({ donor, onClose }: Props) {
           <div className="mt-5 space-y-4">
             <div className="rounded-xl border border-success-200 bg-success-50 p-4 text-sm text-success-900 dark:bg-success-950 dark:text-success-200">
               <p className="flex items-center gap-2 font-bold"><Check className="h-5 w-5" />{en ? "Request sent" : "অনুরোধ পাঠানো হয়েছে"}</p>
-              <p className="mt-2 leading-6">{en ? "A designated society officer will call you offline. Save this private link; after they approve the request, it will show the donor's phone number. No account is needed." : "সংগঠনের মনোনীত দায়িত্বশীল আপনার দেওয়া নম্বরে অফলাইনে ফোন করবেন। এই ব্যক্তিগত লিংকটি সংরক্ষণ করুন; অনুমোদনের পর লিংকটি খুললে দাতার নম্বর দেখা যাবে। লগইন লাগবে না।"}</p>
+              <p className="mt-2 leading-6">{en ? "A designated society officer may contact you. Follow-up and approval are not guaranteed. Save this private link; if the request is approved and access is still valid, it can show the donor's phone number. No account is needed." : "সংগঠনের মনোনীত দায়িত্বশীল যোগাযোগ করতে পারেন; যোগাযোগ বা অনুমোদন নিশ্চিত নয়। এই ব্যক্তিগত লিংকটি সংরক্ষণ করুন; আবেদন অনুমোদিত হলে এবং প্রবেশাধিকার কার্যকর থাকলে দাতার নম্বর দেখা যেতে পারে। লগইন লাগবে না।"}</p>
             </div>
             <label className="label" htmlFor="donor-request-access-link">{en ? "Private status link — keep it secret" : "ব্যক্তিগত স্ট্যাটাস লিংক — গোপন রাখুন"}</label>
             <div className="flex gap-2"><input id="donor-request-access-link" readOnly className="input min-w-0 flex-1 text-xs" value={accessUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()} className="btn-outline btn-sm shrink-0"><Copy className="h-4 w-4" />{copied ? (en ? "Copied" : "কপি হয়েছে") : (en ? "Copy" : "কপি")}</button></div>

@@ -1,3 +1,4 @@
+import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Faq from "@/components/home/Faq";
@@ -36,6 +37,7 @@ export default async function FaqPage() {
           { name: tx("সাধারণ জিজ্ঞাসা (FAQ)"), href: "/faq" },
         ]}
       />
+      <ContentReviewNotice page="faq" lang={lang} />
       <div className="mx-auto max-w-2xl text-center">
         <span className="eyebrow">{tx("সচরাচর জিজ্ঞাসা")}</span>
         <h1 className="page-title mt-3">{tx("সাধারণ জিজ্ঞাসিত প্রশ্ন")}</h1>

@@ -5,8 +5,8 @@ const tokenWith = (payload: object) =>
   ["eyJhbGciOiJIUzI1NiJ9", btoa(JSON.stringify(payload)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), "sig"].join(".");
 
 describe("mfaEnforcedFor", () => {
-  it("enforces 2FA for the privileged trio", () => {
-    expect(MFA_ENFORCED_ROLES).toEqual(["founder", "president", "cashier"]);
+  it("enforces 2FA for the privileged roles including legacy admin", () => {
+    expect(MFA_ENFORCED_ROLES).toEqual(["admin", "founder", "president", "cashier"]);
     for (const role of MFA_ENFORCED_ROLES) expect(mfaEnforcedFor(role)).toBe(true);
   });
 

@@ -55,3 +55,16 @@ describe("contact API failures explain themselves", () => {
     expect(html).not.toContain("<script>alert(1)</script>");
   });
 });
+
+describe("private contact navigation", () => {
+  it.each(["javascript:alert(1)", "https://evil.invalid/path", "data:text/html,payload"])("rejects unsafe back link %s", async (referer) => {
+    const response = contactFailure("generic", 400, req({ accept: "text/html", referer }));
+    expect(await response.text()).not.toContain(`href="${referer}"`);
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+  it("never caches JSON contact failures", () => {
+    const response = contactFailure("auth", 401, req({ accept: "application/json" }));
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-robots-tag")).toBe("noindex");
+  });
+});

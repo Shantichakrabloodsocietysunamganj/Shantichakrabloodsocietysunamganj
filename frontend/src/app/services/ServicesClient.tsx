@@ -49,6 +49,24 @@ export default function ServicesClient() {
         </p>
       </header>
 
+      <section className="mt-8" aria-labelledby="service-journeys">
+        <h2 id="service-journeys" className="font-display text-xl font-bold text-ink">{tx("Choose your next step")}</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {[
+            { title: "I need blood", description: "Post a blood request, then keep its link to check the status. For urgent care, contact a hospital directly.", href: "/request-blood", action: "Request blood", nextHref: "/track", next: "Track a request" },
+            { title: "I want to donate blood", description: "Check donation eligibility and register your interest. Registration does not guarantee a match or disclose your phone number publicly.", href: "/become-donor", action: "Register as a donor", nextHref: "/eligibility", next: "Check eligibility" },
+            { title: "Member and office work", description: "Sign in for your dashboard and dues. Staff tools are available only with the required permissions.", href: "/dashboard", action: "Open dashboard", nextHref: "/dashboard/dues", next: "My dues" },
+          ].map((journey) => (
+            <article key={journey.href} className="card flex min-w-0 flex-col p-5">
+              <h3 className="font-display text-lg font-bold text-ink">{tx(journey.title)}</h3>
+              <p className="mt-2 flex-1 text-sm text-ink-2">{tx(journey.description)}</p>
+              <Link className="btn-primary mt-4 text-center" href={journey.href}>{tx(journey.action)}</Link>
+              <Link className="mt-3 inline-flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline" href={journey.nextHref}>{tx(journey.next)}</Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <div className="mx-auto mt-8 max-w-2xl">
         <label className="sr-only" htmlFor="service-search">
           {tx("সেবা খুঁজুন…")}
@@ -141,6 +159,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
         active
           ? "bg-brand-600 text-white shadow-sm"

@@ -1,0 +1,7 @@
+{
+  "name": "scbs-database-regression-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test schema-diff.test.mjs && node run.mjs", "test:preservation": "node preservation-rehearsal.mjs" },
+  "devDependencies": { "embedded-postgres": "17.12.0-beta.19", "pg": "8.20.0" }
+}

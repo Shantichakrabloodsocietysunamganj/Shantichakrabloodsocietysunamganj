@@ -6,6 +6,7 @@
 // =====================================================================
 
 import { site } from "@/data/site";
+import { providerEvents } from "./provider-events";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -184,32 +185,20 @@ export async function* geminiStream(
     },
   );
   if (!res.ok || !res.body) throw new Error(`gemini:${res.status}`);
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buf = "";
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    let idx;
-    while ((idx = buf.indexOf("\n\n")) !== -1) {
-      const event = buf.slice(0, idx);
-      buf = buf.slice(idx + 2);
-      const dataLine = event.split("\n").find((l) => l.startsWith("data:"));
-      if (!dataLine) continue;
-      const json = dataLine.slice(5).trim();
-      if (!json || json === "[DONE]") continue;
-      try {
-        const obj = JSON.parse(json) as {
-          candidates?: { content?: { parts?: { text?: string }[] } }[];
-        };
-        const text = obj?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-        if (text) yield text;
-      } catch {
-        /* skip malformed */
-      }
+  for await (const data of providerEvents(res.body, PROVIDER_TIMEOUT_MS)) {
+    if (!data) continue;
+    const obj = JSON.parse(data) as {
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+    };
+    const candidate = obj.candidates?.[0];
+    if (candidate?.finishReason && candidate.finishReason !== "STOP") {
+      throw new Error("Gemini answer did not complete");
     }
+    const text = candidate?.content?.parts?.map(part => part.text ?? "").join("") ?? "";
+    if (text) yield text;
+    if (candidate?.finishReason === "STOP") return;
   }
+  throw new Error("Gemini stream ended without completion");
 }
 
 export async function* openaiStream(
@@ -228,30 +217,24 @@ export async function* openaiStream(
     }),
   });
   if (!res.ok || !res.body) throw new Error(`openai:${res.status}`);
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buf = "";
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    let idx;
-    while ((idx = buf.indexOf("\n\n")) !== -1) {
-      const event = buf.slice(0, idx);
-      buf = buf.slice(idx + 2);
-      const dataLine = event.split("\n").find((l) => l.startsWith("data:"));
-      if (!dataLine) continue;
-      const json = dataLine.slice(5).trim();
-      if (!json || json === "[DONE]") continue;
-      try {
-        const obj = JSON.parse(json) as { choices?: { delta?: { content?: string } }[] };
-        const delta = obj?.choices?.[0]?.delta?.content;
-        if (delta) yield delta;
-      } catch {
-        /* skip malformed */
-      }
+  let stopped = false;
+  for await (const data of providerEvents(res.body, PROVIDER_TIMEOUT_MS)) {
+    if (!data) continue;
+    if (data === "[DONE]") {
+      if (!stopped) throw new Error("OpenAI answer did not complete");
+      return;
     }
+    const obj = JSON.parse(data) as {
+      choices?: { finish_reason?: string | null; delta?: { content?: string } }[];
+    };
+    const choice = obj.choices?.[0];
+    if (choice?.finish_reason && choice.finish_reason !== "stop") {
+      throw new Error("OpenAI answer did not complete");
+    }
+    if (choice?.finish_reason === "stop") stopped = true;
+    if (choice?.delta?.content) yield choice.delta.content;
   }
+  throw new Error("OpenAI stream ended without completion");
 }
 
 export async function geminiOnce(history: ChatMessage[], key: string, model: string): Promise<string> {
@@ -273,8 +256,9 @@ export async function geminiOnce(history: ChatMessage[], key: string, model: str
   );
   if (!res.ok) throw new Error(`gemini:${res.status}`);
   const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
   };
+  if (data.candidates?.[0]?.finishReason !== "STOP") throw new Error("Gemini answer did not complete");
   return (
     data?.candidates?.[0]?.content?.parts
       ?.map((p) => p.text ?? "")
@@ -295,6 +279,7 @@ export async function openaiOnce(history: ChatMessage[], key: string): Promise<s
     }),
   });
   if (!res.ok) throw new Error(`openai:${res.status}`);
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const data = (await res.json()) as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
+  if (data.choices?.[0]?.finish_reason !== "stop") throw new Error("OpenAI answer did not complete");
   return data?.choices?.[0]?.message?.content?.trim() ?? "";
 }

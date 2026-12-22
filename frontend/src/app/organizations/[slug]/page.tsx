@@ -25,7 +25,8 @@ type Org = {
 async function getOrg(slug: string): Promise<Org | null> {
   const supabase = await createClient();
   // RPC শুধু সক্রিয় সংগঠন দেয় — সাসপেন্ডেড সংগঠনের পেজ 404 হবে।
-  const { data } = await supabase.rpc("get_public_organizations");
+  const { data, error } = await supabase.rpc("get_public_organizations");
+  if (error) throw new Error("Public organizations unavailable");
   const rows = (data ?? []) as Org[];
   return rows.find((row) => row.slug === slug) ?? null;
 }
@@ -37,13 +38,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const org = await getOrg(slug);
-  if (!org) return { title: "সংগঠন পাওয়া যায়নি" };
+  const lang = await getLang();
+  if (!org) return {
+    title: lang === "en" ? "Organization not found" : "সংগঠন পাওয়া যায়নি",
+    robots: { index: false, follow: false },
+  };
+  const description = lang === "en"
+    ? `${org.name} — an organization listed with Shantichakra Blood Society Sunamganj.`
+    : `${org.name} — শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জের সংগঠন তালিকায় প্রকাশিত তথ্য।`;
   return {
-    title: `${org.name} | শান্তিচক্র ব্লাড সোসাইটি`,
-    description: `${org.name} — শান্তিচক্র ব্লাড সোসাইটি, সুনামগঞ্জের সহযোগী সংগঠন।`,
+    title: lang === "en" ? `${org.name} | Shantichakra Blood Society` : `${org.name} | শান্তিচক্র ব্লাড সোসাইটি`,
+    description,
     alternates: { canonical: `/organizations/${org.slug}` },
     openGraph: {
       title: org.name,
+      description,
+      locale: lang === "en" ? "en_US" : "bn_BD",
       url: absoluteUrl(`/organizations/${org.slug}`),
       type: "website",
     },
@@ -61,23 +71,15 @@ export default async function OrganizationPage({
 
   const lang = await getLang();
   const tx = (text: string) => tr(text, lang);
+  // Reuse the public aggregate returned for the organization list. Reading
+  // raw donor rows here produced different totals for different RLS sessions.
+  const totalDonors = org.donor_count;
   const supabase = await createClient();
-
-  // গ্রুপভিত্তিক সংখ্যা — এই সংগঠনের নিজের দাতা তালিকা থেকেই।
-  // কোনো নাম বা ফোন নয়; শুধু aggregate।
-  const { data: groupRows } = await supabase
-    .from("donors")
-    .select("blood_group")
-    .eq("org_id", org.id)
-    .eq("approved", true)
-    .is("deleted_at", null);
-
-  const counts = new Map<string, number>();
-  for (const row of (groupRows ?? []) as { blood_group: string }[]) {
-    counts.set(row.blood_group, (counts.get(row.blood_group) ?? 0) + 1);
-  }
-  const totalDonors = Array.from(counts.values()).reduce((a, b) => a + b, 0);
-  const ordered = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  // Additive migration: keep the safe total if this RPC is not rolled out yet.
+  const { data: groupRows, error: groupError } = await supabase.rpc("get_public_org_blood_counts", { p_org_id: org.id });
+  const groups = !groupError && Array.isArray(groupRows) && groupRows.length === 8
+    ? groupRows as { blood_group: string; donor_count: number }[]
+    : null;
 
   return (
     <div className="container-page py-8 sm:py-12">
@@ -127,18 +129,20 @@ export default async function OrganizationPage({
                 <span className="font-bold text-ink">{totalDonors}</span>{" "}
                 {tx("দাতা-রেকর্ড — শুধু মোট সংখ্যা দেখানো হয়েছে, কারও ব্যক্তিগত তথ্য নয়।")}
               </p>
-              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {ordered.map(([group, count]) => (
-                  <li
-                    key={group}
-                    className="flex items-center justify-between rounded-xl border border-line px-3 py-2"
-                  >
-                    <span className="font-display text-sm font-extrabold text-ink">{group}</span>
-                    <span className="text-sm text-ink-2">{count}</span>
-                  </li>
-                ))}
-              </ul>
+
             </>
+          )}
+          {groups ? (
+            <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {groups.map((row) => (
+                <li key={row.blood_group} className="flex items-center justify-between rounded-xl border border-line px-3 py-2">
+                  <span className="font-display text-sm font-extrabold text-ink">{row.blood_group}</span>
+                  <span className="text-sm text-ink-2">{row.donor_count}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p role="status" className="mt-4 text-sm text-ink-2">{tx("Blood-group counts are temporarily unavailable. The total above is still available.")}</p>
           )}
         </section>
 

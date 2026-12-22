@@ -5,7 +5,7 @@ import { isAdminRole, isStaffRole } from "@/lib/roles";
 
 export type SessionUser = {
   user: User | null;
-  profile: { id: string; role: string; full_name: string | null; avatar_url: string | null } | null;
+  profile: { id: string; role: string; is_active: boolean; full_name: string | null; avatar_url: string | null } | null;
 };
 
 export async function getSession(): Promise<SessionUser> {
@@ -18,7 +18,7 @@ export async function getSession(): Promise<SessionUser> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, role, full_name, avatar_url")
+    .select("id, role, is_active, full_name, avatar_url")
     .eq("id", user.id)
     .single();
 
@@ -28,11 +28,11 @@ export async function getSession(): Promise<SessionUser> {
 /** Require the strictly-admin role (settings, users, role management). */
 export async function requireAdmin() {
   const session = await getSession();
-  return isAdminRole(session.profile?.role) ? session : null;
+  return session.profile?.is_active && isAdminRole(session.profile.role) ? session : null;
 }
 
 /** Require staff (admin OR moderator) — blood-content management. */
 export async function requireStaff() {
   const session = await getSession();
-  return isStaffRole(session.profile?.role) ? session : null;
+  return session.profile?.is_active && isStaffRole(session.profile.role) ? session : null;
 }

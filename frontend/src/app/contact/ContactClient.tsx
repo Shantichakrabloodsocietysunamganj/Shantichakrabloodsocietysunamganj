@@ -1,5 +1,7 @@
 "use client";
 
+import { useSubmissionLock } from "@/lib/useSubmissionLock";
+
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { site } from "@/data/site";
@@ -21,6 +23,7 @@ export default function ContactPage() {
     message: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const submission = useSubmissionLock();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -36,6 +39,7 @@ export default function ContactPage() {
       setErrors(zodErrors(parsed.error));
       return;
     }
+    if (!submission.acquire()) return;
     setSubmitting(true);
     try {
       const { error } = await supabase.from("contacts").insert({
@@ -49,6 +53,7 @@ export default function ContactPage() {
     } catch (e: unknown) {
       setServerError(dbErrorMessage(e as { code?: string; message?: string }, lang));
     } finally {
+      submission.release();
       setSubmitting(false);
     }
   };

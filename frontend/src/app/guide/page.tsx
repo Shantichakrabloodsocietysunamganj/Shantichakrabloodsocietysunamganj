@@ -1,3 +1,4 @@
+import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
@@ -37,6 +38,7 @@ export default async function GuidePage() {
         ]}
       />
       <GuideClient />
+      <ContentReviewNotice page="guide" lang={lang} />
     </>
   );
 }

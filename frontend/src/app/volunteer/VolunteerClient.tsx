@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { SYLHET_DISTRICTS } from "@/data/constants";
-import { useToast } from "@/components/Toast";
+import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { useTr } from "@/lib/useLang";
 import { volunteerSchema, zodErrors } from "@/lib/validation";
 import { normalizeBdPhone } from "@/lib/phone";
@@ -15,7 +15,8 @@ const ALL_UPAZILAS = SYLHET_DISTRICTS.flatMap((d) => [...d.upazilas]);
 export default function VolunteerPage() {
   const { t: tx } = useTr();
   const supabase = createClient();
-  const toast = useToast();
+  const submission = useSubmissionLock();
+  const [serverError, setServerError] = useState("");
   const [form, setForm] = useState({ full_name: "", phone: "", email: "", upazila: "", role: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
@@ -26,25 +27,30 @@ export default function VolunteerPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+    setServerError("");
     const parsed = volunteerSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(zodErrors(parsed.error));
       return;
     }
+    if (!submission.acquire()) return;
     setSaving(true);
-    const { error } = await supabase.from("volunteers").insert({
-      full_name: parsed.data.full_name,
-      phone: normalizeBdPhone(parsed.data.phone),
-      email: parsed.data.email || null,
-      upazila: parsed.data.upazila,
-      role: parsed.data.role || null,
-    });
-    setSaving(false);
-    if (error) {
-      toast("error", tx("নিবন্ধনে সমস্যা হয়েছে"));
-      return;
+    try {
+      const { error } = await supabase.from("volunteers").insert({
+        full_name: parsed.data.full_name,
+        phone: normalizeBdPhone(parsed.data.phone),
+        email: parsed.data.email || null,
+        upazila: parsed.data.upazila,
+        role: parsed.data.role || null,
+      });
+      if (error) throw error;
+      setDone(true);
+    } catch {
+      setServerError(tx("নিবন্ধনে সমস্যা হয়েছে"));
+    } finally {
+      submission.release();
+      setSaving(false);
     }
-    setDone(true);
   };
 
   if (done) {
@@ -82,7 +88,8 @@ export default function VolunteerPage() {
           </p>
         </header>
 
-        <form onSubmit={submit} className="mt-8 card p-6 sm:p-8 space-y-4">
+        <form onSubmit={submit} aria-busy={saving} className="mt-8 card p-6 sm:p-8 space-y-4">
+          {serverError && <p role="alert" className="rounded-xl bg-blood-50 p-3 text-sm text-blood dark:bg-blood-950">{serverError}</p>}
           {Object.keys(errors).length > 0 && (
             <div className="rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
               {tx("অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।")}
@@ -146,7 +153,7 @@ export default function VolunteerPage() {
               placeholder={tx("যেমন: রক্তদাতা সমন্বয়, প্রচার, ইভেন্ট ব্যবস্থাপনা")}
             />
           </div>
-          <button disabled={saving} className="btn-primary w-full">
+          <button type="submit" disabled={saving} className="btn-primary w-full">
             {saving ? tx("পাঠানো হচ্ছে…") : tx("আবেদন জমা দিন")}
           </button>
         </form>

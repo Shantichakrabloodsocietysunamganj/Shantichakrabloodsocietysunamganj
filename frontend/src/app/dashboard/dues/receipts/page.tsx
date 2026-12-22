@@ -47,8 +47,9 @@ type ReceiptRow = {
 
 export default function ReceiptsPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [loading, setLoading] = useState(true);
+  const [officeScope, setOfficeScope] = useState(false);
   const [year, setYear] = useState(() => Number(todayDateOnly().slice(0,4)));
   const [rows, setRows] = useState<ReceiptRow[]>([]);
   const [search, setSearch] = useState("");
@@ -61,6 +62,7 @@ export default function ReceiptsPage() {
     const attempt = ++generation.current;
     setLoading(true);
     setRows([]);
+    setOfficeScope(false);
     setStatus(null);
     const { data: { user } } = await supabase.auth.getUser();
     if (attempt !== generation.current) return;
@@ -71,6 +73,7 @@ export default function ReceiptsPage() {
     }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
     const staff = roleHas(profile?.role, "dues.manage") || roleHas(profile?.role, "finance.read");
+    setOfficeScope(staff);
     // The RPC enforces scope; further restrict the response for ordinary members.
     const { data, error } = await supabase.rpc("get_dues_receipts", { p_year: year });
     if (attempt !== generation.current) return;
@@ -122,6 +125,7 @@ export default function ReceiptsPage() {
 
   return (
     <div className="space-y-5">
+      <p className="rounded-xl border border-line p-3 text-sm text-ink-2" role="status">{loading ? (en ? "Loading receipt scope…" : "রসিদের পরিধি লোড হচ্ছে…") : officeScope ? (en ? "Office view: receipts returned within your server-authorized scope. CSV uses the current year and filters; keep member/payment information private." : "দপ্তরের তালিকা: সার্ভারে অনুমোদিত পরিধির রসিদ। CSV-তে নির্বাচিত বছর ও ফিল্টারের তথ্য থাকে; সদস্য ও অর্থপ্রদানের তথ্য গোপন রাখুন।") : (en ? "Personal view: only your own receipts. CSV uses the current year and filters." : "ব্যক্তিগত তালিকা: শুধু আপনার রসিদ। CSV-তে নির্বাচিত বছর ও ফিল্টারের তথ্য থাকে।")}</p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
