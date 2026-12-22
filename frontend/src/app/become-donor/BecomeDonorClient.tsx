@@ -1,5 +1,7 @@
 "use client";
 
+import { useSubmissionLock } from "@/lib/useSubmissionLock";
+
 import {
   useEffect,
   useMemo,
@@ -42,6 +44,7 @@ export default function BecomeDonorPage() {
     notes: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const submission = useSubmissionLock();
   const [submitting, setSubmitting] = useState(false);
   const [publicVisible, setPublicVisible] = useState(false);
   const [done, setDone] = useState(false);
@@ -81,6 +84,7 @@ export default function BecomeDonorPage() {
       return;
     }
 
+    if (!submission.acquire()) return;
     setSubmitting(true);
     try {
       const { error } = await supabase.from("donors").insert({
@@ -117,6 +121,7 @@ export default function BecomeDonorPage() {
             : tx("নিবন্ধন সম্পন্ন হয়নি। ইন্টারনেট সংযোগ বা তথ্য একবার দেখে আবার চেষ্টা করুন।"),
       );
     } finally {
+      submission.release();
       setSubmitting(false);
     }
   };

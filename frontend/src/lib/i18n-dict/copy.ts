@@ -12,6 +12,19 @@
 
 /** English → Bangla for `tr("English copy")` call sites. */
 export const EN_COPY: Record<string, string> = {
+  "My dues": "আমার চাঁদা",
+  "Open dashboard": "ড্যাশবোর্ড খুলুন",
+  "Register as a donor": "দাতা হিসেবে নিবন্ধন করুন",
+  "Sign in for your dashboard and dues. Staff tools are available only with the required permissions.": "ড্যাশবোর্ড ও চাঁদার হিসাব দেখতে লগইন করুন। প্রয়োজনীয় অনুমতি থাকলেই অফিসের টুল ব্যবহার করা যায়।",
+  "Member and office work": "সদস্য ও অফিসের কাজ",
+  "Check donation eligibility and register your interest. Registration does not guarantee a match or disclose your phone number publicly.": "রক্তদানের যোগ্যতা যাচাই করে আগ্রহ নিবন্ধন করুন। নিবন্ধন মানেই মিল পাওয়া নিশ্চিত নয়, আর আপনার ফোন নম্বর প্রকাশ্যে দেখানো হয় না।",
+  "I want to donate blood": "রক্ত দিতে চাই",
+  "Post a blood request, then keep its link to check the status. For urgent care, contact a hospital directly.": "রক্তের অনুরোধ দিন, এরপর অবস্থা দেখতে অনুরোধের লিংকটি রাখুন। জরুরি চিকিৎসার জন্য সরাসরি হাসপাতালে যোগাযোগ করুন।",
+  "I need blood": "রক্ত দরকার",
+  "Choose your next step": "আপনার পরবর্তী কাজ বেছে নিন",
+  "Blood-group counts are temporarily unavailable. The total above is still available.": "গ্রুপভিত্তিক সংখ্যা আপাতত লোড করা যায়নি। উপরে মোট সংখ্যা দেওয়া আছে।",
+  "Organizations could not be loaded. Please try again.": "সংগঠনের তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "Campaigns could not be loaded. Please try again.": "ক্যাম্পেইন লোড করা যায়নি। আবার চেষ্টা করুন।",
 // ---- phase11: ক্যাম্পেইন, খাতার বদলে দাতা-তালিকা, নম্বর-প্রকাশ ----
   "Approved":
     "অনুমোদন হয়েছে",
@@ -913,6 +926,19 @@ export const EN_COPY: Record<string, string> = {
 
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
+  "আমার চাঁদা": "My dues",
+  "ড্যাশবোর্ড খুলুন": "Open dashboard",
+  "দাতা হিসেবে নিবন্ধন করুন": "Register as a donor",
+  "ড্যাশবোর্ড ও চাঁদার হিসাব দেখতে লগইন করুন। প্রয়োজনীয় অনুমতি থাকলেই অফিসের টুল ব্যবহার করা যায়।": "Sign in for your dashboard and dues. Staff tools are available only with the required permissions.",
+  "সদস্য ও অফিসের কাজ": "Member and office work",
+  "রক্তদানের যোগ্যতা যাচাই করে আগ্রহ নিবন্ধন করুন। নিবন্ধন মানেই মিল পাওয়া নিশ্চিত নয়, আর আপনার ফোন নম্বর প্রকাশ্যে দেখানো হয় না।": "Check donation eligibility and register your interest. Registration does not guarantee a match or disclose your phone number publicly.",
+  "রক্ত দিতে চাই": "I want to donate blood",
+  "রক্তের অনুরোধ দিন, এরপর অবস্থা দেখতে অনুরোধের লিংকটি রাখুন। জরুরি চিকিৎসার জন্য সরাসরি হাসপাতালে যোগাযোগ করুন।": "Post a blood request, then keep its link to check the status. For urgent care, contact a hospital directly.",
+  "রক্ত দরকার": "I need blood",
+  "আপনার পরবর্তী কাজ বেছে নিন": "Choose your next step",
+  "গ্রুপভিত্তিক সংখ্যা আপাতত লোড করা যায়নি। উপরে মোট সংখ্যা দেওয়া আছে।": "Blood-group counts are temporarily unavailable. The total above is still available.",
+  "সংগঠনের তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।": "Organizations could not be loaded. Please try again.",
+  "ক্যাম্পেইন লোড করা যায়নি। আবার চেষ্টা করুন।": "Campaigns could not be loaded. Please try again.",
 // ---- phase11 (একই জোড়া, উল্টো দিক) ----
   "অনুমোদন হয়েছে":
     "Approved",

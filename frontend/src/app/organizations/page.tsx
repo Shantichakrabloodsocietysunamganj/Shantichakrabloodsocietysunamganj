@@ -48,7 +48,8 @@ export default async function OrganizationsPage() {
 
   // `organizations` টেবিল সরাসরি পড়া হয় না — নিরাপদ RPC শুধু
   // অনুমোদিত কলাম ও সক্রিয় সংগঠন ফেরত দেয়।
-  const { data } = await supabase.rpc("get_public_organizations");
+  const { data, error } = await supabase.rpc("get_public_organizations");
+  if (error) throw new Error("Public organizations unavailable");
 
   const orgs = (data ?? []) as Org[];
   const partners = orgs.filter((o) => o.type === "partner");

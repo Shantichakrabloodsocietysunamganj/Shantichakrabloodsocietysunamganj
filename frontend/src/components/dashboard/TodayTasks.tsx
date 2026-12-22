@@ -15,13 +15,15 @@ import { useTr } from "@/lib/useLang";
 type Counts = Partial<Record<TaskKind, number>>;
 
 export default function TodayTasks({ role }: { role: string | null }) {
-  const { t, lang } = useTr();
+  const { t, lang, en } = useTr();
   const [counts, setCounts] = useState<Counts>({});
   const [loaded, setLoaded] = useState(false);
   const cards = todayTaskCards(role);
 
   useEffect(() => {
     let cancelled = false;
+    setCounts({});
+    setLoaded(false);
     const supabase = createClient();
     const year = new Date().getFullYear();
     const want = new Set(cards.map((c) => c.kind));
@@ -96,17 +98,19 @@ export default function TodayTasks({ role }: { role: string | null }) {
   };
 
   const visible = cards.filter((c) => counts[c.kind] !== undefined);
-  if (!loaded || visible.length === 0) return null;
+  if (!cards.length) return null;
 
   return (
     <section aria-labelledby="today-tasks" className="mb-6 space-y-3">
       <h2 id="today-tasks" className="font-display text-lg font-bold text-ink">
         {t("আজকের কাজ")}
       </h2>
+      {!loaded && <p role="status" className="text-sm text-ink-2">{en ? "Loading task counts…" : "কাজের সংখ্যা লোড হচ্ছে…"}</p>}
+      {loaded && visible.length < cards.length && <p role="status" className="text-sm text-ink-2">{en ? "Some task counts are unavailable. Open the relevant page to check; missing counts do not mean zero." : "কিছু কাজের সংখ্যা পাওয়া যায়নি। সংশ্লিষ্ট পাতায় যাচাই করুন; সংখ্যা না থাকা মানে শূন্য নয়।"}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {visible.map((c) => {
+        {cards.map((c) => {
           const m = meta[c.kind];
-          const n = counts[c.kind] ?? 0;
+          const n = counts[c.kind];
           return (
             <Link
               key={c.kind}
@@ -119,7 +123,7 @@ export default function TodayTasks({ role }: { role: string | null }) {
               <span className="min-w-0 flex-1">
                 <span className="block text-xs text-ink-3">{m.label}</span>
                 <span className="block font-display text-xl font-extrabold text-ink">
-                  {num(n, lang)}
+                  {n === undefined ? "—" : num(n, lang)}
                 </span>
                 <span className="block truncate text-xs text-ink-3">{m.hint}</span>
               </span>

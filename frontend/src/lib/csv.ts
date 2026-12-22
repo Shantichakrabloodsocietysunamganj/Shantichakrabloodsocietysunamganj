@@ -1,3 +1,10 @@
+/** Spreadsheet-safe field encoding. Formula-like text is exported as literal text. */
+export function escapeCSV(value: unknown): string {
+  const raw = value == null ? "" : String(value);
+  const text = /^[\s\uFEFF]*[=+@-]/u.test(raw) || /^[\t\r\n]/u.test(raw) ? "'" + raw : raw;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '\"\"')}"` : text;
+}
+
 // CSV এক্সপোর্ট হেল্পার — রিপোর্টের জন্য
 export function exportCSV(filename: string, rows: Record<string, any>[]) {
   if (!rows.length) {
@@ -6,13 +13,9 @@ export function exportCSV(filename: string, rows: Record<string, any>[]) {
     return;
   }
   const headers = Object.keys(rows[0]);
-  const escape = (v: any) => {
-    const s = v == null ? "" : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const csv = [
-    headers.join(","),
-    ...rows.map((r) => headers.map((h) => escape(r[h])).join(",")),
+    headers.map(escapeCSV).join(","),
+    ...rows.map((r) => headers.map((h) => escapeCSV(r[h])).join(",")),
   ].join("\n");
 
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -21,5 +24,5 @@ export function exportCSV(filename: string, rows: Record<string, any>[]) {
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

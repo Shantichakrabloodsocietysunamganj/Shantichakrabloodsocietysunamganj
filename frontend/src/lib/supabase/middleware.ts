@@ -41,11 +41,25 @@ export async function updateSession(request: NextRequest) {
     if (onAdmin) {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, is_active")
         .eq("id", user.id)
         .maybeSingle();
-      if (!profile || !isStaffRole(profile.role)) {
-        return NextResponse.redirect(new URL("/login", request.url));
+      if (!profile?.is_active) {
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
+      if (!isStaffRole(profile.role)) {
+        // A delegated reviewer may enter ONLY this module, not the broader
+        // admin surface. The RPC enforces active/expiry/org scope in the DB.
+        if (path !== "/admin/donor-requests") {
+          return NextResponse.redirect(new URL("/dashboard", request.url));
+        }
+        const { data: mayReview, error } = await supabase.rpc("has_permission", {
+          p_permission_key: "donor.contact.requests.manage",
+          p_org_id: null,
+        });
+        if (error || mayReview !== true) {
+          return NextResponse.redirect(new URL("/dashboard", request.url));
+        }
       }
       role = profile.role;
     }

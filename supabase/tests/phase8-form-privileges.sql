@@ -28,7 +28,7 @@ do $test$
 declare
   v_status_refused boolean := false;
   v_deleted_refused boolean := false;
-  v_form_ok boolean := false;
+  v_form_ok text;
 begin
   -- টেবিল-স্তরের INSERT থাকলে সেটাই আগে ধরা পড়ুক
   if has_table_privilege('anon', 'public.volunteers', 'INSERT') then
@@ -74,7 +74,7 @@ begin
   if not v_deleted_refused then
     raise exception 'volunteers: anon could still set deleted_at';
   end if;
-  if v_form_ok <> 'Phase8 probe|সদর|মাঠকর্মী' then
+  if v_form_ok is distinct from 'Phase8 probe|সদর|মাঠকর্মী' then
     raise exception 'volunteers: the stored row was "%", expected trimmed values', v_form_ok;
   end if;
 end;

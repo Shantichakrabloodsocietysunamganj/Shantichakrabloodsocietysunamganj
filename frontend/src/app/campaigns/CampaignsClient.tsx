@@ -15,6 +15,7 @@ import {
   type Campaign,
   type CampaignState,
 } from "@/lib/campaigns";
+import { campaignCalendar, downloadCampaignCalendar } from "@/lib/campaign-calendar";
 import { shortDate } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 
@@ -75,6 +76,10 @@ function Card({ c, now }: { c: Campaign; now: Date }) {
         )}
       </dl>
 
+      {state !== "ended" && campaignCalendar(c, now) && <div className="mt-4">
+        <button type="button" onClick={() => downloadCampaignCalendar(c)} className="btn-outline">{en ? "Download calendar (.ics)" : "ক্যালেন্ডার নামান (.ics)"}</button>
+        <p className="mt-2 text-xs text-ink-3">{en ? "Public schedule only; confirm arrangements with the organizer. This is not registration, a booking or eligibility clearance." : "শুধু প্রকাশ্য সময়সূচি; আয়োজকের সঙ্গে ব্যবস্থা নিশ্চিত করুন। এটি নিবন্ধন, বুকিং বা যোগ্যতার ছাড়পত্র নয়।"}</p>
+      </div>}
       {state !== "ended" && (
         <Link
           href={`/donors-roster?campaign=${c.id}`}
@@ -91,16 +96,24 @@ export default function CampaignsClient() {
   const { t, en } = useTr();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     let alive = true;
+    setLoading(true);
+    setFailed(false);
     fetch("/api/data/campaigns", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { campaigns: [] }))
-      .then((d) => {
-        if (alive) setCampaigns(Array.isArray(d?.campaigns) ? d.campaigns : []);
+      .then((r) => {
+        if (!r.ok) throw new Error("Campaigns unavailable");
+        return r.json();
       })
-      .catch(() => {})
+      .then((d) => {
+        if (!Array.isArray(d?.campaigns)) throw new Error("Invalid campaigns response");
+        if (alive) setCampaigns(d.campaigns);
+      })
+      .catch(() => { if (alive) setFailed(true); })
       .finally(() => {
         if (alive) setLoading(false);
       });
@@ -109,7 +122,7 @@ export default function CampaignsClient() {
       alive = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [attempt]);
 
   const groups = useMemo(() => {
     const order: CampaignState[] = ["running", "upcoming", "ended"];
@@ -131,6 +144,17 @@ export default function CampaignsClient() {
       }))
       .filter((g) => g.items.length > 0);
   }, [campaigns, now]);
+
+  if (failed) {
+    return (
+      <div className="card space-y-3 p-6">
+        <p role="alert">{t("Campaigns could not be loaded. Please try again.")}</p>
+        <button type="button" className="btn-outline" onClick={() => setAttempt((n) => n + 1)}>
+          {t("Try again")}
+        </button>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

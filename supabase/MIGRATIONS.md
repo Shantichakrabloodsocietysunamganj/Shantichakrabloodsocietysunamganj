@@ -4,6 +4,49 @@ Migration files are managed manually. Do not run the entire list blindly against
 an existing database; first inspect its schema and migration history, then apply
 only reviewed, missing changes. Never execute migrations from application code.
 
+## Prepared Phase 1 release migration — NOT applied live
+
+`phase15-release-security.sql` is prepared and tested in an isolated PostgreSQL
+17.12 cluster, **not applied to hosted staging or production**. It adds
+DB-side privileged-session/AAL2 checks (legacy admin, founder, president,
+cashier), capability/legacy-role helper parity, authenticated mutation guards,
+a fail-closed NULL-role approval check, soft-delete-only campaign client grants,
+and public organization/group-count aggregate RPCs. Auth factor enrollment and
+own-profile reads remain available so setup does not require an existing AAL2
+session. General secretary/moderator/member policies are not changed to require
+MFA. This is not a complete hosted Auth or read-access audit.
+
+Required rollout order:
+
+1. Verify hosted target schema using `tests/phase15-preflight.sql` (read-only).
+   Record previous function definitions/ACLs and backups, not only hashes.
+2. Capture `tests/phase15-schema-inventory.sql` on approved targets and compare
+   the returned JSON values offline with `node scripts/schema-diff.mjs expected.json target.json`
+   from the repository root. Review the report; it never generates/applies DDL.
+   It covers public catalog metadata, not full Auth/Storage/project equivalence.
+   Reconcile the existing hosted staging schema without blindly replaying the
+   baseline; use synthetic accounts, never copy production donor/medical PII.
+3. Run migration and negative/aal1/aal2/role/token/concurrency checks on staging;
+   test actual TOTP enrollment, recovery and PostgREST integration.
+4. Verify an actual recoverable hosted backup and owner-approved recovery plan.
+   The local clone/restore drill does **not** attest to hosted PITR availability.
+5. Apply phase15 once to production only after these gates. Deploy frontend;
+   the group-count UI handles a missing new RPC safely during rollout.
+6. Verify privileged uploads, reviewer routing and real accounts. Do not
+   remove MFA/grants to work around a failure; restore the reviewed baseline
+   or forward-fix with an authorized maintenance account.
+
+The Phase 1 local runner also exposed three baseline bootstrap defects:
+`schema.sql` used `donation_methods.deleted_at` before adding it;
+Phase 5 assumed an optional legacy `contact_messages` table existed; Phase 9
+had an uncommented continuation line and non-idempotent volunteer policy.
+These are corrected **for fresh replay**. Do not reapply these older migrations
+to production just because the repository files changed. Audit helper SQL's
+nested aggregate and Phase 8 test's text-as-boolean variable were corrected too.
+
+Current evidence/limits: `../scripts/db-tests/README.md` and
+`../docs/WEBSITE-AUDIT-3-PHASE-2026-12-17.md`.
+
 ## Live state (checked 2026-12-17)
 
 - **Phase 12 (`get_my_dues_year`) applied live on 2026-12-17** — see row #19.
@@ -246,3 +289,39 @@ work (each re-verified by executing the real statement and rolling back).
   and steps 1–2 must be re-run after any new table is created. The permanent
   fix is to set "Enable automatic RLS" / review default privileges in the
   Supabase dashboard, or create tables as `postgres`.
+
+## Prepared Phase 2 import review — NOT applied live
+
+`phase16-import-review.sql` follows the reviewed Phase 15 baseline. It adds only
+`review_donor_import_phones(text[])`, bounded to 1–500 valid numbers. It requires
+a globally scoped `donors.manage` capability through Phase 15's active-session /
+MFA-aware `has_permission`. Partners' organization-scoped capabilities alone do
+not authorize a global comparison. Existing cashier/moderator donor managers
+retain that capability; no new role grants or direct phone-read grants added.
+
+The SECURITY DEFINER query deliberately compares submitted normalized numbers
+against non-deleted donor records and returns only input ordinal + match boolean,
+never stored phones/identities. This still reveals match membership to authorized
+import managers; use only for submitted import data. No anonymous execute grant.
+
+Local PostgreSQL tests cover normalized match/nonmatch, result columns, malformed/
+empty/oversized/multidimensional arrays, ordinary member/partner/anonymous denial,
+founder aal1 denial and authorized aal2 manager access. Full existing 29-group
+security suite plus clone/cold restore also pass locally. Hosted PostgREST/Auth
+integration and review remain required. **No hosted application has occurred.**
+
+Frontend import now fails closed if this RPC is missing, denied or incomplete.
+Rollout must apply and validate the reviewed DB migration before deploying that
+frontend. Capture definitions/ACLs and backup, apply on approved staging first,
+use synthetic CSV/roles, verify absence of raw donor fields and then obtain
+production approval. Never run the full baseline blindly.
+
+Rollback: redeploy the previous frontend first if restoring its import behavior
+is explicitly approved, then `drop function public.review_donor_import_phones(text[]);`
+on the approved target. The migration changes no stored donor data. Old frontend
+bypasses this preview, so rollback is a policy decision, not an automatic retry.
+
+Duplicate review is a point-in-time preview, repeated before insertion, **not an
+atomic uniqueness constraint**. Concurrent imports can still race. A global
+unique phone rule could merge legitimate/shared-contact records and is not
+introduced without an organization decision. Do not claim exactly-once import.

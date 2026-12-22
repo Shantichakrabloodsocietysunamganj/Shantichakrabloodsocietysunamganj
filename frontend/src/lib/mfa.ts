@@ -2,7 +2,7 @@
 // aal2 (যাচাই-করা TOTP সেশন) ছাড়া ড্যাশবোর্ড/অ্যাডমিনে ঢোকতে পারবে না।
 // গেট `middleware.ts`-এ; এই মডিউল সেখানে ও টেস্টে একই জায়গা থেকে পড়ে।
 // (PLAN-2026-12-12 P0.3/S3: "২FA ছাড়া প্রতিষ্ঠাতা লগইন হবে না"।)
-export const MFA_ENFORCED_ROLES = ["founder", "president", "cashier"] as const;
+export const MFA_ENFORCED_ROLES = ["admin", "founder", "president", "cashier"] as const;
 
 /** এই ভূমিকায় 2FA কি বাধ্যতামূলক? */
 export const mfaEnforcedFor = (role: string | null | undefined): boolean =>

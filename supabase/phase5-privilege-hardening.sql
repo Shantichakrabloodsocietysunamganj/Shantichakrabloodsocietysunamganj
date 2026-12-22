@@ -131,7 +131,14 @@ revoke delete on public.notifications from authenticated;
 -- থেকে, নিউজলেটার RPC দিয়ে, contact_messages অব্যবহৃত)।
 revoke insert, update, delete on public.reports from authenticated;
 revoke insert, update, delete on public.newsletter_subscribers from authenticated;
-revoke insert, update, delete on public.contact_messages from authenticated;
+-- Legacy installs may have this unused table; clean bootstraps do not.
+do $legacy_contacts$
+begin
+  if to_regclass('public.contact_messages') is not null then
+    execute 'revoke insert, update, delete on public.contact_messages from authenticated';
+  end if;
+end;
+$legacy_contacts$;
 
 -- ---------------------------------------------------------------------
 -- ৫) মূল কারণ বন্ধ: public schema-র default privileges।

@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getClientIp } from "@/lib/ip";
-import { site } from "@/data/site";
+import { BodyReadError, readBoundedText } from "@/lib/bounded-body";
 import {
   MAX_BODY_BYTES,
   cacheGet,
@@ -22,15 +22,20 @@ export const dynamic = "force-dynamic";
 // POST handler
 // ---------------------------------------------------------------------
 const json = (body: unknown, status: number) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   if (!rateOk(ip)) return json({ error: "rate_limited" }, 429);
 
-  // Body size limit before parsing.
-  const raw = await req.text();
-  if (raw.length > MAX_BODY_BYTES) return json({ error: "too_large" }, 413);
+  // Count raw bytes while reading, including chunked/multibyte requests.
+  let raw: string;
+  try {
+    raw = await readBoundedText(req, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof BodyReadError) return json({ error: error.code }, error.status);
+    return json({ error: "invalid_body" }, 400);
+  }
 
   let body: unknown;
   try {
@@ -60,49 +65,41 @@ export async function POST(req: NextRequest) {
   const ck = cacheKey(history);
   if (!wantsStream && ck) {
     const hit = cacheGet(ck);
-    if (hit) return Response.json({ reply: hit, cached: true });
+    if (hit) return json({ reply: hit, cached: true }, 200);
   }
 
   // ── STREAMING MODE (SSE) ──
   if (wantsStream) {
     const encoder = new TextEncoder();
+    let cancelled = false;
     const stream = new ReadableStream({
       async start(controller) {
         const send = (event: string, data: string) => {
-          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${data}\n\n`));
+          if (!cancelled) controller.enqueue(encoder.encode(`event: ${event}\ndata: ${data}\n\n`));
         };
         let fullReply = "";
         try {
-          let streamGen: AsyncGenerator<string, void, void> | null = null;
-          if (geminiKey) {
-            streamGen = geminiStream(history, geminiKey, geminiModel);
-          } else if (openaiKey) {
-            streamGen = openaiStream(history, openaiKey);
-          } else {
-            send("error", "no_provider");
-            controller.close();
-            return;
-          }
-
+          const primary = geminiKey
+            ? geminiStream(history, geminiKey, geminiModel)
+            : openaiStream(history, openaiKey!);
           try {
-            for await (const chunk of streamGen) {
+            for await (const chunk of primary) {
+              if (cancelled) return;
               fullReply += chunk;
               send("token", JSON.stringify({ t: chunk }));
             }
-          } catch {
-            // Primary provider failed mid-stream — try the fallback once.
-            if (geminiKey && openaiKey) {
-              try {
-                for await (const chunk of openaiStream(history, openaiKey)) {
-                  fullReply += chunk;
-                  send("token", JSON.stringify({ t: chunk }));
-                }
-              } catch {
-                /* fallback also failed */
-              }
+          } catch (error) {
+            // Once text is visible, a different answer cannot be appended to
+            // it. Only retry a provider that failed before producing any text.
+            if (cancelled) return;
+            if (!geminiKey || !openaiKey || fullReply) throw error;
+            for await (const chunk of openaiStream(history, openaiKey)) {
+              if (cancelled) return;
+              fullReply += chunk;
+              send("token", JSON.stringify({ t: chunk }));
             }
           }
-
+          if (cancelled) return;
           if (fullReply) {
             if (ck) cacheSet(ck, fullReply);
             send("done", JSON.stringify({ reply: fullReply }));
@@ -110,17 +107,18 @@ export async function POST(req: NextRequest) {
             send("error", "empty");
           }
         } catch {
-          // Generic error — no provider internals leak to the client.
+          // Incomplete output is never a successful/cacheable answer.
           send("error", "provider_error");
         } finally {
-          controller.close();
+          if (!cancelled) controller.close();
         }
       },
+      cancel() { cancelled = true; },
     });
     return new Response(stream, {
       headers: {
         "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
+        "Cache-Control": "private, no-store, no-transform",
         Connection: "keep-alive",
         "X-Accel-Buffering": "no",
       },
@@ -142,7 +140,7 @@ export async function POST(req: NextRequest) {
       const reply = await attempt();
       if (reply) {
         if (ck) cacheSet(ck, reply);
-        return Response.json({ reply });
+        return json({ reply }, 200);
       }
     } catch {
       // fall through to the next provider

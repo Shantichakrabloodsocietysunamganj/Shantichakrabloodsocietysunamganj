@@ -1,3 +1,4 @@
+import RequestRecordTimeline from "@/components/RequestRecordTimeline";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -22,12 +23,16 @@ export async function generateMetadata({
   const { id } = await params;
   const lang = await getLang();
   const supabase = await createClient();
-  const { data: req } = await supabase
+  const { data: req, error } = await supabase
     .from("public_blood_requests")
     .select("patient_name, blood_group, hospital, district")
     .eq("id", id)
     .maybeSingle();
-  if (!req) return { title: "রক্তের অনুরোধ | শান্তিচক্র ব্লাড সোসাইটি" };
+  if (error) throw new Error("Public record unavailable");
+  if (!req) return {
+    title: lang === "en" ? "Blood request not found" : "রক্তের অনুরোধ পাওয়া যায়নি",
+    robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+  };
 
   const title =
     lang === "en"
@@ -61,13 +66,14 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
   const supabase = await createClient();
-  const { data: req } = await supabase
+  const { data: req, error } = await supabase
     .from("public_blood_requests")
     .select(
       "id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at",
     )
     .eq("id", id)
     .maybeSingle();
+  if (error) throw new Error("Public record unavailable");
   if (!req) notFound();
 
   const r = req as PublicBloodRequest;
@@ -82,11 +88,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const shareText = `*${shareHeading}*\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n— ${tx(site.name)}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
-  const steps = [
-    { key: "approved", label: tx("সক্রিয় হিসেবে চিহ্নিত") },
-    { key: "completed", label: tx("সম্পন্ন হিসেবে চিহ্নিত") },
-  ];
-  const order: Record<string, number> = { pending: 0, approved: 0, completed: 1 };
+
 
   return (
     <div className="container-page py-10">
@@ -155,30 +157,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               {tx("This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.")}
             </p>
 
-            {/* status timeline */}
-            <div className="mt-6 flex items-center border-t border-line pt-5">
-              {steps.map((s, i) => {
-                const cur = order[status] ?? 0;
-                const done = status !== "cancelled" && cur >= i;
-                return (
-                  <div key={s.key} className="flex flex-1 flex-col items-center gap-1.5">
-                    <span
-                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-brand-600 text-white" : "bg-surface-3 text-ink-3"}`}
-                    >
-                      {done ? "✓" : i + 1}
-                    </span>
-                    <span
-                      className={`text-xs font-medium ${done ? "text-brand" : "text-ink-3"}`}
-                    >
-                      {s.label}
-                    </span>
-                  </div>
-                );
-              })}
-              {status === "cancelled" && (
-                <span className="ml-3 text-sm font-bold text-blood">{tx("✕ বাতিল")}</span>
-              )}
-            </div>
+            <RequestRecordTimeline createdAt={r.created_at} neededDate={r.needed_date} status={status} lang={lang} />
 
             {/* CTAs — contact always goes through the rate-limited endpoint */}
             <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">

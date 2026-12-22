@@ -1,11 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-// CSV escaping is the core pure logic worth testing. We test a small
-// extracted helper mirroring exportCSV's escape function, kept in sync.
-function escapeCSV(v: unknown): string {
-  const s = v == null ? "" : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+import { escapeCSV } from "./csv";
 
 describe("CSV escaping", () => {
   it("leaves plain values unchanged", () => {
@@ -25,4 +20,11 @@ describe("CSV escaping", () => {
     expect(escapeCSV(null)).toBe("");
     expect(escapeCSV(undefined)).toBe("");
   });
+});
+
+describe("spreadsheet formula safety", () => {
+  it.each(["=1+1", "+CMD", "-CMD", "@SUM(A1)", "  =x", "\t=x", "\r=x", "\n=x", "\uFEFF=x"])("neutralizes %j", value => {
+    expect(escapeCSV(value).replace(/^"/, "").startsWith("'")).toBe(true);
+  });
+  it("quotes carriage-return fields", () => expect(escapeCSV("a\rb")).toBe('"a\rb"'));
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { Cookie } from "lucide-react";
 import { useTr } from "@/lib/useLang";
@@ -16,6 +16,7 @@ import {
 export default function CookieBanner() {
   const { t: tx, lang } = useTr();
   const [show, setShow] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -37,6 +38,23 @@ export default function CookieBanner() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!show || !bannerRef.current) return;
+    const banner = bannerRef.current;
+    const measure = () => {
+      const bottom = Number.parseFloat(getComputedStyle(banner).bottom) || 0;
+      document.documentElement.style.setProperty("--cookie-banner-clearance", `${Math.ceil(banner.offsetHeight + bottom + 16)}px`);
+    };
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(banner);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect(); window.removeEventListener("resize", measure);
+      document.documentElement.style.removeProperty("--cookie-banner-clearance");
+    };
+  }, [show, lang]);
+
   const choose = (consent: CookieConsent) => {
     try {
       localStorage.setItem(COOKIE_CONSENT_KEY, consent);
@@ -48,7 +66,7 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-banner animate-fade-up p-4 lg:bottom-0">
+    <div ref={bannerRef} className="fixed inset-x-0 bottom-20 z-banner animate-fade-up p-4 lg:bottom-0">
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-float backdrop-blur-md sm:flex-row">
         <p className="flex flex-1 items-start gap-2 text-center text-sm text-ink-2 sm:text-left">
           <Cookie className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />

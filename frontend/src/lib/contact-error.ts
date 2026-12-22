@@ -57,7 +57,7 @@ const escapeHtml = (s: string) =>
 export function contactFailure(kind: ContactFailure, status: number, request: Request) {
   const wantsJson = request.headers.get("accept")?.includes("application/json");
   if (wantsJson) {
-    return NextResponse.json({ error: COPY.en.reasons[kind] }, { status });
+    return NextResponse.json({ error: COPY.en.reasons[kind] }, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
   }
 
   // ভাষা: কুকি → নাহলে বাংলা (সাইটের ডিফল্ট)
@@ -65,7 +65,14 @@ export function contactFailure(kind: ContactFailure, status: number, request: Re
   const lang = /(?:^|;\s*)lang=en(?:;|$)/.test(cookie) ? "en" : "bn";
   const c = COPY[lang];
   const tel = toBdE164(site.phone) ?? site.phone;
-  const backHref = request.headers.get("referer") ?? "/";
+  // EscapeHtml does not make javascript: or external URLs safe as links.
+  let backHref = "/";
+  try {
+    const target = new URL(request.headers.get("referer") ?? "/", request.url);
+    if (target.origin === new URL(request.url).origin && ["http:", "https:"].includes(target.protocol)) {
+      backHref = target.pathname + target.search + target.hash;
+    }
+  } catch { /* Untrusted header: use the safe home link. */ }
 
   const html = `<!doctype html>
 <html lang="${lang}">
@@ -111,6 +118,7 @@ export function contactFailure(kind: ContactFailure, status: number, request: Re
       // নম্বর সংক্রান্ত এরর কখনো search engine-এ যাওয়া উচিত নয়
       "X-Robots-Tag": "noindex",
       "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
     },
   });
 }

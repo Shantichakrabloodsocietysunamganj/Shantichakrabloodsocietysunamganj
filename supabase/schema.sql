@@ -671,6 +671,7 @@ create table if not exists public.donation_methods (
 );
 alter table public.donation_methods enable row level security;
 drop policy if exists "Public donation methods read" on public.donation_methods;
+alter table public.donation_methods add column if not exists deleted_at timestamptz;
 create policy "Public donation methods read" on public.donation_methods for select using (is_active and deleted_at is null or public.is_staff());
 drop policy if exists "Staff donation methods write" on public.donation_methods;
 create policy "Staff donation methods write" on public.donation_methods for insert with check (public.is_staff());
@@ -678,7 +679,6 @@ drop policy if exists "Staff donation methods update" on public.donation_methods
 create policy "Staff donation methods update" on public.donation_methods for update using (public.is_staff());
 drop policy if exists "Staff donation methods delete" on public.donation_methods;
 create policy "Staff donation methods delete" on public.donation_methods for delete using (public.is_staff());
-alter table public.donation_methods add column if not exists deleted_at timestamptz;
 
 -- =====================================================================
 -- 21) REALTIME — লাইভ রক্তপ্রার্থী (blood seekers) সিস্টেম

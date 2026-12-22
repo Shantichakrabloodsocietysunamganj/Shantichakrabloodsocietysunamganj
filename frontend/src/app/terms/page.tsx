@@ -1,3 +1,4 @@
+import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import { site } from "@/data/site";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -35,6 +36,7 @@ export default async function TermsPage() {
           { name: tx("শর্তাবলী"), href: "/terms" },
         ]}
       />
+      <ContentReviewNotice page="terms" lang={lang} />
       <span className="eyebrow">{tx("শর্তাবলি")}</span>
       <h1 className="page-title mt-3">{tx("শর্তাবলী")}</h1>
       <p className="mt-2 text-sm text-ink-3">{tx("সর্বশেষ আপডেট: ২০২৬")}</p>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { getEligibility } from "@/lib/donation";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { donorReportRows, requestReportRows } from "@/lib/report-export";
 import { exportCSV } from "@/lib/csv";
 import type { BloodRequest, Donor } from "@/lib/types";
 import { site } from "@/data/site";
@@ -31,7 +32,7 @@ type ReportDonor = Pick<
 
 export default function AdminReportsPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [shown, setShown] = useState(10);
   const [failed, setFailed] = useState(false);
@@ -102,19 +103,20 @@ export default function AdminReportsPage() {
 
   return (
     <div className="space-y-5">
+      <p className="rounded-xl border border-line p-4 text-sm text-ink-2">{en ? "CSV exports include only reporting categories and record references from data you can access. Names, contact details, notes and medical history are excluded. Exports may be incomplete due to server row limits. Keep downloaded files private and delete them when no longer needed." : "CSV-তে কেবল আপনার অনুমোদিত তথ্যের রিপোর্টিং ক্যাটাগরি ও রেকর্ডের পরিচিতি থাকে। নাম, যোগাযোগ, নোট ও চিকিৎসার ইতিহাস থাকে না। সার্ভারের সীমার কারণে সব সারি নাও থাকতে পারে। ডাউনলোড করা ফাইল গোপন রাখুন ও প্রয়োজন শেষে মুছে দিন।"}</p>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
           {tx("রিপোর্ট")}
         </h1>
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => exportCSV("donors.csv", donors)}
+            onClick={() => exportCSV("donors.csv", donorReportRows(donors))}
             className="btn-outline btn-sm text-xs"
           >
             {tx("দাতা CSV")}
           </button>
           <button
-            onClick={() => exportCSV("blood-requests.csv", requests)}
+            onClick={() => exportCSV("blood-requests.csv", requestReportRows(requests))}
             className="btn-outline btn-sm text-xs"
           >
             {tx("অনুরোধ CSV")}

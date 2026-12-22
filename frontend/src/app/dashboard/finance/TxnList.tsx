@@ -44,7 +44,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
 
           <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
             {rows.map((x) => (
-              <div key={x.id} className="flex items-center gap-3 px-4 py-3">
+              <div key={x.id} id={`finance-entry-${x.id}`} className="flex scroll-mt-28 items-center gap-3 px-4 py-3">
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                     x.txn_type === "income"
@@ -67,6 +67,14 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
                         ? ` · ${t("বাতিল করা হয়েছে")}`
                         : ""}
                   </p>
+                  {x.reversal_of && (
+                    <p className="mt-1 text-xs text-ink-2">
+                      {rows.some(row => row.id === x.reversal_of)
+                        ? <a className="inline-flex min-h-11 items-center font-semibold text-brand underline" href={`#finance-entry-${encodeURIComponent(x.reversal_of)}`}>{lang === "en" ? "View original entry" : "মূল এন্ট্রি দেখুন"}</a>
+                        : <span>{lang === "en" ? "Original entry is outside this loaded view. Clear filters or select the original year to review." : "মূল এন্ট্রি এই তালিকায় নেই। ফিল্টার সরিয়ে বা মূল বছর বেছে যাচাই করুন।"}</span>}
+                    </p>
+                  )}
+                  {!x.is_reversal && rows.filter(row => row.reversal_of === x.id).map(row => <a key={row.id} className="inline-flex min-h-11 items-center text-xs font-semibold text-brand underline" href={`#finance-entry-${encodeURIComponent(row.id)}`}>{lang === "en" ? "View reversal entry" : "বিপরীত এন্ট্রি দেখুন"}</a>)}
                 </div>
                 <p
                   className={`text-sm font-bold ${

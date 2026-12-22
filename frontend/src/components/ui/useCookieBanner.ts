@@ -71,11 +71,15 @@ export function openCookiePreferences() {
  *
  * `slot` = কলামের নিচ থেকে ওই বাটনের দূরত্ব (rem)।
  */
-export function floatingSlot(slot: number, banner: boolean, desktopSlot = slot): string {
-  const lift = banner ? 6.5 : 0;
-  const mobile = `calc(${6 + slot + lift}rem_+_env(safe-area-inset-bottom))`;
-  const desktop = `calc(${1.5 + desktopSlot + lift}rem)`;
-  return `bottom-[${mobile}] lg:bottom-[${desktop}]`;
+export function floatingSlot(slot: 0 | 4.5, banner: boolean): string {
+  // Tailwind scans literal class names; interpolated arbitrary values were
+  // absent from production CSS, leaving fixed launchers outside the viewport.
+  if (slot === 0) return banner
+    ? "bottom-[calc(var(--cookie-banner-clearance,12.5rem)_+_env(safe-area-inset-bottom))] lg:bottom-[var(--cookie-banner-clearance,8rem)]"
+    : "bottom-[calc(6rem_+_env(safe-area-inset-bottom))] lg:bottom-[calc(1.5rem)]";
+  return banner
+    ? "bottom-[calc(var(--cookie-banner-clearance,12.5rem)_+_4.5rem_+_env(safe-area-inset-bottom))] lg:bottom-[calc(var(--cookie-banner-clearance,8rem)_+_4.5rem)]"
+    : "bottom-[calc(10.5rem_+_env(safe-area-inset-bottom))] lg:bottom-[calc(6rem)]";
 }
 
 /** Shanti AI লঞ্চার বাটনের উচ্চতা + ফাঁক (rem) */

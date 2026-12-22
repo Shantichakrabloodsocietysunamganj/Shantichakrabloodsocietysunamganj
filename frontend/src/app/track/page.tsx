@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Track a blood request by patient name, hospital or ID at Shantichakra Blood Society Sunamganj (শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ). Phone numbers are never searchable.",
     alternates: { canonical: "/track" },
-    robots: { index: true, follow: true },
+    robots: { index: false, follow: false, nocache: true },
+    referrer: "no-referrer",
     openGraph: {
       title: lang === "en" ? "Track Blood Request | Shantichakra Blood Society Sunamganj" : "অনুরোধ ট্র্যাক করুন | Shantichakra Blood Society Sunamganj",
       description: "Check whether a blood request is still live, completed or cancelled.",

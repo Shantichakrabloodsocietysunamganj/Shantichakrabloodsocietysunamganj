@@ -10,7 +10,17 @@ import { createClient } from "@/lib/supabase/server";
  *
  * গোপনীয়তা: কেবল `campaigns` টেবিলের পাবলিক কলাম; কোনো ফোন বা তালিকা নয়।
  */
-export const revalidate = 30;
+// A backend failure must not be cached as an empty successful list.
+export const dynamic = "force-dynamic";
+
+function unavailable() {
+  // Fixed event only: never log raw DB messages, tokens or request data.
+  console.error("public_campaigns_unavailable");
+  return NextResponse.json(
+    { error: "campaigns_unavailable" },
+    { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "30" } },
+  );
+}
 
 export async function GET() {
   try {
@@ -24,11 +34,10 @@ export async function GET() {
       .limit(50);
 
     if (error) {
-      // কাঁচা ডেটাবেস বার্তা বাইরে নয় — ব্যানার চুপচাপ বন্ধ থাকবে
-      return NextResponse.json({ campaigns: [] }, { status: 200 });
+      return unavailable();
     }
-    return NextResponse.json({ campaigns: data ?? [] });
+    return NextResponse.json({ campaigns: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ campaigns: [] }, { status: 200 });
+    return unavailable();
   }
 }

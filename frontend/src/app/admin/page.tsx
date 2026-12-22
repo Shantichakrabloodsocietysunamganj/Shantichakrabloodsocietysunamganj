@@ -9,6 +9,7 @@ import StatusBadge from "@/components/StatusBadge";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import type { BloodRequest, Donor } from "@/lib/types";
+import { donorReportRows, requestReportRows } from "@/lib/report-export";
 import { exportCSV } from "@/lib/csv";
 import { logActivity } from "@/lib/activity";
 import DonutChart from "@/components/DonutChart";
@@ -383,7 +384,7 @@ export default function AdminPage() {
           onToggle={toggleReq}
           onToggleAll={toggleAllReqs}
           onBulkDelete={bulkDeleteReqs}
-          onExport={() => exportCSV("blood-requests.csv", requests)}
+          onExport={() => exportCSV("blood-requests.csv", requestReportRows(requests))}
           onChanged={load}
         />
       )}
@@ -407,7 +408,7 @@ export default function AdminPage() {
           )}
           <div className="flex justify-end border-b border-line p-3">
             <button
-              onClick={() => exportCSV("donors.csv", donors)}
+              onClick={() => exportCSV("donors.csv", donorReportRows(donors))}
               className="btn-outline btn-sm text-xs"
             >
               {tx("⬇️ CSV ডাউনলোড")}

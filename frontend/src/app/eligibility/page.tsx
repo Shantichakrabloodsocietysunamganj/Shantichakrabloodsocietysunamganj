@@ -1,3 +1,4 @@
+import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import SectionHeading from "@/components/ui/SectionHeading";
 import EligibilityChecker from "@/components/EligibilityChecker";
@@ -38,6 +39,7 @@ export default async function EligibilityPage() {
           { name: tx("যোগ্যতা যাচাই"), href: "/eligibility" },
         ]}
       />
+      <ContentReviewNotice page="eligibility" lang={lang} />
       <SectionHeading
         as="h1"
         eyebrow={tx("যোগ্যতা যাচাই")}
