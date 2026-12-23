@@ -103,7 +103,8 @@ export const bloodRequestSchema = z.object({
   contact_name: fullNameSchema,
   contact_phone: bdPhoneSchema,
   message: z.string().max(2000).optional(),
-  hemoglobin: z.string().min(1, "required").max(10),
+  // অনেক পরিবার জরুরি মুহূর্তে মানটি জানে না; ডাটাবেসেও কলামটি ঐচ্ছিক।
+  hemoglobin: z.string().trim().max(10).optional(),
   patient_age: z.string().optional(),
   patient_gender: z.string().optional(),
   disease: z.string().max(500).optional(),

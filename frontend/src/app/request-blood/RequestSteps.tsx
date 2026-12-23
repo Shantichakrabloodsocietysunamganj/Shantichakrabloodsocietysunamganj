@@ -371,11 +371,13 @@ export function StepMedical({
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
             name="hemoglobin"
-            label={tx("Hemoglobin (g/dL) *")}
+            label={tx("Hemoglobin, g/dL (optional)")}
             error={errorMessage("hemoglobin")}
+            help={tx("Leave it blank if you don't know it.")}
           >
             <input
               inputMode="decimal"
+              maxLength={10}
               className="input min-h-12"
               placeholder={tx("e.g. 7.5")}
               value={form.hemoglobin}

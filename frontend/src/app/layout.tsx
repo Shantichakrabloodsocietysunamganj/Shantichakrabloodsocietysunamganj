@@ -142,7 +142,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   };
 
   return (
-    <html lang={lang} data-scroll-behavior="smooth">
+    <html
+      lang={lang}
+      data-scroll-behavior="smooth"
+      data-analytics={settings.ga_id ? "on" : "off"}
+    >
       <head>
         {/* Bengali + Latin typefaces are self-hosted (see src/app/fonts.css),
             so no request goes out to fonts.googleapis.com. */}

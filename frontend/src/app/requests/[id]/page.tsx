@@ -85,7 +85,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const shareHeading = urgent
     ? tx("জরুরি রক্তের অনুরোধ")
     : tx("রক্তের অনুরোধ");
-  const shareText = `*${shareHeading}*\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n— ${tx(site.name)}`;
+  const shareText = `*${shareHeading}*\n\n${tx("গ্রুপ")}: ${r.blood_group}\n${tx("ইউনিট")}: ${r.units_needed}\n${tx("হাসপাতাল")}: ${r.hospital}\n${tx("এলাকা")}: ${tx(r.upazila)}\n${tx("তারিখ")}: ${fmt(r.needed_date, lang)}\n${lang === "en" ? "Details and contact" : "বিস্তারিত ও যোগাযোগ"}: ${SITE_URL}/requests/${id}\n— ${tx(site.name)}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
 

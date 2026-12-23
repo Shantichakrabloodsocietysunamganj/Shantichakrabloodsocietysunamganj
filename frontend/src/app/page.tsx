@@ -203,7 +203,7 @@ export default async function Home() {
             href="/request-blood"
             className="group relative overflow-hidden rounded-2xl bg-blood-gradient p-5 text-white shadow-card transition-transform duration-200 hover:shadow-card-hover"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
               <Siren className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 font-display text-title font-extrabold">
