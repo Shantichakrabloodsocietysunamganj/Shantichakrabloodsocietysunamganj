@@ -29,7 +29,7 @@ export default function CopyButton({ text, label }: { text: string; label?: stri
     <button
       onClick={copy}
       type="button"
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
         copied ? "bg-success-500 text-white" : "bg-brand-600 text-white hover:bg-brand-700"
       }`}
     >

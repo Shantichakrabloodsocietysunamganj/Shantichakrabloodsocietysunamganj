@@ -57,6 +57,18 @@ const BASE = "f0dbae0";
 // Compare identities, not an obsolete 393-era count of *live* call sites.
 const RELEASE_BASE = "1ca0e8353a9974170833607dc5b15ec5676ea5d6";
 
+/**
+ * Release baseline-এর পরে ইচ্ছাকৃতভাবে বদলানো লেখা। নতুন কিছু যোগ করার আগে
+ * কারণ লিখুন — তালিকায় না থাকলে লেখা হারালে টেস্ট লাল হবে।
+ */
+const RETIRED = [
+  // ২০২৬-১২-২২: হিমোগ্লোবিন ঐচ্ছিক, তাই "*" ও খালি-মানের ত্রুটি আর নেই।
+  "src/app/request-blood/RequestBloodClient.tsx: Hemoglobin (g/dL) *",
+  "src/app/request-blood/RequestBloodClient.tsx: Enter the hemoglobin value.",
+  // ২০২৬-১২-২২: দুই ট্যাবের প্রায় একই নাম ছিল; এখন "By date" / "By blood group"।
+  "src/components/RequestsTabs.tsx: Request list",
+];
+
 function releaseCallSites(): Set<string> {
   const calls = new Set<string>();
   const files = execSync(`git ls-tree -r --name-only ${RELEASE_BASE}`, { encoding: "utf8" })
@@ -142,7 +154,10 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
     // copy need not be resurrected merely to satisfy an old numeric threshold.
     expect(sourcePairs).toBe(413);
     expect(expected).toHaveLength(304);
-    expect(checked.sort()).toEqual(expected.sort());
+    // A retired entry must have existed and must really be gone.
+    expect(RETIRED.filter((id) => !expected.includes(id))).toEqual([]);
+    const live = expected.filter((id) => !RETIRED.includes(id));
+    expect(checked.sort()).toEqual(live.sort());
     expect(drift).toEqual([]);
   });
 });

@@ -12,6 +12,16 @@ export function allowsAnalytics(value: string | null): boolean {
   return parseCookieConsent(value) === "all";
 }
 
+/**
+ * Whether to ask the visitor at all. The root layout marks <html> with
+ * data-analytics="off" when no GA4 ID is configured: there is then nothing to
+ * consent to, so the prompt must not cover the emergency buttons.
+ */
+export function needsConsentPrompt(stored: string | null): boolean {
+  if (document.documentElement.dataset.analytics === "off") return false;
+  return !parseCookieConsent(stored);
+}
+
 /** Google Analytics 4 measurement IDs use the G- prefix and ten alphanumerics. */
 export function normalizeGa4MeasurementId(value: unknown): string | null {
   if (typeof value !== "string") return null;

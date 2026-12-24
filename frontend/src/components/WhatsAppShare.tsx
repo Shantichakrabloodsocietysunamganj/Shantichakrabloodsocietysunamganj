@@ -4,11 +4,12 @@ import type { PublicBloodRequest } from "@/lib/types";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 import { maskName } from "@/lib/sanitize";
+import { absoluteUrl } from "@/lib/site-url";
 
 // WhatsApp-এ রক্তের অনুরোধ শেয়ার করার বাটন।
 // Share text contains only public-safe fields — never contact_phone or medical data.
 export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
-  const { t: tx } = useTr();
+  const { t: tx, en } = useTr();
   const text =
     `*${tx("রক্তের অনুরোধ")}*` +
     "\n\n" +
@@ -18,6 +19,8 @@ export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
     `${tx("হাসপাতাল")}: ${req.hospital}\n` +
     `${tx("এলাকা")}: ${tx(req.upazila)}\n` +
     `${tx("তারিখ")}: ${req.needed_date}\n\n` +
+    // লিংক ছাড়া বার্তা পেলে দাতা যোগাযোগের পথ পেতেন না।
+    `${en ? "Details and contact" : "বিস্তারিত ও যোগাযোগ"}: ${absoluteUrl(`/requests/${req.id}`)}\n\n` +
     `— ${tx(site.name)}`;
 
   const url = `https://wa.me/?text=${encodeURIComponent(text)}`;

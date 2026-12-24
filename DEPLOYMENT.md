@@ -6,6 +6,8 @@
 
 **Vercel root directory:** `frontend`
 
+**Function region:** `syd1` (সিডনি), `frontend/vercel.json`-এ ঠিক করা। Supabase প্রজেক্ট `ap-southeast-2` (সিডনি); ডেটাবেস অন্য অঞ্চলে গেলে এটিও বদলান।
+
 ---
 
 ## ১. কোড যাচাই (ডিপ্লয়ের আগে বাধ্যতামূলক)

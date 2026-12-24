@@ -13,10 +13,10 @@ export default async function RequestsTabs() {
     <Tabs
       ariaLabel={tr("Blood request views", lang)}
       items={[
-        { href: "/requests", label: tr("Request list", lang) },
+        { href: "/requests", label: tr("By date", lang) },
         {
           href: "/blood-seekers",
-          label: tr("Request listings", lang),
+          label: tr("By blood group", lang),
         },
       ]}
       className="mb-4"

@@ -5,7 +5,7 @@ import {
   COOKIE_CONSENT_CHANGE_EVENT,
   COOKIE_CONSENT_KEY,
   COOKIE_PREFERENCES_OPEN_EVENT,
-  parseCookieConsent,
+  needsConsentPrompt,
 } from "@/lib/analytics-consent";
 
 /**
@@ -21,7 +21,7 @@ export function useCookieBannerVisible(): boolean {
   useEffect(() => {
     const sync = () => {
       try {
-        setVisible(!parseCookieConsent(localStorage.getItem(COOKIE_CONSENT_KEY)));
+        setVisible(needsConsentPrompt(localStorage.getItem(COOKIE_CONSENT_KEY)));
       } catch {
         setVisible(false);
       }

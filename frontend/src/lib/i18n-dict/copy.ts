@@ -385,7 +385,6 @@ export const EN_COPY: Record<string, string> = {
     "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।",
   "Enter at least 2 characters.": "কমপক্ষে ২টি অক্ষর লিখুন।",
   "Enter between 1 and 10 units.": "১ থেকে ১০ ইউনিটের মধ্যে লিখুন।",
-  "Enter the hemoglobin value.": "হিমোগ্লোবিনের মান লিখুন।",
   "Enter your name.": "আপনার নাম লিখুন।",
   "Entries appear here once the cashier publishes them.":
     "ক্যাশিয়ার হিসাব প্রকাশ করলে এখানে দেখা যাবে।",
@@ -418,7 +417,8 @@ export const EN_COPY: Record<string, string> = {
   "Green months are paid. Tap a month to toggle (cashier only).":
     "সবুজ মাসে চাঁদা দেওয়া হয়েছে। ক্যাশিয়ার ক্লিক করে মার্ক/আনমার্ক করতে পারেন।",
   Group: "গ্রুপ",
-  "Hemoglobin (g/dL) *": "হিমোগ্লোবিন (g/dL) *",
+  "Hemoglobin, g/dL (optional)": "হিমোগ্লোবিন, g/dL (ঐচ্ছিক)",
+  "Leave it blank if you don't know it.": "জানা না থাকলে ফাঁকা রাখুন।",
   "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public.":
     "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।",
   Hospital: "হাসপাতাল",
@@ -568,7 +568,8 @@ export const EN_COPY: Record<string, string> = {
   "Request blood": "রক্তের অনুরোধ করুন",
   "Request details": "বিস্তারিত",
   "Request form progress": "অনুরোধ ফর্মের অগ্রগতি",
-  "Request list": "অনুরোধ তালিকা",
+  "By date": "তারিখ অনুযায়ী",
+  "By blood group": "রক্তের গ্রুপ অনুযায়ী",
   "Request result pages": "অনুরোধের ফলাফলের পৃষ্ঠা",
   "Request status timeline": "অনুরোধের অবস্থা",
   "Request steps": "অনুরোধের ধাপ",
@@ -742,7 +743,6 @@ export const EN_COPY: Record<string, string> = {
     "রিমাইন্ডার কপি করে SMS বা WhatsApp-এ পাঠান। এখানে দেখানো চাঁদার তথ্য সাইটের রেকর্ড থেকে এসেছে; অসম্পূর্ণ বা আনুমানিক হতে পারে। যোগদানের মাস, পুরোনো হার ও পরিশোধের এন্ট্রি ক্যাশিয়ারের সঙ্গে মিলিয়ে নিন।",
   "Dues receipts": "চাঁদার রসিদ",
   "Requests marked active": "সক্রিয় হিসেবে চিহ্নিত অনুরোধ",
-  "Request listings": "অনুরোধের তালিকা",
   "No requests marked active are listed right now":
     "এই মুহূর্তে সক্রিয় হিসেবে চিহ্নিত কোনো অনুরোধ তালিকাভুক্ত নেই",
   "The website accepted your request submission":
@@ -1184,7 +1184,8 @@ export const CODEX: Record<string, string> = {
   "অনুরোধ খুঁজুন": "Find a request",
   "অনুরোধ জমা হয়েছে": "Request submitted",
   "অনুরোধ ট্র্যাক": "Track a request",
-  "অনুরোধ তালিকা": "Request list",
+  "তারিখ অনুযায়ী": "By date",
+  "রক্তের গ্রুপ অনুযায়ী": "By blood group",
   "অনুরোধ প্রকাশ করুন": "Publish request",
   "অনুরোধ ফর্মের অগ্রগতি": "Request form progress",
   "অনুরোধ রিফ্রেশ করুন": "Refresh requests",
@@ -1609,10 +1610,10 @@ export const CODEX: Record<string, string> = {
   "স্বেচ্ছাসেবী সংগঠন": "Voluntary society",
   হাসপাতাল: "Hospital",
   "হাসপাতাল *": "Hospital *",
-  "হিমোগ্লোবিন (g/dL) *": "Hemoglobin (g/dL) *",
+  "হিমোগ্লোবিন, g/dL (ঐচ্ছিক)": "Hemoglobin, g/dL (optional)",
+  "জানা না থাকলে ফাঁকা রাখুন।": "Leave it blank if you don't know it.",
   "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।":
     "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public.",
-  "হিমোগ্লোবিনের মান লিখুন।": "Enter the hemoglobin value.",
   "হিসাব আনা যায়নি": "The ledger could not be loaded",
   "হোমে ফিরুন": "Back home",
   "হ্যাঁ, রক্ত পেয়েছি": "Yes, we received blood",
@@ -1679,8 +1680,6 @@ export const CODEX: Record<string, string> = {
     "Compatibility charts are simplified; a hospital or blood bank confirms suitability.",
   "সক্রিয় হিসেবে চিহ্নিত অনুরোধ":
     "Requests marked active",
-  "অনুরোধের তালিকা":
-    "Request listings",
   "এই মুহূর্তে সক্রিয় হিসেবে চিহ্নিত কোনো অনুরোধ তালিকাভুক্ত নেই":
     "No requests marked active are listed right now",
   "ওয়েবসাইটে আপনার অনুরোধ জমা হয়েছে":

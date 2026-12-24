@@ -27,7 +27,19 @@ function renderBanner() {
 
 describe("CookieBanner preferences", () => {
   beforeEach(() => localStorage.clear());
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    delete document.documentElement.dataset.analytics;
+  });
+
+  it("does not ask when no analytics ID is configured, but privacy settings can still open it", async () => {
+    document.documentElement.dataset.analytics = "off";
+    renderBanner();
+    expect(screen.queryByRole("button", { name: "Essential only" })).toBeNull();
+
+    act(() => window.dispatchEvent(new Event(COOKIE_PREFERENCES_OPEN_EVENT)));
+    expect(await screen.findByRole("button", { name: "Essential only" })).toBeTruthy();
+  });
 
   it("stores essential-only choice and can be reopened from privacy preferences", async () => {
     renderBanner();

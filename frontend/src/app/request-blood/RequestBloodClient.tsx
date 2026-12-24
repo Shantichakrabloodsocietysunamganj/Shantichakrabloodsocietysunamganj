@@ -18,6 +18,7 @@ import {
   Check,
   Droplet,
   LockKeyhole,
+  Phone,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
@@ -27,12 +28,16 @@ import {
   firstFollowUpAt,
   rememberOwnedBloodRequest,
 } from "@/lib/requestOwnership";
-import type { BloodRequest } from "@/lib/types";
+import type { BloodRequest, PublicBloodRequest } from "@/lib/types";
 import { useLang, useTr } from "@/lib/useLang";
 import { bloodRequestSchema, zodErrors } from "@/lib/validation";
 import { normalizeBdPhone } from "@/lib/phone";
 import { fmtDateOnly, todayDateOnly } from "@/lib/date";
-import BloodGroupBadge from "@/components/BloodGroupBadge";
+import CopyButton from "@/components/CopyButton";
+import WhatsAppShare from "@/components/WhatsAppShare";
+import { absoluteUrl } from "@/lib/site-url";
+import { site } from "@/data/site";
+import { toPublicRequest } from "@/lib/sanitize";
 
 import { trFor } from "@/lib/i18n";
 import { numLocaleOf } from "@/lib/format";
@@ -63,7 +68,8 @@ export default function RequestBloodPage() {
     blood_group: "",
     units_needed: 1,
     hospital: "",
-    district: tx("সুনামগঞ্জ"),
+    // Store the canonical value regardless of the display language.
+    district: "সুনামগঞ্জ",
     upazila: "",
     needed_date: "",
     contact_name: "",
@@ -78,7 +84,7 @@ export default function RequestBloodPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const submission = useSubmissionLock();
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [posted, setPosted] = useState<PublicBloodRequest | null>(null);
   const [step, setStep] = useState(0);
   const [followUpEnabled, setFollowUpEnabled] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -129,7 +135,6 @@ export default function RequestBloodPage() {
     if (field === "needed_date") return tx("Choose today or a later date.");
     if (field === "contact_phone")
       return tx("Enter a valid Bangladesh mobile number.");
-    if (field === "hemoglobin") return tx("Enter the hemoglobin value.");
     if (field === "message")
       return tx("Keep the optional note within 2,000 characters.");
     return tx("Enter at least 2 characters.");
@@ -217,7 +222,7 @@ export default function RequestBloodPage() {
           normalizeBdPhone(parsed.data.contact_phone) ??
           parsed.data.contact_phone,
         message: parsed.data.message || null,
-        hemoglobin: parsed.data.hemoglobin,
+        hemoglobin: parsed.data.hemoglobin || null,
         patient_age: parsed.data.patient_age
           ? Number(parsed.data.patient_age)
           : null,
@@ -257,7 +262,7 @@ export default function RequestBloodPage() {
         });
         setFollowUpEnabled(true);
       }
-      setDone(true);
+      setPosted(toPublicRequest(request));
       scrollToPageTop();
     } catch {
       setServerError(tx("We couldn't post the request. Please try again."));
@@ -286,7 +291,7 @@ export default function RequestBloodPage() {
   ).length;
   const donorSearchHref = `/donors?group=${encodeURIComponent(form.blood_group)}&district=${encodeURIComponent(form.district)}&upazila=${encodeURIComponent(form.upazila)}`;
 
-  if (done) {
+  if (posted) {
     return (
       <div className="container-page py-10 sm:py-16">
         <div className="border border-line bg-surface shadow-xs mx-auto max-w-2xl rounded-2xl p-6 text-center shadow-sm sm:p-10">
@@ -302,6 +307,36 @@ export default function RequestBloodPage() {
               "Some request details may appear in a public list. Follow-up, donor availability, and response are not guaranteed; if you want follow-up, keep the number you provided reachable.",
             )}
           </p>
+          <section
+            aria-labelledby="request-share-title"
+            className="mt-6 rounded-2xl border border-line bg-surface-2 p-4"
+          >
+            <h2 id="request-share-title" className="font-bold text-ink">
+              {en ? "Share it now" : "এখনই শেয়ার করুন"}
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-ink-2">
+              {en
+                ? "Send it to family and local groups. The message has no phone number; people reach you through the request link."
+                : "পরিবার ও এলাকার গ্রুপে পাঠান। বার্তায় আপনার ফোন নম্বর থাকে না; অনুরোধের লিংক থেকেই যোগাযোগ করা যায়।"}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <WhatsAppShare req={posted} />
+              <CopyButton
+                text={absoluteUrl(`/requests/${posted.id}`)}
+                label={en ? "Copy request link" : "অনুরোধের লিংক কপি"}
+              />
+              <a href={`tel:${site.phone}`} className="btn-outline btn-sm min-h-11">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                {en ? "Call the society" : "সমিতিতে কল করুন"}
+              </a>
+            </div>
+            <Link
+              href={`/requests/${posted.id}`}
+              className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
+            >
+              {en ? "Open your request →" : "আপনার অনুরোধ দেখুন →"}
+            </Link>
+          </section>
           {followUpEnabled && (
             <p className="mt-5 rounded-2xl bg-tint p-4 text-sm leading-6 text-on-tint">
               {tx(
@@ -477,7 +512,11 @@ export default function RequestBloodPage() {
                 </button>
               )}
               {step < STEP_FIELDS.length - 1 ? (
+                // The two buttons need separate keys. Sharing one DOM node, the
+                // click on "Continue" turned it into the submit button midway
+                // and published the request before the review step was seen.
                 <button
+                  key="continue"
                   type="button"
                   onClick={goNext}
                   className="btn-primary min-h-12 w-full sm:w-auto"
@@ -487,6 +526,7 @@ export default function RequestBloodPage() {
                 </button>
               ) : (
                 <button
+                  key="publish"
                   type="submit"
                   disabled={submitting}
                   className="btn-blood min-h-12 w-full sm:w-auto"
