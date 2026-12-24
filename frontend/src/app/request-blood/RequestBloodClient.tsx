@@ -2,26 +2,15 @@
 
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 
-import {
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   Droplet,
   LockKeyhole,
   Phone,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import { scrollToPageTop } from "@/lib/motion";
 import {
   createManagementToken,
@@ -29,10 +18,9 @@ import {
   rememberOwnedBloodRequest,
 } from "@/lib/requestOwnership";
 import type { BloodRequest, PublicBloodRequest } from "@/lib/types";
-import { useLang, useTr } from "@/lib/useLang";
+import { useLang } from "@/lib/useLang";
 import { bloodRequestSchema, zodErrors } from "@/lib/validation";
 import { normalizeBdPhone } from "@/lib/phone";
-import { fmtDateOnly, todayDateOnly } from "@/lib/date";
 import CopyButton from "@/components/CopyButton";
 import WhatsAppShare from "@/components/WhatsAppShare";
 import { absoluteUrl } from "@/lib/site-url";
@@ -40,29 +28,30 @@ import { site } from "@/data/site";
 import { toPublicRequest } from "@/lib/sanitize";
 
 import { trFor } from "@/lib/i18n";
-import { numLocaleOf } from "@/lib/format";
-import { StepContact, StepMedical, StepPatient } from "./RequestSteps";
-const STEP_FIELDS = [
-  [
-    "patient_name",
-    "blood_group",
-    "units_needed",
-    "hospital",
-    "district",
-    "upazila",
-    "needed_date",
-  ],
-  ["contact_name", "contact_phone", "message"],
-  ["hemoglobin", "patient_age", "patient_gender", "disease", "blood_component"],
+import { OptionalFields, RequiredFields } from "./RequestFields";
+
+// Page order: the first invalid field in this list receives focus.
+const OPTIONAL_FIELDS = ["patient_age", "patient_gender", "disease", "message"];
+const FIELD_ORDER = [
+  "blood_group",
+  "units_needed",
+  "patient_name",
+  "hospital",
+  "district",
+  "upazila",
+  "needed_date",
+  "hemoglobin",
+  "blood_component",
+  "contact_name",
+  "contact_phone",
+  ...OPTIONAL_FIELDS,
 ];
 
 export default function RequestBloodPage() {
-  const { t: tr } = useTr();
   const supabase = useMemo(() => createClient(), []);
   const lang = useLang();
   const en = lang === "en";
   const tx = (text: string) => trFor("app/request-blood", text, lang);
-  const locale = numLocaleOf(lang);
   const [form, setForm] = useState<Record<string, any>>({
     patient_name: "",
     blood_group: "",
@@ -85,7 +74,7 @@ export default function RequestBloodPage() {
   const submission = useSubmissionLock();
   const [submitting, setSubmitting] = useState(false);
   const [posted, setPosted] = useState<PublicBloodRequest | null>(null);
-  const [step, setStep] = useState(0);
+  const [optionalOpen, setOptionalOpen] = useState(false);
   const [followUpEnabled, setFollowUpEnabled] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -135,69 +124,23 @@ export default function RequestBloodPage() {
     if (field === "needed_date") return tx("Choose today or a later date.");
     if (field === "contact_phone")
       return tx("Enter a valid Bangladesh mobile number.");
+    if (field === "hemoglobin") return tx("Enter the hemoglobin value.");
+    if (field === "patient_age") return tx("Enter an age from 0 to 120.");
     if (field === "message")
       return tx("Keep the optional note within 2,000 characters.");
     return tx("Enter at least 2 characters.");
   };
 
-  const validateStep = (currentStep: number) => {
-    const allowed = STEP_FIELDS[currentStep] ?? [];
-    const result = bloodRequestSchema.safeParse(form);
-    const nextErrors: Record<string, string> = {};
-    if (!result.success) {
-      for (const issue of result.error.issues) {
-        const field = String(issue.path[0] ?? "form");
-        if (allowed.includes(field)) nextErrors[field] = issue.message;
-      }
-    }
-    setErrors(nextErrors);
-    const firstInvalid = allowed.find((field) => nextErrors[field]);
-    if (firstInvalid) {
-      window.requestAnimationFrame(() => focusField(firstInvalid));
-      return false;
-    }
-    return true;
-  };
-
-  const moveToStep = (nextStep: number) => {
-    const target = Math.min(STEP_FIELDS.length - 1, Math.max(0, nextStep));
-    setStep(target);
-    setErrors({});
-    setServerError(null);
-    scrollToPageTop();
-    // each step's heading has its own id (request-step-1-title, …) so screen
-    // readers hear the new step announced; focus it after the re-render
-    window.setTimeout(
-      () =>
-        document
-          .getElementById(`request-step-${target + 1}-title`)
-          ?.focus({ preventScroll: true }),
-      0,
-    );
-  };
-
-  const goNext = () => {
-    if (validateStep(step)) moveToStep(step + 1);
-  };
-
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setServerError(null);
-    if (step < STEP_FIELDS.length - 1) {
-      goNext();
-      return;
-    }
-
     setErrors({});
     const parsed = bloodRequestSchema.safeParse(form);
     if (!parsed.success) {
       const nextErrors = zodErrors(parsed.error);
       setErrors(nextErrors);
-      const firstInvalid = Object.keys(nextErrors)[0];
-      const invalidStep = STEP_FIELDS.findIndex((fields) =>
-        fields.includes(firstInvalid),
-      );
-      if (invalidStep >= 0) setStep(invalidStep);
+      const firstInvalid = FIELD_ORDER.find((field) => nextErrors[field]);
+      if (OPTIONAL_FIELDS.some((field) => nextErrors[field])) setOptionalOpen(true);
       if (firstInvalid) window.setTimeout(() => focusField(firstInvalid), 0);
       return;
     }
@@ -222,7 +165,7 @@ export default function RequestBloodPage() {
           normalizeBdPhone(parsed.data.contact_phone) ??
           parsed.data.contact_phone,
         message: parsed.data.message || null,
-        hemoglobin: parsed.data.hemoglobin || null,
+        hemoglobin: parsed.data.hemoglobin,
         patient_age: parsed.data.patient_age
           ? Number(parsed.data.patient_age)
           : null,
@@ -272,23 +215,7 @@ export default function RequestBloodPage() {
     }
   };
 
-  const steps = [
-    {
-      title: tx("Request"),
-      description: tx("Patient and hospital:"),
-    },
-    {
-      title: tx("Contact"),
-      description: tx("How the team can reach you"),
-    },
-    {
-      title: tx("Details"),
-      description: tx("Medical information and review"),
-    },
-  ];
-  const visibleErrorCount = (STEP_FIELDS[step] ?? []).filter(
-    (field) => errors[field],
-  ).length;
+  const hasErrors = Object.keys(errors).length > 0;
   const donorSearchHref = `/donors?group=${encodeURIComponent(form.blood_group)}&district=${encodeURIComponent(form.district)}&upazila=${encodeURIComponent(form.upazila)}`;
 
   if (posted) {
@@ -375,73 +302,10 @@ export default function RequestBloodPage() {
           </div>
         </header>
 
-        <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4">
-          <LockKeyhole
-            className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-            aria-hidden="true"
-          />
-          <p className="text-sm leading-6 text-ink-2">
-            {tx(
-              "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
-            )}
-          </p>
-        </aside>
-
-        <div className="border border-line bg-surface shadow-xs mt-6 rounded-2xl p-4 shadow-sm sm:p-6">
-          <p role="status" className="mb-3 text-sm font-semibold text-ink-2">{en ? "Step" : "ধাপ"} {(step+1).toLocaleString(locale)}/{steps.length.toLocaleString(locale)} · {steps[step].title}</p>
-          <ol
-            className="grid grid-cols-3 gap-2"
-            aria-label={tx("Request steps")}
-          >
-            {steps.map((item, index) => {
-              const current = index === step;
-              const complete = index < step;
-              return (
-                <li
-                  key={item.title}
-                  aria-current={current ? "step" : undefined}
-                  className={`min-w-0 rounded-2xl border p-2.5 sm:p-3 ${current ? "border-brand-300 bg-tint " : "border-line bg-surface "}`}
-                >
-                  <div className="flex flex-col items-center gap-2 sm:flex-row">
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${complete ? "bg-success-600 text-white" : current ? "bg-brand-700 text-white" : "bg-surface-2 text-ink-2 "}`}
-                    >
-                      {complete ? (
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                    <span
-                      className={`min-w-0 break-words text-center text-xs font-bold sm:text-left sm:text-sm ${current ? "text-brand " : "text-ink-2"}`}
-                    >
-                      {item.title}
-                    </span>
-                  </div>
-                  <p className="mt-2 hidden text-xs text-ink-3 sm:block">
-                    {item.description}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
-          <div
-            className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2"
-            role="progressbar"
-            aria-label={tx("Request form progress")}
-            aria-valuemin={1}
-            aria-valuemax={steps.length}
-            aria-valuenow={step + 1}
-          >
-            <div
-              className="h-full rounded-full bg-brand-600 transition-all"
-              style={{ width: `${((step + 1) / steps.length) * 100}%` }}
-            />
-          </div>
-        </div>
-
         <form
           onSubmit={submit}
+          // The form shows its own translated messages beside each field.
+          noValidate
           className="border border-line bg-surface shadow-xs mt-4 rounded-2xl p-5 shadow-sm sm:p-8"
         >
           {serverError && (
@@ -452,145 +316,55 @@ export default function RequestBloodPage() {
               {serverError}
             </div>
           )}
-          <StepPatient
-            step={step}
+          <RequiredFields form={form} set={set} tx={tx} errorMessage={errorMessage} />
+          <OptionalFields
             form={form}
             set={set}
             tx={tx}
-            en={en}
-            locale={locale}
             errorMessage={errorMessage}
-          />
-          <StepContact
-            step={step}
-            form={form}
-            set={set}
-            tx={tx}
-            en={en}
-            locale={locale}
-            errorMessage={errorMessage}
-          />
-          <StepMedical
-            step={step}
-            form={form}
-            set={set}
-            tx={tx}
-            en={en}
-            locale={locale}
-            errorMessage={errorMessage}
-            onEditDetails={() => moveToStep(0)}
+            open={optionalOpen}
+            onToggle={setOptionalOpen}
           />
 
-          {visibleErrorCount > 0 && (
+          <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4">
+            <LockKeyhole
+              className="mt-0.5 h-5 w-5 shrink-0 text-brand"
+              aria-hidden="true"
+            />
+            <p className="text-sm leading-6 text-ink-2">
+              {tx(
+                "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
+              )}
+            </p>
+          </aside>
+
+          {hasErrors && (
             <div
-              className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 dark:bg-blood-950 p-4 text-sm font-semibold text-blood dark:text-blood-300 dark:border-blood-800"
+              className="mt-5 rounded-2xl border border-blood-200 bg-blood-50 dark:bg-blood-950 p-4 text-sm font-semibold text-blood dark:text-blood-300 dark:border-blood-800"
               role="alert"
             >
               {tx("Please review the highlighted fields.")}
             </div>
           )}
 
-
-
-
-          <div className="mt-8 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/"
               className="btn-ghost min-h-11 justify-center sm:justify-start"
             >
               {tx("Cancel")}
             </Link>
-            <div className="flex flex-col-reverse gap-3 sm:flex-row">
-              {step > 0 && (
-                <button
-                  type="button"
-                  onClick={() => moveToStep(step - 1)}
-                  className="btn-outline min-h-12 w-full sm:w-auto"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  {tx("Back")}
-                </button>
-              )}
-              {step < STEP_FIELDS.length - 1 ? (
-                // The two buttons need separate keys. Sharing one DOM node, the
-                // click on "Continue" turned it into the submit button midway
-                // and published the request before the review step was seen.
-                <button
-                  key="continue"
-                  type="button"
-                  onClick={goNext}
-                  className="btn-primary min-h-12 w-full sm:w-auto"
-                >
-                  {tx("Continue")}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ) : (
-                <button
-                  key="publish"
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-blood min-h-12 w-full sm:w-auto"
-                >
-                  <Droplet className="h-4 w-4" aria-hidden="true" />
-                  {submitting ? tx("Posting…") : tx("Publish request")}
-                </button>
-              )}
-            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-blood min-h-12 w-full sm:w-auto"
+            >
+              <Droplet className="h-4 w-4" aria-hidden="true" />
+              {submitting ? tx("Posting…") : tx("Publish request")}
+            </button>
           </div>
         </form>
       </div>
-    </div>
-  );
-}
-
-function Field({
-  name,
-  label,
-  error,
-  help,
-  children,
-}: {
-  name: string;
-  label: string;
-  error?: string;
-  help?: string;
-  children: ReactNode;
-}) {
-  const controlId = `request-${name}`;
-  const errorId = `${controlId}-error`;
-  const helpId = `${controlId}-help`;
-  const describedBy =
-    [help ? helpId : "", error ? errorId : ""].filter(Boolean).join(" ") ||
-    undefined;
-  const control = isValidElement(children)
-    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-        id: controlId,
-        name,
-        "aria-invalid": Boolean(error),
-        "aria-describedby": describedBy,
-      })
-    : children;
-
-  return (
-    <div id={`field-${name}`}>
-      <label htmlFor={controlId} className="label">
-        {label}
-      </label>
-      {control}
-      {help && (
-        <p id={helpId} className="mt-1.5 text-xs leading-5 text-ink-3">
-          {help}
-        </p>
-      )}
-      {error && (
-        <p
-          id={errorId}
-          className="mt-1.5 text-xs font-semibold text-blood"
-          role="alert"
-        >
-          {error}
-        </p>
-      )}
     </div>
   );
 }

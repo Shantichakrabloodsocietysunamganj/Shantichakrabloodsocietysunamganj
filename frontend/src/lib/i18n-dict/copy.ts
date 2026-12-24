@@ -417,8 +417,9 @@ export const EN_COPY: Record<string, string> = {
   "Green months are paid. Tap a month to toggle (cashier only).":
     "সবুজ মাসে চাঁদা দেওয়া হয়েছে। ক্যাশিয়ার ক্লিক করে মার্ক/আনমার্ক করতে পারেন।",
   Group: "গ্রুপ",
-  "Hemoglobin, g/dL (optional)": "হিমোগ্লোবিন, g/dL (ঐচ্ছিক)",
-  "Leave it blank if you don't know it.": "জানা না থাকলে ফাঁকা রাখুন।",
+  "Hemoglobin (g/dL) *": "হিমোগ্লোবিন (g/dL) *",
+  "Enter the hemoglobin value.": "হিমোগ্লোবিনের মান লিখুন।",
+  "Enter an age from 0 to 120.": "০ থেকে ১২০-এর মধ্যে বয়স লিখুন।",
   "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public.":
     "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।",
   Hospital: "হাসপাতাল",
@@ -1610,8 +1611,9 @@ export const CODEX: Record<string, string> = {
   "স্বেচ্ছাসেবী সংগঠন": "Voluntary society",
   হাসপাতাল: "Hospital",
   "হাসপাতাল *": "Hospital *",
-  "হিমোগ্লোবিন, g/dL (ঐচ্ছিক)": "Hemoglobin, g/dL (optional)",
-  "জানা না থাকলে ফাঁকা রাখুন।": "Leave it blank if you don't know it.",
+  "হিমোগ্লোবিন (g/dL) *": "Hemoglobin (g/dL) *",
+  "হিমোগ্লোবিনের মান লিখুন।": "Enter the hemoglobin value.",
+  "০ থেকে ১২০-এর মধ্যে বয়স লিখুন।": "Enter an age from 0 to 120.",
   "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।":
     "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public.",
   "হিসাব আনা যায়নি": "The ledger could not be loaded",

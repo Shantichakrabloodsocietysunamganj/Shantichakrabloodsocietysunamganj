@@ -329,6 +329,20 @@ h4 {
       border-color 160ms ease,
       box-shadow 200ms var(--ease-ui);
   }
+  /* Selects were missing from the list above, so every dropdown kept the grey
+     browser skin and its natural width. `:where()` keeps the specificity at one
+     class: filters that set `w-auto` or `w-28` must still win. */
+  :where(select).input {
+    @apply w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 text-ui-base text-ink
+      focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15;
+    min-height: 2.875rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    text-overflow: ellipsis;
+    transition:
+      border-color 160ms ease,
+      box-shadow 200ms var(--ease-ui);
+  }
   select.input {
     padding-right: 2rem;
   }

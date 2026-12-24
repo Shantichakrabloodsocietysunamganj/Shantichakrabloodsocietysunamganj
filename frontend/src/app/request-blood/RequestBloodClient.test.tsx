@@ -33,6 +33,7 @@ const type = (name: string, value: string) =>
 describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
   beforeEach(() => {
     rpc.mockReset().mockResolvedValue({ data: "id", error: null });
+    Element.prototype.scrollIntoView = vi.fn();
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     const Provider = LanguageProvider as ComponentType<{ lang: string; children?: ReactNode }>;
@@ -43,40 +44,66 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     localStorage.clear();
   });
 
-  it("submits without hemoglobin, then offers ways to spread the request", async () => {
-    // P3: ইংরেজিতেও ডিফল্ট জেলা canonical বাংলা মান; উপজেলার তালিকা তাই ফাঁকা থাকে না।
-    expect(field("district").value).toBe("সুনামগঞ্জ");
-    const upazilas = Array.from((field("upazila") as HTMLSelectElement).options)
-      .map((option) => option.value)
-      .filter(Boolean);
-    expect(upazilas.length).toBeGreaterThan(5);
-
+  const fillRequired = () => {
     type("patient_name", "Test Patient");
     type("blood_group", "O+");
     type("hospital", "Sadar Hospital");
-    type("upazila", upazilas[0]);
+    type("upazila", "সুনামগঞ্জ সদর");
     type("needed_date", todayDateOnly());
-    fireEvent.click(screen.getByRole("button", { name: trFor("app/request-blood", "Continue", lang) }));
-
+    type("hemoglobin", "7.5");
     type("contact_name", "Test Contact");
     type("contact_phone", "01712345678");
-    const continueButton = screen.getByRole("button", {
-      name: trFor("app/request-blood", "Continue", lang),
-    });
-    fireEvent.click(continueButton);
+  };
+  const submit = () => fireEvent.submit(document.querySelector("form")!);
 
-    // একই DOM node হলে ব্রাউজারে "পরবর্তী" চাপলেই ফর্ম জমা হয়ে যেত।
-    const publishButton = document.querySelector('form button[type="submit"]');
-    expect(publishButton).toBeTruthy();
-    expect(publishButton).not.toBe(continueButton);
+  it("shows every field on one page with a single button that sends it", () => {
+    for (const name of [
+      "patient_name", "blood_group", "units_needed", "hospital", "district",
+      "upazila", "needed_date", "hemoglobin", "blood_component",
+      "contact_name", "contact_phone",
+    ]) {
+      expect(field(name).closest("details")).toBeNull();
+    }
+    for (const name of ["patient_age", "patient_gender", "disease", "message"]) {
+      expect(field(name).closest("details")!.open).toBe(false);
+    }
+    expect(document.querySelectorAll("form button")).toHaveLength(1);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  it.each(["", "   "])("requires hemoglobin (%j)", (value) => {
+    fillRequired();
+    type("hemoglobin", value);
+    submit();
     expect(rpc).not.toHaveBeenCalled();
+    expect(field("hemoglobin").getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById("request-hemoglobin-error")!.textContent).toBe(
+      trFor("app/request-blood", "Enter the hemoglobin value.", lang),
+    );
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+  });
 
-    expect(field("hemoglobin").value).toBe("");
-    fireEvent.submit(document.querySelector("form")!);
+  it("opens the optional section when the problem is inside it", async () => {
+    fillRequired();
+    type("patient_age", "150");
+    submit();
+    expect(rpc).not.toHaveBeenCalled();
+    expect(field("patient_age").closest("details")!.open).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(field("patient_age")));
+  });
+
+  it("submits once, then offers ways to spread the request", async () => {
+    // ইংরেজিতেও ডিফল্ট জেলা canonical বাংলা মান; উপজেলার তালিকা তাই ফাঁকা থাকে না।
+    expect(field("district").value).toBe("সুনামগঞ্জ");
+    expect((field("upazila") as HTMLSelectElement).options.length).toBeGreaterThan(5);
+
+    fillRequired();
+    submit();
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
     const request = rpc.mock.calls[0][1].p_request;
-    expect(request.hemoglobin).toBeNull();
+    expect(request.hemoglobin).toBe("7.5");
+    expect(request.patient_age).toBeNull();
     expect(request.district).toBe("সুনামগঞ্জ");
 
     const share = await screen.findByRole("link", { name: /WhatsApp/ });

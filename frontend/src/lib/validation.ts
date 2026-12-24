@@ -103,9 +103,13 @@ export const bloodRequestSchema = z.object({
   contact_name: fullNameSchema,
   contact_phone: bdPhoneSchema,
   message: z.string().max(2000).optional(),
-  // অনেক পরিবার জরুরি মুহূর্তে মানটি জানে না; ডাটাবেসেও কলামটি ঐচ্ছিক।
-  hemoglobin: z.string().trim().max(10).optional(),
-  patient_age: z.string().optional(),
+  // আবশ্যক — সমিতির সিদ্ধান্ত (২০২৬-১২-২৪)।
+  hemoglobin: z.string().trim().min(1, "required").max(10, "max"),
+  patient_age: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (/^\d{1,3}$/.test(v) && Number(v) <= 120), "age")
+    .optional(),
   patient_gender: z.string().optional(),
   disease: z.string().max(500).optional(),
   blood_component: z.enum(["whole_blood", "platelets", "plasma"]).optional(),
