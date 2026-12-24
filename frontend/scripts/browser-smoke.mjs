@@ -101,8 +101,8 @@ try {
         return input && Object.keys(input).some(key=>key.startsWith('__reactProps$'));
       });
       await patient.fill('Synthetic browser patient');
-      // Incomplete form: cannot advance and must preserve typed patient name.
-      await page.locator('form button[type="button"]').last().click();
+      // Incomplete form: cannot be sent and must preserve typed patient name.
+      await page.locator('form:has(#request-patient_name) button[type="submit"]').click();
       assert.equal(await patient.inputValue(),'Synthetic browser patient');
       assert.ok(await page.locator('[aria-invalid="true"]').count()>0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`request horizontal overflow at ${width}`);

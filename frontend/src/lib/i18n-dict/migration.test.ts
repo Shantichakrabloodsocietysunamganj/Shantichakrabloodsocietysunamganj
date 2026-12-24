@@ -62,11 +62,24 @@ const RELEASE_BASE = "1ca0e8353a9974170833607dc5b15ec5676ea5d6";
  * কারণ লিখুন — তালিকায় না থাকলে লেখা হারালে টেস্ট লাল হবে।
  */
 const RETIRED = [
-  // ২০২৬-১২-২২: হিমোগ্লোবিন ঐচ্ছিক, তাই "*" ও খালি-মানের ত্রুটি আর নেই।
-  "src/app/request-blood/RequestBloodClient.tsx: Hemoglobin (g/dL) *",
-  "src/app/request-blood/RequestBloodClient.tsx: Enter the hemoglobin value.",
   // ২০২৬-১২-২২: দুই ট্যাবের প্রায় একই নাম ছিল; এখন "By date" / "By blood group"।
   "src/components/RequestsTabs.tsx: Request list",
+  // ২০২৬-১২-২৪: তিন ধাপের বদলে এক পাতার ফর্ম; ধাপ, অগ্রগতি ও পর্যালোচনার লেখা নেই।
+  "src/app/request-blood/RequestBloodClient.tsx: Back",
+  "src/app/request-blood/RequestBloodClient.tsx: Continue",
+  "src/app/request-blood/RequestBloodClient.tsx: Details",
+  "src/app/request-blood/RequestBloodClient.tsx: Edit request details",
+  "src/app/request-blood/RequestBloodClient.tsx: How the team can reach you",
+  "src/app/request-blood/RequestBloodClient.tsx: Medical details and review",
+  "src/app/request-blood/RequestBloodClient.tsx: Medical information and review",
+  "src/app/request-blood/RequestBloodClient.tsx: Public request details",
+  "src/app/request-blood/RequestBloodClient.tsx: Request form progress",
+  "src/app/request-blood/RequestBloodClient.tsx: Request steps",
+  "src/app/request-blood/RequestBloodClient.tsx: Request",
+  "src/app/request-blood/RequestBloodClient.tsx: Tell donors what is needed and where.",
+  "src/app/request-blood/RequestBloodClient.tsx: These details can help the team understand the request.",
+  // DonorCard নিজে এই লেখা আর ব্যবহার করে না; অনুরোধ ফর্মের "Request" ধাপের সঙ্গে মিলে যেত।
+  "src/components/DonorCard.tsx: Request",
 ];
 
 function releaseCallSites(): Set<string> {
