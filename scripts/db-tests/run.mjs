@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { compareInventories } from '../schema-diff.mjs';
 import { importReviewTests } from './import-review.mjs';
+import { alertStubs, requestAlertTests } from './request-alerts.mjs';
 import { securityTests } from './security.mjs';
 import { coldArchiveRestore, recoveryFingerprint } from './recovery.mjs';
 import EmbeddedPostgres from 'embedded-postgres';
@@ -10,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dir = await mkdtemp(join(tmpdir(), 'scbs-phase1-'));
-const pg = new EmbeddedPostgres({ databaseDir: join(dir, 'data'), user: 'postgres', password: 'disposable-test-only', port: 55439, persistent: true, postgresFlags: ['-h', '127.0.0.1'], onLog: () => {}, onError: () => {} });
+const pg = new EmbeddedPostgres({ databaseDir: join(dir, 'data'), user: 'postgres', password: 'disposable-test-only', port: 55439, persistent: true, initdbFlags: ['--encoding=UTF8', '--locale=C'], postgresFlags: ['-h', '127.0.0.1'], onLog: () => {}, onError: () => {} });
 let client;
 try {
   await pg.initialise();
@@ -18,7 +19,7 @@ try {
   client = pg.getPgClient();
   await client.connect();
   await client.query(await readFile(join(root, 'scripts/db-tests/bootstrap.sql'), 'utf8'));
-  const files = ['schema.sql','donor-privacy.sql','requester-followup.sql','phase2-privacy.sql','phase2-consent-retention.sql','phase3-roles-finance.sql','phase4-public-ledger-permissions.sql','phase5-privilege-hardening.sql','phase6-donor-visibility-and-profile.sql','phase6-1-consent-campaign.sql','phase6-2-partner-organizations.sql','phase6-6-invitations-and-grants.sql','phase6-8-dues-billing-start-and-receipts.sql','phase6-11-invitation-seat-parity.sql','phase6-12-suspended-partner-write.sql','phase7-founder-decisions.sql','phase8-form-privileges.sql','phase9-contact-privacy.sql','phase10-content-permission.sql','phase11-campaigns-and-reveals.sql','phase6-13-campaigns-and-rosters.sql','phase6-14-public-directory-and-anonymous-phone-requests.sql','phase13-owner-decisions-2026-12-14.sql','phase12-member-dues-year.sql','phase14-dual-approval-amounts.sql','phase15-release-security.sql','phase16-import-review.sql'];
+  const files = ['schema.sql','donor-privacy.sql','requester-followup.sql','phase2-privacy.sql','phase2-consent-retention.sql','phase3-roles-finance.sql','phase4-public-ledger-permissions.sql','phase5-privilege-hardening.sql','phase6-donor-visibility-and-profile.sql','phase6-1-consent-campaign.sql','phase6-2-partner-organizations.sql','phase6-6-invitations-and-grants.sql','phase6-8-dues-billing-start-and-receipts.sql','phase6-11-invitation-seat-parity.sql','phase6-12-suspended-partner-write.sql','phase7-founder-decisions.sql','phase8-form-privileges.sql','phase9-contact-privacy.sql','phase10-content-permission.sql','phase11-campaigns-and-reveals.sql','phase6-13-campaigns-and-rosters.sql','phase6-14-public-directory-and-anonymous-phone-requests.sql','phase13-owner-decisions-2026-12-14.sql','phase12-member-dues-year.sql','phase14-dual-approval-amounts.sql','phase15-release-security.sql','phase16-import-review.sql','phase17-request-alerts.sql'];
   for (const file of files) {
     console.log('apply', file);
     let sql = await readFile(join(root, 'supabase', file), 'utf8');
@@ -26,6 +27,12 @@ try {
     // the actual pruning functions are still installed and tested.
     if (file === 'phase6-14-public-directory-and-anonymous-phone-requests.sql') {
       sql = sql.replace(/create extension if not exists pg_cron;[\s\S]*?\$schedule\$;/, '');
+    }
+    if (file === 'phase17-request-alerts.sql') {
+      // pg_net and Vault are stubbed; only the hosted scheduler DDL is left out.
+      sql = sql.replace(/create extension if not exists pg_net[^;]*;/, '').replace(/create extension if not exists pg_cron;[\s\S]*?\$schedule\$;/, '');
+      await client.query(alertStubs);
+      await client.query(sql); // applied twice in total: must be rerunnable
     }
     if (file === 'phase15-release-security.sql') {
       await client.query(await readFile(join(root,'supabase/tests/phase15-preflight.sql'),'utf8'));
@@ -79,6 +86,7 @@ try {
   }
   const securityContext = await securityTests(client, () => pg.getPgClient());
   await importReviewTests(client, securityContext);
+  await requestAlertTests(client, securityContext);
   // A local database clone/restore exercise, not a hosted PITR attestation.
   const digestSql = `select jsonb_build_object(
     'profiles',(select md5(coalesce(string_agg(row_to_json(p)::text,'' order by id),'')) from public.profiles p),

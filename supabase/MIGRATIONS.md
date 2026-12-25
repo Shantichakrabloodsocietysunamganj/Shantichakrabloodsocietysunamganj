@@ -325,3 +325,55 @@ Duplicate review is a point-in-time preview, repeated before insertion, **not an
 atomic uniqueness constraint**. Concurrent imports can still race. A global
 unique phone rule could merge legitimate/shared-contact records and is not
 introduced without an organization decision. Do not claim exactly-once import.
+
+## Prepared request alerts and claims (Phase 17) — NOT applied live
+
+`phase17-request-alerts.sql` tells the team's Telegram group about each new
+blood request and lets one staff member take responsibility for it. It does not
+depend on Phase 15 or 16. It needs `pg_net`, `pg_cron` and Supabase Vault.
+
+- **Message:** blood group, upazila, needed date and links by default. An
+  administrator can switch on, in the dashboard (`alert_settings`, set with
+  `set_alert_settings`, admins only), the units, hospital, contact name and
+  contact phone. Illness, the free-text note and the patient's name never leave
+  the database. Everything optional is off until an administrator turns it on.
+- **Never blocks a request:** any alert failure is caught; the request is saved.
+- **Outbox:** `request_alerts` records each attempt. The five-minute job
+  `shantichakra-request-alerts` retries up to five times within six hours. At
+  most ten messages go out per ten minutes; the rest wait for the job.
+- **Claims:** `request_claims`, reached only through
+  `list_active_requests_for_staff`, `claim_blood_request` and
+  `release_blood_request` (active staff; release by the holder or an admin).
+  Neither table is readable or writable by `anon` or `authenticated`.
+
+Setup, in this order:
+
+1. Apply the file, then deploy the frontend. The dashboard list shows a load
+   error if the frontend is deployed first.
+2. In the Supabase dashboard open Integrations → Vault and add the secrets
+   `telegram_bot_token` and `telegram_chat_id`. Never put either in Git, chat or
+   a Vercel variable. Nothing is sent until both exist.
+3. Submit a test request, confirm the message arrives, then remove the request.
+
+To check delivery (contains no personal data):
+`select created_at, attempts, sent_at, last_error from public.request_alerts order by created_at desc limit 20;`
+
+To stop alerts at once, delete the `telegram_bot_token` secret. Full rollback,
+after redeploying the previous frontend:
+
+```sql
+select cron.unschedule('shantichakra-request-alerts');
+drop trigger scbs_queue_request_alert on public.blood_requests;
+drop function public.scbs_queue_request_alert(), public.dispatch_request_alerts(),
+  public.scbs_send_request_alert(uuid), public.scbs_post_telegram(text),
+  public.list_active_requests_for_staff(), public.claim_blood_request(uuid),
+  public.release_blood_request(uuid);
+drop function public.get_alert_settings(), public.set_alert_settings(boolean, boolean, boolean, boolean);
+drop table public.alert_settings;
+drop table public.request_claims, public.request_alerts;
+```
+
+`scripts/db-tests/request-alerts.mjs` covers the message content (including the
+admin-only optional lines), retry, cap, flood, unconfigured and broken-sender
+cases and the claim permissions. It uses
+stand-ins for `pg_net` and Vault, so real delivery needs the hosted test above.

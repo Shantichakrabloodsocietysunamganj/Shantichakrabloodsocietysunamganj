@@ -12,6 +12,17 @@
 
 /** English → Bangla for `tr("English copy")` call sites. */
 export const EN_COPY: Record<string, string> = {
+  "Active blood requests": "সক্রিয় রক্তের অনুরোধ",
+  "I'm on it": "আমি দেখছি",
+  "You are handling this": "আপনি দেখছেন",
+  "Handled by:": "দেখছেন:",
+  "Nobody has taken this yet": "এখনো কেউ দায়িত্ব নেননি",
+  "Hand it back": "দায়িত্ব ছেড়ে দিন",
+  "View details": "বিস্তারিত দেখুন",
+  "There are no active blood requests right now.": "এখন কোনো সক্রিয় রক্তের অনুরোধ নেই।",
+  "The request list could not be loaded.": "অনুরোধের তালিকা লোড করা যায়নি।",
+  "Someone else has already taken this request.": "অন্য একজন আগেই এই অনুরোধের দায়িত্ব নিয়েছেন।",
+  "This request is no longer active.": "অনুরোধটি আর সক্রিয় নেই।",
   "My dues": "আমার চাঁদা",
   "Open dashboard": "ড্যাশবোর্ড খুলুন",
   "Register as a donor": "দাতা হিসেবে নিবন্ধন করুন",
@@ -923,10 +934,30 @@ export const EN_COPY: Record<string, string> = {
   "Only designated society officers can view these requests.": "শুধু মনোনীত সংগঠনের দায়িত্বশীলরা অনুরোধ দেখতে পারবেন।",
   "Call the requester offline and verify the need before approving.": "আবেদনকারীর সাথে অফলাইনে ফোনে কথা বলে যাচাই করার পরই অনুমোদন দিন।",
   "The president or founder can nominate or remove an active member for 90 days.": "সভাপতি বা প্রতিষ্ঠাতা সক্রিয় সদস্যকে ৯০ দিনের জন্য মনোনীত বা প্রত্যাহার করতে পারেন।",
+  "Units needed": "ইউনিট সংখ্যা",
+  "Contact phone": "যোগাযোগকারীর ফোন",
+  "Save": "সংরক্ষণ করুন",
+  "Upazila, blood group, date and link are always sent. Illness details are never sent.": "উপজেলা, রক্তের গ্রুপ, তারিখ আর লিংক সবসময় যায়। রোগের তথ্য কখনো যায় না।",
+  "Could not load the message settings.": "বার্তার সেটিং লোড করা যায়নি।",
+  "Settings saved.": "সেটিং সংরক্ষণ হয়েছে।",
+  "Settings could not be saved.": "সেটিং সংরক্ষণ করা যায়নি।",
+  "What the message shows (admins only)": "বার্তায় কী দেখাবে (শুধু অ্যাডমিন)",
+  "Warning: if name or phone is on, everyone in the Telegram group will see it. A sent message cannot be taken back.": "সতর্কতা: নাম বা ফোন চালু করলে Telegram গ্রুপের সবাই সেটা দেখবে। পাঠানো বার্তা ফেরানো যায় না।",
 };
 
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
+  "সক্রিয় রক্তের অনুরোধ": "Active blood requests",
+  "আমি দেখছি": "I'm on it",
+  "আপনি দেখছেন": "You are handling this",
+  "দেখছেন:": "Handled by:",
+  "এখনো কেউ দায়িত্ব নেননি": "Nobody has taken this yet",
+  "দায়িত্ব ছেড়ে দিন": "Hand it back",
+  "বিস্তারিত দেখুন": "View details",
+  "এখন কোনো সক্রিয় রক্তের অনুরোধ নেই।": "There are no active blood requests right now.",
+  "অনুরোধের তালিকা লোড করা যায়নি।": "The request list could not be loaded.",
+  "অন্য একজন আগেই এই অনুরোধের দায়িত্ব নিয়েছেন।": "Someone else has already taken this request.",
+  "অনুরোধটি আর সক্রিয় নেই।": "This request is no longer active.",
   "আমার চাঁদা": "My dues",
   "ড্যাশবোর্ড খুলুন": "Open dashboard",
   "দাতা হিসেবে নিবন্ধন করুন": "Register as a donor",
@@ -1848,6 +1879,16 @@ export const CODEX: Record<string, string> = {
   "এখনো কোনো অনুরোধ আসেনি।": "There are no requests yet.",
   "অনুমতি বাতিল": "Revoke access",
   "দাতা নম্বর অনুরোধের অবস্থা": "Donor phone request status",
+  "ইউনিট সংখ্যা": "Units needed",
+  "যোগাযোগকারীর নাম": "Contact name",
+  "যোগাযোগকারীর ফোন": "Contact phone",
+  "সংরক্ষণ করুন": "Save",
+  "উপজেলা, রক্তের গ্রুপ, তারিখ আর লিংক সবসময় যায়। রোগের তথ্য কখনো যায় না।": "Upazila, blood group, date and link are always sent. Illness details are never sent.",
+  "বার্তার সেটিং লোড করা যায়নি।": "Could not load the message settings.",
+  "সেটিং সংরক্ষণ হয়েছে।": "Settings saved.",
+  "সেটিং সংরক্ষণ করা যায়নি।": "Settings could not be saved.",
+  "বার্তায় কী দেখাবে (শুধু অ্যাডমিন)": "What the message shows (admins only)",
+  "সতর্কতা: নাম বা ফোন চালু করলে Telegram গ্রুপের সবাই সেটা দেখবে। পাঠানো বার্তা ফেরানো যায় না।": "Warning: if name or phone is on, everyone in the Telegram group will see it. A sent message cannot be taken back.",
 };
 
 /** ফাইলভিত্তিক ব্যতিক্রম: একই ইংরেজি শব্দ ভিন্ন প্রেক্ষাপটে ভিন্ন বাংলা। */
