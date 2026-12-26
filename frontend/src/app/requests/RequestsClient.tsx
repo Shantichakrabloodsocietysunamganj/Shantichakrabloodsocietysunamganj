@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -20,20 +20,31 @@ import { getRequestStatus } from "@/lib/request";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import {
+  replaceFilterQuery,
+  requestFilterQuery,
+  type RequestDirectoryFilters,
+} from "@/lib/filterParams";
 
 const PAGE_SIZE = 12;
 
-export default function RequestsPage() {
+export default function RequestsPage({
+  initialFilters,
+}: {
+  initialFilters: RequestDirectoryFilters;
+}) {
   const { t: tx } = useTr();
   const lang = useLang();
   const en = lang === "en";
   const locale = numLocaleOf(lang);
-  const [group, setGroup] = useState("");
-  const [district, setDistrict] = useState("");
-  const [upazila, setUpazila] = useState("");
-  const [query, setQuery] = useState("");
-  const [urgentOnly, setUrgentOnly] = useState(false);
-  const [page, setPage] = useState(1);
+  // URL-ই ফিল্টারের সত্য: সার্ভার প্রথম HTML-ই সঠিক তালিকায় আনে,
+  // আর বদলালে history.replaceState দিয়ে লিংক হালনাগাদ থাকে।
+  const [group, setGroup] = useState(initialFilters.group);
+  const [district, setDistrict] = useState(initialFilters.district);
+  const [upazila, setUpazila] = useState(initialFilters.upazila);
+  const [query, setQuery] = useState(initialFilters.q);
+  const [urgentOnly, setUrgentOnly] = useState(initialFilters.urgent);
+  const [page, setPage] = useState(initialFilters.page);
 
   const { requests, loading, error, freshIds, live, lastUpdated, refresh } =
     useLiveRequests({
@@ -82,9 +93,32 @@ export default function RequestsPage() {
     [filtered, en],
   );
 
+  const filtersMounted = useRef(false);
   useEffect(() => {
+    // প্রথম রেন্ডারে URL-এর page অক্ষত থাকবে; শুধু ফিল্টার বদলালে ১-এ ফেরে।
+    if (!filtersMounted.current) {
+      filtersMounted.current = true;
+      return;
+    }
     setPage(1);
   }, [group, district, upazila, query, urgentOnly]);
+
+  // টাইপ করার সময় প্রতি অক্ষরে URL বদলাব না; ২৫০ms থামলে একবার লিখব।
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = requestFilterQuery({
+        group,
+        district,
+        upazila,
+        q: query,
+        urgent: urgentOnly,
+        open: false,
+        page,
+      });
+      replaceFilterQuery("/requests", next);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [group, district, upazila, query, urgentOnly, page]);
   useEffect(() => {
     if (!loading && page > pageCount) setPage(pageCount);
   }, [loading, page, pageCount]);

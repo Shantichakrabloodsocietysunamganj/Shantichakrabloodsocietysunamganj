@@ -6,7 +6,7 @@
 // details are only revealed through the existing rate-limited API route.
 // =====================================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -26,26 +26,35 @@ import { getRequestStatus } from "@/lib/request";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import {
+  replaceFilterQuery,
+  requestFilterQuery,
+  type RequestDirectoryFilters,
+} from "@/lib/filterParams";
 
 const PAGE_SIZE = 12;
 
-export default function BloodSeekersClient() {
-  return <SeekersContent />;
+export default function BloodSeekersClient({
+  initialFilters,
+}: {
+  initialFilters: RequestDirectoryFilters;
+}) {
+  return <SeekersContent initialFilters={initialFilters} />;
 }
 
-function SeekersContent() {
+function SeekersContent({ initialFilters }: { initialFilters: RequestDirectoryFilters }) {
   const { t: tx } = useTr();
   const lang = useLang();
   const en = lang === "en";
   const locale = numLocaleOf(lang);
-
-  const [group, setGroup] = useState("");
-  const [district, setDistrict] = useState("");
-  const [upazila, setUpazila] = useState("");
-  const [query, setQuery] = useState("");
-  const [urgentOnly, setUrgentOnly] = useState(false);
-  const [includeClosed, setIncludeClosed] = useState(false);
-  const [page, setPage] = useState(1);
+  // URL-ই ফিল্টারের সত্য: "O+ ছাতক" তালিকা শেয়ার করা যায়, ব্যাক করলে ফেরে।
+  const [group, setGroup] = useState(initialFilters.group);
+  const [district, setDistrict] = useState(initialFilters.district);
+  const [upazila, setUpazila] = useState(initialFilters.upazila);
+  const [query, setQuery] = useState(initialFilters.q);
+  const [urgentOnly, setUrgentOnly] = useState(initialFilters.urgent);
+  const [includeClosed, setIncludeClosed] = useState(initialFilters.open);
+  const [page, setPage] = useState(initialFilters.page);
 
   const { requests, loading, error, freshIds, live, lastUpdated, refresh } =
     useLiveRequests({
@@ -104,9 +113,34 @@ function SeekersContent() {
     group || district || upazila || query.trim() || urgentOnly || includeClosed,
   );
 
+  const filtersMounted = useRef(false);
   useEffect(() => {
+    // প্রথম রেন্ডারে URL-এর page অক্ষত থাকবে; শুধু ফিল্টার বদলালে ১-এ ফেরে।
+    if (!filtersMounted.current) {
+      filtersMounted.current = true;
+      return;
+    }
     setPage(1);
   }, [group, district, upazila, query, urgentOnly, includeClosed]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = requestFilterQuery(
+        {
+          group,
+          district,
+          upazila,
+          q: query,
+          urgent: urgentOnly,
+          open: includeClosed,
+          page,
+        },
+        { allowOpen: true },
+      );
+      replaceFilterQuery("/blood-seekers", next);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [group, district, upazila, query, urgentOnly, includeClosed, page]);
   useEffect(() => {
     if (!loading && page > pageCount) setPage(pageCount);
   }, [loading, page, pageCount]);

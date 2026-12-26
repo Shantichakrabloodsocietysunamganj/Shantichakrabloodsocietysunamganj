@@ -11,17 +11,18 @@ import {
   whatsappShareUrl,
 } from "@/lib/sos";
 import { useTr } from "@/lib/useLang";
+import { SOS_DEFAULT_DISTRICT, type SosInitialValues } from "@/lib/sosPrefill";
 
-export default function SosClient() {
+export default function SosClient({ initial }: { initial?: SosInitialValues }) {
   const { t: tx, lang, en } = useTr();
   const [form, setForm] = useState({
-    patientName: "",
-    bloodGroup: "",
-    units: "1",
-    hospital: "",
-    district: "সুনামগঞ্জ",
-    upazila: "",
-    neededDate: "",
+    patientName: initial?.patientName ?? "",
+    bloodGroup: initial?.bloodGroup ?? "",
+    units: initial?.units ?? "1",
+    hospital: initial?.hospital ?? "",
+    district: initial?.district || SOS_DEFAULT_DISTRICT,
+    upazila: initial?.upazila ?? "",
+    neededDate: initial?.neededDate ?? "",
     contactPhone: "",
     extra: "",
   });
@@ -64,6 +65,11 @@ export default function SosClient() {
             "তথ্য দিন — নিচে প্রস্তুত বার্তা তৈরি হবে। ফোন নম্বর শুধু আপনি দিলেই বার্তায় যাবে।",
           )}
         </p>
+        {initial && (
+          <p className="mx-auto mt-4 max-w-xl rounded-xl bg-tint px-4 py-3 text-sm text-on-tint" role="status">
+            {tx("অনুরোধের তথ্য আগেই বসানো হয়েছে — যা দরকার বদলে নিন। ফোন নম্বর আপনাকে দিতে হবে।")}
+          </p>
+        )}
       </header>
 
       <div className="mx-auto mt-10 grid min-w-0 max-w-5xl gap-6 lg:grid-cols-2">

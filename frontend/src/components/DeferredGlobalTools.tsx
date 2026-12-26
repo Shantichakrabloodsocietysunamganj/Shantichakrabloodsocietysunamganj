@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useTr } from "@/lib/useLang";
 import { floatingSlot, useCookieBannerVisible } from "@/components/ui/useCookieBanner";
 import { useEffect, useState } from "react";
@@ -16,6 +17,19 @@ const LiveRequestAlert = dynamic(() => import("@/components/LiveRequestAlert"), 
 const RequesterFollowUp = dynamic(() => import("@/components/RequesterFollowUp"), { ssr: false });
 const CommandPalette = dynamic(() => import("@/components/CommandPalette"), { ssr: false });
 
+/**
+ * ফর্মের পাতায় AI লঞ্চার দেখানো হয় না — নিচের sticky সাবমিট বোতাম বা
+ * ফর্মের ঘরের সঙ্গে লেগে যাওয়ার ঝুঁকি এড়াতে। চ্যাট অন্য পাতায় আগের মতোই।
+ */
+const HIDDEN_LAUNCHER_PATHS = ["/request-blood", "/become-donor", "/sos"];
+
+function hidesLauncher(pathname: string | null): boolean {
+  if (!pathname) return false;
+  return HIDDEN_LAUNCHER_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 function LoadingAssistant() {
   const cookieBanner = useCookieBannerVisible();
   return <p role="status" className={`fixed right-6 z-floating rounded-xl bg-surface p-3 text-sm text-ink ${floatingSlot(0, cookieBanner)}`}>Loading AI / AI লোড হচ্ছে…</p>;
@@ -26,6 +40,8 @@ export default function DeferredGlobalTools() {
   const [chatRequested, setChatRequested] = useState(false);
   const { en } = useTr();
   const cookieBanner = useCookieBannerVisible();
+  const pathname = usePathname();
+  const launcherHidden = hidesLauncher(pathname);
 
   useEffect(() => {
     const load = () => setReady(true);
@@ -41,13 +57,14 @@ export default function DeferredGlobalTools() {
   return (
     <>
       <CommandPalette />
-      {chatRequested ? <AIAssistant initiallyOpen /> : (
+      {chatRequested && !launcherHidden ? <AIAssistant initiallyOpen /> : null}
+      {!chatRequested && !launcherHidden ? (
         <div className={`fixed right-6 z-floating ${floatingSlot(0, cookieBanner)}`}>
           <button type="button" onClick={() => setChatRequested(true)} aria-label={en ? "Shanti" : "শান্তি"} className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-800 text-white shadow-float hover:bg-brand-700">
             <span aria-hidden="true" className="text-xl">✦</span>
           </button>
         </div>
-      )}
+      ) : null}
       {ready ? (
         <>
           <LiveRequestAlert />

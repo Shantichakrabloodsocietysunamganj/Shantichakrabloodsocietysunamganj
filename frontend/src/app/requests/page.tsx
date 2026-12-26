@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
+import { filtersFromSearchParams, type SearchParamsRecord } from "@/lib/filterParams";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -28,9 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RequestsPage() {
+export default async function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParamsRecord>;
+}) {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
+  const initialFilters = filtersFromSearchParams(await searchParams);
   return (
     <>
       <Breadcrumbs
@@ -42,7 +48,7 @@ export default async function RequestsPage() {
       <div className="container-page pt-6">
         <RequestsTabs />
       </div>
-      <RequestsClient />
+      <RequestsClient initialFilters={initialFilters} />
     </>
   );
 }

@@ -252,6 +252,9 @@ export default function RequestBloodPage() {
                 text={absoluteUrl(`/requests/${posted.id}`)}
                 label={en ? "Copy request link" : "অনুরোধের লিংক কপি"}
               />
+              <Link href={`/sos?request=${posted.id}`} className="btn-outline btn-sm min-h-11">
+                {en ? "Create an SOS message" : "SOS বার্তা তৈরি করুন"}
+              </Link>
               <a href={`tel:${site.phone}`} className="btn-outline btn-sm min-h-11">
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 {en ? "Call the society" : "সমিতিতে কল করুন"}
