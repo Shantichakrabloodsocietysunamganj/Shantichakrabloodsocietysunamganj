@@ -11,7 +11,6 @@ import {
   Users,
 } from "lucide-react";
 import Hero from "@/components/home/Hero";
-import LiveCampaignBanner from "@/components/home/LiveCampaignBanner";
 import BloodAvailability from "@/components/home/BloodAvailability";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StatTile from "@/components/ui/StatTile";
@@ -174,9 +173,6 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
       />
-
-      {/* ক্যাম্পেইন চললে একেবারে উপরে — না চললে কিছুই দেখা যায় না */}
-      <LiveCampaignBanner />
 
       <Hero
         lang={lang}

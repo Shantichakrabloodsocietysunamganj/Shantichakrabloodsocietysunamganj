@@ -4,9 +4,23 @@
 // সাবমিট থাকে। আবশ্যক ঘর আগে, ঐচ্ছিকগুলো নিচের ভাঁজ করা অংশে।
 import { isValidElement, cloneElement } from "react";
 import type { ReactNode, ReactElement } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Minus, Plus } from "lucide-react";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
-import { todayDateOnly } from "@/lib/date";
+import { addDaysToDateOnly, todayDateOnly } from "@/lib/date";
+import { sunamganjFacilities, sylhetFacilities } from "@/data/emergency";
+
+const HOSPITAL_OPTIONS = [
+  ...sunamganjFacilities.map((facility) => ({
+    name: facility.name,
+    district: "সুনামগঞ্জ",
+    upazila: facility.area,
+  })),
+  ...sylhetFacilities.map((facility) => ({
+    name: facility.name,
+    district: "সিলেট",
+    upazila: facility.area,
+  })),
+];
 
 export type RequestFieldsProps = {
   form: Record<string, any>;
@@ -68,6 +82,16 @@ function Field({
 }
 
 export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsProps) {
+  const today = todayDateOnly();
+  const dateChips = [
+    { label: tx("আজ"), value: today },
+    { label: tx("কাল"), value: addDaysToDateOnly(today, 1) },
+    { label: tx("পরশু"), value: addDaysToDateOnly(today, 2) },
+  ];
+  const units = Number(form.units_needed) || 1;
+  const setUnits = (next: number) =>
+    set("units_needed", String(Math.min(10, Math.max(1, next))));
+
   return (
     <>
       <section aria-labelledby="request-patient-title">
@@ -75,43 +99,6 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
           {tx("Patient and hospital:")}
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <div className="grid grid-cols-[3fr_2fr] gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-5">
-            <Field
-              name="blood_group"
-              label={tx("Blood group *")}
-              error={errorMessage("blood_group")}
-            >
-              <select
-                className="input min-h-12"
-                value={form.blood_group}
-                onChange={(event) => set("blood_group", event.target.value)}
-              >
-                <option value="">{tx("Choose a group")}</option>
-                {BLOOD_GROUPS.map((bloodGroup) => (
-                  <option key={bloodGroup} value={bloodGroup}>
-                    {bloodGroup}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field
-              name="units_needed"
-              label={tx("Units needed *")}
-              error={errorMessage("units_needed")}
-            >
-              <input
-                type="number"
-                min={1}
-                max={10}
-                inputMode="numeric"
-                className="input min-h-12"
-                value={form.units_needed}
-                onChange={(event) =>
-                  set("units_needed", event.target.value)
-                }
-              />
-            </Field>
-          </div>
           <Field
             name="patient_name"
             label={tx("Patient name *")}
@@ -121,23 +108,40 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
               autoComplete="off"
               className="input min-h-12"
               value={form.patient_name}
-              onChange={(event) =>
-                set("patient_name", event.target.value)
-              }
+              onChange={(event) => set("patient_name", event.target.value)}
             />
           </Field>
           <Field
             name="hospital"
             label={tx("Hospital *")}
             error={errorMessage("hospital")}
+            help={tx("Type the first letters — hospitals we know appear as suggestions.")}
           >
             <input
               autoComplete="organization"
+              list="request-hospital-list"
               className="input min-h-12"
               value={form.hospital}
-              onChange={(event) => set("hospital", event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                set("hospital", value);
+                const match = HOSPITAL_OPTIONS.find((option) => option.name === value);
+                if (match) {
+                  set("district", match.district);
+                  const options = upazilasOf(match.district) as readonly string[];
+                  set(
+                    "upazila",
+                    options.includes(match.upazila) ? match.upazila : "",
+                  );
+                }
+              }}
             />
           </Field>
+          <datalist id="request-hospital-list">
+            {HOSPITAL_OPTIONS.map((option) => (
+              <option key={option.name} value={option.name} />
+            ))}
+          </datalist>
           <Field
             name="district"
             label={tx("District *")}
@@ -177,23 +181,179 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
               ))}
             </select>
           </Field>
-          <Field
-            name="needed_date"
-            label={tx("Date blood is needed *")}
-            error={errorMessage("needed_date")}
-          >
+        </div>
+      </section>
+
+      <section aria-labelledby="request-blood-title" className="mt-8 border-t border-line pt-6">
+        <h2 id="request-blood-title" className="font-display text-xl font-bold text-ink">
+          {tx("Blood and date")}
+        </h2>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          <div id="field-blood_group" className="sm:col-span-2">
+            <span id="request-blood_group-label" className="label">
+              {tx("Blood group *")}
+            </span>
+            <div
+              role="group"
+              aria-labelledby="request-blood_group-label"
+              aria-describedby={
+                errorMessage("blood_group") ? "request-blood_group-error" : undefined
+              }
+              className="grid grid-cols-4 gap-2"
+            >
+              {BLOOD_GROUPS.map((bloodGroup) => {
+                const active = form.blood_group === bloodGroup;
+                return (
+                  <button
+                    key={bloodGroup}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => set("blood_group", bloodGroup)}
+                    className={`min-h-12 rounded-xl border text-base font-extrabold transition-colors ${
+                      active
+                        ? "border-blood-600 bg-blood-600 text-white"
+                        : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2"
+                    }`}
+                  >
+                    {bloodGroup}
+                  </button>
+                );
+              })}
+            </div>
+            {/* ছোট স্ক্রিনেও চেনা যায়; পর্দায় দেখা যায় না, কীবোর্ড-ফোকাসও নয়। */}
+            <select
+              id="request-blood_group"
+              name="blood_group"
+              aria-label={tx("Blood group *")}
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              aria-invalid={Boolean(errorMessage("blood_group"))}
+              value={form.blood_group}
+              onChange={(event) => set("blood_group", event.target.value)}
+            >
+              <option value="">{tx("Choose a group")}</option>
+              {BLOOD_GROUPS.map((bloodGroup) => (
+                <option key={bloodGroup} value={bloodGroup}>
+                  {bloodGroup}
+                </option>
+              ))}
+            </select>
+            {errorMessage("blood_group") && (
+              <p
+                id="request-blood_group-error"
+                className="mt-1.5 text-xs font-semibold text-blood"
+                role="alert"
+              >
+                {errorMessage("blood_group")}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="request-units_needed" className="label">
+              {tx("Units needed *")}
+            </label>
+            <div className="flex items-stretch gap-2">
+              <button
+                type="button"
+                onClick={() => setUnits(units - 1)}
+                disabled={units <= 1}
+                aria-label={tx("কমান")}
+                className="btn-outline min-h-12 w-12 shrink-0 px-0 disabled:opacity-50"
+              >
+                <Minus className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <input
+                id="request-units_needed"
+                name="units_needed"
+                type="number"
+                min={1}
+                max={10}
+                inputMode="numeric"
+                aria-invalid={Boolean(errorMessage("units_needed"))}
+                aria-describedby={
+                  errorMessage("units_needed") ? "request-units_needed-error" : undefined
+                }
+                className="input min-h-12 text-center"
+                value={form.units_needed}
+                onChange={(event) => set("units_needed", event.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setUnits(units + 1)}
+                disabled={units >= 10}
+                aria-label={tx("বাড়ান")}
+                className="btn-outline min-h-12 w-12 shrink-0 px-0 disabled:opacity-50"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            {errorMessage("units_needed") && (
+              <p
+                id="request-units_needed-error"
+                className="mt-1.5 text-xs font-semibold text-blood"
+                role="alert"
+              >
+                {errorMessage("units_needed")}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <span id="request-needed_date-label" className="label">
+              {tx("Date blood is needed *")}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {dateChips.map((chip) => {
+                const active = form.needed_date === chip.value;
+                return (
+                  <button
+                    key={chip.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => set("needed_date", chip.value)}
+                    className={`min-h-11 rounded-xl border px-3 text-sm font-semibold ${
+                      active
+                        ? "border-brand-600 bg-tint text-brand"
+                        : "border-line bg-surface text-ink-2 hover:bg-surface-2"
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
             <input
+              id="request-needed_date"
+              name="needed_date"
               type="date"
-              min={todayDateOnly()}
-              className="input min-h-12"
+              min={today}
+              aria-label={tx("Date blood is needed *")}
+              aria-invalid={Boolean(errorMessage("needed_date"))}
+              aria-describedby={
+                errorMessage("needed_date") ? "request-needed_date-error" : undefined
+              }
+              className="input mt-2 min-h-12"
               value={form.needed_date}
               onChange={(event) => set("needed_date", event.target.value)}
             />
-          </Field>
+            {errorMessage("needed_date") && (
+              <p
+                id="request-needed_date-error"
+                className="mt-1.5 text-xs font-semibold text-blood"
+                role="alert"
+              >
+                {errorMessage("needed_date")}
+              </p>
+            )}
+          </div>
+
           <Field
             name="hemoglobin"
             label={tx("Hemoglobin (g/dL) *")}
             error={errorMessage("hemoglobin")}
+            help={tx("No report yet? The hospital can check it — ask them before you submit.")}
           >
             <input
               inputMode="decimal"
@@ -212,9 +372,7 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
             <select
               className="input min-h-12"
               value={form.blood_component}
-              onChange={(event) =>
-                set("blood_component", event.target.value)
-              }
+              onChange={(event) => set("blood_component", event.target.value)}
             >
               <option value="whole_blood">{tx("Whole blood")}</option>
               <option value="platelets">{tx("Platelets")}</option>
@@ -238,9 +396,7 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
               autoComplete="name"
               className="input min-h-12"
               value={form.contact_name}
-              onChange={(event) =>
-                set("contact_name", event.target.value)
-              }
+              onChange={(event) => set("contact_name", event.target.value)}
             />
           </Field>
           <Field
@@ -257,9 +413,7 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
               autoComplete="tel"
               className="input min-h-12"
               value={form.contact_phone}
-              onChange={(event) =>
-                set("contact_phone", event.target.value)
-              }
+              onChange={(event) => set("contact_phone", event.target.value)}
               placeholder="01XXXXXXXXX"
             />
           </Field>

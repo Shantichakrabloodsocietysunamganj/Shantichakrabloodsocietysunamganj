@@ -25,6 +25,7 @@ const baseProps = {
   onRetry: vi.fn(),
   onRequestContact: vi.fn(),
   onPageChange: vi.fn(),
+  onClearFilters: vi.fn(),
 };
 
 it("offers compatible groups and a request path when nothing matches", () => {

@@ -376,4 +376,12 @@ export const PAGES: Record<string, string> = {
   "তথ্য পড়া শেষ? এখন যা দরকার সেটাই করুন।":
     "Finished reading? Do the thing you actually came for.",
   "গ্রুপ ও এলাকা": "Blood group and area",
+  "আপনার আগের পছন্দ (গ্রুপ, এলাকা, তারিখ) ফিরিয়ে এনেছি। নাম ও ফোন সংরক্ষণ করা হয়নি।":
+    "We restored your earlier choices (group, area, date). Your name and phone were not saved.",
+  "সংরক্ষিত পছন্দ মুছুন": "Clear saved choices",
+  "আজ": "Today",
+  "কাল": "Tomorrow",
+  "পরশু": "Day after tomorrow",
+  "কমান": "Decrease",
+  "বাড়ান": "Increase",
 };
