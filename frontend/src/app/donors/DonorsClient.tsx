@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ChevronDown,
@@ -38,47 +38,34 @@ function safeSearchTerm(value: string) {
     .slice(0, 80);
 }
 
-export default function DonorsPage() {
+export type DonorDirectoryInitial = {
+  group: string;
+  district: string;
+  upazila: string;
+  q: string;
+  page: number;
+  requestId: string | null;
+};
+
+export default function DonorsPage({ initial }: { initial: DonorDirectoryInitial }) {
   const { t: tx } = useTr();
-  return (
-    <Suspense
-      fallback={
-        <div
-          className="container-page py-20 text-center text-ink-2"
-          role="status"
-        >
-          {tx("লোড হচ্ছে…")}
-        </div>
-      }
-    >
-      <DonorsContent />
-    </Suspense>
-  );
+  return <DonorsContent initial={initial} />;
 }
 
-function DonorsContent() {
+function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
   const { t: tx } = useTr();
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const params = useSearchParams();
-  const searchParamsString = params.toString();
-  const requestedDonorId = params.get("request");
+  const requestedDonorId = initial.requestId;
   const lang = useLang();
   const locale = numLocaleOf(lang);
 
-  const [group, setGroup] = useState(() => params.get("group") ?? "");
-  const [district, setDistrict] = useState(() => params.get("district") ?? "");
-  const [upazila, setUpazila] = useState(() => params.get("upazila") ?? "");
-  const [searchInput, setSearchInput] = useState(() =>
-    (params.get("q") ?? "").slice(0, 80),
-  );
-  const [q, setQ] = useState(() => (params.get("q") ?? "").slice(0, 80));
-  const [page, setPage] = useState(() => {
-    const requested = Number.parseInt(params.get("page") ?? "1", 10);
-    return Number.isFinite(requested)
-      ? Math.min(10000, Math.max(1, requested))
-      : 1;
-  });
+  const [group, setGroup] = useState(initial.group);
+  const [district, setDistrict] = useState(initial.district);
+  const [upazila, setUpazila] = useState(initial.upazila);
+  const [searchInput, setSearchInput] = useState(initial.q);
+  const [q, setQ] = useState(initial.q);
+  const [page, setPage] = useState(initial.page);
 
   const [donors, setDonors] = useState<PublicDonor[]>([]);
   const [contactRequestDonor, setContactRequestDonor] = useState<PublicDonor | null>(null);
@@ -202,20 +189,14 @@ function DonorsContent() {
         .eq("id", requestedDonorId)
         .maybeSingle();
       if (!cancelled && !requestError && data) setContactRequestDonor(data as PublicDonor);
-      if (!cancelled) {
-        const next = new URLSearchParams(searchParamsString);
-        next.delete("request");
-        router.replace(next.size ? `/donors?${next.toString()}` : "/donors", { scroll: false });
-      }
     };
     void openRequest();
     return () => { cancelled = true; };
-  }, [requestedDonorId, searchParamsString, router, supabase]);
+  }, [requestedDonorId, supabase]);
 
   useEffect(() => {
     void fetchDonors();
     const searchParams = new URLSearchParams();
-    if (requestedDonorId) searchParams.set("request", requestedDonorId);
     if (group) searchParams.set("group", group);
     if (district) searchParams.set("district", district);
     if (upazila) searchParams.set("upazila", upazila);
@@ -225,7 +206,7 @@ function DonorsContent() {
     router.replace(queryString ? `/donors?${queryString}` : "/donors", {
       scroll: false,
     });
-  }, [fetchDonors, group, district, upazila, q, page, requestedDonorId, router]);
+  }, [fetchDonors, group, district, upazila, q, page, router]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, PublicDonor[]>();

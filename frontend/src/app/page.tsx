@@ -16,6 +16,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import StatTile from "@/components/ui/StatTile";
 import EmptyState from "@/components/ui/EmptyState";
 import DonorCard from "@/components/DonorCard";
+import RequestCard from "@/components/RequestCard";
 import ServicesPreview from "@/components/home/ServicesPreview";
 import EventCard from "@/components/home/EventCard";
 import HomeClosing from "@/components/home/HomeClosing";
@@ -24,7 +25,7 @@ import { site } from "@/data/site";
 import { t, tr, type Lang, trFor } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { getSettings } from "@/lib/settings";
-import type { PublicDonor } from "@/lib/types";
+import type { PublicDonor, PublicBloodRequest } from "@/lib/types";
 import { shortDate, numLocaleOf } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 import { countOrUnknown, groupCountOrUnknown } from "@/lib/home-stats";
@@ -56,6 +57,7 @@ async function getData() {
     const [
       donorCounts,
       openReqs,
+      recentRequests,
       featured,
       events,
       faqItems,
@@ -68,6 +70,14 @@ async function getData() {
         .from("public_blood_requests")
         .select("id", { count: "exact", head: true })
         .in("status", ["pending", "approved"]),
+      supabase
+        .from("public_blood_requests")
+        .select(
+          "id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at",
+        )
+        .in("status", ["pending", "approved"])
+        .order("created_at", { ascending: false })
+        .limit(3),
       supabase
         .from("public_donors")
         .select("id, full_name, blood_group, district, upazila")
@@ -106,6 +116,7 @@ async function getData() {
     return {
       donorCount,
       openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
+      recentRequests: (recentRequests.data as PublicBloodRequest[] | null) ?? [],
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
       activeCampaigns: (activeCampaigns.data as Array<{ id: string; title: string; venue: string | null; starts_at: string; ends_at: string }> | null) ?? [],
@@ -119,6 +130,7 @@ async function getData() {
     return {
       donorCount: null,
       openRequestCount: null,
+      recentRequests: [],
       featuredDonors: [],
       events: [],
       activeCampaigns: [],
@@ -134,6 +146,7 @@ export default async function Home() {
   const {
     donorCount,
     openRequestCount,
+    recentRequests,
     featuredDonors,
     events,
     activeCampaigns,
@@ -179,6 +192,27 @@ export default async function Home() {
         heroBadge={settings.hero_badge}
         heroDesc={settings.hero_desc}
       />
+
+      {recentRequests.length > 0 && (
+        <section className="container-page pt-6" aria-labelledby="home-open-requests">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="eyebrow">{tx("সক্রিয় অনুরোধ")}</span>
+              <h2 id="home-open-requests" className="mt-2 font-display text-xl font-bold text-ink">
+                {tx("এখন যাঁদের রক্ত দরকার")}
+              </h2>
+            </div>
+            <Link href="/requests" className="btn-outline min-h-11">
+              {tx("সব অনুরোধ দেখুন")}
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recentRequests.map((request) => (
+              <RequestCard key={request.id} req={request} lang={lang} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {activeCampaigns.length > 0 && (
         <section className="container-page pt-5" aria-label={en ? "Live blood campaigns" : "চলমান রক্তদান ক্যাম্পেইন"}>

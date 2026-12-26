@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import DonorsClient from "./DonorsClient";
+import DonorsClient, { type DonorDirectoryInitial } from "./DonorsClient";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import ToolView from "@/components/ToolView";
+import { looksLikeRequestId } from "@/lib/sos";
+import type { SearchParamsRecord } from "@/lib/filterParams";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -25,9 +27,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function DonorsPage() {
+function textParam(record: SearchParamsRecord, key: string): string {
+  const value = record[key];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export default async function DonorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParamsRecord>;
+}) {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
+  const record = await searchParams;
+  const rawPage = Number.parseInt(textParam(record, "page") || "1", 10);
+  const rawRequest = textParam(record, "request");
+  const initial: DonorDirectoryInitial = {
+    group: textParam(record, "group"),
+    district: textParam(record, "district"),
+    upazila: textParam(record, "upazila"),
+    q: textParam(record, "q").slice(0, 80),
+    page: Number.isFinite(rawPage) ? Math.min(10000, Math.max(1, rawPage)) : 1,
+    requestId: looksLikeRequestId(rawRequest) ? rawRequest : null,
+  };
   return (
     <>
       <ToolView tool="donors" />
@@ -37,7 +59,7 @@ export default async function DonorsPage() {
           { name: tx("রক্তদাতা খুঁজুন"), href: "/donors" },
         ]}
       />
-      <DonorsClient />
+      <DonorsClient initial={initial} />
     </>
   );
 }

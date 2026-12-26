@@ -384,4 +384,7 @@ export const PAGES: Record<string, string> = {
   "পরশু": "Day after tomorrow",
   "কমান": "Decrease",
   "বাড়ান": "Increase",
+  "সক্রিয় অনুরোধ": "Active requests",
+  "এখন যাঁদের রক্ত দরকার": "People who need blood right now",
+  "সব অনুরোধ দেখুন": "See all requests",
 };

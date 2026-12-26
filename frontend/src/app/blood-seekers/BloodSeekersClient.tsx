@@ -18,7 +18,7 @@ import {
   Siren,
 } from "lucide-react";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
-import RequesterCard from "@/components/RequesterCard";
+import RequestCard from "@/components/RequestCard";
 import LiveBadge from "@/components/LiveBadge";
 import Reveal from "@/components/Reveal";
 import { useLiveRequests } from "@/lib/useLiveRequests";
@@ -421,11 +421,15 @@ function SeekersContent({ initialFilters }: { initialFilters: RequestDirectoryFi
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {list.map((request, index) => (
                     <Reveal key={request.id} delay={(index % 3) * 60}>
-                      <RequesterCard
-                        req={request}
-                        lang={lang}
-                        fresh={freshIds.has(request.id)}
-                      />
+                      <div
+                        className={
+                          freshIds.has(request.id)
+                            ? "animate-pop h-full rounded-2xl ring-2 ring-blood-500/60"
+                            : "h-full"
+                        }
+                      >
+                        <RequestCard req={request} lang={lang} />
+                      </div>
                     </Reveal>
                   ))}
                 </div>
