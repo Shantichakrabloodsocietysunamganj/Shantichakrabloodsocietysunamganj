@@ -149,7 +149,7 @@ export default function LiveRequestAlert() {
             <Droplets className="h-3.5 w-3.5" /> {tr("Call now", lang)}
           </a>
           <Link
-            href="/blood-seekers"
+            href="/requests"
             onClick={() => setItem(null)}
             className="btn-ghost btn-sm text-xs"
           >

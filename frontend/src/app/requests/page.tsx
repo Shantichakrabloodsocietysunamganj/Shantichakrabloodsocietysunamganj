@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import RequestsClient from "./RequestsClient";
-import RequestsTabs from "@/components/RequestsTabs";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -37,7 +36,7 @@ export default async function RequestsPage({
 }) {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const initialFilters = filtersFromSearchParams(await searchParams);
+  const initialFilters = filtersFromSearchParams(await searchParams, { allowOpen: true });
   return (
     <>
       <ToolView tool="requests" />
@@ -48,7 +47,6 @@ export default async function RequestsPage({
         ]}
       />
       <div className="container-page pt-6">
-        <RequestsTabs />
       </div>
       <RequestsClient initialFilters={initialFilters} />
     </>

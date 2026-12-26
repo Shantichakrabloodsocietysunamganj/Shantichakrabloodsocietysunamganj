@@ -137,18 +137,6 @@ export const SERVICES: ServiceItem[] = [
     keywords: ["তালিকা", "requests", "urgent list"],
   },
   {
-    id: "seekers",
-    href: "/blood-seekers",
-    icon: "Radio",
-    titleBn: "রক্তপ্রার্থীর তালিকা",
-    titleEn: "Blood request listings",
-    descBn: "তালিকাভুক্ত অনুরোধ দেখুন; আপডেটের সময় ও যোগাযোগের প্রাপ্যতা ভিন্ন হতে পারে।",
-    descEn: "Browse listed requests; update timing and contact availability may vary.",
-    category: "emergency",
-    keywords: ["প্রার্থী", "live", "seekers", "realtime"],
-    featured: true,
-  },
-  {
     id: "emergency",
     href: "/emergency",
     icon: "Phone",

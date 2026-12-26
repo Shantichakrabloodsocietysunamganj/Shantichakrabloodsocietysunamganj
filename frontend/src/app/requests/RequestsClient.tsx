@@ -44,6 +44,7 @@ export default function RequestsPage({
   const [upazila, setUpazila] = useState(initialFilters.upazila);
   const [query, setQuery] = useState(initialFilters.q);
   const [urgentOnly, setUrgentOnly] = useState(initialFilters.urgent);
+  const [includeClosed, setIncludeClosed] = useState(initialFilters.open);
   const [page, setPage] = useState(initialFilters.page);
 
   const { requests, loading, error, freshIds, live, lastUpdated, refresh } =
@@ -51,6 +52,7 @@ export default function RequestsPage({
       limit: 100,
       group,
       upazila,
+      includeClosed,
     });
 
   const filtered = useMemo(() => {
@@ -83,7 +85,7 @@ export default function RequestsPage({
     currentPage * PAGE_SIZE,
   );
   const hasFilter = Boolean(
-    group || district || upazila || query.trim() || urgentOnly,
+    group || district || upazila || query.trim() || urgentOnly || includeClosed,
   );
   const urgentCount = useMemo(
     () =>
@@ -101,24 +103,27 @@ export default function RequestsPage({
       return;
     }
     setPage(1);
-  }, [group, district, upazila, query, urgentOnly]);
+  }, [group, district, upazila, query, urgentOnly, includeClosed]);
 
   // টাইপ করার সময় প্রতি অক্ষরে URL বদলাব না; ২৫০ms থামলে একবার লিখব।
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const next = requestFilterQuery({
-        group,
-        district,
-        upazila,
-        q: query,
-        urgent: urgentOnly,
-        open: false,
-        page,
-      });
+      const next = requestFilterQuery(
+        {
+          group,
+          district,
+          upazila,
+          q: query,
+          urgent: urgentOnly,
+          open: includeClosed,
+          page,
+        },
+        { allowOpen: true },
+      );
       replaceFilterQuery("/requests", next);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [group, district, upazila, query, urgentOnly, page]);
+  }, [group, district, upazila, query, urgentOnly, includeClosed, page]);
   useEffect(() => {
     if (!loading && page > pageCount) setPage(pageCount);
   }, [loading, page, pageCount]);
@@ -129,6 +134,7 @@ export default function RequestsPage({
     setUpazila("");
     setQuery("");
     setUrgentOnly(false);
+    setIncludeClosed(false);
     setPage(1);
   };
 
@@ -147,12 +153,6 @@ export default function RequestsPage({
               <Siren className="h-3.5 w-3.5" aria-hidden="true" />
               {urgentCount.toLocaleString(locale)} {tx("urgent")}
             </span>
-            <Link
-              href="/blood-seekers"
-              className="chip border border-line text-brand hover:bg-surface-2"
-            >
-              {t("seekers.viewAll", lang)}
-            </Link>
           </div>
         </div>
         <Link href="/request-blood" className="btn-blood min-h-12 shrink-0">
@@ -252,19 +252,34 @@ export default function RequestsPage({
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <label
-            htmlFor="urgent-only"
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
-          >
-            <input
-              id="urgent-only"
-              type="checkbox"
-              checked={urgentOnly}
-              onChange={(event) => setUrgentOnly(event.target.checked)}
-              className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
-            />
-            {tx("Urgent or critical only")}
-          </label>
+          <div className="flex flex-wrap items-center gap-x-4">
+            <label
+              htmlFor="urgent-only"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
+            >
+              <input
+                id="urgent-only"
+                type="checkbox"
+                checked={urgentOnly}
+                onChange={(event) => setUrgentOnly(event.target.checked)}
+                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
+              />
+              {tx("Urgent or critical only")}
+            </label>
+            <label
+              htmlFor="include-closed"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
+            >
+              <input
+                id="include-closed"
+                type="checkbox"
+                checked={includeClosed}
+                onChange={(event) => setIncludeClosed(event.target.checked)}
+                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
+              />
+              {t("seekers.includeClosed", lang)}
+            </label>
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             <p
               className="text-sm text-ink-2"
@@ -363,8 +378,8 @@ export default function RequestsPage({
                   {t("donors.clearFilters", lang)}
                 </button>
               )}
-              <Link href="/blood-seekers" className="btn-primary min-h-11">
-                {t("seekers.viewAll", lang)}
+              <Link href="/request-blood" className="btn-primary min-h-11">
+                {tx("রক্তের অনুরোধ করুন")}
               </Link>
             </div>
           </div>
