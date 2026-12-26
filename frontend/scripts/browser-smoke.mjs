@@ -122,6 +122,8 @@ try {
           const input=document.querySelector('#donor-group-filter');
           return input && Object.keys(input).some(key=>key.startsWith('__reactProps$'));
         });
+        // On phones the filter panel starts collapsed to keep results in view.
+        if (width < 640) await page.locator('#directory-filters-toggle').click();
         await page.locator('#donor-group-filter').selectOption('O+');
         await page.getByRole('button',{name:'Save category filter',exact:true}).click();
         await page.getByRole('link',{name:'Apply saved filter',exact:true}).waitFor();

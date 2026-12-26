@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import GuideClient from "./GuideClient";
+import NextStepLinks from "@/components/tools/NextStepLinks";
 import { absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,6 +39,7 @@ export default async function GuidePage() {
         ]}
       />
       <GuideClient />
+      <NextStepLinks primary="donate" />
       <ContentReviewNotice page="guide" lang={lang} />
     </>
   );

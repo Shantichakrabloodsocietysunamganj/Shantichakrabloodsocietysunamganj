@@ -370,4 +370,10 @@ export const PAGES: Record<string, string> = {
   "টি জরুরি রক্তের অনুরোধ অপেক্ষমাণ — দেখুন →": "urgent blood requests are waiting — view →",
   "সুনামগঞ্জে জরুরি রক্তের প্রয়োজন হলে কী করবেন":
     "What to do when you need blood urgently in Sunamganj",
+  "এই গ্রুপে না মিললে রোগী এদের রক্ত নিতে পারেন:":
+    "If this group does not match, the patient can receive blood from:",
+  "সমিতিতে কল করুন": "Call the society",
+  "তথ্য পড়া শেষ? এখন যা দরকার সেটাই করুন।":
+    "Finished reading? Do the thing you actually came for.",
+  "গ্রুপ ও এলাকা": "Blood group and area",
 };

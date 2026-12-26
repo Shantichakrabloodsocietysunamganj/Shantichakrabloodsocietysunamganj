@@ -80,6 +80,20 @@ export default function TrackClient() {
         </p>
       </header>
 
+      {/* এই ডিভাইসের অনুরোধ আগে — ব্যবহারকারী নিজের আবেদন খুঁজতে ফর্মে যাবেন না। */}
+      {owned.length > 0 && (
+        <section className="mx-auto mt-8 max-w-3xl">
+          <h2 className="font-display text-lg font-bold text-ink">
+            {tx("এই ডিভাইস থেকে করা অনুরোধ")}
+          </h2>
+          <div className="mt-4 space-y-3">
+            {owned.map((r) => (
+              <ResultCard key={r.id} r={r} lang={lang} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <form
         onSubmit={search}
         className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
@@ -105,19 +119,6 @@ export default function TrackClient() {
       <p className="mx-auto mt-2 max-w-xl text-center text-xs text-ink-3">
         {tx("Search by patient name, hospital, or request ID. Phone search is not available here; this does not verify other privacy filters.")}
       </p>
-
-      {owned.length > 0 && (
-        <section className="mx-auto mt-12 max-w-3xl">
-          <h2 className="font-display text-lg font-bold text-ink">
-            {tx("এই ডিভাইস থেকে করা অনুরোধ")}
-          </h2>
-          <div className="mt-4 space-y-3">
-            {owned.map((r) => (
-              <ResultCard key={r.id} r={r} lang={lang} />
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="mx-auto mt-10 max-w-3xl">
         {error && (

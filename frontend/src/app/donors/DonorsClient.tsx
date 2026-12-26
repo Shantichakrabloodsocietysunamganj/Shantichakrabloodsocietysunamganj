@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   LockKeyhole,
@@ -13,7 +14,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
+import { BLOOD_COMPATIBILITY, BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
@@ -81,6 +82,8 @@ function DonorsContent() {
 
   const [donors, setDonors] = useState<PublicDonor[]>([]);
   const [contactRequestDonor, setContactRequestDonor] = useState<PublicDonor | null>(null);
+  // মোবাইলে ফিল্টার বন্ধ থাকে — প্রথম ফল প্রথম পর্দায়; ডেস্কটপে CSS-ই খুলে রাখে।
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [resultCount, setResultCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -250,47 +253,67 @@ function DonorsContent() {
     setPage(1);
   };
 
+  // রোগীর গ্রুপ না মিললে কোন গ্রুপগুলো কাজে লাগতে পারে, আর রক্তের
+  // অনুরোধের লিংকে গ্রুপ/এলাকা আগেই বসিয়ে দেওয়া।
+  const compatibleGroups = group
+    ? (BLOOD_COMPATIBILITY[group]?.canReceiveFrom ?? []).filter((g) => g !== group)
+    : [];
+  const requestParams = new URLSearchParams();
+  if (group) requestParams.set("group", group);
+  if (district) requestParams.set("district", district);
+  if (upazila) requestParams.set("upazila", upazila);
+  const requestQuery = requestParams.toString();
+  const requestHref = `/request-blood${requestQuery ? `?${requestQuery}` : ""}`;
+
   return (
     <div className="container-page py-8 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-app-hero p-5 sm:p-7"><div className="max-w-2xl">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-app-hero p-4 sm:p-7"><div className="max-w-2xl">
         <span className="eyebrow">{t("donors.group", lang)}</span>
         <h1 className="page-title mt-3">{t("donors.title", lang)}</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-ink-2">
+        <p className="mt-3 line-clamp-2 max-w-2xl text-base leading-7 text-ink-2 sm:line-clamp-none">
           {t("donors.desc", lang)}
         </p>
         </div><div className="flex flex-wrap gap-2">
-          <a href="#directory-filters" className="btn-primary min-h-11">{lang === "en" ? "Filter by area" : "এলাকা বেছে নিন"}</a>
+          <a href="#directory-filters" className="btn-primary hidden min-h-11 sm:inline-flex">{lang === "en" ? "Filter by area" : "এলাকা বেছে নিন"}</a>
           <Link href="/request-blood" className="btn-outline min-h-11">{lang === "en" ? "Request blood" : "রক্তের আবেদন"}</Link>
         </div>
       </header>
-      <SavedDirectoryFilter group={group} district={district} upazila={upazila} />
-
-      <div className="mt-7">
-        <BloodGroupOverview
-          overview={overview}
-          loading={overviewLoading}
-          failed={overviewFailed}
-          availabilityKnown={availabilityKnown}
-          activeGroup={group}
-          onSelectGroup={(next) => {
-            setGroup(next);
-            setPage(1);
-          }}
-        />
-      </div>
 
       <section
         id="directory-filters" className="scroll-mt-28 border border-line bg-surface mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
         aria-label={tx("রক্তদাতা ফিল্টার")}
       >
-        <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
+        <button
+          type="button"
+          id="directory-filters-toggle"
+          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-sm font-bold text-ink sm:hidden"
+          aria-expanded={filtersOpen}
+          aria-controls="directory-filter-fields"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <span className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-brand" aria-hidden="true" />
+            {group || district || upazila || q
+              ? [group, district, upazila].filter(Boolean).join(" · ")
+              : tx("গ্রুপ ও এলাকা")}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-ink-3 transition-transform ${filtersOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+        <div
+          id="directory-filter-fields"
+          className={filtersOpen ? "mt-3 block sm:mt-0" : "hidden sm:block"}
+        >
+        <div className="mb-2 hidden items-center gap-2 text-sm font-bold text-ink sm:mb-4 sm:flex">
           <SlidersHorizontal
             className="h-4 w-4 text-brand"
             aria-hidden="true"
           />
           {tx("খোঁজ আরও নির্দিষ্ট করুন")}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
           <div>
             <label htmlFor="donor-group-filter" className="label">
               {t("donors.group", lang)}
@@ -391,7 +414,7 @@ function DonorsContent() {
                   resultCount === 1 ? "donor found" : "donors found",
                 )}`}
           </p>
-          {!loading && !error && resultCount > 0 && <a href="#directory-results" className="btn-outline min-h-11">{lang === "en" ? "See results ↓" : "ফলাফল দেখুন ↓"}</a>}
+          {!loading && !error && resultCount > 0 && <a href="#directory-results" className="btn-outline hidden min-h-11 sm:inline-flex">{lang === "en" ? "See results ↓" : "ফলাফল দেখুন ↓"}</a>}
           {hasFilter && (
             <button
               type="button"
@@ -402,20 +425,8 @@ function DonorsContent() {
             </button>
           )}
         </div>
+        </div>
       </section>
-
-      <aside
-        className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
-        aria-label={tx("দাতার গোপনীয়তা")}
-      >
-        <LockKeyhole
-          className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-          aria-hidden="true"
-        />
-        <p className="text-sm leading-6 text-ink-2">
-          {tx("প্রকাশ্য তালিকায় ফোন নম্বর দেখা যায় না। লগইন ছাড়াই নম্বরের অনুরোধ পাঠান; মনোনীত দায়িত্বশীল অফলাইনে যাচাই করে অনুমোদন দিলে ব্যক্তিগত লিংকে নম্বর দেখা যাবে।")}
-        </p>
-      </aside>
 
       <div id="directory-results" className="scroll-mt-28" tabIndex={-1} />
       <DonorResults
@@ -435,7 +446,43 @@ function DonorsContent() {
         onRequestContact={setContactRequestDonor}
         onClearFilters={clearFilters}
         onPageChange={setPage}
+        compatibleGroups={compatibleGroups}
+        requestHref={requestHref}
+        onPickGroup={(next) => {
+          setGroup(next);
+          setPage(1);
+        }}
       />
+      {/* ফলাফলের পরে সহায়ক সারাংশ — আগে ফল, পরে গ্রুপ-গণনা ও সংরক্ষিত ফিল্টার। */}
+      <div className="mt-10">
+        <BloodGroupOverview
+          overview={overview}
+          loading={overviewLoading}
+          failed={overviewFailed}
+          availabilityKnown={availabilityKnown}
+          activeGroup={group}
+          onSelectGroup={(next) => {
+            setGroup(next);
+            setPage(1);
+          }}
+        />
+      </div>
+      <SavedDirectoryFilter group={group} district={district} upazila={upazila} />
+
+      <aside
+        className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
+        aria-label={tx("দাতার গোপনীয়তা")}
+      >
+        <LockKeyhole
+          className="mt-0.5 h-5 w-5 shrink-0 text-brand"
+          aria-hidden="true"
+        />
+        <p className="text-sm leading-6 text-ink-2">
+          {tx("প্রকাশ্য তালিকায় ফোন নম্বর দেখা যায় না। লগইন ছাড়াই নম্বরের অনুরোধ পাঠান; মনোনীত দায়িত্বশীল অফলাইনে যাচাই করে অনুমোদন দিলে ব্যক্তিগত লিংকে নম্বর দেখা যাবে।")}
+        </p>
+      </aside>
+
+
       {contactRequestDonor && (
         <DonorPhoneRequestDialog
           donor={contactRequestDonor}
