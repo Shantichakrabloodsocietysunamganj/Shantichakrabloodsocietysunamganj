@@ -18,7 +18,7 @@ execution plan superseded। পুরোনো findings-কে progress না 
 | নথি | কী দিয়ে কাজে লাগবে |
 |---|---|
 | **[`PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md`](PLAN-2026-12-12-ROLES-DONORS-FINANCE-UX.md)** | **১২ ডিসেম্বরের role/finance baseline ও সিদ্ধান্তের ইতিহাস; বর্তমান দুই-ধাপের plan উপরে।** ভূমিকা/পারমিশন ম্যাট্রিক্স, ভুল ও দ্বিরুক্তির প্রমাণসহ তালিকা, চাঁদা/ফিন্যান্স, এবং "অ্যাপ-স্টাইল" UI রোডম্যাপ। লাইভ Supabase ও কোড — দুটোই যাচাই করা। |
-| [`PLAN-2026-12-22-TOP-TOOLS-UX.md`](PLAN-2026-12-22-TOP-TOOLS-UX.md) | প্রধান টুলের তালিকা, নিশ্চিত UX সমস্যা ও UI/UX উন্নতির ধাপ (পরিকল্পনা; কোড বদলায়নি)। |
+| [`PLAN-2026-12-22-TOP-TOOLS-UX.md`](PLAN-2026-12-22-TOP-TOOLS-UX.md) | **সংস্করণ ২ (২৫ ডিসেম্বর ২০২৬ হালনাগাদ):** প্রধান ৮টি টুলের তালিকা ও ক্রম, ব্যবহার মাপার (GA4) পরিকল্পনা, বর্তমান UX সমস্যা U1–U13, টুলভিত্তিক নকশা, ডেটার বাস্তবতা ও ধাপ খ₂–চ (পরিকল্পনা; কোড বদলায়নি)। |
 | [`../supabase/MIGRATIONS.md`](../supabase/MIGRATIONS.md) | ডেটাবেস migration-এর ক্রম, কোনটা লাইভে প্রয়োগ হয়েছে, এবং নিরাপত্তা-নোট। **DB বদলানোর আগে এটাই পড়ুন।** |
 | [`../DEPLOYMENT.md`](../DEPLOYMENT.md) | ডিপ্লয়মেন্ট ও environment variable-এর নির্দেশনা। |
 | [`PHASE1-HOSTED-PREFLIGHT-2026-12-17.md`](PHASE1-HOSTED-PREFLIGHT-2026-12-17.md) | Phase 1 hosted schema blockers, metadata evidence ও offline comparison tool; deployment approval নয়। |
