@@ -7,19 +7,15 @@ import { site } from "@/data/site";
 import {
   nationalHotlines,
   sunamganjFacilities,
-  sunamganjNote,
-  sylhetFacilities,
   ambulanceSteps,
-  facilityTypeLabel,
-  facilityTypeIcon,
-  type Facility,
 } from "@/data/emergency";
-import { telHref } from "@/lib/format";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import ServiceIcon from "@/components/ui/ServiceIcon";
-import { MapPin, PhoneCall } from "lucide-react";
+import EmergencyFacilities from "./EmergencyFacilities";
+import CallLink from "@/components/CallLink";
+import ToolView from "@/components/ToolView";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -41,46 +37,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function FacilityCard({ f, lang }: { f: Facility; lang: Lang }) {
-  const tx = (v: string) => tr(v, lang);
-  return (
-    <div className="card flex h-full flex-col p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold leading-snug text-ink">{tx(f.name)}</h3>
-        {f.bloodBank && (
-          <span className="shrink-0 rounded-full bg-blood-50 dark:bg-blood-950 px-2.5 py-1 text-xs font-semibold text-blood dark:text-blood-300 ring-1 ring-blood-200">
-            {tx("ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত")}
-          </span>
-        )}
-      </div>
-      <p className="mt-1.5 flex items-center gap-1 text-sm text-ink-2">
-        <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={1.8} aria-hidden="true" />
-        {tx(f.area)}
-      </p>
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-3">
-        <ServiceIcon name={facilityTypeIcon[f.type]} className="h-3.5 w-3.5 shrink-0" />
-        {tx(facilityTypeLabel[f.type])}
-        {f.note ? ` • ${tx(f.note)}` : ""}
-      </p>
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-        {f.phones.map((p) => (
-          <a
-            key={p}
-            href={`tel:${telHref(p)}`}
-            className="btn-outline btn-sm gap-1.5 text-sm font-semibold"
-          >
-            <PhoneCall className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-            {p}
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default async function EmergencyPage() {
   const lang = await getLang();
   const tx = (v: string) => tr(v, lang);
+  const sadarPhone = sunamganjFacilities[0]?.phones[0] ?? site.phone;
   return (
     <div className="container-page py-12">
       <Breadcrumbs
@@ -105,15 +65,25 @@ export default async function EmergencyPage() {
           <p className="text-sm leading-relaxed">
             <span className="font-bold">
               {lang === "en" ? "National emergency number: " : "জাতীয় জরুরি নম্বর: "}
-              <a href="tel:999" className="underline underline-offset-2">
+              <CallLink
+                phone="999"
+                facilityType="hotline"
+                district=""
+                className="underline underline-offset-2"
+              >
                 {tx("৯৯৯")}
-              </a>
+              </CallLink>
               {lang === "en" ? " — police, fire and ambulance, free of charge." : " — পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স, সম্পূর্ণ বিনামূল্যে।"}
             </span>{" "}
             {lang === "en" ? "For blood-request coordination, call the society: " : "রক্তের অনুরোধ সমন্বয়ের জন্য সমিতির নম্বর: "}
-            <a href={`tel:${site.phone}`} className="font-semibold underline underline-offset-2">
+            <CallLink
+              phone={site.phone}
+              facilityType="society"
+              district=""
+              className="font-semibold underline underline-offset-2"
+            >
               {site.phone}
-            </a>
+            </CallLink>
             {lang === "en" ? " — for urgent blood needs." : " — জরুরি রক্তের প্রয়োজনে।"}
           </p>
         </div>
@@ -123,14 +93,59 @@ export default async function EmergencyPage() {
         {lang === "en" ? "If someone is in immediate danger, call 999 first — this page is a directory, not an emergency service. Numbers and opening hours change; a quick call saves a wasted trip." : "কারও জীবন ঝুঁকিতে থাকলে আগে ৯৯৯-এ ফোন করুন — এই পাতা কেবল নম্বরের তালিকা, জরুরি সেবা নয়। ফোন নম্বর ও খোলার সময় বদলাতে পারে; যাওয়ার আগে একবার ফোন করে নিলে সময় নষ্ট হবে না।"}
       </div>
 
+      {/* এক ট্যাপে সবচেয়ে দরকারি তিনটি কল */}
+      <section aria-labelledby="quick-call" className="mx-auto mt-6 max-w-4xl">
+        <h2 id="quick-call" className="sr-only">{tx("দ্রুত কল")}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <CallLink
+            phone="999"
+            facilityType="hotline"
+            district=""
+            className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl bg-blood-600 px-5 py-4 text-white shadow-card transition-colors hover:bg-blood-700"
+          >
+            <span className="text-xs font-bold uppercase tracking-wide text-white/85">
+              {tx("জাতীয় জরুরি সেবা")}
+            </span>
+            <span className="font-display text-2xl font-extrabold tracking-wide">
+              {tx("৯৯৯")}
+            </span>
+            <span className="text-xs text-white/85">
+              {tx("পুলিশ · ফায়ার · অ্যাম্বুলেন্স")}
+            </span>
+          </CallLink>
+          <CallLink
+            phone={sadarPhone}
+            facilityType="hospital"
+            district="সুনামগঞ্জ"
+            className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl bg-surface px-5 py-4 text-ink ring-1 ring-line transition-colors hover:bg-tint"
+          >
+            <span className="text-xs font-bold text-brand">{tx("সুনামগঞ্জ সদর হাসপাতাল")}</span>
+            <span className="font-display text-lg font-bold">{sadarPhone}</span>
+            <span className="text-xs text-ink-2">{tx("ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত")}</span>
+          </CallLink>
+          <CallLink
+            phone={site.phone}
+            facilityType="society"
+            district="সুনামগঞ্জ"
+            className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl bg-surface px-5 py-4 text-ink ring-1 ring-line transition-colors hover:bg-tint"
+          >
+            <span className="text-xs font-bold text-brand">{tx("সমিতি · রক্তসহায়তা")}</span>
+            <span className="font-display text-lg font-bold">{site.phone}</span>
+            <span className="text-xs text-ink-2">{tx("রক্তের অনুরোধ সমন্বয়")}</span>
+          </CallLink>
+        </div>
+      </section>
+
       {/* জাতীয় হটলাইন */}
       <div className="mt-14">
         <h2 className="font-display text-xl font-bold text-ink">{tx("☎️ জাতীয় জরুরি হটলাইন")}</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {nationalHotlines.map((h, i) => (
             <Reveal key={h.number} delay={i * 70}>
-              <a
-                href={`tel:${h.number}`}
+              <CallLink
+                phone={h.number}
+                facilityType="hotline"
+                district=""
                 className="card group flex h-full flex-col items-center p-6 text-center transition hover:border-line-strong hover:shadow-card-hover"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
@@ -141,44 +156,13 @@ export default async function EmergencyPage() {
                 </span>
                 <span className="mt-1 font-semibold text-ink">{tx(h.name)}</span>
                 <span className="mt-1.5 text-xs leading-relaxed text-ink-2">{tx(h.desc)}</span>
-              </a>
+              </CallLink>
             </Reveal>
           ))}
         </div>
       </div>
 
-      {/* সুনামগঞ্জ জেলা */}
-      <div className="mt-14">
-        <h2 className="font-display text-xl font-bold text-ink">{tx("সুনামগঞ্জ জেলা")}</h2>
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          {sunamganjFacilities.map((f) => (
-            <FacilityCard key={f.name} f={f} lang={lang} />
-          ))}
-          <div className="card flex h-full flex-col justify-center bg-surface-2 p-5">
-            <p className="font-semibold text-ink">{tx("উপজেলা স্বাস্থ্য কমপ্লেক্স")}</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">{tx(sunamganjNote)}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* সিলেটের হাসপাতাল ও ব্লাড ব্যাংক */}
-      <div className="mt-14">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold text-ink">
-            {tx("সিলেটের হাসপাতাল ও ব্লাড ব্যাংক")}
-          </h2>
-          <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-ink-2">
-            {lang === "en" ? "Blood-bank information requires confirmation" : "ব্লাড ব্যাংকের তথ্য নিশ্চিত করুন"}
-          </span>
-        </div>
-        <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {sylhetFacilities.map((f, i) => (
-            <Reveal key={f.name} delay={i * 50}>
-              <FacilityCard f={f} lang={lang} />
-            </Reveal>
-          ))}
-        </div>
-      </div>
+      <EmergencyFacilities />
 
       {/* অ্যাম্বুলেন্স */}
       <div className="mt-14">

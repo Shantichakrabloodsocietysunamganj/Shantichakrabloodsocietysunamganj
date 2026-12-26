@@ -186,4 +186,24 @@ export const PLACES: Record<string, string> = {
   সংগঠন: "Organisation",
   "ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত": "Listed as a blood bank",
   "🤝 সংগঠন": "🤝 Organisation",
+  // জরুরি ডিরেক্টরির সার্চ ও দ্রুত-কল — ২০২৬-১২-২৫
+  "ব্লাড ব্যাংক": "Blood bank",
+  "হাসপাতাল ও ব্লাড ব্যাংক": "Hospitals and blood banks",
+  "নাম, এলাকা বা ধরন লিখে খুঁজুন। বেরোনোর আগে ফোন করে নিশ্চিত করুন।":
+    "Search by name, area or type. Call ahead to confirm before you travel.",
+  "নম্বর ভুল বা বদলে গেছে? জানান": "Number wrong or changed? Tell us",
+  "হাসপাতাল বা ব্লাড ব্যাংক খুঁজুন": "Search hospitals or blood banks",
+  "যেমন: ওসমানী, সিলেট, ব্লাড ব্যাংক": "e.g. Osmani, Sylhet, blood bank",
+  "প্রতিষ্ঠান": "facilities",
+  "কোনো প্রতিষ্ঠান মেলেনি": "No facility matches",
+  "অন্য শব্দ দিয়ে খুঁজুন বা ফিল্টার সরিয়ে সব দেখুন।":
+    "Try another word, or clear the filters to see everything.",
+  "নম্বর জানান": "Report a number",
+  "ব্লাড ব্যাংকের তথ্য নিশ্চিত করুন": "Blood-bank details need confirmation",
+  "দ্রুত কল": "Quick call",
+  "পুলিশ · ফায়ার · অ্যাম্বুলেন্স": "Police · Fire · Ambulance",
+  "সমিতি · রক্তসহায়তা": "Society · Blood support",
+  "রক্তের অনুরোধ সমন্বয়": "Blood-request coordination",
+  "অনুরোধের তথ্য আগেই বসানো হয়েছে — যা দরকার বদলে নিন। ফোন নম্বর আপনাকে দিতে হবে।":
+    "We filled in what the request already has. Change anything you need; you must add a phone number yourself.",
 };

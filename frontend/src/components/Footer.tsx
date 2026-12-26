@@ -37,7 +37,7 @@ export default function Footer({
     { href: "/donors", label: ti("Find a donor") },
     { href: "/campaigns", label: ti("ক্যাম্পেইন") },
     { href: "/donors-roster", label: ti("দাতা-তালিকা") },
-    { href: "/blood-seekers", label: ti("রক্তপ্রার্থী") },
+    { href: "/requests", label: ti("রক্তপ্রার্থী") },
     { href: "/emergency", label: ti("Emergency numbers") },
     { href: "/become-donor", label: ti("Become a donor") },
     { href: "/eligibility", label: ti("Check eligibility") },

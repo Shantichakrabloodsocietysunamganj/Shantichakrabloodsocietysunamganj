@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
@@ -39,8 +40,8 @@ export default function EmergencyBanner() {
   if (!show) return null;
 
   return (
-    <a
-      href="/blood-seekers"
+    <Link
+      href="/requests"
       // The banner lives in normal document flow (right under the sticky
       // navbar), so it scrolls away with the page instead of staying pinned
       // over the viewport. z-nav keeps it in the same layer family as the
@@ -54,6 +55,6 @@ export default function EmergencyBanner() {
         <span className="relative inline-flex h-2 w-2 rounded-full bg-surface" />
       </span>
       {count.toLocaleString("bn-BD")} {tx("request records are marked active on this site — view →")}
-    </a>
+    </Link>
   );
 }

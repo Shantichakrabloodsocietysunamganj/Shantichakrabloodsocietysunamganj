@@ -326,7 +326,16 @@ atomic uniqueness constraint**. Concurrent imports can still race. A global
 unique phone rule could merge legitimate/shared-contact records and is not
 introduced without an organization decision. Do not claim exactly-once import.
 
-## Prepared request alerts and claims (Phase 17) — NOT applied live
+## Request alerts and claims (Phase 17) — objects present, delivery unverified
+
+**2026-12-25 update:** a read-only check of the production project found
+`request_alerts`, `request_claims` and `alert_settings`, the
+`scbs_queue_request_alert` trigger, the `shantichakra-request-alerts` cron job,
+the related functions and two Vault secrets whose names mention Telegram.
+`request_alerts` had no rows, so **no alert has been sent yet**; the hosted
+end-to-end test below is still the gate. The applied-migration history has no
+Phase 17 entry, so these objects were most likely applied by hand in the SQL
+editor; record the date and approver here before treating the section as done.
 
 `phase17-request-alerts.sql` tells the team's Telegram group about each new
 blood request and lets one staff member take responsibility for it. It does not

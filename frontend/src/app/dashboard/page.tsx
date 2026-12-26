@@ -138,7 +138,6 @@ export default function DashboardPage() {
         </section>
       )}
       <ActiveRequests role={profile?.role ?? null} />
-      <AlertSettings role={profile?.role ?? null} />
       <TodayTasks role={profile?.role ?? null} />
 
       <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />
@@ -234,6 +233,9 @@ export default function DashboardPage() {
           {tab === "requests" && <MyRequests requests={requests} onChanged={load} />}
         </div>
       </div>
+
+      {/* সেটিংস কাজের নিচে, আলাদা করে — যাতে "আজকের কাজ" স্ক্রল না করে পাওয়া যায়। */}
+      <AlertSettings role={profile?.role ?? null} />
     </div>
   );
 }

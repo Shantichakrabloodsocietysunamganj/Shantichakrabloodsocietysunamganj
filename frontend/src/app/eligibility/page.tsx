@@ -2,6 +2,7 @@ import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import SectionHeading from "@/components/ui/SectionHeading";
 import EligibilityChecker from "@/components/EligibilityChecker";
+import NextStepLinks from "@/components/tools/NextStepLinks";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -49,6 +50,7 @@ export default async function EligibilityPage() {
       <div className="mt-10">
         <EligibilityChecker />
       </div>
+      <NextStepLinks primary="donate" />
     </div>
   );
 }

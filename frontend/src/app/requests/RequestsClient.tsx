@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -20,26 +20,39 @@ import { getRequestStatus } from "@/lib/request";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import {
+  replaceFilterQuery,
+  requestFilterQuery,
+  type RequestDirectoryFilters,
+} from "@/lib/filterParams";
 
 const PAGE_SIZE = 12;
 
-export default function RequestsPage() {
+export default function RequestsPage({
+  initialFilters,
+}: {
+  initialFilters: RequestDirectoryFilters;
+}) {
   const { t: tx } = useTr();
   const lang = useLang();
   const en = lang === "en";
   const locale = numLocaleOf(lang);
-  const [group, setGroup] = useState("");
-  const [district, setDistrict] = useState("");
-  const [upazila, setUpazila] = useState("");
-  const [query, setQuery] = useState("");
-  const [urgentOnly, setUrgentOnly] = useState(false);
-  const [page, setPage] = useState(1);
+  // URL-ই ফিল্টারের সত্য: সার্ভার প্রথম HTML-ই সঠিক তালিকায় আনে,
+  // আর বদলালে history.replaceState দিয়ে লিংক হালনাগাদ থাকে।
+  const [group, setGroup] = useState(initialFilters.group);
+  const [district, setDistrict] = useState(initialFilters.district);
+  const [upazila, setUpazila] = useState(initialFilters.upazila);
+  const [query, setQuery] = useState(initialFilters.q);
+  const [urgentOnly, setUrgentOnly] = useState(initialFilters.urgent);
+  const [includeClosed, setIncludeClosed] = useState(initialFilters.open);
+  const [page, setPage] = useState(initialFilters.page);
 
   const { requests, loading, error, freshIds, live, lastUpdated, refresh } =
     useLiveRequests({
       limit: 100,
       group,
       upazila,
+      includeClosed,
     });
 
   const filtered = useMemo(() => {
@@ -72,7 +85,7 @@ export default function RequestsPage() {
     currentPage * PAGE_SIZE,
   );
   const hasFilter = Boolean(
-    group || district || upazila || query.trim() || urgentOnly,
+    group || district || upazila || query.trim() || urgentOnly || includeClosed,
   );
   const urgentCount = useMemo(
     () =>
@@ -82,9 +95,35 @@ export default function RequestsPage() {
     [filtered, en],
   );
 
+  const filtersMounted = useRef(false);
   useEffect(() => {
+    // প্রথম রেন্ডারে URL-এর page অক্ষত থাকবে; শুধু ফিল্টার বদলালে ১-এ ফেরে।
+    if (!filtersMounted.current) {
+      filtersMounted.current = true;
+      return;
+    }
     setPage(1);
-  }, [group, district, upazila, query, urgentOnly]);
+  }, [group, district, upazila, query, urgentOnly, includeClosed]);
+
+  // টাইপ করার সময় প্রতি অক্ষরে URL বদলাব না; ২৫০ms থামলে একবার লিখব।
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = requestFilterQuery(
+        {
+          group,
+          district,
+          upazila,
+          q: query,
+          urgent: urgentOnly,
+          open: includeClosed,
+          page,
+        },
+        { allowOpen: true },
+      );
+      replaceFilterQuery("/requests", next);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [group, district, upazila, query, urgentOnly, includeClosed, page]);
   useEffect(() => {
     if (!loading && page > pageCount) setPage(pageCount);
   }, [loading, page, pageCount]);
@@ -95,6 +134,7 @@ export default function RequestsPage() {
     setUpazila("");
     setQuery("");
     setUrgentOnly(false);
+    setIncludeClosed(false);
     setPage(1);
   };
 
@@ -113,12 +153,6 @@ export default function RequestsPage() {
               <Siren className="h-3.5 w-3.5" aria-hidden="true" />
               {urgentCount.toLocaleString(locale)} {tx("urgent")}
             </span>
-            <Link
-              href="/blood-seekers"
-              className="chip border border-line text-brand hover:bg-surface-2"
-            >
-              {t("seekers.viewAll", lang)}
-            </Link>
           </div>
         </div>
         <Link href="/request-blood" className="btn-blood min-h-12 shrink-0">
@@ -218,19 +252,34 @@ export default function RequestsPage() {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <label
-            htmlFor="urgent-only"
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
-          >
-            <input
-              id="urgent-only"
-              type="checkbox"
-              checked={urgentOnly}
-              onChange={(event) => setUrgentOnly(event.target.checked)}
-              className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
-            />
-            {tx("Urgent or critical only")}
-          </label>
+          <div className="flex flex-wrap items-center gap-x-4">
+            <label
+              htmlFor="urgent-only"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
+            >
+              <input
+                id="urgent-only"
+                type="checkbox"
+                checked={urgentOnly}
+                onChange={(event) => setUrgentOnly(event.target.checked)}
+                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
+              />
+              {tx("Urgent or critical only")}
+            </label>
+            <label
+              htmlFor="include-closed"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
+            >
+              <input
+                id="include-closed"
+                type="checkbox"
+                checked={includeClosed}
+                onChange={(event) => setIncludeClosed(event.target.checked)}
+                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
+              />
+              {t("seekers.includeClosed", lang)}
+            </label>
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             <p
               className="text-sm text-ink-2"
@@ -329,8 +378,8 @@ export default function RequestsPage() {
                   {t("donors.clearFilters", lang)}
                 </button>
               )}
-              <Link href="/blood-seekers" className="btn-primary min-h-11">
-                {t("seekers.viewAll", lang)}
+              <Link href="/request-blood" className="btn-primary min-h-11">
+                {tx("রক্তের অনুরোধ করুন")}
               </Link>
             </div>
           </div>

@@ -3,6 +3,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import CompatibilityClient from "./CompatibilityClient";
+import NextStepLinks from "@/components/tools/NextStepLinks";
 import { absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,6 +38,7 @@ export default async function CompatibilityPage() {
         ]}
       />
       <CompatibilityClient />
+      <NextStepLinks primary="request" />
     </>
   );
 }

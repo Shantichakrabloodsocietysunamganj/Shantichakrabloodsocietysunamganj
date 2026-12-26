@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
+import ToolView from "@/components/ToolView";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -29,6 +30,7 @@ export default async function BecomeDonorPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
+      <ToolView tool="become-donor" />
       <Breadcrumbs
         items={[
           { name: tx("হোম"), href: "/" },

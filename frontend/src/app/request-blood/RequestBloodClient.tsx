@@ -26,6 +26,12 @@ import WhatsAppShare from "@/components/WhatsAppShare";
 import { absoluteUrl } from "@/lib/site-url";
 import { site } from "@/data/site";
 import { toPublicRequest } from "@/lib/sanitize";
+import {
+  clearRequestDraft,
+  hasDraftValues,
+  readRequestDraft,
+  writeRequestDraft,
+} from "@/lib/requestDraft";
 
 import { trFor } from "@/lib/i18n";
 import { OptionalFields, RequiredFields } from "./RequestFields";
@@ -78,12 +84,28 @@ export default function RequestBloodPage() {
   const [followUpEnabled, setFollowUpEnabled] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
 
   useEffect(() => {
     supabase.auth
       .getUser()
       .then(({ data }) => setUserId(data.user?.id ?? null));
   }, [supabase]);
+  // শুধু গ্রুপ/এলাকা/তারিখ ফেরে — নাম বা ফোন কখনো সংরক্ষিত হয় না।
+  useEffect(() => {
+    const draft = readRequestDraft(window.sessionStorage);
+    if (!hasDraftValues(draft)) return;
+    setForm((current) => ({ ...current, ...draft }));
+    setDraftRestored(true);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      writeRequestDraft(window.sessionStorage, form);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [form]);
+
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
     const group = search.get("group");
@@ -205,6 +227,8 @@ export default function RequestBloodPage() {
         });
         setFollowUpEnabled(true);
       }
+      clearRequestDraft(window.sessionStorage);
+      setDraftRestored(false);
       setPosted(toPublicRequest(request));
       scrollToPageTop();
     } catch {
@@ -252,6 +276,9 @@ export default function RequestBloodPage() {
                 text={absoluteUrl(`/requests/${posted.id}`)}
                 label={en ? "Copy request link" : "অনুরোধের লিংক কপি"}
               />
+              <Link href={`/sos?request=${posted.id}`} className="btn-outline btn-sm min-h-11">
+                {en ? "Create an SOS message" : "SOS বার্তা তৈরি করুন"}
+              </Link>
               <a href={`tel:${site.phone}`} className="btn-outline btn-sm min-h-11">
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 {en ? "Call the society" : "সমিতিতে কল করুন"}
@@ -316,6 +343,28 @@ export default function RequestBloodPage() {
               {serverError}
             </div>
           )}
+          {draftRestored && (
+            <div
+              className="mb-5 flex flex-col gap-2 rounded-2xl border border-brand-100 bg-tint/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+              role="status"
+            >
+              <p className="text-sm leading-6 text-on-tint">
+                {tx(
+                  "আপনার আগের পছন্দ (গ্রুপ, এলাকা, তারিখ) ফিরিয়ে এনেছি। নাম ও ফোন সংরক্ষণ করা হয়নি।",
+                )}
+              </p>
+              <button
+                type="button"
+                className="btn-ghost min-h-11 shrink-0 text-sm"
+                onClick={() => {
+                  clearRequestDraft(window.sessionStorage);
+                  setDraftRestored(false);
+                }}
+              >
+                {tx("সংরক্ষিত পছন্দ মুছুন")}
+              </button>
+            </div>
+          )}
           <RequiredFields form={form} set={set} tx={tx} errorMessage={errorMessage} />
           <OptionalFields
             form={form}
@@ -347,7 +396,8 @@ export default function RequestBloodPage() {
             </div>
           )}
 
-          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          {/* মোবাইলে সাবমিট বোতাম সবসময় হাতের কাছে — স্ক্রল করতে হয় না। */}
+          <div className="sticky bottom-3 z-10 mt-6 flex flex-col-reverse gap-3 rounded-2xl border border-line bg-surface/95 p-3 shadow-card backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pt-5 sm:shadow-none">
             <Link
               href="/"
               className="btn-ghost min-h-11 justify-center sm:justify-start"

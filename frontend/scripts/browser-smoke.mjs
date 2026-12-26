@@ -109,15 +109,21 @@ try {
       report.scenarios.push({route:'/request-blood',lang,width,validation:true,typedValueRetained:true,noHorizontalOverflow:true});
       if(lang==='en' && width===360) {
         assert.ok(!requestedPaths.some(path=>aiChunkFiles.some(file=>path.endsWith(file))),'AI code fetched before user intent');
+        // The request form hides the floating launcher so it cannot cover the
+        // submit area; AI must still load only after explicit intent elsewhere.
+        assert.equal(await page.getByRole('button',{name:'Shanti',exact:true}).count(),0,'AI launcher should stay hidden on the request form');
+        await page.goto(`${base}/services`,{waitUntil:'domcontentloaded'});
         await page.getByRole('button',{name:'Shanti',exact:true}).click();
         await page.getByRole('textbox',{name:'Type or / shortcuts…',exact:true}).waitFor();
         assert.ok(requestedPaths.some(path=>aiChunkFiles.some(file=>path.endsWith(file))),'AI code did not load on request');
-        report.scenarios.push({route:'/request-blood',lang,width,aiChunkDeferredUntilExplicitIntent:true});
+        report.scenarios.push({route:'/services',lang,width,aiChunkDeferredUntilExplicitIntent:true});
         await page.goto(`${base}/donors`,{waitUntil:'domcontentloaded'});
         await page.waitForFunction(()=>{
           const input=document.querySelector('#donor-group-filter');
           return input && Object.keys(input).some(key=>key.startsWith('__reactProps$'));
         });
+        // On phones the filter panel starts collapsed to keep results in view.
+        if (width < 640) await page.locator('#directory-filters-toggle').click();
         await page.locator('#donor-group-filter').selectOption('O+');
         await page.getByRole('button',{name:'Save category filter',exact:true}).click();
         await page.getByRole('link',{name:'Apply saved filter',exact:true}).waitFor();

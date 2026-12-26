@@ -523,6 +523,11 @@ export const EN_COPY: Record<string, string> = {
   "Patient age (optional)": "রোগীর বয়স (ঐচ্ছিক)",
   "Patient and hospital": "রোগী ও হাসপাতাল",
   "Patient and hospital:": "রোগী ও হাসপাতাল",
+  "Blood and date": "রক্ত ও তারিখ",
+  "Type the first letters — hospitals we know appear as suggestions.":
+    "হাসপাতালের নামের প্রথম অক্ষর লিখুন — চেনা হাসপাতাল সুপারিশে আসবে।",
+  "No report yet? The hospital can check it — ask them before you submit.":
+    "রিপোর্ট নেই? হাসপাতালেই পরীক্ষা করা যায় — জমা দেওয়ার আগে জেনে নিন।",
   "Patient gender (optional)": "রোগীর লিঙ্গ (ঐচ্ছিক)",
   "Patient name": "রোগীর নাম",
   "Patient name *": "রোগীর নাম *",
@@ -1579,6 +1584,11 @@ export const CODEX: Record<string, string> = {
   "রক্তের তথ্য": "Request",
   রিফ্রেশ: "Refresh",
   "রোগী ও হাসপাতাল": "Patient and hospital",
+  "রক্ত ও তারিখ": "Blood and date",
+  "হাসপাতালের নামের প্রথম অক্ষর লিখুন — চেনা হাসপাতাল সুপারিশে আসবে।":
+    "Type the first letters — hospitals we know appear as suggestions.",
+  "রিপোর্ট নেই? হাসপাতালেই পরীক্ষা করা যায় — জমা দেওয়ার আগে জেনে নিন।":
+    "No report yet? The hospital can check it — ask them before you submit.",
   "রোগী, হাসপাতাল, এলাকা": "Patient, hospital, area",
   "রোগীর অবস্থা / রোগ (ঐচ্ছিক)": "Condition / disease (optional)",
   "রোগীর নাম": "Patient name",
@@ -1901,6 +1911,11 @@ export const COPY_OVERRIDES: Record<string, Record<string, string>> = {
       "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।",
     "Patient and hospital": "রোগী ও হাসপাতালের তথ্য",
     "Patient and hospital:": "রোগী ও হাসপাতাল",
+    "Blood and date": "রক্ত ও তারিখ",
+    "Type the first letters — hospitals we know appear as suggestions.":
+      "হাসপাতালের নামের প্রথম অক্ষর লিখুন — চেনা হাসপাতাল সুপারিশে আসবে।",
+    "No report yet? The hospital can check it — ask them before you submit.":
+      "রিপোর্ট নেই? হাসপাতালেই পরীক্ষা করা যায় — জমা দেওয়ার আগে জেনে নিন।",
   },
   "components/DonorCard": {
     Request: "অনুরোধ",

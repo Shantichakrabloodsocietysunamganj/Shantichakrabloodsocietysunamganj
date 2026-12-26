@@ -7,6 +7,7 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
+  Phone,
   RotateCw,
   Search,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import Reveal from "@/components/Reveal";
 import { t } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import { site } from "@/data/site";
 
 export function bloodGroupHeadingId(group: string) {
   return `donor-group-${group.replace(/[+-]/g, (sign) => (sign === "+" ? "plus" : "minus"))}`;
@@ -43,6 +45,11 @@ type Props = {
   onRequestContact: (donor: PublicDonor) => void;
   onClearFilters: () => void;
   onPageChange: (page: number) => void;
+  /** রোগীর গ্রুপ না মিললে যে গ্রুপগুলো রক্ত দিতে পারে (কম সংস্করণ নয়, নির্দেশনা)। */
+  compatibleGroups?: string[];
+  /** রক্তের অনুরোধের লিংক — রোগীর গ্রুপ/এলাকা আগেই বসানো। */
+  requestHref?: string;
+  onPickGroup?: (group: string) => void;
 };
 
 export default function DonorResults({
@@ -62,6 +69,9 @@ export default function DonorResults({
   onRequestContact,
   onClearFilters,
   onPageChange,
+  compatibleGroups = [],
+  requestHref = "/request-blood",
+  onPickGroup,
 }: Props) {
   const { t: tx } = useTr();
   const locale = numLocaleOf(lang);
@@ -129,15 +139,43 @@ export default function DonorResults({
                   )} ${registeredTotal.toLocaleString(locale)} ${tx("donors registered")}, ${availableTotal.toLocaleString(locale)} ${tx("marked available")}.`
                 : tx("Not everyone listed is free to donate right now — confirm by phone before you rely on it.")}
           </p>
+          {hasFilter && compatibleGroups.length > 0 && (
+            <div className="mt-5">
+              <p className="text-sm font-medium text-ink-2">
+                {tx("এই গ্রুপে না মিললে রোগী এদের রক্ত নিতে পারেন:")}
+              </p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                {compatibleGroups.map((fallback) => (
+                  <button
+                    key={fallback}
+                    type="button"
+                    onClick={() => onPickGroup?.(fallback)}
+                    className="chip min-h-11"
+                  >
+                    {fallback}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {hasFilter && (
-              <button
-                type="button"
-                onClick={onClearFilters}
-                className="btn-outline min-h-11"
-              >
-                {t("donors.clearFilters", lang)}
-              </button>
+              <>
+                <Link href={requestHref} className="btn-primary min-h-11">
+                  {tx("রক্তের অনুরোধ করুন")}
+                </Link>
+                <a href={`tel:${site.phone}`} className="btn-outline min-h-11">
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  {tx("সমিতিতে কল করুন")}
+                </a>
+                <button
+                  type="button"
+                  onClick={onClearFilters}
+                  className="btn-ghost min-h-11"
+                >
+                  {t("donors.clearFilters", lang)}
+                </button>
+              </>
             )}
             {!hasFilter && (
               // দাতা আছেন কিন্তু সম্মতি নেই → "রক্তদাতা হোন" ভুল আহ্বান;

@@ -8,6 +8,7 @@ import { todayDateOnly } from "@/lib/date";
 import { trFor } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 import RequestBloodPage from "./RequestBloodClient";
+import { REQUEST_DRAFT_KEY } from "@/lib/requestDraft";
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("next/link", () => ({ default: "a" }));
@@ -42,6 +43,7 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
   afterEach(() => {
     cleanup();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   const fillRequired = () => {
@@ -67,7 +69,7 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     for (const name of ["patient_age", "patient_gender", "disease", "message"]) {
       expect(field(name).closest("details")!.open).toBe(false);
     }
-    expect(document.querySelectorAll("form button")).toHaveLength(1);
+    expect(document.querySelectorAll('form button[type="submit"]')).toHaveLength(1);
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
@@ -113,5 +115,77 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     expect(message).not.toContain("Test Patient");
     expect(message).not.toMatch(/1712345678/);
     expect(document.querySelector(`a[href="tel:${site.phone}"]`)).toBeTruthy();
+  });
+});
+
+describe("blood request draft", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    Element.prototype.scrollIntoView = vi.fn();
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(cleanup);
+
+  const renderPage = () => {
+    const Provider = LanguageProvider as ComponentType<{ lang: string; children?: ReactNode }>;
+    render(createElement(Provider, { lang: "bn" }, createElement(RequestBloodPage)));
+  };
+
+  it("restores only safe preferences on a new mount and never stores the name", async () => {
+    renderPage();
+    fireEvent.change(document.getElementById("request-patient_name")!, {
+      target: { value: "Rahim" },
+    });
+    fireEvent.change(document.getElementById("request-blood_group")!, {
+      target: { value: "O+" },
+    });
+
+    await waitFor(() => {
+      const raw = sessionStorage.getItem(REQUEST_DRAFT_KEY);
+      expect(raw).toBeTruthy();
+      const draft = JSON.parse(raw!);
+      expect(draft.blood_group).toBe("O+");
+      expect(draft.patient_name).toBeUndefined();
+      expect(draft.contact_phone).toBeUndefined();
+    });
+    expect(sessionStorage.getItem(REQUEST_DRAFT_KEY)).not.toContain("Rahim");
+
+    cleanup();
+    renderPage();
+
+    expect((document.getElementById("request-blood_group") as HTMLSelectElement).value).toBe("O+");
+    expect((document.getElementById("request-patient_name") as HTMLInputElement).value).toBe("");
+    expect(screen.getByRole("status").textContent).toContain("আপনার আগের পছন্দ");
+  });
+});
+
+describe("blood request field helpers", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    Element.prototype.scrollIntoView = vi.fn();
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(cleanup);
+
+  it("uses group buttons, a units stepper and date chips", () => {
+    const Provider = LanguageProvider as ComponentType<{ lang: string; children?: ReactNode }>;
+    render(createElement(Provider, { lang: "bn" }, createElement(RequestBloodPage)));
+
+    fireEvent.click(screen.getByRole("button", { name: "O+" }));
+    expect((document.getElementById("request-blood_group") as HTMLSelectElement).value).toBe("O+");
+
+    const units = document.getElementById("request-units_needed") as HTMLInputElement;
+    expect(units.value).toBe("1");
+    fireEvent.click(screen.getByRole("button", { name: "বাড়ান" }));
+    expect(units.value).toBe("2");
+    fireEvent.click(screen.getByRole("button", { name: "কমান" }));
+    expect(units.value).toBe("1");
+
+    fireEvent.click(screen.getByRole("button", { name: "আজ" }));
+    expect((document.getElementById("request-needed_date") as HTMLInputElement).value).toBe(
+      todayDateOnly(),
+    );
   });
 });
