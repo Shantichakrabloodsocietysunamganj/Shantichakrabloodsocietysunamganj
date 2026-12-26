@@ -7,6 +7,7 @@ import {
   COOKIE_CONSENT_KEY,
   normalizeGa4MeasurementId,
 } from "@/lib/analytics-consent";
+import { markAnalyticsReady } from "@/lib/analytics";
 
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[];
@@ -84,6 +85,7 @@ export default function GoogleAnalytics({
       anonymize_ip: true,
       page_location: analyticsPageLocation(),
     });
+    markAnalyticsReady();
 
     if (document.querySelector(`script[data-shantichakra-ga="${gaId}"]`)) return;
     const script = document.createElement("script");

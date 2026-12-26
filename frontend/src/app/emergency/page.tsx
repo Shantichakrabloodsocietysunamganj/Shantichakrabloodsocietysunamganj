@@ -9,12 +9,13 @@ import {
   sunamganjFacilities,
   ambulanceSteps,
 } from "@/data/emergency";
-import { telHref } from "@/lib/format";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import EmergencyFacilities from "./EmergencyFacilities";
+import CallLink from "@/components/CallLink";
+import ToolView from "@/components/ToolView";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -64,15 +65,25 @@ export default async function EmergencyPage() {
           <p className="text-sm leading-relaxed">
             <span className="font-bold">
               {lang === "en" ? "National emergency number: " : "জাতীয় জরুরি নম্বর: "}
-              <a href="tel:999" className="underline underline-offset-2">
+              <CallLink
+                phone="999"
+                facilityType="hotline"
+                district=""
+                className="underline underline-offset-2"
+              >
                 {tx("৯৯৯")}
-              </a>
+              </CallLink>
               {lang === "en" ? " — police, fire and ambulance, free of charge." : " — পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স, সম্পূর্ণ বিনামূল্যে।"}
             </span>{" "}
             {lang === "en" ? "For blood-request coordination, call the society: " : "রক্তের অনুরোধ সমন্বয়ের জন্য সমিতির নম্বর: "}
-            <a href={`tel:${site.phone}`} className="font-semibold underline underline-offset-2">
+            <CallLink
+              phone={site.phone}
+              facilityType="society"
+              district=""
+              className="font-semibold underline underline-offset-2"
+            >
               {site.phone}
-            </a>
+            </CallLink>
             {lang === "en" ? " — for urgent blood needs." : " — জরুরি রক্তের প্রয়োজনে।"}
           </p>
         </div>
@@ -86,8 +97,10 @@ export default async function EmergencyPage() {
       <section aria-labelledby="quick-call" className="mx-auto mt-6 max-w-4xl">
         <h2 id="quick-call" className="sr-only">{tx("দ্রুত কল")}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <a
-            href="tel:999"
+          <CallLink
+            phone="999"
+            facilityType="hotline"
+            district=""
             className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl bg-blood-600 px-5 py-4 text-white shadow-card transition-colors hover:bg-blood-700"
           >
             <span className="text-xs font-bold uppercase tracking-wide text-white/85">
@@ -99,23 +112,27 @@ export default async function EmergencyPage() {
             <span className="text-xs text-white/85">
               {tx("পুলিশ · ফায়ার · অ্যাম্বুলেন্স")}
             </span>
-          </a>
-          <a
-            href={`tel:${telHref(sadarPhone)}`}
+          </CallLink>
+          <CallLink
+            phone={sadarPhone}
+            facilityType="hospital"
+            district="সুনামগঞ্জ"
             className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl bg-surface px-5 py-4 text-ink ring-1 ring-line transition-colors hover:bg-tint"
           >
             <span className="text-xs font-bold text-brand">{tx("সুনামগঞ্জ সদর হাসপাতাল")}</span>
             <span className="font-display text-lg font-bold">{sadarPhone}</span>
             <span className="text-xs text-ink-2">{tx("ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত")}</span>
-          </a>
-          <a
-            href={`tel:${telHref(site.phone)}`}
+          </CallLink>
+          <CallLink
+            phone={site.phone}
+            facilityType="society"
+            district="সুনামগঞ্জ"
             className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl bg-surface px-5 py-4 text-ink ring-1 ring-line transition-colors hover:bg-tint"
           >
             <span className="text-xs font-bold text-brand">{tx("সমিতি · রক্তসহায়তা")}</span>
             <span className="font-display text-lg font-bold">{site.phone}</span>
             <span className="text-xs text-ink-2">{tx("রক্তের অনুরোধ সমন্বয়")}</span>
-          </a>
+          </CallLink>
         </div>
       </section>
 
@@ -125,8 +142,10 @@ export default async function EmergencyPage() {
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {nationalHotlines.map((h, i) => (
             <Reveal key={h.number} delay={i * 70}>
-              <a
-                href={`tel:${h.number}`}
+              <CallLink
+                phone={h.number}
+                facilityType="hotline"
+                district=""
                 className="card group flex h-full flex-col items-center p-6 text-center transition hover:border-line-strong hover:shadow-card-hover"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
@@ -137,7 +156,7 @@ export default async function EmergencyPage() {
                 </span>
                 <span className="mt-1 font-semibold text-ink">{tx(h.name)}</span>
                 <span className="mt-1.5 text-xs leading-relaxed text-ink-2">{tx(h.desc)}</span>
-              </a>
+              </CallLink>
             </Reveal>
           ))}
         </div>

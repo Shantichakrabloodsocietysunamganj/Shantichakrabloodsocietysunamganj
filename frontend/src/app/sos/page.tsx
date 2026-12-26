@@ -7,6 +7,7 @@ import { absoluteUrl } from "@/lib/site-url";
 import { looksLikeRequestId } from "@/lib/sos";
 import { createClient } from "@/lib/supabase/server";
 import { sosInitialFromRequest, type SosInitialValues } from "@/lib/sosPrefill";
+import ToolView from "@/components/ToolView";
 
 type SosSearchParams = { request?: string | string[] };
 
@@ -67,6 +68,7 @@ export default async function SosPage({
   }
   return (
     <>
+      <ToolView tool="sos" />
       <Breadcrumbs
         items={[
           { name: tx("হোম"), href: "/" },

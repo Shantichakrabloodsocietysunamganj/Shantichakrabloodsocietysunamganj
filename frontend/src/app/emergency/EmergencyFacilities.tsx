@@ -15,7 +15,8 @@ import {
   sylhetFacilities,
   type Facility,
 } from "@/data/emergency";
-import { numLocaleOf, telHref } from "@/lib/format";
+import { numLocaleOf } from "@/lib/format";
+import CallLink from "@/components/CallLink";
 import { useTr } from "@/lib/useLang";
 
 type Filter = "all" | "sunamganj" | "sylhet" | "bloodbank";
@@ -33,7 +34,15 @@ function matches(facility: Facility, term: string, labels: (value: string) => st
   return haystack.includes(term);
 }
 
-function FacilityCard({ facility, labels }: { facility: Facility; labels: (value: string) => string }) {
+function FacilityCard({
+  facility,
+  district,
+  labels,
+}: {
+  facility: Facility;
+  district: string;
+  labels: (value: string) => string;
+}) {
   return (
     <div className="card flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
@@ -55,14 +64,16 @@ function FacilityCard({ facility, labels }: { facility: Facility; labels: (value
       </p>
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {facility.phones.map((phone) => (
-          <a
+          <CallLink
             key={phone}
-            href={`tel:${telHref(phone)}`}
+            phone={phone}
+            facilityType={facility.type}
+            district={district}
             className="btn-outline btn-sm gap-1.5 text-sm font-semibold"
           >
             <PhoneCall className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
             {phone}
-          </a>
+          </CallLink>
         ))}
       </div>
     </div>
@@ -194,7 +205,7 @@ export default function EmergencyFacilities() {
               <h3 className="font-display text-lg font-bold text-ink">{tx("সুনামগঞ্জ জেলা")}</h3>
               <div className="mt-4 grid gap-5 md:grid-cols-2">
                 {sunamganj.map((facility) => (
-                  <FacilityCard key={facility.name} facility={facility} labels={tx} />
+                  <FacilityCard key={facility.name} facility={facility} district={tx("সুনামগঞ্জ")} labels={tx} />
                 ))}
                 <div className="card flex h-full flex-col justify-center bg-surface-2 p-5">
                   <p className="font-semibold text-ink">{tx("উপজেলা স্বাস্থ্য কমপ্লেক্স")}</p>
@@ -216,7 +227,7 @@ export default function EmergencyFacilities() {
               </div>
               <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {sylhet.map((facility) => (
-                  <FacilityCard key={facility.name} facility={facility} labels={tx} />
+                  <FacilityCard key={facility.name} facility={facility} district={tx("সিলেট")} labels={tx} />
                 ))}
               </div>
             </div>

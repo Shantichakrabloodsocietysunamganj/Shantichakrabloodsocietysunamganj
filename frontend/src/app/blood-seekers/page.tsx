@@ -6,6 +6,7 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import { filtersFromSearchParams, type SearchParamsRecord } from "@/lib/filterParams";
+import ToolView from "@/components/ToolView";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -39,6 +40,7 @@ export default async function BloodSeekersPage({
   const initialFilters = filtersFromSearchParams(await searchParams, { allowOpen: true });
   return (
     <>
+      <ToolView tool="requests" />
       <Breadcrumbs
         items={[
           { name: tx("হোম"), href: "/" },

@@ -4,6 +4,7 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import TrackClient from "./TrackClient";
 import { absoluteUrl } from "@/lib/site-url";
+import ToolView from "@/components/ToolView";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -30,6 +31,7 @@ export default async function TrackPage() {
   const tx = (s: string) => tr(s, lang);
   return (
     <>
+      <ToolView tool="track" />
       <Breadcrumbs
         items={[
           { name: tx("হোম"), href: "/" },
