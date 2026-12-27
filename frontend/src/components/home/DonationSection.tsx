@@ -6,6 +6,7 @@ import type { Lang } from "@/lib/i18n";
 import Reveal from "@/components/Reveal";
 import CountUp from "@/components/CountUp";
 import Link from "next/link";
+import { Card } from "@/components/ui/Card";
 import {
   Check,
   Copy,
@@ -23,6 +24,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { site } from "@/data/site";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { tr } from "@/lib/i18n";
 import { numLocaleOf } from "@/lib/format";
 
@@ -224,7 +226,7 @@ export default function DonationSection({
         <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {WHAT_WE_DO.map((w, i) => (
             <Reveal key={i} delay={i * 80}>
-              <div className="card-hover h-full p-5 text-center">
+              <Card variant="interactive" className="h-full p-5 text-center">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood">
                   <w.icon className="h-6 w-6" strokeWidth={1.8} />
                 </span>
@@ -234,7 +236,7 @@ export default function DonationSection({
                 <p className="mt-1 text-xs leading-relaxed text-ink-3">
                   {en ? w.desc_en : w.desc_bn}
                 </p>
-              </div>
+              </Card>
             </Reveal>
           ))}
         </div>
@@ -243,7 +245,7 @@ export default function DonationSection({
         <Reveal delay={100}>
           <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
             {trustItems.map((t, i) => (
-              <div key={i} className="card p-4 text-center">
+              <Card key={i} className="p-4 text-center">
                 <p className="font-display text-2xl font-extrabold text-brand sm:text-3xl">
                   {typeof t.value === "number" ? (
                     <CountUp end={t.value} />
@@ -254,7 +256,7 @@ export default function DonationSection({
                 <p className="mt-0.5 text-xs font-medium text-ink-3">
                   {t.label}
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
         </Reveal>
@@ -285,7 +287,7 @@ export default function DonationSection({
           <div className="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {methods.map((m, i) => (
               <Reveal key={i} delay={i * 80}>
-                <div className="card-hover group relative flex flex-col overflow-hidden p-5">
+                <Card variant="interactive" className="group relative flex flex-col overflow-hidden p-5">
                   <div
                     className="absolute inset-x-0 top-0 h-1.5"
                     style={{ background: m.color || "#0b4f9c" }}
@@ -328,15 +330,12 @@ export default function DonationSection({
                   )}
                   {m.qr_url && (
                     <div className="mt-3 flex justify-center">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={m.qr_url}
-                        alt={`${m.method_name} QR`}
-                        className="h-24 w-24 rounded-lg object-contain ring-1 ring-line"
-                      />
+                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg ring-1 ring-line">
+                        <SmartImage src={m.qr_url} alt={`${m.method_name} QR`} sizes="96px" className="object-contain" />
+                      </div>
                     </div>
                   )}
-                </div>
+                </Card>
               </Reveal>
             ))}
           </div>
@@ -397,14 +396,14 @@ export default function DonationSection({
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {WHY.map((w, i) => (
               <Reveal key={i} delay={i * 60}>
-                <div className="card-hover flex items-start gap-3 p-4">
+                <Card variant="interactive" className="flex items-start gap-3 p-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
                     <w.icon className="h-5 w-5" strokeWidth={1.8} />
                   </span>
                   <p className="pt-1 text-sm font-medium text-ink-2">
                     {en ? w.en : w.bn}
                   </p>
-                </div>
+                </Card>
               </Reveal>
             ))}
           </div>

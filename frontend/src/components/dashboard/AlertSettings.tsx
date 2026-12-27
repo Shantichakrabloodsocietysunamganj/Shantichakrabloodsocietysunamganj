@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { StatusLine } from "@/components/ui/StatusLine";
+import { Card } from "@/components/ui/Card";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 
@@ -86,8 +87,8 @@ export default function AlertSettings({ role }: { role: string | null }) {
         <p role="status" className="text-sm text-ink-2">{t("লোড হচ্ছে…")}</p>
       )}
       {value && (
-        <form
-          className="card space-y-3 p-4"
+        <Card as="form"
+          className="space-y-3 p-4"
           onSubmit={(e) => {
             e.preventDefault();
             void save(current);
@@ -122,7 +123,7 @@ export default function AlertSettings({ role }: { role: string | null }) {
             </button>
             {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
           </div>
-        </form>
+        </Card>
       )}
     </section>
   );

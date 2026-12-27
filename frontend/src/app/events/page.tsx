@@ -3,6 +3,8 @@ import { CalendarDays, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 import { getLang } from "@/lib/i18n-server";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr, type Lang } from "@/lib/i18n";
@@ -110,15 +112,13 @@ export default async function EventsPage() {
       )}
 
       {events.length === 0 && (
-        <div className="card mt-10 p-12 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-tint text-brand">
-            <CalendarDays className="h-7 w-7" strokeWidth={1.8} />
-          </div>
-          <p className="mt-3 font-medium text-ink">{tx("No events yet")}</p>
-          <p className="mt-1 text-sm text-ink-2">
-            {tx("New events will appear here.")}
-          </p>
-        </div>
+        <EmptyState
+          icon={<CalendarDays className="h-7 w-7" strokeWidth={1.8} />}
+          tone="brand"
+          title={tx("No events yet")}
+          description={tx("New events will appear here.")}
+          className="mt-10"
+        />
       )}
     </div>
   );
@@ -127,17 +127,8 @@ export default async function EventsPage() {
 function EventCard({ e, lang, past }: { e: any; lang: Lang; past?: boolean }) {
   const en = lang === "en";
   return (
-    <div className={`card-hover overflow-hidden ${past ? "opacity-75" : ""}`}>
-      {e.cover_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={e.cover_url}
-          alt={e.title}
-          className="h-40 w-full object-cover"
-          loading="lazy"
-        />
-      )}
-      <div className="p-5">
+    <Card variant="interactive" className={`overflow-hidden ${past ? "opacity-75" : ""}`}>
+      <CardBody className="p-5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-brand">
           <CalendarDays className="h-3.5 w-3.5" /> {fmt(e.event_date, lang)}
         </span>
@@ -154,7 +145,7 @@ function EventCard({ e, lang, past }: { e: any; lang: Lang; past?: boolean }) {
             {e.description}
           </p>
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

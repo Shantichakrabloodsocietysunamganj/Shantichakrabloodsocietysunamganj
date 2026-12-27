@@ -10,6 +10,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { Suspense } from "react";
 import Hero from "@/components/home/Hero";
 import BloodAvailability from "@/components/home/BloodAvailability";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -51,25 +52,48 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function getData() {
+// Critical stats — উপরের অংশ (hero + পরিসংখ্যান) জন্য তাত্ক্ষণিক;
+// এই তিনটি aggregate query এর জন্য পেজ রেন্ডার অপেক্ষা করে।
+async function getStats() {
   const supabase = await createClient();
   try {
-    const [
-      donorCounts,
-      openReqs,
-      recentRequests,
-      featured,
-      events,
-      faqItems,
-      impact,
-      activeCampaigns,
-    ] = await Promise.all([
+    const [donorCounts, openReqs, impact] = await Promise.all([
       // একটাই canonical aggregate: total + available + public সব একসাথে।
       supabase.rpc("get_donor_group_overview"),
       supabase
         .from("public_blood_requests")
         .select("id", { count: "exact", head: true })
         .in("status", ["pending", "approved"]),
+      supabase.rpc("impact_stats"),
+    ]);
+
+    const donorCount = groupCountOrUnknown(
+      donorCounts.data as Array<{ total_count: number | string }> | null,
+      donorCounts.error,
+      "total_count",
+    );
+    const stats = (impact.data?.[0] ?? {}) as {
+      completed?: number;
+      units?: number;
+      donations?: number;
+    };
+
+    return {
+      donorCount,
+      openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
+      completedRequestCount: countOrUnknown(stats.completed, impact.error),
+    };
+  } catch {
+    return { donorCount: null, openRequestCount: null, completedRequestCount: null };
+  }
+}
+
+// Secondary data — নিচের অংশ (অনুরোধ, ক্যাম্পেইন, দাতা, কর্মসূচি, FAQ) জন্য।
+// Suspense দিয়ে streaming করা হয় যাতে hero/stats প্রথম রেন্ডার হয়।
+async function getSecondary() {
+  const supabase = await createClient();
+  try {
+    const [recentRequests, featured, events, faqItems, activeCampaigns] = await Promise.all([
       supabase
         .from("public_blood_requests")
         .select(
@@ -93,7 +117,6 @@ async function getData() {
         .from("faqs")
         .select("question, answer")
         .order("order", { ascending: true }),
-      supabase.rpc("impact_stats"),
       supabase
         .from("public_blood_campaigns")
         .select("id,title,venue,starts_at,ends_at")
@@ -102,59 +125,31 @@ async function getData() {
         .limit(2),
     ]);
 
-    const donorCount = groupCountOrUnknown(
-      donorCounts.data as Array<{ total_count: number | string }> | null,
-      donorCounts.error,
-      "total_count",
-    );
-    const stats = (impact.data?.[0] ?? {}) as {
-      completed?: number;
-      units?: number;
-      donations?: number;
-    };
-
     return {
-      donorCount,
-      openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
       recentRequests: (recentRequests.data as PublicBloodRequest[] | null) ?? [],
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
       activeCampaigns: (activeCampaigns.data as Array<{ id: string; title: string; venue: string | null; starts_at: string; ends_at: string }> | null) ?? [],
       // Approval alone is not evidence of source consent or provenance; suppress testimonials until that is verifiable.
-      testimonials: [],
+      testimonials: [] as any[],
       faqs: (faqItems.data as any[] | null) ?? [],
-      completedRequestCount: countOrUnknown(stats.completed, impact.error),
       featuredOk: !featured.error,
     };
   } catch {
     return {
-      donorCount: null,
-      openRequestCount: null,
       recentRequests: [],
       featuredDonors: [],
       events: [],
       activeCampaigns: [],
-      testimonials: [],
+      testimonials: [] as any[],
       faqs: [],
-      completedRequestCount: null,
       featuredOk: false,
     };
   }
 }
 
 export default async function Home() {
-  const {
-    donorCount,
-    openRequestCount,
-    recentRequests,
-    featuredDonors,
-    events,
-    activeCampaigns,
-    testimonials,
-    faqs,
-    completedRequestCount,
-    featuredOk,
-  } = await getData();
+  const { donorCount, openRequestCount, completedRequestCount } = await getStats();
   const lang = await getLang();
   const en = lang === "en";
   const tx = (text: string) => trFor("app/page", text, lang);
@@ -193,38 +188,7 @@ export default async function Home() {
         heroDesc={settings.hero_desc}
       />
 
-      {recentRequests.length > 0 && (
-        <section className="container-page pt-6" aria-labelledby="home-open-requests">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="eyebrow">{tx("সক্রিয় অনুরোধ")}</span>
-              <h2 id="home-open-requests" className="mt-2 font-display text-xl font-bold text-ink">
-                {tx("এখন যাঁদের রক্ত দরকার")}
-              </h2>
-            </div>
-            <Link href="/requests" className="btn-outline min-h-11">
-              {tx("সব অনুরোধ দেখুন")}
-            </Link>
-          </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recentRequests.map((request) => (
-              <RequestCard key={request.id} req={request} lang={lang} />
-            ))}
-          </div>
-        </section>
-      )}
 
-      {activeCampaigns.length > 0 && (
-        <section className="container-page pt-5" aria-label={en ? "Live blood campaigns" : "চলমান রক্তদান ক্যাম্পেইন"}>
-          <div className="rounded-2xl border border-success-200 bg-success-50 p-4 shadow-xs dark:border-success-800 dark:bg-success-950 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="relative mt-1 flex h-3 w-3 shrink-0"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60"/><span className="relative inline-flex h-3 w-3 rounded-full bg-success"/></span>
-              <div><p className="text-xs font-extrabold uppercase tracking-wide text-success">{en ? "Live now" : "এখন ক্যাম্পেইন চলছে"}</p><h2 className="mt-1 font-display text-lg font-extrabold text-ink">{activeCampaigns.map((campaign) => campaign.title).join(" · ")}</h2><p className="mt-1 text-sm text-ink-2">{en ? "Visit the campaign page for schedule, location, and donor list." : "সময়সূচি, স্থান ও দাতা তালিকা দেখতে ক্যাম্পেইন পাতায় যান।"}</p></div>
-            </div>
-            <Link href="/campaigns" className="btn-primary btn-sm mt-3 shrink-0 sm:mt-0">{en ? "View campaign" : "ক্যাম্পেইন দেখুন"}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
-          </div>
-        </section>
-      )}
 
       {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
       <section className="container-page pb-2 pt-6 sm:pt-8">
@@ -380,6 +344,68 @@ export default async function Home() {
       {/* ---- সেবা ---- */}
       <ServicesPreview lang={lang} />
 
+      {/* ---- নিচের অংশ: Suspense দিয়ে streaming (LCP/FID — hero/stats প্রথম রেন্ডার) ---- */}
+      <Suspense fallback={<HomeSecondaryFallback />}>
+        <HomeSecondary lang={lang} tx={tx} en={en} />
+      </Suspense>
+    </>
+  );
+}
+
+// নিচের অংশের ডেটা — Suspense streaming: hero/stats প্রথম রেন্ডার হয়,
+// এই অংশ পরে আসে। LCP/FID উন্নত করে।
+async function HomeSecondary({
+  lang,
+  tx,
+  en,
+}: {
+  lang: Lang;
+  tx: (text: string) => string;
+  en: boolean;
+}) {
+  const {
+    recentRequests,
+    activeCampaigns,
+    featuredDonors,
+    events,
+    testimonials,
+    faqs,
+    featuredOk,
+  } = await getSecondary();
+
+  return (
+    <>
+      {recentRequests.length > 0 && (
+        <section className="container-page pt-6" aria-labelledby="home-open-requests">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="eyebrow">{tx("সক্রিয় অনুরোধ")}</span>
+              <h2 id="home-open-requests" className="mt-2 font-display text-xl font-bold text-ink">
+                {tx("এখন যাঁদের রক্ত দরকার")}
+              </h2>
+            </div>
+            <Link href="/requests" className="btn-outline min-h-11">
+              {tx("সব অনুরোধ দেখুন")}
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recentRequests.map((request) => (
+              <RequestCard key={request.id} req={request} lang={lang} />
+            ))}
+          </div>
+        </section>
+      )}
+      {activeCampaigns.length > 0 && (
+        <section className="container-page pt-5" aria-label={en ? "Live blood campaigns" : "চলমান রক্তদান ক্যাম্পেইন"}>
+          <div className="rounded-2xl border border-success-200 bg-success-50 p-4 shadow-xs dark:border-success-800 dark:bg-success-950 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="relative mt-1 flex h-3 w-3 shrink-0"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60"/><span className="relative inline-flex h-3 w-3 rounded-full bg-success"/></span>
+              <div><p className="text-xs font-extrabold uppercase tracking-wide text-success">{en ? "Live now" : "এখন ক্যাম্পেইন চলছে"}</p><h2 className="mt-1 font-display text-lg font-extrabold text-ink">{activeCampaigns.map((campaign) => campaign.title).join(" · ")}</h2><p className="mt-1 text-sm text-ink-2">{en ? "Visit the campaign page for schedule, location, and donor list." : "সময়সূচি, স্থান ও দাতা তালিকা দেখতে ক্যাম্পেইন পাতায় যান।"}</p></div>
+            </div>
+            <Link href="/campaigns" className="btn-primary btn-sm mt-3 shrink-0 sm:mt-0">{en ? "View campaign" : "ক্যাম্পেইন দেখুন"}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+          </div>
+        </section>
+      )}
       {/* ---- তালিকা থেকে কয়েকজন (সামঞ্জস্যতার চার্ট ও লাইভ তালিকা আলাদা পৃষ্ঠায়) ---- */}
       <section className="container-page py-10 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -426,7 +452,6 @@ export default async function Home() {
           )}
         </div>
       </section>
-
       {/* ---- আসন্ন কর্মসূচি ---- */}
       {events.length > 0 && (
         <section className="container-page py-10 sm:py-14">
@@ -443,7 +468,6 @@ export default async function Home() {
           </div>
         </section>
       )}
-
       <HomeClosing
         lang={lang}
         testimonials={testimonials}
@@ -453,4 +477,25 @@ export default async function Home() {
   );
 }
 
-/* ---------------- ছোট লোকাল কম্পোনেন্ট ---------------- */
+function HomeSecondaryFallback() {
+  return (
+    <>
+      <div className="container-page pt-6" aria-hidden="true">
+        <div className="h-5 w-40 animate-pulse rounded-lg bg-surface-2" />
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-44 animate-pulse rounded-2xl bg-surface-2" />
+          ))}
+        </div>
+      </div>
+      <div className="container-page py-10 sm:py-14" aria-hidden="true">
+        <div className="h-5 w-56 animate-pulse rounded-lg bg-surface-2" />
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-52 animate-pulse rounded-2xl bg-surface-2" />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

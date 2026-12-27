@@ -7,6 +7,9 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import PublicRecordQr from "@/components/PublicRecordQr";
 import { SITE_URL } from "@/lib/site-url";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
 
 // Public profile reads use the explicit phone-free public_donor_directory projection.
 
@@ -68,15 +71,14 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
   return (
     <div className="container-page py-12">
       <div className="mx-auto max-w-lg">
-        <div className="card overflow-hidden">
-          <div className="bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-5 text-center text-white">
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-100">
-              {tx(site.shortName)} {tx("• প্রকাশ্য দাতা-তালিকার রেকর্ড")}
-            </p>
-            <h1 className="mt-1 text-xl font-bold">{donor.full_name}</h1>
-          </div>
-
-          <div className="p-6">
+        <Reveal variant="scale">
+        <Card overflow-hidden>
+          <CardHeader
+            title={donor.full_name}
+            subtitle={tx(site.shortName) + " " + tx("• প্রকাশ্য দাতা-তালিকার রেকর্ড")}
+            className="bg-gradient-to-r from-brand-700 to-brand-600"
+          />
+          <CardBody className="p-6">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <div className="rounded-2xl bg-surface p-3 ring-1 ring-line">
                 <PublicRecordQr value={pageUrl} label={tx("প্রকাশ্য দাতা-তালিকার QR কোড")} />
@@ -100,13 +102,14 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
               </div>
             </div>
 
-            <p className="mt-5 rounded-xl bg-surface-2 p-4 text-center text-sm text-ink-2">
+            <Callout tone="info">
               {tx(
                 "এই পাতায় দাতার নাম, রক্তের গ্রুপ ও এলাকা দেখা যায় — ফোন নম্বর নয়।",
               )}
-            </p>
-          </div>
-        </div>
+            </Callout>
+          </CardBody>
+        </Card>
+      </Reveal>
       </div>
     </div>
   );

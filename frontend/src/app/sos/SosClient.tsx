@@ -12,6 +12,10 @@ import {
 } from "@/lib/sos";
 import { useTr } from "@/lib/useLang";
 import { SOS_DEFAULT_DISTRICT, type SosInitialValues } from "@/lib/sosPrefill";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { FormField } from "@/components/ui/FormField";
+import Reveal from "@/components/Reveal";
 
 export default function SosClient({ initial }: { initial?: SosInitialValues }) {
   const { t: tx, lang, en } = useTr();
@@ -66,15 +70,19 @@ export default function SosClient({ initial }: { initial?: SosInitialValues }) {
           )}
         </p>
         {initial && (
-          <p className="mx-auto mt-4 max-w-xl rounded-xl bg-tint px-4 py-3 text-sm text-on-tint" role="status">
-            {tx("অনুরোধের তথ্য আগেই বসানো হয়েছে — যা দরকার বদলে নিন। ফোন নম্বর আপনাকে দিতে হবে।")}
-          </p>
+          <div className="mx-auto mt-4 max-w-xl">
+            <Callout tone="brand">
+              {tx("অনুরোধের তথ্য আগেই বসানো হয়েছে — যা দরকার বদলে নিন। ফোন নম্বর আপনাকে দিতে হবে।")}
+            </Callout>
+          </div>
         )}
       </header>
 
       <div className="mx-auto mt-10 grid min-w-0 max-w-5xl gap-6 lg:grid-cols-2">
-        <form
-          className="card min-w-0 space-y-4 p-6"
+        <Reveal>
+        <Card
+          as="form"
+          className="min-w-0 space-y-4 p-6"
           onSubmit={(e) => e.preventDefault()}
         >
           <Field name="patientName" label={tx("Patient name")}>
@@ -175,19 +183,20 @@ export default function SosClient({ initial }: { initial?: SosInitialValues }) {
               placeholder={tx("যেমন: অপারেশনের আগে আজ রাতেই লাগবে")}
             />
           </Field>
-        </form>
+        </Card>
+        </Reveal>
 
-        <div className="card flex min-w-0 flex-col p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-ink">
-              {tx("বার্তা প্রিভিউ")}
-            </h2>
-            <CopyButton text={message} label={tx("বার্তা কপি করুন")} />
-          </div>
-          <pre className="mt-4 flex-1 whitespace-pre-wrap rounded-2xl bg-surface-2 p-4 text-sm leading-relaxed text-ink">
+        <Reveal variant="scale">
+        <Card className="flex min-w-0 flex-col">
+          <CardHeader
+            title={tx("বার্তা প্রিভিউ")}
+            action={<CopyButton text={message} label={tx("বার্তা কপি করুন")} />}
+          />
+          <CardBody className="flex flex-1 flex-col">
+          <pre className="mt-2 flex-1 whitespace-pre-wrap rounded-2xl bg-surface-2 p-4 text-sm leading-relaxed text-ink">
             {message}
           </pre>
-          <div className="mt-5 grid gap-2 sm:grid-cols-3">
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
             <a
               href={whatsappShareUrl(message)}
               target="_blank"
@@ -208,18 +217,19 @@ export default function SosClient({ initial }: { initial?: SosInitialValues }) {
               Facebook
             </a>
           </div>
-          <div className="mt-5 rounded-2xl bg-tint p-4 text-sm text-on-tint">
-            <p className="font-semibold">{tx("অনুরোধও পোস্ট করুন")}</p>
-            <p className="mt-1 text-on-tint/90">
-              {tx(
-                "Posting a request adds the patient's name, hospital and your note to the public list.",
-              )}
-            </p>
-            <Link href={requestHref} className="btn-primary mt-3">
-              {tx("অনুরোধ পোস্ট করুন")}
-            </Link>
-          </div>
-        </div>
+          <Callout tone="info" title={tx("অনুরোধও পোস্ট করুন")}>
+            {tx(
+              "Posting a request adds the patient's name, hospital and your note to the public list.",
+            )}
+            <div className="mt-3">
+              <Link href={requestHref} className="btn-primary">
+                {tx("অনুরোধ পোস্ট করুন")}
+              </Link>
+            </div>
+          </Callout>
+          </CardBody>
+        </Card>
+        </Reveal>
       </div>
     </div>
   );
@@ -242,11 +252,8 @@ function Field({
       )
     : children;
   return (
-    <div>
-      <label htmlFor={controlId} className="label">
-        {label}
-      </label>
+    <FormField label={label} htmlFor={controlId}>
       {control}
-    </div>
+    </FormField>
   );
 }

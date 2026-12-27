@@ -6,6 +6,7 @@ import { Check, ClipboardList, Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole, roleHas } from "@/lib/roles";
 import { num } from "@/lib/format";
+import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
@@ -226,7 +227,7 @@ export default function ApprovalsPage() {
 
   if (!userId) {
     return (
-      <div className="card p-10 text-center">
+      <Card className="p-10 text-center">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
           <LockKeyhole className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </span>
@@ -234,7 +235,7 @@ export default function ApprovalsPage() {
         <p className="mt-1 text-sm text-ink-3">
           {t("অ্যাপ্রুভাল ওয়ার্কফ্লো শুধু পদাধিকারীরা ব্যবহার করতে পারেন।")}
         </p>
-      </div>
+      </Card>
     );
   }
 
@@ -257,7 +258,7 @@ export default function ApprovalsPage() {
       )}
 
       {/* নতুন অনুরোধ */}
-      <form onSubmit={submit} className="card space-y-3 p-5">
+      <Card as="form" onSubmit={submit} className="space-y-3 p-5">
         <h2 className="flex items-center gap-2 font-semibold text-ink">
           <Plus className="h-4 w-4 text-brand" />
           {t("নতুন অনুরোধ")}
@@ -284,7 +285,7 @@ export default function ApprovalsPage() {
             {saving ? t("পাঠানো হচ্ছে…") : t("জমা দিন")}
           </button>
         </div>
-      </form>
+      </Card>
 
       {/* ট্যাব */}
       <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +316,7 @@ export default function ApprovalsPage() {
       {/* তালিকা */}
       <div className="space-y-3">
         {visible.map((r) => (
-          <div key={r.id} className="card space-y-3 p-5">
+          <Card key={r.id} className="space-y-3 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -405,10 +406,10 @@ export default function ApprovalsPage() {
                 {r.review_note ? ` — ${r.review_note}` : ""}
               </p>
             )}
-          </div>
+          </Card>
         ))}
         {visible.length === 0 && (
-          <div className="card p-10 text-center text-sm text-ink-3">{t("কোনো অনুরোধ নেই।")}</div>
+          <Card className="p-10 text-center text-sm text-ink-3">{t("কোনো অনুরোধ নেই।")}</Card>
         )}
       </div>
 

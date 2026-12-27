@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card } from "@/components/ui/Card";
 import { createClient } from "@/lib/supabase/client";
 import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
@@ -62,7 +63,7 @@ export default function CampaignAccess() {
   }
 
   const visible = rows.filter(r => (r.full_name || r.user_id).toLowerCase().includes(query.trim().toLowerCase()));
-  return <details className="card p-4" onToggle={event => { if (event.currentTarget.open) void refresh(); }}>
+  return <Card as="details" className="p-4" onToggle={event => { if ((event.currentTarget as HTMLDetailsElement).open) void refresh(); }}>
     <summary className="cursor-pointer font-semibold">{en ? "Campaign access" : "ক্যাম্পেইন পরিচালনার অনুমতি"}</summary>
     <div className="my-4 flex flex-wrap items-center gap-3">
       <input className="input min-w-0 flex-1 basis-48" aria-label={en ? "Search members" : "সদস্য খুঁজুন"} placeholder={en ? "Search members" : "সদস্য খুঁজুন"} value={query} onChange={e => setQuery(e.target.value)} />
@@ -86,5 +87,5 @@ export default function CampaignAccess() {
         {row.has_grant ? (en ? "Revoke grant" : "ব্যক্তিগত অনুমতি বাতিল") : (en ? "Grant access" : "অনুমতি দিন")}
       </button>}
     </div>)}
-  </details>;
+  </Card>;
 }

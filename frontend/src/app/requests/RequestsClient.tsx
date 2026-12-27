@@ -15,6 +15,13 @@ import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import RequestCard from "@/components/RequestCard";
 import LiveBadge from "@/components/LiveBadge";
 import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Callout } from "@/components/ui/Callout";
+import { EmptyState } from "@/components/ui/EmptyState";
+import StatTile from "@/components/ui/StatTile";
+import { SearchField } from "@/components/ui/SearchField";
+import { FormField } from "@/components/ui/FormField";
 import { useLiveRequests } from "@/lib/useLiveRequests";
 import { getRequestStatus } from "@/lib/request";
 import { t } from "@/lib/i18n";
@@ -149,10 +156,10 @@ export default function RequestsPage({
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <LiveBadge live={live} lastUpdated={lastUpdated} en={en} />
-            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blood-50 dark:bg-blood-950 px-3 text-xs font-bold text-blood dark:text-blood-300">
+            <Badge tone="blood" dot>
               <Siren className="h-3.5 w-3.5" aria-hidden="true" />
               {urgentCount.toLocaleString(locale)} {tx("urgent")}
-            </span>
+            </Badge>
           </div>
         </div>
         <Link href="/request-blood" className="btn-blood min-h-12 shrink-0">
@@ -160,17 +167,29 @@ export default function RequestsPage({
         </Link>
       </header>
 
-      <section
-        className="border border-line bg-surface shadow-xs mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
-        aria-label={tx("Filter blood requests")}
-      >
-        <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink">
-          <SlidersHorizontal
-            className="h-4 w-4 text-brand"
-            aria-hidden="true"
+      <Reveal className="mt-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatTile
+            tone="blood"
+            icon={<Siren className="h-4 w-4" aria-hidden="true" />}
+            label={tx("Urgent or critical")}
+            value={urgentCount.toLocaleString(locale)}
           />
-          {tx("Find a request")}
+          <StatTile
+            tone="brand"
+            label={tx("Matching requests")}
+            value={filtered.length.toLocaleString(locale)}
+            hint={live ? tx("Updated live") : undefined}
+          />
         </div>
+      </Reveal>
+
+      <Card className="mt-7" aria-label={tx("Filter blood requests")}>
+        <CardHeader
+          icon={<SlidersHorizontal className="h-5 w-5" aria-hidden="true" />}
+          title={tx("Find a request")}
+        />
+        <CardBody>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
             <label htmlFor="request-group-filter" className="label">
@@ -231,24 +250,15 @@ export default function RequestsPage({
             </select>
           </div>
           <div>
-            <label htmlFor="request-search" className="label">
-              {tx("Search name or place")}
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
-                aria-hidden="true"
-              />
-              <input
+            <FormField label={tx("Search name or place")}>
+              <SearchField
                 id="request-search"
-                type="search"
-                maxLength={80}
-                className="input min-h-12 pl-10"
-                placeholder={tx("Patient, hospital, area")}
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={setQuery}
+                placeholder={tx("Patient, hospital, area")}
+                ariaLabel={tx("Search name or place")}
               />
-            </div>
+            </FormField>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
@@ -310,15 +320,13 @@ export default function RequestsPage({
             </button>
           </div>
         </div>
-      </section>
+        </CardBody>
+      </Card>
 
       <section className="mt-7" aria-label={tx("Blood request results")}>
         {error ? (
-          <div
-            className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12"
-            role="alert"
-          >
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
+          <Card className="p-8 text-center sm:p-12">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
               <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-ink">
@@ -335,7 +343,7 @@ export default function RequestsPage({
               <RotateCw className="h-4 w-4" aria-hidden="true" />
               {tx("Try again")}
             </button>
-          </div>
+          </Card>
         ) : loading ? (
           <div
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
@@ -350,39 +358,34 @@ export default function RequestsPage({
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-on-tint">
-              <Search className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-ink">
-              {hasFilter
+          <EmptyState
+            icon={<Search className="h-6 w-6" aria-hidden="true" />}
+            title={
+              hasFilter
                 ? tx("No requests match these filters")
-                : tx("No requests marked active are listed right now")}
-            </h2>
-            <p className="mt-2 text-sm text-ink-2">
-              {hasFilter
+                : tx("No requests marked active are listed right now")
+            }
+            description={
+              hasFilter
                 ? en
                   ? "No request matches these filters. The list may be incomplete or delayed; no result here does not mean no one needs blood. For urgent needs, contact a hospital or blood bank."
                   : "এই ফিল্টারে কোনো অনুরোধ মেলেনি। তালিকা অসম্পূর্ণ বা দেরিতে হালনাগাদ হতে পারে; ফল না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।"
                 : en
                   ? "The list may be incomplete or delayed; no listed request does not mean no one needs blood. For urgent needs, contact a hospital or blood bank."
-                  : "তালিকা অসম্পূর্ণ বা দেরিতে হালনাগাদ হতে পারে; কোনো অনুরোধ তালিকাভুক্ত না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।"}
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              {hasFilter && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="btn-outline min-h-11"
-                >
-                  {t("donors.clearFilters", lang)}
-                </button>
-              )}
-              <Link href="/request-blood" className="btn-primary min-h-11">
-                {tx("রক্তের অনুরোধ করুন")}
-              </Link>
-            </div>
-          </div>
+                  : "তালিকা অসম্পূর্ণ বা দেরিতে হালনাগাদ হতে পারে; কোনো অনুরোধ তালিকাভুক্ত না থাকা মানে কারও রক্তের প্রয়োজন নেই—এমন নয়। জরুরি প্রয়োজনে হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।"
+            }
+            action={
+              hasFilter
+                ? {
+                    label: t("donors.clearFilters", lang),
+                    onClick: clearFilters,
+                  }
+                : {
+                    label: tx("রক্তের অনুরোধ করুন"),
+                    href: "/request-blood",
+                  }
+            }
+          />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {pageRequests.map((request, index) => (

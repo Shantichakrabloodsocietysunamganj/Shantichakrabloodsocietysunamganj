@@ -9,6 +9,10 @@ import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { normalizeGa4MeasurementId } from "@/lib/analytics-consent";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
+import { Callout } from "@/components/ui/Callout";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { Search } from "lucide-react";
 
 export default function AdminSeoPage() {
@@ -127,20 +131,17 @@ export default function AdminSeoPage() {
       </header>
 
       {saved && (
-        <div className="mb-6 rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">
-          {tx("✓ সংরক্ষিত হয়েছে")}
-        </div>
+        <Callout tone="success">{tx("✓ সংরক্ষিত হয়েছে")}</Callout>
       )}
 
       {saveError && (
-        <p role="alert" className="mb-6 rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
-          {saveError}
-        </p>
+        <Callout tone="blood">{saveError}</Callout>
       )}
 
-      <form onSubmit={save} className="card p-6 space-y-4">
-        <div>
-          <label htmlFor="seo-meta-title" className="label">{tx("মেটা টাইটেল")}</label>
+      <Card>
+      <CardBody className="p-6 space-y-4">
+      <form onSubmit={save}>
+        <FormField label={tx("মেটা টাইটেল")} htmlFor="seo-meta-title" hint={tx("খালি রাখলে ডিফল্ট ব্যবহার হবে। ৫০-৬০ অক্ষর আদর্শ।")}>
           <input
             id="seo-meta-title"
             className="input"
@@ -148,12 +149,8 @@ export default function AdminSeoPage() {
             value={form.meta_title}
             onChange={(e) => setForm({ ...form, meta_title: e.target.value })}
           />
-          <p className="mt-1 text-xs text-ink-3">
-            {tx("খালি রাখলে ডিফল্ট ব্যবহার হবে। ৫০-৬০ অক্ষর আদর্শ।")}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="seo-meta-description" className="label">{tx("মেটা বর্ণনা")}</label>
+        </FormField>
+        <FormField label={tx("মেটা বর্ণনা")} htmlFor="seo-meta-description" hint={tx("১৫০-১৬০ অক্ষর আদর্শ। Google সার্চে দেখায়।")}>
           <textarea
             id="seo-meta-description"
             className="input min-h-20"
@@ -161,12 +158,8 @@ export default function AdminSeoPage() {
             value={form.meta_description}
             onChange={(e) => setForm({ ...form, meta_description: e.target.value })}
           />
-          <p className="mt-1 text-xs text-ink-3">
-            {tx("১৫০-১৬০ অক্ষর আদর্শ। Google সার্চে দেখায়।")}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="seo-meta-keywords" className="label">{tx("মেটা কীওয়ার্ড (কমা দিয়ে আলাদা)")}</label>
+        </FormField>
+        <FormField label={tx("মেটা কীওয়ার্ড (কমা দিয়ে আলাদা)")} htmlFor="seo-meta-keywords">
           <input
             id="seo-meta-keywords"
             className="input"
@@ -174,19 +167,19 @@ export default function AdminSeoPage() {
             value={form.meta_keywords}
             onChange={(e) => setForm({ ...form, meta_keywords: e.target.value })}
           />
-        </div>
-        <div>
-          <span id="seo-og-label" className="label">
-            Open Graph Image (Social Share)
-          </span>
+        </FormField>
+        <FormField label="Open Graph Image (Social Share)" htmlFor="seo-og" hint={tx("Facebook/WhatsApp শেয়ারে এই ছবি দেখায়। ১২০০×৬৩০ আদর্শ।")}>
           <div className="flex items-center gap-4">
             {ogImage && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={ogImage} alt="OG" className="h-16 w-16 rounded-lg object-cover" />
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg">
+                <SmartImage src={ogImage} alt="OG" sizes="64px" className="object-cover" />
+              </div>
             )}
             <label className="btn-outline cursor-pointer" aria-labelledby="seo-og-label">
               {uploading ? tx("আপলোড…") : ogImage ? tx("✓ সেট") : tx("+ ছবি")}
               <input
+                id="seo-og"
                 type="file"
                 accept="image/*"
                 className="hidden"
@@ -194,12 +187,8 @@ export default function AdminSeoPage() {
               />
             </label>
           </div>
-          <p className="mt-1 text-xs text-ink-3">
-            {tx("Facebook/WhatsApp শেয়ারে এই ছবি দেখায়। ১২০০×৬৩০ আদর্শ।")}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="seo-ga-id" className="label">{tx("গুগল অ্যানালিটিক্স আইডি")}</label>
+        </FormField>
+        <FormField label={tx("গুগল অ্যানালিটিক্স আইডি")} htmlFor="seo-ga-id" hint={lang === "en" ? "Only a valid GA4 ID is accepted; analytics loads only after browser consent." : "শুধু সঠিক GA4 ID গ্রহণ করা হয়; ব্রাউজারে analytics অনুমোদনের পরেই এটি লোড হয়।"}>
           <input
             id="seo-ga-id"
             className="input"
@@ -209,16 +198,13 @@ export default function AdminSeoPage() {
             value={form.ga_id}
             onChange={(e) => setForm({ ...form, ga_id: e.target.value })}
           />
-          <p className="mt-1 text-xs text-ink-3">
-            {lang === "en"
-              ? "Only a valid GA4 ID is accepted; analytics loads only after browser consent."
-              : "শুধু সঠিক GA4 ID গ্রহণ করা হয়; ব্রাউজারে analytics অনুমোদনের পরেই এটি লোড হয়।"}
-          </p>
-        </div>
+        </FormField>
         <button disabled={saving} className="btn-primary">
           {saving ? tx("সংরক্ষণ হচ্ছে…") : tx("SEO সংরক্ষণ করুন")}
         </button>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="mt-6 card p-5">
         <h2 className="mb-2 font-semibold text-ink">

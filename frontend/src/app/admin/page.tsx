@@ -19,6 +19,9 @@ import { isAdminRole, isFinanceRole, isStaffRole } from "@/lib/roles";
 import { ADMIN_GROUPS } from "@/lib/adminNav";
 import { ChevronRight } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 import AdminGate from "@/components/admin/AdminGate";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import {
@@ -270,26 +273,28 @@ export default function AdminPage() {
 
   return (
     <div className="container-page py-10">
-      <header className="mb-6 rounded-2xl border border-line bg-app-hero p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("ব্যবস্থাপনা ড্যাশবোর্ড")}
-          </h1>
-          <p className="text-sm text-ink-2">
-            {tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/" className="btn-outline">
-            {tx("হোমে যান")}
-          </Link>
-          {isAdminRole(role) && (
-            <Link href="/admin/settings" className="btn-primary">
-              {tx("⚙️ সেটিংস")}
+      <Card className="mb-6 bg-app-hero p-4 sm:p-6">
+        <CardBody className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+              {tx("ব্যবস্থাপনা ড্যাশবোর্ড")}
+            </h1>
+            <p className="text-sm text-ink-2">
+              {tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/" className="btn-outline">
+              {tx("হোমে যান")}
             </Link>
-          )}
-        </div>
-      </header>
+            {isAdminRole(role) && (
+              <Link href="/admin/settings" className="btn-primary">
+                {tx("⚙️ সেটিংস")}
+              </Link>
+            )}
+          </div>
+        </CardBody>
+      </Card>
 
       <nav className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(["overview", "requests", "donors", "contacts"] as Tab[]).map((t) => (
@@ -352,7 +357,8 @@ export default function AdminPage() {
 
           <AdminModuleGrid role={role} />
 
-          <div className="card mt-6 p-6">
+          <Card className="mt-6 p-6">
+            <CardBody>
             <h2 className="mb-4 font-semibold text-ink">
               {tx("রক্তের গ্রুপ অনুযায়ী দাতা বিতরণ")}
             </h2>
@@ -371,7 +377,8 @@ export default function AdminPage() {
                 <p className="text-sm text-ink-3">{tx("কোনো দাতা নেই।")}</p>
               );
             })()}
-          </div>
+            </CardBody>
+          </Card>
         </>
       )}
 
@@ -390,7 +397,8 @@ export default function AdminPage() {
       )}
 
       {tab === "donors" && (
-        <div className="card overflow-hidden">
+        <Card className="overflow-hidden">
+        <CardBody className="p-0">
           {/* Bulk action bar */}
           {selectedDonors.size > 0 && (
             <div className="flex items-center justify-between border-b border-line bg-tint p-3">
@@ -415,12 +423,9 @@ export default function AdminPage() {
             </button>
           </div>
           {phoneNotice && (
-            <p
-              className="mx-3 my-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-              role="status"
-            >
+            <Callout tone="warning" className="mx-3 my-2">
               {phoneNotice}
-            </p>
+            </Callout>
           )}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -470,9 +475,9 @@ export default function AdminPage() {
                         {d.public_visible ? (en ? " · Public setting on" : " · প্রকাশ চালু") : (en ? " · Private" : " · ব্যক্তিগত")}
                       </div>
                       {!d.approved && (
-                        <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        <Badge tone="warning" className="ml-1">
                           {tx("⏳ অপেক্ষমাণ")}
-                        </span>
+                        </Badge>
                       )}
                     </td>
                     <td className="p-3">
@@ -520,7 +525,8 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </CardBody>
+        </Card>
       )}
 
       {tab === "contacts" && (

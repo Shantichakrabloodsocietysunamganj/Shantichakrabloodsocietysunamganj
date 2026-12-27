@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
 import type { Txn } from "./types";
+import { Card } from "@/components/ui/Card";
 
 export type TxnFilter = "all" | "income" | "expense";
 
@@ -42,7 +43,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
             </span>
           </div>
 
-          <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
+          <Card className="divide-y divide-line overflow-hidden dark:divide-white/10">
             {rows.map((x) => (
               <div key={x.id} id={`finance-entry-${x.id}`} className="flex scroll-mt-28 items-center gap-3 px-4 py-3">
                 <span
@@ -98,7 +99,7 @@ export default function TxnList({ rows, lang, t, filter, onFilter, canEdit, onVo
             {rows.length === 0 && (
               <p className="p-10 text-center text-sm text-ink-3">{t("কোনো এন্ট্রি নেই")}</p>
             )}
-          </div>
+          </Card>
         </div>
   );
 }

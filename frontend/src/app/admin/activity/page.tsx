@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
 
 export default function AdminActivityPage() {
   const { t: tx, lang } = useTr();
@@ -93,10 +94,8 @@ export default function AdminActivityPage() {
       </header>
       <div className="space-y-2">
         {logs.map((l) => (
-          <div
-            key={l.id}
-            className="card flex items-center justify-between gap-3 p-3 text-sm"
-          >
+          <Card key={l.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+          <CardBody>
             <div>
               <p className="font-medium text-ink">
                 {l.action}{" "}
@@ -107,7 +106,8 @@ export default function AdminActivityPage() {
             <span className="text-xs text-ink-3">
               {new Date(l.created_at).toLocaleString("bn-BD")}
             </span>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {logs.length === 0 && (
           <p className="text-center text-sm text-ink-3">

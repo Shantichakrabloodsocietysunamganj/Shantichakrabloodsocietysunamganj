@@ -21,6 +21,9 @@ import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
+import SearchField from "@/components/ui/SearchField";
 
 type RosterRow = {
   id: string;
@@ -276,13 +279,17 @@ export default function AdminRosterPage() {
         </p>
       </header>
 
-      <form onSubmit={submit} className="card p-5">
+      <Card>
+      <CardBody className="p-5">
+      <form onSubmit={submit}>
         <h2 className="mb-3 font-semibold text-ink">
           {editing ? tx("তালিকা সম্পাদনা") : tx("নতুন দাতা")}
         </h2>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <FormField label={tx("নাম")} htmlFor="roster-name" required>
           <input
+            id="roster-name"
             className="input"
             placeholder={tx("নাম *")}
             required
@@ -291,7 +298,10 @@ export default function AdminRosterPage() {
             value={form.full_name}
             onChange={(e) => set("full_name", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("ফোন নম্বর")} htmlFor="roster-phone" required>
           <input
+            id="roster-phone"
             className="input"
             placeholder={tx("ফোন নম্বর *")}
             required
@@ -300,11 +310,13 @@ export default function AdminRosterPage() {
             value={form.phone}
             onChange={(e) => set("phone", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("রক্তের গ্রুপ")} htmlFor="roster-bg">
           <select
+            id="roster-bg"
             className="input"
             value={form.blood_group}
             onChange={(e) => set("blood_group", e.target.value)}
-            aria-label={tx("রক্তের গ্রুপ")}
           >
             <option value="">{tx("রক্তের গ্রুপ (জানা থাকলে)")}</option>
             {BLOOD_GROUPS.map((g) => (
@@ -313,17 +325,22 @@ export default function AdminRosterPage() {
               </option>
             ))}
           </select>
+          </FormField>
+          <FormField label={tx("উপজেলা / এলাকা")} htmlFor="roster-upa">
           <input
+            id="roster-upa"
             className="input"
             placeholder={tx("উপজেলা / এলাকা")}
             value={form.upazila}
             onChange={(e) => set("upazila", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("ক্যাম্পেইন")} htmlFor="roster-camp">
           <select
+            id="roster-camp"
             className="input"
             value={form.campaign_id}
             onChange={(e) => set("campaign_id", e.target.value)}
-            aria-label={tx("ক্যাম্পেইন")}
           >
             <option value="">{tx("কোনো ক্যাম্পেইনের নয় (সাধারণ তালিকা)")}</option>
             {campaigns.map((c) => (
@@ -332,13 +349,17 @@ export default function AdminRosterPage() {
               </option>
             ))}
           </select>
+          </FormField>
+          <FormField label={tx("নোট (ঐচ্ছিক)")} htmlFor="roster-note">
           <input
+            id="roster-note"
             className="input"
             placeholder={tx("নোট (ঐচ্ছিক)")}
             maxLength={200}
             value={form.note}
             onChange={(e) => set("note", e.target.value)}
           />
+          </FormField>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
@@ -362,14 +383,19 @@ export default function AdminRosterPage() {
           )}
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       {showBulk && (
-        <div className="card p-5">
+        <Card className="p-5">
+        <CardBody>
           <h2 className="font-semibold text-ink">{tx("একসাথে অনেক নাম")}</h2>
           <p className="mt-1 text-xs leading-5 text-ink-2">
             {tx("প্রতি লাইনে একজন: নাম, নম্বর, গ্রুপ (ঐচ্ছিক), এলাকা (ঐচ্ছিক) — কমা দিয়ে আলাদা করে।")}
           </p>
+          <FormField label={tx("নামের তালিকা")} htmlFor="roster-bulk">
           <textarea
+            id="roster-bulk"
             className="input mt-3 font-mono text-xs"
             rows={6}
             dir="ltr"
@@ -377,6 +403,7 @@ export default function AdminRosterPage() {
             value={bulk}
             onChange={(e) => setBulk(e.target.value)}
           />
+          </FormField>
           <p className="mt-2 text-xs text-ink-2">
             {tx("কোন ক্যাম্পেইনের তালিকা")}:{" "}
             <strong>
@@ -389,23 +416,18 @@ export default function AdminRosterPage() {
           <button type="button" onClick={addBulk} disabled={busy} className="btn-primary mt-3">
             {tx("যোগ করুন")}
           </button>
-        </div>
+        </CardBody>
+        </Card>
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <label className="relative flex-1">
-          <span className="sr-only">{tx("নাম বা নম্বর")}</span>
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
-            aria-hidden="true"
-          />
-          <input
-            className="input pl-9"
-            placeholder={tx("নাম, নম্বর বা এলাকা")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <SearchField
+          ariaLabel={tx("নাম, নম্বর বা এলাকা")}
+          placeholder={tx("নাম, নম্বর বা এলাকা")}
+          value={query}
+          onChange={(value) => setQuery(value)}
+          className="flex-1"
+        />
         <select
           className="input sm:w-64"
           value={whichCampaign}
@@ -422,7 +444,7 @@ export default function AdminRosterPage() {
         </select>
       </div>
 
-      <div className="card overflow-x-auto">
+      <Card className="overflow-x-auto">
         <table className="w-full text-sm" aria-label={tx("দাতা-তালিকা")}>
           <thead>
             <tr className="border-b border-line text-left text-xs text-ink-2">
@@ -478,7 +500,7 @@ export default function AdminRosterPage() {
             )}
           </tbody>
         </table>
-      </div>
+        </Card>
 
       <p className="text-xs text-ink-2">
         {tx("মোট দেখানো হচ্ছে")}: {filtered.length} / {rows.length}

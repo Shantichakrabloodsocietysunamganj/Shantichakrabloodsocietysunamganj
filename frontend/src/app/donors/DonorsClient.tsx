@@ -8,9 +8,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  LockKeyhole,
-  RotateCw,
-  Search,
   SlidersHorizontal,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -20,6 +17,11 @@ import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
 import { emptyOverview, toOverview, totalOf, type OverviewMap } from "@/components/donors/BloodGroupOverview";
 import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { FormField, Select } from "@/components/ui/FormField";
+import { SearchField } from "@/components/ui/SearchField";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
@@ -261,9 +263,10 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
       </header>
 
       <section
-        id="directory-filters" className="scroll-mt-28 border border-line bg-surface mt-7 rounded-2xl p-4 shadow-sm sm:p-6"
+        id="directory-filters" className="scroll-mt-28 mt-7"
         aria-label={tx("রক্তদাতা ফিল্টার")}
       >
+        <Card>
         <button
           type="button"
           id="directory-filters-toggle"
@@ -287,21 +290,16 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
           id="directory-filter-fields"
           className={filtersOpen ? "mt-3 block sm:mt-0" : "hidden sm:block"}
         >
-        <div className="mb-2 hidden items-center gap-2 text-sm font-bold text-ink sm:mb-4 sm:flex">
-          <SlidersHorizontal
-            className="h-4 w-4 text-brand"
-            aria-hidden="true"
-          />
-          {tx("খোঁজ আরও নির্দিষ্ট করুন")}
-        </div>
+        <CardHeader
+          icon={<SlidersHorizontal className="h-4 w-4" aria-hidden="true" />}
+          title={tx("খোঁজ আরও নির্দিষ্ট করুন")}
+          className="hidden sm:flex"
+        />
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <div>
-            <label htmlFor="donor-group-filter" className="label">
-              {t("donors.group", lang)}
-            </label>
-            <select
+          <FormField label={t("donors.group", lang)} htmlFor="donor-group-filter">
+            <Select
               id="donor-group-filter"
-              className="input min-h-12"
+              className="min-h-12"
               value={group}
               onChange={(event) => {
                 setGroup(event.target.value);
@@ -314,15 +312,12 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
                   {bloodGroup}
                 </option>
               ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="donor-district-filter" className="label">
-              {t("donors.district", lang)}
-            </label>
-            <select
+            </Select>
+          </FormField>
+          <FormField label={t("donors.district", lang)} htmlFor="donor-district-filter">
+            <Select
               id="donor-district-filter"
-              className="input min-h-12"
+              className="min-h-12"
               value={district}
               onChange={(event) => {
                 setDistrict(event.target.value);
@@ -336,15 +331,12 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
                   {tx(item)}
                 </option>
               ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="donor-upazila-filter" className="label">
-              {t("donors.upazila", lang)}
-            </label>
-            <select
+            </Select>
+          </FormField>
+          <FormField label={t("donors.upazila", lang)} htmlFor="donor-upazila-filter">
+            <Select
               id="donor-upazila-filter"
-              className="input min-h-12"
+              className="min-h-12"
               value={upazila}
               onChange={(event) => {
                 setUpazila(event.target.value);
@@ -357,33 +349,22 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
                   {tx(item)}
                 </option>
               ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="donor-search" className="label">
-              {t("donors.search", lang)}
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
-                aria-hidden="true"
-              />
-              <input
-                id="donor-search"
-                type="search"
-                maxLength={80}
-                className="input min-h-12 pl-10"
-                placeholder={
-                  tx("নাম বা এলাকা লিখুন")
-                }
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-              />
-            </div>
-          </div>
+            </Select>
+          </FormField>
+          <FormField label={t("donors.search", lang)} htmlFor="donor-search">
+            <SearchField
+              id="donor-search"
+              maxLength={80}
+              className="min-h-12"
+              placeholder={tx("নাম বা এলাকা লিখুন")}
+              ariaLabel={t("donors.search", lang)}
+              value={searchInput}
+              onChange={(value) => setSearchInput(value)}
+            />
+          </FormField>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <CardBody className="mt-5 border-t border-line pt-4">
           <p
             className="text-sm text-ink-2"
             aria-live="polite"
@@ -405,8 +386,9 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
               {t("donors.clearFilters", lang)}
             </button>
           )}
+        </CardBody>
         </div>
-        </div>
+        </Card>
       </section>
 
       <div id="directory-results" className="scroll-mt-28" tabIndex={-1} />
@@ -450,18 +432,11 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
       </div>
       <SavedDirectoryFilter group={group} district={district} upazila={upazila} />
 
-      <aside
-        className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4"
-        aria-label={tx("দাতার গোপনীয়তা")}
-      >
-        <LockKeyhole
-          className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-          aria-hidden="true"
-        />
-        <p className="text-sm leading-6 text-ink-2">
+      <Reveal className="mt-5">
+        <Callout tone="brand" title={tx("দাতার গোপনীয়তা")}>
           {tx("প্রকাশ্য তালিকায় ফোন নম্বর দেখা যায় না। লগইন ছাড়াই নম্বরের অনুরোধ পাঠান; মনোনীত দায়িত্বশীল অফলাইনে যাচাই করে অনুমোদন দিলে ব্যক্তিগত লিংকে নম্বর দেখা যাবে।")}
-        </p>
-      </aside>
+        </Callout>
+      </Reveal>
 
 
       {contactRequestDonor && (

@@ -10,6 +10,8 @@ import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
 import { MessageSquare } from "lucide-react";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminTestimonialsPage() {
   const { t: tx, lang } = useTr();
@@ -96,34 +98,45 @@ export default function AdminTestimonialsPage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 p-5">
+      <Card className="mb-6">
+      <CardBody className="p-5">
+      <form onSubmit={add}>
         <h2 className="mb-3 font-semibold text-ink">
           {tx("নতুন testimonial যোগ করুন")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("নাম")} htmlFor="testi-name" required>
           <input
+            id="testi-name"
             className="input"
             placeholder={tx("নাম")}
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("ভূমিকা")} htmlFor="testi-role">
           <input
+            id="testi-role"
             className="input"
             placeholder={tx("ভূমিকা (যেমন: রোগীর স্বজন)")}
             value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
           />
+          </FormField>
         </div>
+        <FormField label={tx("মন্তব্য")} htmlFor="testi-msg" required>
         <textarea
+          id="testi-msg"
           className="input mt-3"
           placeholder={tx("মন্তব্য")}
           required
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
         />
+        </FormField>
         <div className="mt-3 flex items-center gap-3">
-          <label htmlFor="testimonials-rating" className="text-sm text-ink-2">{tx("রেটিং:")}</label>
+          <FormField label={tx("রেটিং")} htmlFor="testimonials-rating">
           <select
             id="testimonials-rating"
             className="input w-auto"
@@ -138,13 +151,17 @@ export default function AdminTestimonialsPage() {
               </option>
             ))}
           </select>
+          </FormField>
           <button className="btn-primary">{tx("যোগ করুন")}</button>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="space-y-3">
         {items.map((t) => (
-          <div key={t.id} className="card p-4">
+          <Card key={t.id} className="p-4">
+          <CardBody>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-ink">
@@ -170,7 +187,8 @@ export default function AdminTestimonialsPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {items.length === 0 && (
           <p className="text-center text-sm text-ink-3">

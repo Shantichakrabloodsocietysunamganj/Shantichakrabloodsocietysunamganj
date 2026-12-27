@@ -27,6 +27,10 @@ import { exportCSV } from "@/lib/csv";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { roleHas } from "@/lib/roles";
 import { CardSkeleton } from "@/components/ui/Skeleton";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
+import SearchField from "@/components/ui/SearchField";
+import { Callout } from "@/components/ui/Callout";
 import EmptyState from "@/components/ui/EmptyState";
 
 type ReceiptRow = {
@@ -125,7 +129,7 @@ export default function ReceiptsPage() {
 
   return (
     <div className="space-y-5">
-      <p className="rounded-xl border border-line p-3 text-sm text-ink-2" role="status">{loading ? (en ? "Loading receipt scope…" : "রসিদের পরিধি লোড হচ্ছে…") : officeScope ? (en ? "Office view: receipts returned within your server-authorized scope. CSV uses the current year and filters; keep member/payment information private." : "দপ্তরের তালিকা: সার্ভারে অনুমোদিত পরিধির রসিদ। CSV-তে নির্বাচিত বছর ও ফিল্টারের তথ্য থাকে; সদস্য ও অর্থপ্রদানের তথ্য গোপন রাখুন।") : (en ? "Personal view: only your own receipts. CSV uses the current year and filters." : "ব্যক্তিগত তালিকা: শুধু আপনার রসিদ। CSV-তে নির্বাচিত বছর ও ফিল্টারের তথ্য থাকে।")}</p>
+      <Callout tone="info">{loading ? (en ? "Loading receipt scope…" : "রসিদের পরিধি লোড হচ্ছে…") : officeScope ? (en ? "Office view: receipts returned within your server-authorized scope. CSV uses the current year and filters; keep member/payment information private." : "দপ্তরের তালিকা: সার্ভারে অনুমোদিত পরিধির রসিদ। CSV-তে নির্বাচিত বছর ও ফিল্টারের তথ্য থাকে; সদস্য ও অর্থপ্রদানের তথ্য গোপন রাখুন।") : (en ? "Personal view: only your own receipts. CSV uses the current year and filters." : "ব্যক্তিগত তালিকা: শুধু আপনার রসিদ। CSV-তে নির্বাচিত বছর ও ফিল্টারের তথ্য থাকে।")}</Callout>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -138,9 +142,9 @@ export default function ReceiptsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2 text-sm font-medium text-ink-2">
-            {tx("বছর")}
+          <FormField label={tx("বছর")} htmlFor="receipt-year">
             <select
+              id="receipt-year"
               className="input w-28 py-1.5"
               value={year}
               onChange={(e) => { generation.current++; setRows([]); setLoading(true); setYear(Number(e.target.value)); }}
@@ -154,7 +158,7 @@ export default function ReceiptsPage() {
                 );
               })}
             </select>
-          </label>
+          </FormField>
           <button
             type="button"
             onClick={exportRows}
@@ -172,16 +176,13 @@ export default function ReceiptsPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           {tx("চাঁদার পর্দা")}
         </Link>
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-          <input
-            className="input py-2 pl-9"
-            placeholder={tx("নাম, রসিদ বা ভাউচার নং…")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label={tx("রসিদ খুঁজুন")}
-          />
-        </div>
+        <SearchField
+          ariaLabel={tx("রসিদ খুঁজুন")}
+          placeholder={tx("নাম, রসিদ বা ভাউচার নং…")}
+          value={search}
+          onChange={(value) => setSearch(value)}
+          className="min-w-0 flex-1 sm:max-w-xs"
+        />
         <select className="input w-full sm:w-auto" aria-label={en ? "Receipt status" : "রসিদের অবস্থা"} value={mode} onChange={e => setMode(e.target.value)}>
           <option value="all">{en ? "All receipts" : "সব রসিদ"}</option>
           <option value="paid">{tx("পরিশোধিত")}</option>
@@ -193,7 +194,7 @@ export default function ReceiptsPage() {
         </span>
       </div>
 
-      {review.size > 0 && <p className="card p-3 text-sm">{en ? "Review missing vouchers or repeated member-month entries. Flags do not change totals." : "ভাউচার নম্বর নেই অথবা একই সদস্যের একই মাসে একাধিক রসিদ আছে। চিহ্নিত রসিদ যাচাই করুন। এতে মোট হিসাব পরিবর্তিত হয়নি।"}</p>}
+      {review.size > 0 && <Callout tone="warning">{en ? "Review missing vouchers or repeated member-month entries. Flags do not change totals." : "ভাউচার নম্বর নেই অথবা একই সদস্যের একই মাসে একাধিক রসিদ আছে। চিহ্নিত রসিদ যাচাই করুন। এতে মোট হিসাব পরিবর্তিত হয়নি।"}</Callout>}
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 
       {loading ? (
@@ -213,7 +214,7 @@ export default function ReceiptsPage() {
           action={{ href: "/dashboard/dues", label: tx("চাঁদার পর্দায় যান"), variant: "outline" }}
         />
       ) : (
-        <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
+        <Card className="divide-y divide-line overflow-hidden dark:divide-white/10">
           {filtered.map((r) => (
             <Link
               key={r.id}
@@ -247,7 +248,7 @@ export default function ReceiptsPage() {
               </span>
             </Link>
           ))}
-        </div>
+        </Card>
       )}
 
       <p className="flex items-start gap-2 text-xs text-ink-3">

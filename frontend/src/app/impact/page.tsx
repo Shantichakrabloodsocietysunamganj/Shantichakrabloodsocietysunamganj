@@ -11,6 +11,10 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import StatTile from "@/components/ui/StatTile";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 import CountUp from "@/components/CountUp";
 import DonutChart from "@/components/DonutChart";
 import { site } from "@/data/site";
@@ -146,61 +150,52 @@ export default async function ImpactPage() {
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {counters.map((c, i) => (
           <Reveal key={c.label} delay={i * 70}>
-            <div className="card-hover flex items-center gap-4 p-5">
-              <span
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-2 ${c.color}`}
-              >
-                <c.icon className="h-6 w-6" strokeWidth={1.8} />
-              </span>
-              <div>
-                <p
-                  className={`font-display text-3xl font-extrabold ${c.color}`}
-                >
-                  <CountUp end={c.value} />
-                </p>
-                <p className="text-sm text-ink-3">{c.label}</p>
-              </div>
-            </div>
+            <StatTile
+              icon={<c.icon className="h-5 w-5" strokeWidth={1.8} />}
+              value={<CountUp end={c.value} />}
+              label={c.label}
+              tone={c.color.includes("blood") ? "blood" : c.color.includes("success") ? "success" : "brand"}
+            />
           </Reveal>
         ))}
       </div>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-2">
         <Reveal>
-          <div className="card h-full p-6">
-            <h2 className="font-display text-lg font-bold text-ink">
-              {tx("Donors by blood group")}
-            </h2>
-            <div className="mt-5">
-              {groups.length ? (
-                <DonutChart data={groups} />
-              ) : (
-                <p className="text-sm text-ink-3">{tx("No donors yet.")}</p>
-              )}
-            </div>
-          </div>
+          <Card className="h-full">
+            <CardHeader title={tx("Donors by blood group")} />
+            <CardBody>
+              <div className="mt-5">
+                {groups.length ? (
+                  <DonutChart data={groups} />
+                ) : (
+                  <p className="text-sm text-ink-3">{tx("No donors yet.")}</p>
+                )}
+              </div>
+            </CardBody>
+          </Card>
         </Reveal>
         <Reveal delay={120}>
-          <div className="card h-full p-6">
-            <h2 className="font-display text-lg font-bold text-ink">
-              {tx("Our Mission & Vision")}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-2">
-              {tx(site.mission)}
-            </p>
-            <p className="mt-3 rounded-xl bg-tint p-3 text-sm font-medium text-on-tint">
-              {tx(site.vision)}
-            </p>
-          </div>
+          <Card className="h-full">
+            <CardHeader title={tx("Our Mission & Vision")} />
+            <CardBody>
+              <p className="text-sm leading-relaxed text-ink-2">{tx(site.mission)}</p>
+              <Callout tone="brand" className="mt-4">
+                {tx(site.vision)}
+              </Callout>
+            </CardBody>
+          </Card>
         </Reveal>
       </div>
 
       <Reveal>
-        <div className="card mt-12 p-8">
-          <h2 className="text-center font-display text-xl font-bold text-ink">
-            {tx("Future Goals")}
-          </h2>
-          <div className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
+        <Card className="mt-12">
+          <CardHeader
+            title={tx("Future Goals")}
+            className="text-center"
+          />
+          <CardBody>
+            <div className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
             {goals.map((g, i) => (
               <div
                 key={i}
@@ -212,8 +207,9 @@ export default async function ImpactPage() {
                 <p className="text-sm text-ink-2">{g}</p>
               </div>
             ))}
-          </div>
-        </div>
+            </div>
+          </CardBody>
+        </Card>
       </Reveal>
     </div>
   );

@@ -20,6 +20,13 @@ import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { FormField, Select } from "@/components/ui/FormField";
+import { SearchField } from "@/components/ui/SearchField";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Row = {
   id: string;
@@ -139,10 +146,10 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
       </header>
 
       {saved.length > 0 && (
-        <section className="mt-6 rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="saved-requests">
-          <h2 id="saved-requests" className="text-ui-sm font-bold text-ink">
-            {t("আপনার পাঠানো অনুরোধ")}
-          </h2>
+        <Reveal className="mt-6">
+        <Card aria-labelledby="saved-requests">
+          <CardHeader title={t("আপনার পাঠানো অনুরোধ")} />
+          <CardBody>
           <ul className="mt-2 space-y-1 text-ui-sm">
             {saved.slice(0, 3).map((s) => (
               <li key={s.token}>
@@ -158,45 +165,49 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
               </li>
             ))}
           </ul>
-        </section>
+          </CardBody>
+        </Card>
+        </Reveal>
       )}
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="relative flex-1">
-            <span className="sr-only">{t("নাম বা এলাকা")}</span>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
-              aria-hidden="true"
-            />
-            <input
+      <Reveal className="mt-6">
+      <Card>
+        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <FormField label={t("নাম বা এলাকা")} htmlFor="roster-search">
+            <SearchField
+              id="roster-search"
+              className="flex-1"
+              placeholder={t("নাম বা এলাকা দিয়ে খুঁজুন")}
+              ariaLabel={t("নাম বা এলাকা")}
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
+              onChange={(value) => {
+                setQuery(value);
                 setPage(1);
               }}
-              placeholder={t("নাম বা এলাকা দিয়ে খুঁজুন")}
-              className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-ui text-ink outline-none focus:border-brand"
             />
-          </label>
-          <select
-            value={group}
-            onChange={(e) => {
-              setGroup(e.target.value);
-              setPage(1);
-            }}
-            aria-label={t("রক্তের গ্রুপ")}
-            className="rounded-xl border border-line bg-surface px-3 py-2.5 text-ui text-ink"
-          >
-            <option value="">{t("সব গ্রুপ")}</option>
-            {BLOOD_GROUPS.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
-        </div>
-        {campaignId && (
+          </FormField>
+          <FormField label={t("রক্তের গ্রুপ")} htmlFor="roster-group">
+            <Select
+              id="roster-group"
+              className="w-full sm:w-44"
+              value={group}
+              onChange={(e) => {
+                setGroup(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">{t("সব গ্রুপ")}</option>
+              {BLOOD_GROUPS.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </CardBody>
+      </Card>
+      </Reveal>
+      {campaignId && (
           <p className="mt-3 text-caption text-ink-2">
             {t("শুধু এই ক্যাম্পেইনের তালিকা দেখছেন।")}{" "}
             <Link href="/donors-roster" className="font-bold text-brand underline">
@@ -204,22 +215,22 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
             </Link>
           </p>
         )}
-      </section>
 
       <div className="mt-5">
         {loading ? (
-          <p className="inline-flex items-center gap-2 text-ui text-ink-2">
+          <p className="inline-flex items-center gap-2 text-ui text-ink-2" role="status">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             {t("তালিকা আসছে…")}
           </p>
         ) : failed ? (
-          <p className="rounded-xl border border-line bg-surface p-4 text-ui text-ink-2">
-            {t("তালিকা এখন দেখা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।")}
-          </p>
+          <Callout tone="warning" title={t("তালিকা এখন দেখা যাচ্ছে না")}>
+            {t("একটু পরে আবার চেষ্টা করুন।")}
+          </Callout>
         ) : pageRows.length === 0 ? (
-          <p className="rounded-xl border border-line bg-surface p-4 text-ui text-ink-2">
-            {t("এই শর্তে কোনো নাম পাওয়া যায়নি।")}
-          </p>
+          <EmptyState
+            icon={<Search className="h-5 w-5" aria-hidden="true" />}
+            title={t("এই শর্তে কোনো নাম পাওয়া যায়নি।")}
+          />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {pageRows.map((r) => (
@@ -235,9 +246,9 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
                     </p>
                   </div>
                   {r.blood_group && (
-                    <span className="shrink-0 rounded-full bg-blood-50 px-2.5 py-1 text-caption font-bold text-blood dark:bg-blood-950 dark:text-blood-300">
+                    <Badge tone="blood" className="shrink-0">
                       {r.blood_group}
-                    </span>
+                    </Badge>
                   )}
                 </div>
 
@@ -284,12 +295,13 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
         </nav>
       )}
 
-      <p className="mt-8 flex items-start gap-2 text-caption leading-6 text-ink-3">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        {en
-          ? "Numbers are never shown on this page. After approval you get the full number for 3 minutes on your own link."
-          : "এই পৃষ্ঠায় কখনোই পুরো নম্বর দেখানো হয় না। অনুমোদনের পর আপনার নিজের লিংকে ৩ মিনিটের জন্য পুরো নম্বর পাওয়া যায়।"}
-      </p>
+      <Reveal className="mt-8">
+        <Callout tone="info">
+          {en
+            ? "Numbers are never shown on this page. After approval you get the full number for 3 minutes on your own link."
+            : "এই পৃষ্ঠায় কখনোই পুরো নম্বর দেখানো হয় না। অনুমোদনের পর আপনার নিজের লিংকে ৩ মিনিটের জন্য পুরো নম্বর পাওয়া যায়।"}
+        </Callout>
+      </Reveal>
 
       {ask && <AskDialog row={ask} onClose={() => setAsk(null)} onSent={onSent} />}
     </div>

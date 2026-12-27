@@ -9,6 +9,7 @@ import StatusBadge from "@/components/StatusBadge";
 import { useTr } from "@/lib/useLang";
 import AdminGate from "@/components/admin/AdminGate";
 import { Phone, Mail, MapPin } from "lucide-react";
+import { Card, CardBody } from "@/components/ui/Card";
 
 export default function AdminVolunteersPage() {
   const { t: tx } = useTr();
@@ -73,7 +74,8 @@ export default function AdminVolunteersPage() {
 
       <div className="space-y-3">
         {items.map((v) => (
-          <div key={v.id} className="card p-5">
+          <Card key={v.id} className="p-5">
+          <CardBody>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-ink">
@@ -112,7 +114,8 @@ export default function AdminVolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {items.length === 0 && (
           <p className="text-center text-sm text-ink-3">{tx("কোনো স্বেচ্ছাসেবক নেই।")}</p>

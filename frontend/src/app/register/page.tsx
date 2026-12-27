@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
+import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
 import { authErrorMessage } from "@/lib/authError";
 import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-policy";
@@ -64,8 +65,7 @@ export default function RegisterPage() {
         {error && <AuthError text={error} />}
         {info && <AuthSuccess text={info} />}
 
-        <div>
-          <label htmlFor="reg-name" className="label">{tx("পুরো নাম")}</label>
+        <FormField label={tx("পুরো নাম")} htmlFor="reg-name" required>
           <input
             id="reg-name"
             required
@@ -74,9 +74,8 @@ export default function RegisterPage() {
             onChange={(e) => setFullName(e.target.value)}
             placeholder={tx("আপনার নাম")}
           />
-        </div>
-        <div>
-          <label htmlFor="reg-phone" className="label">{tx("মোবাইল নম্বর")}</label>
+        </FormField>
+        <FormField label={tx("মোবাইল নম্বর")} htmlFor="reg-phone" required>
           <input
             id="reg-phone"
             required
@@ -85,9 +84,8 @@ export default function RegisterPage() {
             onChange={(e) => setPhone(e.target.value)}
             placeholder="01XXXXXXXXX"
           />
-        </div>
-        <div>
-          <label htmlFor="reg-email" className="label">{tx("ইমেইল")}</label>
+        </FormField>
+        <FormField label={tx("ইমেইল")} htmlFor="reg-email" required>
           <input
             id="reg-email"
             type="email"
@@ -97,9 +95,8 @@ export default function RegisterPage() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
           />
-        </div>
-        <div>
-          <label htmlFor="reg-password" className="label">{tx("পাসওয়ার্ড")}</label>
+        </FormField>
+        <FormField label={tx("পাসওয়ার্ড")} htmlFor="reg-password" required hint={tx("কমপক্ষে ৮ অক্ষর")}>
           <input
             id="reg-password"
             type="password"
@@ -108,9 +105,8 @@ export default function RegisterPage() {
             className="input"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder={tx("কমপক্ষে ৮ অক্ষর")}
           />
-        </div>
+        </FormField>
 
         <button disabled={loading} className="btn-primary w-full">
           {loading ? tx("তৈরি হচ্ছে…") : tx("অ্যাকাউন্ট তৈরি করুন")}

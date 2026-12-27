@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
+import { Card } from "@/components/ui/Card";
 import { notFound } from "next/navigation";
 import { site } from "@/data/site";
 import { tr, type Lang } from "@/lib/i18n";
@@ -100,7 +101,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
           {tx("← সব অনুরোধ")}
         </Link>
 
-        <div className="card overflow-hidden">
+        <Card className="overflow-hidden">
           {/* header */}
           <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 text-white">
             <span className="inline-flex items-center gap-2 text-sm font-bold">
@@ -180,7 +181,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               </a>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

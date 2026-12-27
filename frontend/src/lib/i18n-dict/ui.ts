@@ -24,6 +24,8 @@ export const UI: Record<string, string> = {
   সাবস্ক্রাইব: "Subscribe",
   "রক্তদান কর্মসূচি, সুনামগঞ্জ": "blood donation programme, Sunamganj",
   "কপি হয়েছে": "Copied",
+  "ক্লিয়ার করুন": "Clear search",
+  "সেবার ধরন দিয়ে ফিল্টার": "Filter by service type",
   শেয়ার: "Share",
   "উপরে যান": "Back to top",
   "ঠিক আছে": "Got it",

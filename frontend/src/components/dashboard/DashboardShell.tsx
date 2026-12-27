@@ -27,6 +27,8 @@ import {
   roleHas,
   roleLabelBn,
 } from "@/lib/roles";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { Card } from "@/components/ui/Card";
 
 // =============================================================
 // DashboardShell — রোল-ভিত্তিক ড্যাশবোর্ড কাঠামো
@@ -134,15 +136,12 @@ export default function DashboardShell({
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
         {/* ===== সাইডবার (ডেস্কটপ) / প্রোফাইল কার্ড (মোবাইল) ===== */}
         <aside className="space-y-4">
-          <div className="card p-5">
+          <Card className="p-5">
             <div className="flex items-center gap-3">
               {profile.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatar_url}
-                  alt={profile.full_name ?? ""}
-                  className="h-12 w-12 rounded-xl object-cover ring-2 ring-white"
-                />
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl ring-2 ring-white">
+                  <SmartImage src={profile.avatar_url} alt={profile.full_name ?? ""} sizes="48px" className="object-cover" />
+                </div>
               ) : (
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
                   {(profile.full_name ?? "?").trim().charAt(0).toUpperCase()}
@@ -163,10 +162,10 @@ export default function DashboardShell({
                 <p className="text-sm font-bold text-blood">{profile.blood_group ?? "—"}</p>
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* ডেস্কটপ নেভিগেশন */}
-          <nav className="card overflow-hidden">
+          <Card as="nav" className="overflow-hidden">
             <ul>
               {nav.map(({ href, key, Icon }) => (
                 <li key={href}>
@@ -198,7 +197,7 @@ export default function DashboardShell({
                 {t("লগআউট")}
               </button>
             </div>
-          </nav>
+          </Card>
         </aside>
 
         {/* ===== মূল কনটেন্ট ===== */}

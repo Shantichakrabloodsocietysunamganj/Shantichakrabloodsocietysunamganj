@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { HeartHandshake, Phone, Siren } from "lucide-react";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 
 /**
  * সহায়ক টুলের শেষে "এখন কী করব" — গাইড/যোগ্যতা/সামঞ্জস্যতা পাতা
@@ -16,7 +17,7 @@ export default function NextStepLinks({
   const { t: tx } = useTr();
   return (
     <section aria-labelledby="next-step-title" className="container-page mt-10 max-w-3xl">
-      <div className="card p-5">
+      <Card className="p-5">
         <h2 id="next-step-title" className="font-display text-lg font-bold text-ink">
           {tx("পরের ধাপ")}
         </h2>
@@ -43,7 +44,7 @@ export default function NextStepLinks({
             {tx("জরুরি নম্বর")}
           </Link>
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

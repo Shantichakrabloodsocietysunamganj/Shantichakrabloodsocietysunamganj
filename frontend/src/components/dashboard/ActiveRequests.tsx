@@ -9,6 +9,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { StatusLine } from "@/components/ui/StatusLine";
+import { Card } from "@/components/ui/Card";
 import { dbErrorMessage } from "@/lib/dbError";
 import { num, shortDate } from "@/lib/format";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
@@ -99,7 +100,7 @@ export default function ActiveRequests({ role }: { role: string | null }) {
             const place = `${t(r.upazila)}, ${r.hospital}`;
             const about = `${r.blood_group}, ${place}`;
             return (
-              <li key={r.id} className="card flex flex-col gap-3 p-4">
+              <Card as="li" key={r.id} className="flex flex-col gap-3 p-4">
                 <div className="flex items-start gap-3">
                   <BloodGroupBadge group={r.blood_group} />
                   <div className="min-w-0 flex-1 text-sm text-ink-2">
@@ -143,7 +144,7 @@ export default function ActiveRequests({ role }: { role: string | null }) {
                     </button>
                   )}
                 </div>
-              </li>
+              </Card>
             );
           })}
         </ul>

@@ -32,6 +32,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isPartnerRole, isStaffRole, roleHas } from "@/lib/roles";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 import { num } from "@/lib/format";
 import { bnDate } from "@/lib/format";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -274,13 +275,13 @@ export default function DonorConsentPage() {
 
   if (partner) {
     return (
-      <div className="card p-10 text-center">
+      <Card className="p-10 text-center">
         <LockKeyhole className="mx-auto h-5 w-5 text-ink-3" aria-hidden="true" />
         <p className="mt-2 font-medium text-ink">{t("এই পাতায় প্রবেশাধিকার নেই")}</p>
         <p className="mt-1 text-sm text-ink-3">
           {t("সম্মতি ও অডিট রিপোর্ট শুধু আমাদের সংগঠনের পদাধিকারীরা দেখতে পারেন।")}
         </p>
-      </div>
+      </Card>
     );
   }
 
@@ -300,24 +301,24 @@ export default function DonorConsentPage() {
 
       {/* সংক্ষিপ্ত পরিসংখ্যান */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="card p-4">
+        <Card className="p-4">
           <p className="text-xs font-semibold text-ink-3">{t("মোট দাতা")}</p>
           <p className="mt-1 font-display text-2xl font-extrabold text-ink">
             {num(rows.length, lang)}
           </p>
-        </div>
-        <div className="card p-4">
+        </Card>
+        <Card className="p-4">
           <p className="text-xs font-semibold text-ink-3">{t("প্রকাশ্য তালিকায়")}</p>
           <p className="mt-1 font-display text-2xl font-extrabold text-success">
             {num(publicCount, lang)}
           </p>
-        </div>
-        <div className="card p-4">
+        </Card>
+        <Card className="p-4">
           <p className="text-xs font-semibold text-ink-3">{t("সম্মতি বাকি")}</p>
           <p className="mt-1 font-display text-2xl font-extrabold text-blood">
             {num(missingCount, lang)}
           </p>
-        </div>
+        </Card>
       </div>
 
       {/* ট্যাব */}
@@ -455,7 +456,7 @@ export default function DonorConsentPage() {
             </p>
           )}
 
-          <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
+          <Card className="divide-y divide-line overflow-hidden dark:divide-white/10">
             {filtered.length === 0 ? (
               <p className="p-8 text-center text-sm text-ink-2">
                 {t("কোনো দাতা মেলেনি।")}
@@ -504,7 +505,7 @@ export default function DonorConsentPage() {
                 </label>
               ))
             )}
-          </div>
+          </Card>
 
           <p className="text-xs text-ink-3">
             {t("প্রকাশ্য তালিকায় যায়")}{" "}
@@ -521,7 +522,7 @@ export default function DonorConsentPage() {
           {eventsLoading && <div className="card h-48 animate-pulse" />}
           {eventsError && <StatusLine kind="error">{eventsError}</StatusLine>}
           {!eventsLoading && !eventsError && (
-            <div className="card overflow-x-auto">
+            <Card className="overflow-x-auto">
               <table className="w-full min-w-[36rem] text-left text-sm" aria-label={t("দাতার নম্বর কে কখন দেখেছেন")}>
                 <thead className="bg-surface-2 text-xs uppercase text-ink-3">
                   <tr>
@@ -558,7 +559,7 @@ export default function DonorConsentPage() {
                   )}
                 </tbody>
               </table>
-            </div>
+            </Card>
           )}
           <p className="text-xs text-ink-3">
             {t(

@@ -5,6 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/i18n-server";
 import { tr } from "@/lib/i18n";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
+import { Badge } from "@/components/ui/Badge";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { absoluteUrl } from "@/lib/site-url";
 
 export const revalidate = 300;
@@ -77,10 +81,11 @@ export default async function OrganizationsPage() {
           <h2 id="own-org" className="mb-3 text-sm font-bold text-ink">
             {tx("আমাদের সংগঠন")}
           </h2>
-          <div className="card flex items-center gap-4 p-5">
+          <Card className="flex items-center gap-4 p-5">
             {own.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={own.logo_url} alt="" className="h-14 w-14 rounded-xl object-contain" />
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+                <SmartImage src={own.logo_url} alt="" sizes="56px" className="object-contain" />
+              </div>
             ) : (
               <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-600 font-display text-xl font-extrabold text-white">
                 {own.name.charAt(0)}
@@ -88,12 +93,12 @@ export default async function OrganizationsPage() {
             )}
             <div className="min-w-0">
               <p className="font-display text-lg font-bold text-ink">{own.name}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-success">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <Badge tone="success">
+                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 {tx("মূল সংগঠন")}
-              </p>
+              </Badge>
             </div>
-          </div>
+          </Card>
         </section>
       )}
 
@@ -102,32 +107,32 @@ export default async function OrganizationsPage() {
           {tx("সহযোগী তালিকা")}
         </h2>
         {partners.length === 0 ? (
-          <div className="card p-10 text-center">
-            <Building2 className="mx-auto h-6 w-6 text-ink-3" aria-hidden="true" />
-            <p className="mt-3 font-medium text-ink">{tx("এখনো কোনো সহযোগী সংগঠন যুক্ত হয়নি।")}</p>
-            <p className="mt-1 text-sm text-ink-3">
-              {tx("আপনার সংগঠনকে যুক্ত করতে আমাদের সঙ্গে যোগাযোগ করুন।")}{" "}
-              <Link href="/contact" className="font-semibold text-brand underline">
-                {tx("যোগাযোগ")}
-              </Link>
-            </p>
-          </div>
+          <EmptyState
+            icon={<Building2 className="h-6 w-6" aria-hidden="true" />}
+            tone="brand"
+            title={tx("এখনো কোনো সহযোগী সংগঠন যুক্ত হয়নি।")}
+            description={
+              <>
+                {tx("আপনার সংগঠনকে যুক্ত করতে আমাদের সঙ্গে যোগাযোগ করুন।")}{" "}
+                <Link href="/contact" className="font-semibold text-brand underline">
+                  {tx("যোগাযোগ")}
+                </Link>
+              </>
+            }
+          />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {partners.map((org) => (
               <li key={org.slug}>
                 <Link
                   href={`/organizations/${org.slug}`}
-                  className="card focus-ring flex h-full items-center gap-3 p-4 transition-colors hover:border-brand-300"
+                  className="focus-ring flex h-full items-center gap-3 p-4 transition-colors hover:border-brand-300"
                 >
+                <Card variant="interactive" className="flex w-full items-center gap-3 p-4">
                   {org.logo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={org.logo_url}
-                      alt=""
-                      loading="lazy"
-                      className="h-11 w-11 shrink-0 rounded-xl bg-surface-2 object-contain p-1"
-                    />
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
+                      <SmartImage src={org.logo_url} alt="" sizes="44px" className="object-contain" />
+                    </div>
                   ) : (
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint font-display font-bold text-on-tint">
                       {org.name.charAt(0)}
@@ -140,6 +145,7 @@ export default async function OrganizationsPage() {
                       {tx("তালিকাভুক্ত দাতা-রেকর্ড")}
                     </span>
                   </span>
+                  </Card>
                 </Link>
               </li>
             ))}

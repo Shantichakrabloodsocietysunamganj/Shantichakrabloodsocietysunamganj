@@ -4,6 +4,10 @@
 // পরবর্তী ধাপের বোতাম। components/EligibilityChecker.tsx থেকে আলাদা করা।
 import Link from "next/link";
 import { bnDate, num } from "@/lib/format";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 
 type Verdict = {
   status: "eligible" | "wait" | "doctor" | "ineligible";
@@ -28,11 +32,23 @@ export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
     doctor: "border-blue-200 bg-blue-50 dark:border-blue-500/30 dark:bg-blue-950/60",
     ineligible: "border-line bg-surface-2",
   } as const;
+  const tone =
+    verdict.status === "eligible"
+      ? "success"
+      : verdict.status === "wait"
+        ? "warning"
+        : verdict.status === "doctor"
+          ? "brand"
+          : "neutral";
+
   return (
     <div className="mx-auto max-w-2xl">
-      <div
-        className={`card border-2 p-8 text-center ${styles[verdict.status]}`}
-      >
+      <Reveal variant="scale">
+      <Card className={`border-2 p-8 text-center ${styles[verdict.status]}`}>
+        <CardBody>
+        <Badge tone={tone} dot className="mx-auto mb-3">
+          {verdict.status}
+        </Badge>
         <h2 className="font-display text-2xl font-extrabold text-ink">
           {verdict.title}
         </h2>
@@ -119,13 +135,17 @@ export default function VerdictView({ verdict, lang, tx, onReset }: Props) {
             {tx("↻ আবার যাচাই করুন")}
           </button>
         </div>
-      </div>
+        </CardBody>
+      </Card>
+      </Reveal>
 
-      <p className="mt-5 text-center text-xs leading-relaxed text-ink-3">
+      <Reveal className="mt-5">
+        <Callout tone="info">
         {tx(
-          "এই প্রাথমিক পরীক্ষা চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; সাধারণ নিয়ম ব্যক্তির অবস্থা বা স্থানীয় নীতি পুরোপুরি ধরতে নাও পারে। চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের প্রশিক্ষিত কর্মী বা চিকিৎসক নেবেন।",
-        )}
-      </p>
+            "এই প্রাথমিক পরীক্ষা চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; সাধারণ নিয়ম ব্যক্তির অবস্থা বা স্থানীয় নীতি পুরোপুরি ধরতে নাও পারে। চূড়ান্ত সিদ্ধান্ত রক্তদান কেন্দ্রের প্রশিক্ষিত কর্মী বা চিকিৎসক নেবেন।",
+          )}
+        </Callout>
+      </Reveal>
     </div>
   );
 }

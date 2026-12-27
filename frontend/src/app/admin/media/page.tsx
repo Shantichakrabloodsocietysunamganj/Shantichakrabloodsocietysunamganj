@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Callout } from "@/components/ui/Callout";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { loadedMediaReferences, mediaTarget, sameMediaReference } from "@/lib/media-reference";
 import AdminGate from "@/components/admin/AdminGate";
@@ -165,8 +167,8 @@ export default function AdminMediaPage() {
 
   return (
     <div className="space-y-5">
-      {indexIncomplete && <p role="status" className="rounded-xl border border-line p-4">{en ? "Some media sources could not be loaded. The index and reference counts are incomplete." : "কিছু ছবির উৎস লোড করা যায়নি। তালিকা ও সংযোগের সংখ্যা অসম্পূর্ণ।"}</p>}
-      {mutationError && <p role="alert" className="mb-4 rounded-xl border border-line p-4 text-blood">{mutationError}</p>}
+      {indexIncomplete && <Callout tone="info">{en ? "Some media sources could not be loaded. The index and reference counts are incomplete." : "কিছু ছবির উৎস লোড করা যায়নি। তালিকা ও সংযোগের সংখ্যা অসম্পূর্ণ।"}</Callout>}
+      {mutationError && <Callout tone="blood">{mutationError}</Callout>}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -202,13 +204,9 @@ export default function AdminMediaPage() {
               key={it.source + it.id}
               className="group relative overflow-hidden rounded-xl ring-1 ring-line"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={it.url}
-                alt={it.label}
-                className="aspect-square w-full cursor-pointer object-cover"
-                onClick={() => setPreview(it)}
-              />
+              <div className="aspect-square w-full cursor-pointer" onClick={() => setPreview(it)}>
+                <SmartImage src={it.url} alt={it.label} sizes="(max-width: 640px) 100vw, 25vw" className="h-full w-full object-cover" />
+              </div>
               <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium text-white">
                 {CAT_LABEL[it.source]}
               </span>

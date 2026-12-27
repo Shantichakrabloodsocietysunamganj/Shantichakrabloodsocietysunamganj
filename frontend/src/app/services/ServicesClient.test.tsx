@@ -20,7 +20,7 @@ describe("three primary service journeys", () => {
   });
   it("keeps the primary paths available even when catalogue search has no results", () => {
     state.lang='en'; render(<ServicesClient />);
-    fireEvent.change(screen.getByRole('textbox'),{ target:{ value:'zz-no-service-match' } });
+    fireEvent.change(screen.getByRole('searchbox'),{ target:{ value:'zz-no-service-match' } });
     const section = screen.getByRole('region',{ name:'Choose your next step' });
     expect(within(section).getAllByRole('link')).toHaveLength(6);
     expect(screen.getAllByRole('button').some(button => button.hasAttribute('aria-pressed'))).toBe(true);

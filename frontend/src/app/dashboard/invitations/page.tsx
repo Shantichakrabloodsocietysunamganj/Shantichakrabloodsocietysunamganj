@@ -39,6 +39,8 @@ import {
   type SeatStatus,
 } from "@/lib/roles";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 type Invitation = {
@@ -225,13 +227,15 @@ export default function InvitationsPage() {
 
   if (allowedRoles.length === 0) {
     return (
-      <div className="card p-10 text-center">
+      <Card className="p-10 text-center">
+        <CardBody>
         <ShieldOff className="mx-auto h-5 w-5 text-ink-3" aria-hidden="true" />
         <p className="mt-2 font-medium text-ink">{tx("এই পাতায় প্রবেশাধিকার নেই")}</p>
         <p className="mt-1 text-sm text-ink-3">
           {tx("আমন্ত্রণ পাঠাতে পারেন প্রতিষ্ঠাতা, সভাপতি ও সাধারণ সম্পাদক।")}
         </p>
-      </div>
+        </CardBody>
+      </Card>
     );
   }
 
@@ -264,12 +268,11 @@ export default function InvitationsPage() {
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 
       {showForm && (
-        <form onSubmit={create} className="card space-y-3 p-5">
+        <Card>
+        <CardBody className="space-y-3 p-5">
+        <form onSubmit={create}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <label htmlFor="inv-role" className="label">
-                {tx("পদ")} <span className="text-blood">*</span>
-              </label>
+            <FormField label={<>{tx("পদ")} <span className="text-blood">*</span></>} htmlFor="inv-role">
               <select
                 id="inv-role"
                 className="input min-h-11"
@@ -283,13 +286,10 @@ export default function InvitationsPage() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
 
             {form.role === "partner_org" && (
-              <div>
-                <label htmlFor="inv-org" className="label">
-                  {tx("সহযোগী সংগঠন")} <span className="text-blood">*</span>
-                </label>
+              <FormField label={<>{tx("সহযোগী সংগঠন")} <span className="text-blood">*</span></>} htmlFor="inv-org">
                 <select
                   id="inv-org"
                   className="input min-h-11"
@@ -308,13 +308,10 @@ export default function InvitationsPage() {
                     {tx("আগে অ্যাডমিন প্যানেল থেকে একটি সহযোগী সংগঠন তৈরি করুন।")}
                   </p>
                 )}
-              </div>
+                </FormField>
             )}
 
-            <div>
-              <label htmlFor="inv-email" className="label">
-                {tx("ইমেইল")}
-              </label>
+            <FormField label={tx("ইমেইল")} htmlFor="inv-email">
               <input
                 id="inv-email"
                 type="email"
@@ -323,12 +320,9 @@ export default function InvitationsPage() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="inv-phone" className="label">
-                {tx("ফোন (বাংলাদেশ)")}
-              </label>
+            <FormField label={tx("ফোন (বাংলাদেশ)")} htmlFor="inv-phone">
               <input
                 id="inv-phone"
                 className="input min-h-11"
@@ -337,12 +331,9 @@ export default function InvitationsPage() {
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="inv-days" className="label">
-                {tx("মেয়াদ (দিন)")}
-              </label>
+            <FormField label={tx("মেয়াদ (দিন)")} htmlFor="inv-days">
               <select
                 id="inv-days"
                 className="input min-h-11"
@@ -355,12 +346,9 @@ export default function InvitationsPage() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
 
-            <div className="sm:col-span-2 lg:col-span-1">
-              <label htmlFor="inv-note" className="label">
-                {tx("নোট (ঐচ্ছিক)")}
-              </label>
+            <FormField label={tx("নোট (ঐচ্ছিক)")} htmlFor="inv-note" className="sm:col-span-2 lg:col-span-1">
               <input
                 id="inv-note"
                 className="input min-h-11"
@@ -368,7 +356,7 @@ export default function InvitationsPage() {
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
               />
-            </div>
+            </FormField>
           </div>
 
           <p className="text-xs leading-relaxed text-ink-3">
@@ -381,18 +369,20 @@ export default function InvitationsPage() {
             {busy ? tx("তৈরি হচ্ছে…") : tx("আমন্ত্রণ লিংক তৈরি করুন")}
           </button>
         </form>
+        </CardBody>
+        </Card>
       )}
 
       {loading ? (
         <div className="card h-48 animate-pulse" />
       ) : rows.length === 0 ? (
-        <div className="card p-10 text-center">
+        <Card className="p-10 text-center">
           <UserPlus className="mx-auto h-6 w-6 text-ink-3" aria-hidden="true" />
           <p className="mt-3 font-medium text-ink">{tx("এখনো কোনো আমন্ত্রণ নেই।")}</p>
           <p className="mt-1 text-sm text-ink-3">
             {tx("নতুন সদস্য বা সহযোগী প্রতিনিধি যোগ করতে উপরের বোতাম ব্যবহার করুন।")}
           </p>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-3">
           {pending.length > 0 && (
@@ -400,7 +390,7 @@ export default function InvitationsPage() {
               {tx("অপেক্ষমাণ")}: {pending.length}
             </p>
           )}
-          <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
+          <Card className="divide-y divide-line overflow-hidden dark:divide-white/10">
             {rows.map((row) => {
               const stateStyles: Record<Invitation["state"], string> = {
                 pending: "bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-300",
@@ -496,7 +486,7 @@ export default function InvitationsPage() {
                 </div>
               );
             })}
-          </div>
+          </Card>
         </div>
       )}
 

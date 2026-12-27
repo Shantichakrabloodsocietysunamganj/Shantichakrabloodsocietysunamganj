@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Card } from "./Card";
 
 /**
  * EmptyState — খালি তালিকা / এরর / ফলাফল নেই — সব ক্ষেত্রে একই অভিজ্ঞতা।
+ * ভিউ-সিস্টেমের `Card` এর উপর তৈরি।
  */
-export default function EmptyState({
+export function EmptyState({
   icon,
   title,
   description,
@@ -38,9 +40,7 @@ export default function EmptyState({
         : "btn-primary";
 
   return (
-    <div
-      className={`rounded-2xl border border-line bg-surface px-6 py-10 text-center shadow-xs ${className}`}
-    >
+    <Card className={`px-6 py-10 text-center ${className}`}>
       {icon && (
         <div
           className={`mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl ${tones[tone]}`}
@@ -65,6 +65,7 @@ export default function EmptyState({
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
+export default EmptyState;

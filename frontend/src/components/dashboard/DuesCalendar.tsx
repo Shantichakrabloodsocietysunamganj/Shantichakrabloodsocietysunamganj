@@ -2,6 +2,7 @@
 
 import { t as tKey, tr, type Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
+import { Card } from "@/components/ui/Card";
 
 // =============================================================
 // DuesCalendar — বছরের ১২ মাসের চাঁদা গ্রিড
@@ -52,7 +53,7 @@ export default function DuesCalendar({
   const totalAmount = Object.values(dues).reduce((s, d) => s + Number(d.amount || 0), 0);
 
   return (
-    <div className="card p-5">
+    <Card className="p-5">
       {/* বছর সিলেক্টর + সামারি */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -169,6 +170,6 @@ export default function DuesCalendar({
           ? "Green months are paid. Tap a month to toggle (cashier only)."
           : "সবুজ মাসে চাঁদা দেওয়া হয়েছে। ক্যাশিয়ার ক্লিক করে মার্ক/আনমার্ক করতে পারেন।"}
       </p>
-    </div>
+    </Card>
   );
 }

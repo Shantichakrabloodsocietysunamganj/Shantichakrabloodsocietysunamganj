@@ -19,6 +19,7 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { bnDate } from "@/lib/format";
 import { roleLabelBn } from "@/lib/roles";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
 
 type Peek = {
   role: string;
@@ -82,7 +83,8 @@ export default function InviteAccept({
 
   return (
     <div className="container-page flex min-h-[70vh] items-center justify-center py-10">
-      <div className="card w-full max-w-lg p-6 sm:p-8">
+      <Card className="w-full max-w-lg p-6 sm:p-8">
+        <CardBody>
         <div className="text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-on-tint">
             <UserPlus className="h-6 w-6" aria-hidden="true" />
@@ -219,7 +221,8 @@ export default function InviteAccept({
             {tx("ড্যাশবোর্ডে যান")}
           </Link>
         )}
-      </div>
+      </CardBody>
+      </Card>
     </div>
   );
 }

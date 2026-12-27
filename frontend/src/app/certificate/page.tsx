@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
+import Reveal from "@/components/Reveal";
+import { Callout } from "@/components/ui/Callout";
 import { fmtDate } from "@/lib/format";
 
 export default function CertificatePage() {
@@ -81,37 +83,86 @@ export default function CertificatePage() {
   if (loadError)
     return (
       <div className="container-page py-20 text-center" role="alert">
-        <p className="font-medium text-ink">{lang === "en" ? "Certificate information could not be loaded. Check your connection or permissions." : "সনদের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ বা অনুমতি যাচাই করুন।"}</p>
-        <button type="button" className="btn-primary mt-4 min-h-11" onClick={() => setAttempt((n) => n + 1)}>
-          {lang === "en" ? "Try again" : "আবার চেষ্টা করুন"}
-        </button>
+        <Reveal>
+          <Callout
+            tone="warning"
+            title={
+              lang === "en"
+                ? "Certificate information could not be loaded"
+                : "সনদের তথ্য লোড করা যায়নি"
+            }
+            action={
+              <button type="button" className="btn-primary min-h-11" onClick={() => setAttempt((n) => n + 1)}>
+                {lang === "en" ? "Try again" : "আবার চেষ্টা করুন"}
+              </button>
+            }
+          >
+            {lang === "en" ? "Check your connection or permissions." : "ইন্টারনেট সংযোগ বা অনুমতি যাচাই করুন।"}
+          </Callout>
+        </Reveal>
       </div>
     );
   if (!donor)
     return (
       <div className="container-page py-20 text-center">
-        <p className="font-medium text-ink">
-          {tx("সার্টিফিকেটের জন্য রক্তদাতা হিসেবে নিবন্ধন করুন।")}
-        </p>
-        <Link href="/become-donor" className="btn-primary mt-4">
-          {tx("রক্তদাতা হোন")}
-        </Link>
+        <Reveal>
+          <Callout
+            tone="brand"
+            title={tx("সার্টিফিকেটের জন্য রক্তদাতা হিসেবে নিবন্ধন করুন।")}
+            action={
+              <Link href="/become-donor" className="btn-primary">
+                {tx("রক্তদাতা হোন")}
+              </Link>
+            }
+          />
+        </Reveal>
       </div>
     );
 
   if (!count || units <= 0) return (
     <div className="container-page py-16 text-center">
-      <h1 className="text-xl font-bold">{lang === "en" ? "No recorded donations yet" : "এখনও রক্তদানের ইতিহাস নথিভুক্ত হয়নি"}</h1>
-      <p className="mx-auto my-4 max-w-lg text-ink-2">{lang === "en" ? "A last donation date alone cannot confirm units donated. Contact the society to verify your history before printing a certificate." : "শুধু শেষ রক্তদানের তারিখ থেকে ইউনিট নিশ্চিত করা যায় না। সনদের জন্য সংগঠনের সঙ্গে যোগাযোগ করে রক্তদানের ইতিহাস যাচাই করান।"}</p>
-      <Link href="/contact" className="btn-primary">{lang === "en" ? "Contact us" : "যোগাযোগ করুন"}</Link>
+      <Reveal>
+        <Callout
+          tone="warning"
+          title={lang === "en" ? "No recorded donations yet" : "এখনও রক্তদানের ইতিহাস নথিভুক্ত হয়নি"}
+          action={
+            <Link href="/contact" className="btn-primary">
+              {lang === "en" ? "Contact us" : "যোগাযোগ করুন"}
+            </Link>
+          }
+        >
+          {lang === "en" ? "A last donation date alone cannot confirm units donated. Contact the society to verify your history before printing a certificate." : "শুধু শেষ রক্তদানের তারিখ থেকে ইউনিট নিশ্চিত করা যায় না। সনদের জন্য সংগঠনের সঙ্গে যোগাযোগ করে রক্তদানের ইতিহাস যাচাই করান।"}
+        </Callout>
+      </Reveal>
     </div>
   );
 
   return (
     <div className="container-page py-10">
-      {scan && <p role="status" className="card mb-4 p-4 font-semibold print:hidden">
-        {scan === code ? (lang === "en" ? "Code matches your current record. Compare the printed details below." : "কোডটি আপনার বর্তমান রেকর্ডের সঙ্গে মিলে গেছে। ছাপানো তথ্য নিচের সঙ্গে মিলিয়ে নিন।") : (lang === "en" ? "Code mismatch. This account or record may differ. Contact the society." : "কোড মেলেনি। অ্যাকাউন্ট বা রেকর্ড ভিন্ন হতে পারে। সংগঠনের সঙ্গে যোগাযোগ করুন।")}
-      </p>}
+      {scan && (
+        <Reveal className="mb-4 print:hidden">
+          <Callout
+            tone={scan === code ? "success" : "warning"}
+            title={
+              scan === code
+                ? lang === "en"
+                  ? "Code matches"
+                  : "কোড মেলে গেছে"
+                : lang === "en"
+                  ? "Code mismatch"
+                  : "কোড মেলেনি"
+            }
+          >
+            {scan === code
+              ? lang === "en"
+                ? "Code matches your current record. Compare the printed details below."
+                : "কোডটি আপনার বর্তমান রেকর্ডের সঙ্গে মিলে গেছে। ছাপানো তথ্য নিচের সঙ্গে মিলিয়ে নিন।"
+              : lang === "en"
+                ? "Code mismatch. This account or record may differ. Contact the society."
+                : "কোড মেলেনি। অ্যাকাউন্ট বা রেকর্ড ভিন্ন হতে পারে। সংগঠনের সঙ্গে যোগাযোগ করুন。"}
+          </Callout>
+        </Reveal>
+      )}
       <div className="mb-4 flex flex-wrap justify-end gap-2 print:hidden">
         <Link href="/dashboard" className="btn-outline btn-sm text-xs">
           {tx("← ড্যাশবোর্ড")}

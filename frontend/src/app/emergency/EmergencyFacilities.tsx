@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { MapPin, PhoneCall, Search } from "lucide-react";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Card } from "@/components/ui/Card";
 import {
   facilityTypeIcon,
   facilityTypeLabel,
@@ -17,7 +18,12 @@ import {
 } from "@/data/emergency";
 import { numLocaleOf } from "@/lib/format";
 import CallLink from "@/components/CallLink";
+import Reveal from "@/components/Reveal";
 import { useTr } from "@/lib/useLang";
+import { SearchField } from "@/components/ui/SearchField";
+import FilterBar, { FilterChip } from "@/components/ui/FilterBar";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Badge } from "@/components/ui/Badge";
 
 type Filter = "all" | "sunamganj" | "sylhet" | "bloodbank";
 
@@ -44,13 +50,13 @@ function FacilityCard({
   labels: (value: string) => string;
 }) {
   return (
-    <div className="card flex h-full flex-col p-5">
+    <Card className="flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
         <h4 className="font-semibold leading-snug text-ink">{labels(facility.name)}</h4>
         {facility.bloodBank && (
-          <span className="shrink-0 rounded-full bg-blood-50 px-2.5 py-1 text-xs font-semibold text-blood ring-1 ring-blood-200 dark:bg-blood-950 dark:text-blood-300">
+          <Badge tone="blood" className="shrink-0">
             {labels("ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত")}
-          </span>
+          </Badge>
         )}
       </div>
       <p className="mt-1.5 flex items-center gap-1 text-sm text-ink-2">
@@ -76,7 +82,7 @@ function FacilityCard({
           </CallLink>
         ))}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -128,76 +134,54 @@ export default function EmergencyFacilities() {
         </Link>
       </div>
 
-      <div className="mt-4">
-        <label className="sr-only" htmlFor="emergency-search">
-          {tx("হাসপাতাল বা ব্লাড ব্যাংক খুঁজুন")}
-        </label>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
-            aria-hidden="true"
-          />
-          <input
-            id="emergency-search"
-            type="search"
-            className="input h-12 pl-10"
-            placeholder={tx("যেমন: ওসমানী, সিলেট, ব্লাড ব্যাংক")}
-            value={term}
-            maxLength={80}
-            autoComplete="off"
-            onChange={(event) => setTerm(event.target.value)}
-          />
-        </div>
-      </div>
+      <Reveal className="mt-4">
+        <SearchField
+          id="emergency-search"
+          value={term}
+          onChange={setTerm}
+          placeholder={tx("যেমন: ওসমানী, সিলেট, ব্লাড ব্যাংক")}
+          ariaLabel={tx("হাসপাতাল বা ব্লাড ব্যাংক খুঁজুন")}
+        />
+      </Reveal>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {chips.map((chip) => {
-          const active = filter === chip.id;
-          return (
-            <button
+      <Reveal className="mt-3">
+        <FilterBar label={tx("প্রতিষ্ঠানের ধরন দিয়ে ফিল্টার")}>
+          {chips.map((chip) => (
+            <FilterChip
               key={chip.id}
-              type="button"
-              aria-pressed={active}
+              active={filter === chip.id}
               onClick={() => setFilter(chip.id)}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold transition ${
-                active
-                  ? "bg-brand-600 text-white shadow-sm"
-                  : "bg-surface text-ink-2 ring-1 ring-line hover:bg-tint hover:text-brand"
-              }`}
             >
               {chip.label}
-            </button>
-          );
-        })}
-      </div>
+            </FilterChip>
+          ))}
+        </FilterBar>
+      </Reveal>
 
       <p className="mt-3 text-sm text-ink-2" aria-live="polite" aria-atomic="true">
         {total.toLocaleString(numLocaleOf(lang))} {tx("প্রতিষ্ঠান")}
       </p>
 
       {total === 0 ? (
-        <div className="mt-5 rounded-2xl border border-line bg-surface p-8 text-center">
-          <Search className="mx-auto h-8 w-8 text-ink-3" aria-hidden="true" />
-          <h3 className="mt-3 text-lg font-bold text-ink">{tx("কোনো প্রতিষ্ঠান মেলেনি")}</h3>
-          <p className="mt-2 text-sm text-ink-2">
-            {tx("অন্য শব্দ দিয়ে খুঁজুন বা ফিল্টার সরিয়ে সব দেখুন।")}
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              className="btn-outline min-h-11"
-              onClick={() => {
+        <Reveal className="mt-5">
+          <EmptyState
+            icon={<Search className="h-8 w-8" aria-hidden="true" />}
+            title={tx("কোনো প্রতিষ্ঠান মেলেনি")}
+            description={tx("অন্য শব্দ দিয়ে খুঁজুন বা ফিল্টার সরিয়ে সব দেখুন।")}
+            action={{
+              label: tx("সব দেখুন"),
+              onClick: () => {
                 setTerm("");
                 setFilter("all");
-              }}
-            >
-              {tx("সব দেখুন")}
-            </button>
+              },
+            }}
+          />
+          <div className="mt-3 flex justify-center">
             <Link href="/contact" className="btn-primary min-h-11">
               {tx("নম্বর জানান")}
             </Link>
           </div>
-        </div>
+        </Reveal>
       ) : (
         <>
           {sunamganj.length > 0 && (
@@ -207,10 +191,10 @@ export default function EmergencyFacilities() {
                 {sunamganj.map((facility) => (
                   <FacilityCard key={facility.name} facility={facility} district={tx("সুনামগঞ্জ")} labels={tx} />
                 ))}
-                <div className="card flex h-full flex-col justify-center bg-surface-2 p-5">
+                <Card className="flex h-full flex-col justify-center bg-surface-2 p-5">
                   <p className="font-semibold text-ink">{tx("উপজেলা স্বাস্থ্য কমপ্লেক্স")}</p>
                   <p className="mt-2 text-sm leading-relaxed text-ink-2">{tx(sunamganjNote)}</p>
-                </div>
+                </Card>
               </div>
             </div>
           )}

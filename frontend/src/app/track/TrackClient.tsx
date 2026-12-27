@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
+import { Card } from "@/components/ui/Card";
 import { looksLikeRequestId, sanitizePublicSearch } from "@/lib/sos";
 import { getOwnedBloodRequests } from "@/lib/requestOwnership";
 import { shortDate } from "@/lib/format";
@@ -125,7 +126,7 @@ export default function TrackClient() {
           <p className="card p-6 text-center text-sm text-blood">{error}</p>
         )}
         {searched && !loading && results.length === 0 && !error && (
-          <div className="card p-10 text-center">
+          <Card className="p-10 text-center">
             <Radar className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
             <p className="mt-3 font-semibold text-ink">
               {tx("No matching request record was found")}
@@ -136,7 +137,7 @@ export default function TrackClient() {
             <Link href="/request-blood" className="btn-primary mt-4">
               {tx("নতুন অনুরোধ পোস্ট করুন")}
             </Link>
-          </div>
+          </Card>
         )}
         {results.length > 0 && (
           <>
@@ -176,9 +177,10 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
       : "bg-surface-20";
 
   return (
-    <Link
+    <Card
+      as={Link}
       href={`/requests/${r.id}`}
-      className="card-hover flex items-start gap-4 p-4"
+      className="flex items-start gap-4 p-4"
     >
       <BloodGroupBadge group={r.blood_group} />
       <div className="min-w-0 flex-1">
@@ -201,6 +203,6 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
       <span className="shrink-0 text-sm font-semibold text-brand">
         {tr("দেখুন", lang)} →
       </span>
-    </Link>
+    </Card>
   );
 }

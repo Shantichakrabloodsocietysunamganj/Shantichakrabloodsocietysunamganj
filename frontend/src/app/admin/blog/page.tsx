@@ -9,6 +9,9 @@ import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminBlogPage() {
   const { t: tx, lang } = useTr();
@@ -104,34 +107,48 @@ export default function AdminBlogPage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 p-5">
+      <Card className="mb-6">
+      <CardBody className="p-5">
+      <form onSubmit={add}>
         <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("শিরোনাম")} htmlFor="blog-title" required>
           <input
+            id="blog-title"
             className="input"
             placeholder={tx("শিরোনাম *")}
             required
             value={form.title}
             onChange={(e) => set("title", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("লেখক")} htmlFor="blog-author">
           <input
+            id="blog-author"
             className="input"
             placeholder={tx("লেখক")}
             value={form.author}
             onChange={(e) => set("author", e.target.value)}
           />
+          </FormField>
         </div>
+        <FormField label={tx("সারসংক্ষেপ")} htmlFor="blog-excerpt">
         <input
+          id="blog-excerpt"
           className="input mt-3"
           placeholder={tx("সারসংক্ষেপ")}
           value={form.excerpt}
           onChange={(e) => set("excerpt", e.target.value)}
         />
+        </FormField>
+        <FormField label={tx("বিস্তারিত")} htmlFor="blog-content">
         <textarea
+          id="blog-content"
           className="input mt-3 min-h-28"
           placeholder={tx("বিস্তারিত")}
           value={form.content}
           onChange={(e) => set("content", e.target.value)}
         />
+        </FormField>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="btn-outline cursor-pointer">
             {uploading
@@ -151,17 +168,17 @@ export default function AdminBlogPage() {
           <button className="btn-primary">{tx("পোস্ট প্রকাশ করুন")}</button>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((b) => (
-          <div key={b.id} className="card overflow-hidden">
+          <Card key={b.id} className="overflow-hidden">
+          <CardBody>
             {b.cover_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={b.cover_url}
-                alt={b.title}
-                className="h-32 w-full object-cover"
-              />
+              <div className="relative h-32 w-full overflow-hidden">
+                <SmartImage src={b.cover_url} alt={b.title} sizes="(max-width: 640px) 100vw, 50vw" className="h-full w-full object-cover" />
+              </div>
             )}
             <div className="p-4">
               <div className="flex items-start justify-between">
@@ -179,7 +196,8 @@ export default function AdminBlogPage() {
                 </p>
               )}
             </div>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {items.length === 0 && (
           <p className="col-span-full text-center text-sm text-ink-3">

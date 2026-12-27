@@ -23,6 +23,9 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
+import SearchField from "@/components/ui/SearchField";
 import { isValidBdPhone, normalizeBdPhone } from "@/lib/phone";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { LockKeyhole } from "lucide-react";
@@ -340,7 +343,8 @@ export default function DonorsManagePage() {
 
   if (!allowed) {
     return (
-      <div className="card p-10 text-center">
+      <Card className="p-10 text-center">
+        <CardBody>
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
           <LockKeyhole className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </span>
@@ -348,7 +352,8 @@ export default function DonorsManagePage() {
         <p className="mt-1 text-sm text-ink-3">
           {t("ডোনার ব্যবস্থাপনা মডারেটর, পদাধিকারী ও সহযোগী সংগঠনেরা করতে পারেন।")}
         </p>
-      </div>
+        </CardBody>
+      </Card>
     );
   }
 
@@ -385,23 +390,23 @@ export default function DonorsManagePage() {
 
       {/* সহযোগী সংগঠন: নিজের সংগঠনের নাম/লোগো */}
       {partner && org && (
-        <form onSubmit={saveOrg} className="card space-y-3 p-5">
+        <Card>
+        <CardBody className="space-y-3 p-5">
+        <form onSubmit={saveOrg}>
           <h2 className="flex items-center gap-2 font-semibold text-ink">
             <Building2 className="h-4 w-4 text-brand" />
             {t("আমার সংগঠন")}
           </h2>
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-            <div>
-              <label htmlFor="donors-name" className="label">{t("সংগঠনের নাম")}</label>
+            <FormField label={t("সংগঠনের নাম")} htmlFor="donors-name">
               <input
                 id="donors-name"
                 className="input py-2"
                 value={orgDraft.name}
                 onChange={(e) => setOrgDraft({ ...orgDraft, name: e.target.value })}
               />
-            </div>
-            <div>
-              <label htmlFor="donors-logo-url" className="label">{t("লোগো (ছবির লিংক)")}</label>
+            </FormField>
+            <FormField label={t("লোগো (ছবির লিংক)")} htmlFor="donors-logo-url">
               <input
                 id="donors-logo-url"
                 className="input py-2"
@@ -409,13 +414,15 @@ export default function DonorsManagePage() {
                 value={orgDraft.logo_url}
                 onChange={(e) => setOrgDraft({ ...orgDraft, logo_url: e.target.value })}
               />
-            </div>
+            </FormField>
             <button disabled={orgSaving} className="btn-primary btn-sm mt-auto">
               <Check className="h-4 w-4" />
               {orgSaving ? t("সংরক্ষণ…") : t("সংরক্ষণ")}
             </button>
           </div>
         </form>
+        </CardBody>
+        </Card>
       )}
 
       {/* যোগ/সম্পাদনা ফর্ম */}
@@ -432,15 +439,12 @@ export default function DonorsManagePage() {
 
       {/* ফিল্টার */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-          <input
-            className="input w-64 py-2 pl-9"
-            placeholder={t("নাম, ফোন বা উপজেলা খুঁজুন…")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        <SearchField
+          placeholder={t("নাম, ফোন বা উপজেলা খুঁজুন…")}
+          value={search}
+          onChange={(value) => setSearch(value)}
+          className="w-64"
+        />
         <select
           className="input w-36 py-2"
           value={bgFilter}

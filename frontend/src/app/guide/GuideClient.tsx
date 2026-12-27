@@ -6,6 +6,11 @@ import { ELIGIBLE_DAYS, getEligibility } from "@/lib/donation";
 import { fmtDateOnly } from "@/lib/date";
 import { num, localeOf } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import Reveal from "@/components/Reveal";
+import FilterBar, { FilterChip } from "@/components/ui/FilterBar";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 
 type Phase = "before" | "during" | "after";
 
@@ -165,39 +170,39 @@ export default function GuideClient() {
         </p>
       </header>
 
-      <div className="mx-auto mt-8 flex max-w-xl justify-center gap-2">
-        {(["before", "during", "after"] as const).map((p) => (
-          <button
-            key={p}
-            type="button"
-            onClick={() => setPhase(p)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              phase === p
-                ? "bg-brand-600 text-white"
-                : "bg-surface text-ink-2 ring-1 ring-line "
-            }`}
-          >
-            {p === "before"
-              ? tx("আগে")
-              : p === "during"
-                ? tx("দিনে")
-                : tx("পরে")}
-          </button>
-        ))}
-      </div>
+      <Reveal className="mx-auto mt-8">
+        <FilterBar label={tx("দানের ধাপ")}>
+          {(["before", "during", "after"] as const).map((p) => (
+            <FilterChip
+              key={p}
+              active={phase === p}
+              onClick={() => setPhase(p)}
+            >
+              {p === "before"
+                ? tx("আগে")
+                : p === "during"
+                  ? tx("দিনে")
+                  : tx("পরে")}
+            </FilterChip>
+          ))}
+        </FilterBar>
+      </Reveal>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3 space-y-6">
-          <section className="card p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-ink">
-                {tx("আমার চেকলিস্ট")}
-              </h2>
-              <span className="text-xs font-semibold text-ink-3">
-                {num(checkedCount, lang)}/{num(CHECKLIST.length, lang)}{" "}
-                {tx("সম্পন্ন")}
-              </span>
-            </div>
+          <section className="space-y-4">
+          <Reveal>
+          <Card>
+            <CardHeader
+              title={tx("আমার চেকলিস্ট")}
+              action={
+                <Badge tone="brand">
+                  {num(checkedCount, lang)}/{num(CHECKLIST.length, lang)}{" "}
+                  {tx("সম্পন্ন")}
+                </Badge>
+              }
+            />
+            <CardBody>
             <ul className="mt-4 space-y-2">
               {items.map((item) => (
                 <li key={item.id}>
@@ -238,42 +243,49 @@ export default function GuideClient() {
             <p className="mt-3 text-xs text-ink-3">
               {tx("চেকলিস্টের নির্বাচন এই ব্রাউজারের local storage-এ থাকে; অন্য ব্রাউজার বা ডিভাইসে নাও থাকতে পারে। সংবেদনশীল তথ্য দেবেন না।")}
             </p>
+            </CardBody>
+          </Card>
+          </Reveal>
           </section>
 
           {eat && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="card p-5">
-                <h3 className="font-semibold text-success">
-                  {tx("কেন্দ্রের পরামর্শ")}
-                </h3>
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
-                  {(en ? eat.en : eat.bn).map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="card p-5">
-                <h3 className="font-semibold text-blood">
-                  {tx("মনে রাখুন")}
-                </h3>
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
-                  {(en ? avoid!.en : avoid!.bn).map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </div>
+              <Reveal>
+              <Card>
+                <CardHeader title={tx("কেন্দ্রের পরামর্শ")} />
+                <CardBody>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+                    {(en ? eat.en : eat.bn).map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </CardBody>
+              </Card>
+              </Reveal>
+              <Reveal>
+              <Card>
+                <CardHeader title={tx("মনে রাখুন")} />
+                <CardBody>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+                    {(en ? avoid!.en : avoid!.bn).map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </CardBody>
+              </Card>
+              </Reveal>
             </div>
           )}
         </div>
 
         <aside className="lg:col-span-2 space-y-5">
-          <div className="card p-6">
-            <h2 className="font-display text-lg font-bold text-ink">
-              {tx("শেষ দানের পর প্রাথমিক হিসাব")}
-            </h2>
-            <p className="mt-1 text-sm text-ink-3">
-              {tx("শেষ দানের তারিখ দিলে এই টুল ৯০ দিনের একটি সরল অনুমান দেখায়; এটি যোগ্যতা নির্ধারণ করে না।")}
-            </p>
+          <Reveal>
+          <Card>
+            <CardHeader
+              title={tx("শেষ দানের পর প্রাথমিক হিসাব")}
+              subtitle={tx("শেষ দানের তারিখ দিলে এই টুল ৯০ দিনের একটি সরল অনুমান দেখায়; এটি যোগ্যতা নির্ধারণ করে না।")}
+            />
+            <CardBody>
             <label htmlFor="guide-last-date" className="label mt-4">{tx("শেষ রক্তদানের তারিখ")}</label>
             <input
               id="guide-last-date"
@@ -313,7 +325,9 @@ export default function GuideClient() {
                 ? `This tool uses a simplified ${ELIGIBLE_DAYS}-day estimate; local rules and personal circumstances may differ. A blood service makes the final decision.`
                 : `এই টুলে সবার জন্য ${num(ELIGIBLE_DAYS, lang)} দিনের সরল অনুমান ব্যবহার হয়; স্থানীয় নিয়ম ও ব্যক্তিগত অবস্থা ভিন্ন হতে পারে। চূড়ান্ত সিদ্ধান্ত রক্তকেন্দ্র নেবে।`}
             </p>
-          </div>
+            </CardBody>
+          </Card>
+          </Reveal>
 
           <div className="flex flex-col gap-2">
             <Link href="/eligibility" className="btn-primary">

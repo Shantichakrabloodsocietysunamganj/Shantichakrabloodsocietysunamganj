@@ -8,6 +8,7 @@ import Link from "next/link";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Card } from "@/components/ui/Card";
 import { upazilasOf } from "@/data/constants";
 import { bnDate, fmtDate, num } from "@/lib/format";
 import type { Donor, BloodRequest } from "@/lib/types";
@@ -48,7 +49,7 @@ export function badgeOf(
 export function NoDonor() {
   const { t: tx, lang } = useTr();
   return (
-    <div className="card p-10 text-center">
+    <Card className="p-10 text-center">
       <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-blood">
         <Droplet className="h-6 w-6" aria-hidden />
       </div>
@@ -59,7 +60,7 @@ export function NoDonor() {
       <Link href="/become-donor" className="btn-primary mt-5">
         {tx("রক্তদাতা হিসেবে নিবন্ধন করুন")}
       </Link>
-    </div>
+    </Card>
   );
 }
 
@@ -81,7 +82,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
 
   if (dates.length === 0) {
     return (
-      <div className="card border-l-4 border-l-success-500 p-5">
+      <Card className="border-l-4 border-l-success-500 p-5">
         <p className="font-semibold text-ink">{tx("আপনি রক্তদানের জন্য প্রস্তুত")}</p>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">
           {tx(
@@ -94,7 +95,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
         >
           {tx("যোগ্যতা যাচাই করুন →")}
         </Link>
-      </div>
+      </Card>
     );
   }
 
@@ -107,7 +108,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
 
   if (daysLeft <= 0) {
     return (
-      <div className="card border-l-4 border-l-success-500 p-5">
+      <Card className="border-l-4 border-l-success-500 p-5">
         <p className="font-semibold text-ink">{tx("আপনি আবার রক্ত দিতে প্রস্তুত!")}</p>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">
           {tx("সর্বশেষ রক্তদান (")}
@@ -118,12 +119,12 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
         <Link href="/requests" className="btn-primary btn-sm mt-4 text-sm">
           {tx("জরুরি অনুরোধ দেখুন →")}
         </Link>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="card border-l-4 border-l-amber-400 p-5">
+    <Card className="border-l-4 border-l-amber-400 p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="font-semibold text-ink">{tx("⏳ পরবর্তী রক্তদানের কাউন্টডাউন")}</p>
         <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30">
@@ -147,7 +148,7 @@ export function NextDonationCard({ donor, donations }: { donor: Donor; donations
         {tx("দের জন্য নিরাপদ ব্যবধান")} {num(interval, lang)} {tx("দিন (")}
         {donor.gender === "নারী" ? tx("৪") : tx("৩")} {tx("মাস) ধরা হয়েছে।")}
       </p>
-    </div>
+    </Card>
   );
 }
 
@@ -271,7 +272,7 @@ export function DonorProfile({
   return (
     <div className="space-y-6">
       <NextDonationCard donor={donor} donations={donations} />
-      <div className="card p-6">
+      <Card className="p-6">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-ink">{tx("রক্তদানের প্রস্তুততা")}</h2>
           <button
@@ -288,9 +289,9 @@ export function DonorProfile({
             ? tx("আপনি বর্তমানে রক্তদানে প্রস্তুত। দাতা তালিকায় প্রাধান্য পাবেন।")
             : tx("⚪ আপনি এই মুহূর্তে অনুপস্থিত।")}
         </p>
-      </div>
+      </Card>
 
-      <form onSubmit={save} className="card p-6">
+      <Card as="form" onSubmit={save} className="p-6">
         <h2 className="mb-4 font-semibold text-ink">{tx("প্রোফাইল সম্পাদনা")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -358,9 +359,9 @@ export function DonorProfile({
             {profileStatus}
           </p>
         )}
-      </form>
+      </Card>
 
-      <section className="card space-y-4 p-6">
+      <Card as="section" className="space-y-4 p-6">
         <div>
           <h2 className="font-semibold text-ink">{tx("যাচাইকৃত ফোন নম্বর")}</h2>
           <p className="mt-1 text-sm text-ink-2">
@@ -405,7 +406,7 @@ export function DonorProfile({
             {phoneStatus}
           </p>
         )}
-      </section>
+      </Card>
     </div>
   );
 }
@@ -415,7 +416,7 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
   if (!hasDonor) return <NoDonor />;
   if (donations.length === 0)
     return (
-      <div className="card p-10 text-center text-ink-2">
+      <Card className="p-10 text-center text-ink-2">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
           <Droplet className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" />
         </span>
@@ -423,12 +424,12 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
         <p className="mt-1 text-sm">
           {tx("রক্তদানের পর অ্যাডমিন এটি রেকর্ড করলে এখানে দেখা যাবে।")}
         </p>
-      </div>
+      </Card>
     );
   const total = donations.reduce((s, x) => s + (x.units ?? 0), 0);
   return (
     <div>
-      <div className="mb-4 card flex items-center justify-between p-5">
+      <Card className="mb-4 flex items-center justify-between p-5">
         <div>
           <p className="text-xs text-ink-3">{tx("মোট রক্তদান")}</p>
           <p className="text-2xl font-bold text-brand">
@@ -439,10 +440,10 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
           <p className="text-xs text-ink-3">{tx("মোট বার")}</p>
           <p className="text-2xl font-bold text-ink">{donations.length}</p>
         </div>
-      </div>
+      </Card>
       <div className="space-y-3">
         {donations.map((d) => (
-          <div key={d.id} className="card flex items-center justify-between p-4">
+          <Card key={d.id} className="flex items-center justify-between p-4">
             <div>
               <p className="font-medium text-ink">
                 {d.units} {tx("ইউনিট রক্তদান")}
@@ -453,7 +454,7 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
               </p>
             </div>
             <Heart className="h-5 w-5 text-blood" aria-hidden />
-          </div>
+          </Card>
         ))}
       </div>
     </div>
@@ -469,17 +470,17 @@ export function MyRequests({ requests, onChanged }: { requests: BloodRequest[]; 
   };
   if (requests.length === 0)
     return (
-      <div className="card p-10 text-center text-ink-2">
+      <Card className="p-10 text-center text-ink-2">
         {tx("আপনার কোনো রক্তের অনুরোধ নেই।")}{" "}
         <Link href="/request-blood" className="font-semibold text-brand">
           {tx("অনুরোধ করুন →")}
         </Link>
-      </div>
+      </Card>
     );
   return (
     <div className="space-y-3">
       {requests.map((r) => (
-        <div key={r.id} className="card p-5">
+        <Card key={r.id} className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-semibold text-ink">
@@ -499,7 +500,7 @@ export function MyRequests({ requests, onChanged }: { requests: BloodRequest[]; 
               {tx("✕ বাতিল করুন")}
             </button>
           )}
-        </div>
+        </Card>
       ))}
     </div>
   );

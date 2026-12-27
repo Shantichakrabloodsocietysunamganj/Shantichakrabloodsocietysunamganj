@@ -16,6 +16,7 @@ import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
+import { Card } from "@/components/ui/Card";
 
 export type MyProfile = {
   full_name: string | null;
@@ -82,7 +83,7 @@ export default function MyProfileCard({
   };
 
   return (
-    <form onSubmit={submit} className="card p-5 sm:p-6">
+    <Card as="form" onSubmit={submit} className="p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold text-ink">
           <IdCard className="h-4 w-4 text-brand" aria-hidden="true" />
@@ -210,6 +211,6 @@ export default function MyProfileCard({
           "নাম, রক্তের গ্রুপ ও ঠিকানা নিজে বদলাতে পারবেন। পদ (role), সংগঠন ও সদস্য নম্বর কেবল প্রতিষ্ঠাতা/সভাপতি বদলাতে পারেন। ফোন নম্বর বদলাতে OTP যাচাই লাগবে।",
         )}
       </p>
-    </form>
+    </Card>
   );
 }

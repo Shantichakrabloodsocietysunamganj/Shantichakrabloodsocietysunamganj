@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { site } from "@/data/site";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
+import { Card } from "@/components/ui/Card";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
@@ -40,7 +41,7 @@ export default async function TermsPage() {
       <span className="eyebrow">{tx("শর্তাবলি")}</span>
       <h1 className="page-title mt-3">{tx("শর্তাবলী")}</h1>
       <p className="mt-2 text-sm text-ink-3">{tx("সর্বশেষ আপডেট: ২০২৬")}</p>
-      <div className="card mt-6 space-y-4 p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
+      <Card className="mt-6 space-y-4 p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
         <p>
           {tx(site.name)}
           {tx("-এর পরিষেবা ব্যবহার করে আপনি নিচের শর্তাবলীতে সম্মত হচ্ছেন।")}
@@ -67,7 +68,7 @@ export default async function TermsPage() {
         <p>
           {tx("প্রশ্নের জন্য:")} {site.email}
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

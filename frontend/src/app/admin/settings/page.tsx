@@ -8,6 +8,10 @@ import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
+import { Callout } from "@/components/ui/Callout";
+import { SmartImage } from "@/components/ui/SmartImage";
 import AdminGate from "@/components/admin/AdminGate";
 import { Image as ImageIcon } from "lucide-react";
 
@@ -178,21 +182,19 @@ export default function AdminSettingsPage() {
       )}
 
       {saveError && (
-        <p role="alert" className="mb-6 rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
-          {saveError}
-        </p>
+        <Callout tone="blood">{saveError}</Callout>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Logo */}
-        <section className="card p-6">
+        <Card>
+        <CardBody className="p-6">
           <h2 className="font-semibold text-ink">{tx("লোগো")}</h2>
           <p className="mt-1 text-sm text-ink-2">{tx("সাইটের সব জায়গায় দেখাবে।")}</p>
           <div className="mt-4 flex items-center gap-4">
             <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
               {logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoUrl} alt="logo" className="h-full w-full object-contain p-1" />
+                <SmartImage src={logoUrl} alt="logo" sizes="32px" className="h-full w-full object-contain p-1" />
               ) : (
                 <ImageIcon className="h-7 w-7 text-ink-3" aria-hidden />
               )}
@@ -207,59 +209,77 @@ export default function AdminSettingsPage() {
               />
             </label>
           </div>
-        </section>
+        </CardBody>
+        </Card>
 
         {/* Contact info */}
-        <section className="card p-6">
+        <Card>
+        <CardBody className="p-6">
           <h2 className="font-semibold text-ink">{tx("যোগাযোগের তথ্য")}</h2>
           <p className="mt-1 text-sm text-ink-2">{tx("Footer-এ দেখাবে।")}</p>
           <form onSubmit={saveInfo} className="mt-4 space-y-3">
-            <input
-              className="input"
-              placeholder={tx("ফোন")}
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            />
-            <input
-              className="input"
-              placeholder={tx("ইমেইল")}
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-            <input
-              className="input"
-              placeholder={tx("ঠিকানা")}
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-            />
-            <input
-              className="input"
-              placeholder={tx("Facebook লিংক")}
-              value={form.facebook}
-              onChange={(e) => setForm({ ...form, facebook: e.target.value })}
-            />
-            <input
-              className="input"
-              placeholder={tx("WhatsApp লিংক")}
-              value={form.whatsapp}
-              onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-            />
+            <FormField label={tx("ফোন")} htmlFor="s-phone">
+              <input
+                id="s-phone"
+                className="input"
+                placeholder={tx("ফোন")}
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </FormField>
+            <FormField label={tx("ইমেইল")} htmlFor="s-email">
+              <input
+                id="s-email"
+                className="input"
+                placeholder={tx("ইমেইল")}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </FormField>
+            <FormField label={tx("ঠিকানা")} htmlFor="s-address">
+              <input
+                id="s-address"
+                className="input"
+                placeholder={tx("ঠিকানা")}
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+            </FormField>
+            <FormField label={tx("Facebook লিংক")} htmlFor="s-fb">
+              <input
+                id="s-fb"
+                className="input"
+                placeholder={tx("Facebook লিংক")}
+                value={form.facebook}
+                onChange={(e) => setForm({ ...form, facebook: e.target.value })}
+              />
+            </FormField>
+            <FormField label={tx("WhatsApp লিংক")} htmlFor="s-wa">
+              <input
+                id="s-wa"
+                className="input"
+                placeholder={tx("WhatsApp লিংক")}
+                value={form.whatsapp}
+                onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+              />
+            </FormField>
             <button disabled={saving} className="btn-primary w-full">
               {saving ? tx("সংরক্ষণ হচ্ছে…") : tx("সংরক্ষণ করুন")}
             </button>
           </form>
-        </section>
+        </CardBody>
+        </Card>
       </div>
 
       {/* Website Content */}
-      <section className="card mt-6 p-6">
+      <Card className="mt-6">
+      <CardBody className="p-6">
         <h2 className="font-semibold text-ink">{tx("ওয়েবসাইট কন্টেন্ট")}</h2>
         <p className="mt-1 text-sm text-ink-2">
           {tx("হিরো ব্যাজ, মিশন ও ভিশন টেক্সট পরিবর্তন করুন।")}
         </p>
         <form onSubmit={saveInfo} className="mt-4 space-y-3">
-          <div>
-            <label htmlFor="settings-hero-badge" className="label">{tx("হিরো ব্যাজ (badge)")}</label>
+          <FormField label={tx("হিরো ব্যাজ (badge)")} htmlFor="settings-hero-badge">
             <input
               id="settings-hero-badge"
               className="input"
@@ -267,9 +287,8 @@ export default function AdminSettingsPage() {
               value={form.hero_badge}
               onChange={(e) => setForm({ ...form, hero_badge: e.target.value })}
             />
-          </div>
-          <div>
-            <label htmlFor="settings-hero-desc" className="label">{tx("হিরো বর্ণনা")}</label>
+          </FormField>
+          <FormField label={tx("হিরো বর্ণনা")} htmlFor="settings-hero-desc">
             <textarea
               id="settings-hero-desc"
               className="input min-h-20"
@@ -277,33 +296,33 @@ export default function AdminSettingsPage() {
               value={form.hero_desc}
               onChange={(e) => setForm({ ...form, hero_desc: e.target.value })}
             />
-          </div>
-          <div>
-            <label htmlFor="settings-mission" className="label">{tx("মিশন")}</label>
+          </FormField>
+          <FormField label={tx("মিশন")} htmlFor="settings-mission">
             <textarea
               id="settings-mission"
               className="input min-h-20"
               value={form.mission}
               onChange={(e) => setForm({ ...form, mission: e.target.value })}
             />
-          </div>
-          <div>
-            <label htmlFor="settings-vision" className="label">{tx("ভিশন")}</label>
+          </FormField>
+          <FormField label={tx("ভিশন")} htmlFor="settings-vision">
             <textarea
               id="settings-vision"
               className="input min-h-20"
               value={form.vision}
               onChange={(e) => setForm({ ...form, vision: e.target.value })}
             />
-          </div>
+          </FormField>
           <button disabled={saving} className="btn-primary">
             {saving ? tx("সংরক্ষণ হচ্ছে…") : tx("কন্টেন্ট সংরক্ষণ করুন")}
           </button>
         </form>
-      </section>
+        </CardBody>
+        </Card>
 
       {/* Gallery */}
-      <section className="card mt-6 p-6">
+      <Card className="mt-6">
+      <CardBody className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-ink">{tx("গ্যালারি")}</h2>
@@ -332,12 +351,9 @@ export default function AdminSettingsPage() {
                 key={img.id}
                 className="group relative overflow-hidden rounded-xl ring-1 ring-line"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img.image_url}
-                  alt={img.title ?? ""}
-                  className="aspect-square w-full object-cover"
-                />
+                <div className="aspect-square w-full overflow-hidden">
+                  <SmartImage src={img.image_url} alt={img.title ?? ""} sizes="(max-width: 640px) 100vw, 25vw" className="h-full w-full object-cover" />
+                </div>
                 <button
                   onClick={() => deleteImage(img.id)}
                   className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-lg bg-black/60 text-white opacity-0 transition group-hover:opacity-100"
@@ -349,7 +365,8 @@ export default function AdminSettingsPage() {
             ))}
           </div>
         )}
-      </section>
+        </CardBody>
+        </Card>
     </div>
   );
 }

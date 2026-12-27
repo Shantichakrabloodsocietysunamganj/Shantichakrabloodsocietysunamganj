@@ -11,6 +11,7 @@ import { useTr } from "@/lib/useLang";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Trash2 } from "lucide-react";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
 
 type TrashTab = "donors" | "requests";
 
@@ -135,7 +136,8 @@ export default function AdminTrashPage() {
       </nav>
 
       {active.length === 0 ? (
-        <div className="card p-12 text-center">
+        <Card className="p-12 text-center">
+        <CardBody>
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
             <Trash2 className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </span>
@@ -143,15 +145,14 @@ export default function AdminTrashPage() {
           <p className="mt-1 text-sm text-ink-2">
             {tx("কোনো আইটেম soft-delete করা হয়নি।")}
           </p>
-        </div>
+          </CardBody>
+        </Card>
       ) : (
         <div className="space-y-3">
           {tab === "donors" &&
             donors.map((d) => (
-              <div
-                key={d.id}
-                className="card flex items-center justify-between gap-3 p-4"
-              >
+              <Card key={d.id} className="flex items-center justify-between gap-3 p-4">
+              <CardBody>
                 <div className="flex items-center gap-3">
                   <BloodGroupBadge group={d.blood_group} size="sm" />
                   <div>
@@ -180,14 +181,13 @@ export default function AdminTrashPage() {
                     <Trash2 className="h-3.5 w-3.5" aria-hidden /> Permanent
                   </button>
                 </div>
-              </div>
+              </CardBody>
+              </Card>
             ))}
           {tab === "requests" &&
             requests.map((r) => (
-              <div
-                key={r.id}
-                className="card flex items-center justify-between gap-3 p-4"
-              >
+              <Card key={r.id} className="flex items-center justify-between gap-3 p-4">
+              <CardBody>
                 <div className="flex items-center gap-3">
                   <BloodGroupBadge group={r.blood_group} size="sm" />
                   <div>
@@ -216,7 +216,8 @@ export default function AdminTrashPage() {
                     <Trash2 className="h-3.5 w-3.5" aria-hidden /> Permanent
                   </button>
                 </div>
-              </div>
+              </CardBody>
+              </Card>
             ))}
         </div>
       )}

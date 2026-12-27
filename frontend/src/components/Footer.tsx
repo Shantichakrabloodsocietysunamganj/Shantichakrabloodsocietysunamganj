@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Ambulance, Code, Mail, MapPin, Phone } from "lucide-react";
 import { site } from "@/data/site";
+import { SmartImage } from "@/components/ui/SmartImage";
 import type { SiteSettings } from "@/lib/settings";
 import { t, tr, type Lang, trFor } from "@/lib/i18n";
 
@@ -62,10 +63,10 @@ export default function Footer({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-surface ring-1 ring-line">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <SmartImage
                 src={settings.logo_url || "/images/logo.png"}
                 alt=""
+                sizes="32px"
                 className="h-full w-full object-contain"
               />
             </span>

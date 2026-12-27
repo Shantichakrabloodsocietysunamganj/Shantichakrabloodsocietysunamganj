@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { getLang } from "@/lib/i18n-server";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
@@ -114,17 +116,13 @@ export default async function MediaPage() {
               href={m.url || absoluteUrl("/media")}
               target="_blank"
               rel="noreferrer"
-              className="card-hover flex h-full flex-col overflow-hidden"
             >
+            <Card variant="interactive" className="flex h-full flex-col overflow-hidden">
               <div className="relative h-40 overflow-hidden bg-gradient-to-br from-brand-100 to-brand-50 dark:from-white/5 dark:to-transparent">
                 {m.thumbnail ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={m.thumbnail}
-                    alt={tx(m.title)}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
+                  <div className="absolute inset-0 h-full w-full">
+                    <SmartImage src={m.thumbnail} alt={tx(m.title)} sizes="(max-width: 640px) 100vw, 33vw" className="h-full w-full object-cover" />
+                  </div>
                 ) : (
                   <div className="flex h-full items-center justify-center">
                     <Newspaper className="h-10 w-10 text-ink-3" aria-hidden />
@@ -134,7 +132,7 @@ export default async function MediaPage() {
                   {tx(m.source)}
                 </span>
               </div>
-              <div className="flex flex-1 flex-col p-5">
+              <CardBody className="flex flex-1 flex-col p-5">
                 <p className="text-xs text-ink-3">
                   {fmt(m.published_date, en)}
                 </p>
@@ -149,7 +147,8 @@ export default async function MediaPage() {
                 <span className="mt-auto pt-3 text-sm font-bold text-brand">
                   {tx("Read article →")}
                 </span>
-              </div>
+              </CardBody>
+            </Card>
             </a>
           </Reveal>
         ))}

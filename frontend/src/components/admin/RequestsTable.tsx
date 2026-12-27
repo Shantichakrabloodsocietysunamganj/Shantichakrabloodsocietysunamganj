@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
 import { Empty, RequestActions } from "@/components/admin/OverviewParts";
+import { Card, CardBody } from "@/components/ui/Card";
 
 type Props = {
   requests: any[];
@@ -73,10 +74,11 @@ export default function RequestsTable({
         <Empty text={tx("কোনো অনুরোধ নেই।")} />
       ) : (
         requests.map((r) => (
-          <div
+          <Card
             key={r.id}
-            className={`card p-5 ${selectedReqs.has(r.id) ? "ring-2 ring-brand-300" : ""}`}
+            className={`p-5 ${selectedReqs.has(r.id) ? "ring-2 ring-brand-300" : ""}`}
           >
+          <CardBody>
             <div className="flex items-start gap-3">
               <input
                 type="checkbox"
@@ -103,7 +105,8 @@ export default function RequestsTable({
                 <RequestActions req={r} onChanged={onChanged} />
               </div>
             </div>
-          </div>
+            </CardBody>
+          </Card>
         ))
       )}
     </div>

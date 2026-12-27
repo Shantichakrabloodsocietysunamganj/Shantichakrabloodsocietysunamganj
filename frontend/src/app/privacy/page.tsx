@@ -4,6 +4,7 @@ import { site } from "@/data/site";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 import { tr } from "@/lib/i18n";
+import { Card } from "@/components/ui/Card";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 
@@ -42,7 +43,7 @@ export default async function PrivacyPage() {
       <span className="eyebrow">{tx("গোপনীয়তা")}</span>
       <h1 className="page-title mt-3">{tx("গোপনীয়তা নীতি")}</h1>
       <p className="mt-2 text-sm text-ink-3">{tx("সর্বশেষ আপডেট: ২০২৬")}</p>
-      <div className="card mt-6 space-y-4 p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
+      <Card className="mt-6 space-y-4 p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
         <p>
           {tx(site.name)}{" "}
           {tx(
@@ -136,7 +137,7 @@ export default async function PrivacyPage() {
           {tx("গোপনীয়তা নীতি সম্পর্কে কোনো জিজ্ঞাসা থাকলে যোগাযোগ করুন:")}{" "}
           {site.email} {tx("অথবা ফোনে:")} {site.phone}।
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

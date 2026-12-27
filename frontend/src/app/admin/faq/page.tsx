@@ -10,6 +10,8 @@ import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminFaqPage() {
   const { t: tx, lang } = useTr();
@@ -80,37 +82,51 @@ export default function AdminFaqPage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 p-5">
+      <Card className="mb-6">
+      <CardBody className="p-5">
+      <form onSubmit={add}>
         <h2 className="mb-3 font-semibold text-ink">{tx("নতুন প্রশ্ন যোগ করুন")}</h2>
+        <FormField label={tx("প্রশ্ন")} htmlFor="faq-q" required>
         <input
+          id="faq-q"
           className="input mb-3"
           placeholder={tx("প্রশ্ন *")}
           required
           value={form.question}
           onChange={(e) => setForm({ ...form, question: e.target.value })}
         />
+        </FormField>
+        <FormField label={tx("উত্তর")} htmlFor="faq-a" required>
         <textarea
+          id="faq-a"
           className="input mb-3"
           placeholder={tx("উত্তর *")}
           required
           value={form.answer}
           onChange={(e) => setForm({ ...form, answer: e.target.value })}
         />
+        </FormField>
         <div className="flex items-center gap-3">
+          <FormField label={tx("ক্রম")} htmlFor="faq-order">
           <input
+            id="faq-order"
             type="number"
             className="input w-32"
             placeholder={tx("ক্রম")}
             value={form.order}
             onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
           />
+          </FormField>
           <button className="btn-primary">{tx("যোগ করুন")}</button>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="space-y-3">
         {items.map((f) => (
-          <div key={f.id} className="card p-4">
+          <Card key={f.id} className="p-4">
+          <CardBody>
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
                 <p className="font-semibold text-ink">{f.question}</p>
@@ -123,7 +139,8 @@ export default function AdminFaqPage() {
                 ✕
               </button>
             </div>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {items.length === 0 && (
           <p className="text-center text-sm text-ink-3">

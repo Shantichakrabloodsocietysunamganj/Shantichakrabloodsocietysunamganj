@@ -11,6 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { t, tr, type Lang } from "@/lib/i18n";
 
 export default function DeveloperSection({ lang }: { lang: Lang }) {
@@ -55,12 +56,15 @@ export default function DeveloperSection({ lang }: { lang: Lang }) {
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="relative">
                 <div className="absolute -inset-2 rounded-full bg-white/10" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="https://res.cloudinary.com/kbc3dfnj/image/upload/v1786125213/rahatverse/profile/1786125213546.jpg"
-                  alt={tx("Rahat Ahmed — ওয়েব ডেভেলপার")}
-                  className="relative h-32 w-32 rounded-full object-cover ring-4 ring-white/15"
-                />
+                <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-full ring-4 ring-white/15">
+                  <SmartImage
+                    src="https://res.cloudinary.com/kbc3dfnj/image/upload/v1786125213/rahatverse/profile/1786125213546.jpg"
+                    alt={tx("Rahat Ahmed — ওয়েব ডেভেলপার")}
+                    sizes="128px"
+                    className="h-full w-full object-cover"
+                    priority
+                  />
+                </div>
                 <span
                   className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-success-500 ring-4 ring-brand-950"
                   title={

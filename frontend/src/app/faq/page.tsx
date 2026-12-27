@@ -2,6 +2,7 @@ import ContentReviewNotice from "@/components/ContentReviewNotice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Faq from "@/components/home/Faq";
+import { Card, CardBody } from "@/components/ui/Card";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -48,13 +49,15 @@ export default async function FaqPage() {
       <div className="mt-10">
         <Faq headingLevel="h2" />
       </div>
-      <div className="mx-auto mt-10 max-w-2xl rounded-2xl bg-tint p-6 text-center">
-        <p className="font-semibold text-ink">{tx("আরও প্রশ্ন আছে?")}</p>
-        <p className="mt-1 text-sm text-ink-2">{tx("আমাদের সাথে সরাসরি যোগাযোগ করুন।")}</p>
-        <Link href="/contact" className="btn-primary mt-4">
-          {tx("যোগাযোগ করুন")}
-        </Link>
-      </div>
+      <Card className="mx-auto mt-10 max-w-2xl">
+        <CardBody className="text-center">
+          <p className="font-semibold text-ink">{tx("আরও প্রশ্ন আছে?")}</p>
+          <p className="mt-1 text-sm text-ink-2">{tx("আমাদের সাথে সরাসরি যোগাযোগ করুন।")}</p>
+          <Link href="/contact" className="btn-primary mt-4">
+            {tx("যোগাযোগ করুন")}
+          </Link>
+        </CardBody>
+      </Card>
     </div>
   );
 }

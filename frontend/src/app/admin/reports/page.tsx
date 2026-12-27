@@ -12,6 +12,8 @@ import { useTr } from "@/lib/useLang";
 import { fmtDate } from "@/lib/format";
 import { roleHas } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
 
 type ReportDonor = Pick<
   Donor,
@@ -95,7 +97,7 @@ export default function AdminReportsPage() {
       <AdminGate />
     );
 
-  if (failed) return <p role="alert">{lang === "en" ? "Report unavailable. Reload to retry." : "রিপোর্ট লোড হয়নি। আবার পেইজটি খুলুন।"}</p>;
+  if (failed) return <Callout tone="blood">{lang === "en" ? "Report unavailable. Reload to retry." : "রিপোর্ট লোড হয়নি। আবার পেইজটি খুলুন।"}</Callout>;
   const en = lang === "en";
   const completed = requests.filter(
     (r) => (r as any).status === "completed",
@@ -103,7 +105,7 @@ export default function AdminReportsPage() {
 
   return (
     <div className="space-y-5">
-      <p className="rounded-xl border border-line p-4 text-sm text-ink-2">{en ? "CSV exports include only reporting categories and record references from data you can access. Names, contact details, notes and medical history are excluded. Exports may be incomplete due to server row limits. Keep downloaded files private and delete them when no longer needed." : "CSV-তে কেবল আপনার অনুমোদিত তথ্যের রিপোর্টিং ক্যাটাগরি ও রেকর্ডের পরিচিতি থাকে। নাম, যোগাযোগ, নোট ও চিকিৎসার ইতিহাস থাকে না। সার্ভারের সীমার কারণে সব সারি নাও থাকতে পারে। ডাউনলোড করা ফাইল গোপন রাখুন ও প্রয়োজন শেষে মুছে দিন।"}</p>
+      <Callout tone="info">{en ? "CSV exports include only reporting categories and record references from data you can access. Names, contact details, notes and medical history are excluded. Exports may be incomplete due to server row limits. Keep downloaded files private and delete them when no longer needed." : "CSV-তে কেবল আপনার অনুমোদিত তথ্যের রিপোর্টিং ক্যাটাগরি ও রেকর্ডের পরিচিতি থাকে। নাম, যোগাযোগ, নোট ও চিকিৎসার ইতিহাস থাকে না। সার্ভারের সীমার কারণে সব সারি নাও থাকতে পারে। ডাউনলোড করা ফাইল গোপন রাখুন ও প্রয়োজন শেষে মুছে দিন।"}</Callout>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
           {tx("রিপোর্ট")}
@@ -130,7 +132,8 @@ export default function AdminReportsPage() {
         </div>
       </header>
 
-      <div className="card min-w-0 p-4 sm:p-8">
+      <Card className="min-w-0 p-4 sm:p-8">
+      <CardBody>
         <div className="border-b border-line pb-4 text-center">
           <h2 className="text-2xl font-bold text-brand">
             {tx(site.name)}
@@ -222,7 +225,8 @@ export default function AdminReportsPage() {
             {en ? "Show older requests" : "পুরোনো আবেদন দেখুন"} ({shown}/{requests.length})
           </button>}
         </div>
-      </div>
+        </CardBody>
+        </Card>
     </div>
   );
 }

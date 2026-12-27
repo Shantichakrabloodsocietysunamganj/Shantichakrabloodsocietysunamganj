@@ -8,6 +8,7 @@ import { roleLabelBn } from "@/lib/roles";
 import { num } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { PAYMENT_METHODS, methodLabel, type PaymentMethod } from "@/data/payment";
+import { Card } from "@/components/ui/Card";
 
 export type MemberRow = {
   id: string;
@@ -93,7 +94,7 @@ export default function DuesMarkingPanel({
 
         <div className="grid gap-4 lg:grid-cols-[20rem_1fr]">
           {/* সদস্য তালিকা */}
-          <div className="card max-h-[28rem] overflow-hidden">
+          <Card className="max-h-[28rem] overflow-hidden">
             <div className="border-b border-line p-3">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
@@ -147,12 +148,12 @@ export default function DuesMarkingPanel({
                 <li className="p-6 text-center text-sm text-ink-3">{t("কেউ পাওয়া যায়নি")}</li>
               )}
             </ul>
-          </div>
+          </Card>
 
           {/* নির্বাচিত সদস্যের ক্যালেন্ডার */}
           {selectedMember ? (
             <div className="space-y-3">
-              <div className="card flex items-center gap-3 p-4">
+              <Card className="flex items-center gap-3 p-4">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-bold text-white">
                   {(selectedMember.full_name ?? "?").trim().charAt(0).toUpperCase()}
                 </span>
@@ -165,10 +166,10 @@ export default function DuesMarkingPanel({
                 <span className="ml-auto text-sm text-ink-2">
                   {t("মাসে ক্লিক = মার্ক/আনমার্ক")}
                 </span>
-              </div>
+              </Card>
               {/* দ্রুত জমা: এক ট্যাপে পরের বাকি মাসের চাঁদা নেওয়া */}
               {quickMonth !== null ? (
-                <div className="card flex flex-wrap items-center gap-3 border-brand-200 bg-tint p-4">
+                <Card className="flex flex-wrap items-center gap-3 border-brand-200 bg-tint p-4">
                   <Zap className="h-5 w-5 text-brand" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-ink-2">{t("পরের বাকি মাস")}</p>
@@ -184,7 +185,7 @@ export default function DuesMarkingPanel({
                   >
                     {busyMonth === quickMonth ? t("জমা হচ্ছে…") : t("জমা নিন")}
                   </button>
-                </div>
+                </Card>
               ) : (
                 <p className="card p-3 text-center text-sm text-success">
                   {t("এই সদস্যের চাঁদা হিসাবের সীমা পর্যন্ত সব পরিশোধিত।")}
@@ -200,13 +201,13 @@ export default function DuesMarkingPanel({
               />
             </div>
           ) : (
-            <div className="card flex h-full min-h-[16rem] flex-col items-center justify-center p-10 text-center">
+            <Card className="flex h-full min-h-[16rem] flex-col items-center justify-center p-10 text-center">
               <Pointer className="mx-auto h-10 w-10 text-ink-3" aria-hidden />
               <p className="mt-3 font-medium text-ink">{t("বাম পাশ থেকে একজন সদস্য বেছে নিন")}</p>
               <p className="mt-1 text-sm text-ink-3">
                 {t("তারপর মাসে ক্লিক করে চাঁদা মার্ক করুন।")}
               </p>
-            </div>
+            </Card>
           )}
         </div>
     </section>

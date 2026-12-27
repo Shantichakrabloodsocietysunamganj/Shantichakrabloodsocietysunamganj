@@ -11,6 +11,9 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { fmtDate } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { Newspaper } from "lucide-react";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminMediaCoveragePage() {
   const { t: tx, lang } = useTr();
@@ -118,30 +121,43 @@ export default function AdminMediaCoveragePage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 space-y-3 p-5">
+      <Card className="mb-6">
+      <CardBody className="space-y-3 p-5">
+      <form onSubmit={add}>
         <h2 className="font-semibold text-ink">{tx("নতুন কভারেজ যোগ করুন")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("শিরোনাম")} htmlFor="mc-title" required>
           <input
+            id="mc-title"
             className="input"
             placeholder={tx("শিরোনাম *")}
             required
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("সোর্স")} htmlFor="mc-source" required>
           <input
+            id="mc-source"
             className="input"
             placeholder={tx("সোর্স (Online Sylhet…) *")}
             required
             value={form.source}
             onChange={(e) => setForm({ ...form, source: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("লিংক")} htmlFor="mc-url">
           <input
+            id="mc-url"
             className="input"
             placeholder={tx("লিংক (URL)")}
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("প্রকাশনা তারিখ")} htmlFor="mc-date">
           <input
+            id="mc-date"
             type="date"
             className="input"
             value={form.published_date}
@@ -149,21 +165,22 @@ export default function AdminMediaCoveragePage() {
               setForm({ ...form, published_date: e.target.value })
             }
           />
+          </FormField>
         </div>
+        <FormField label={tx("সারসংক্ষেপ")} htmlFor="mc-summary">
         <textarea
+          id="mc-summary"
           className="input min-h-20"
           placeholder={tx("সারসংক্ষেপ")}
           value={form.summary}
           onChange={(e) => setForm({ ...form, summary: e.target.value })}
         />
+        </FormField>
         <div className="flex flex-wrap items-center gap-3">
           {form.thumbnail && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={form.thumbnail}
-              alt=""
-              className="h-12 w-12 rounded-lg object-cover"
-            />
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg">
+              <SmartImage src={form.thumbnail} alt="" sizes="48px" className="object-cover" />
+            </div>
           )}
           <label className="btn-outline cursor-pointer text-sm">
             {form.thumbnail ? tx("✓ থাম্বনেইল") : tx("+ থাম্বনেইল")}
@@ -191,6 +208,8 @@ export default function AdminMediaCoveragePage() {
           </button>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="space-y-3">
         {items.length === 0 && (
@@ -199,14 +218,12 @@ export default function AdminMediaCoveragePage() {
           </p>
         )}
         {items.map((m) => (
-          <div key={m.id} className="card flex items-center gap-4 p-4">
+          <Card key={m.id} className="flex items-center gap-4 p-4">
+          <CardBody>
             {m.thumbnail ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={m.thumbnail}
-                alt=""
-                className="h-14 w-14 rounded-lg object-cover"
-              />
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg">
+                <SmartImage src={m.thumbnail} alt="" sizes="56px" className="object-cover" />
+              </div>
             ) : (
               <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-tint text-brand">
                 <Newspaper className="h-5 w-5" aria-hidden />
@@ -225,7 +242,8 @@ export default function AdminMediaCoveragePage() {
             >
               ✕
             </button>
-          </div>
+          </CardBody>
+          </Card>
         ))}
       </div>
     </div>

@@ -18,6 +18,10 @@ import {
 import { campaignCalendar, downloadCampaignCalendar } from "@/lib/campaign-calendar";
 import { shortDate } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
 
 const STATE_LABEL: Record<CampaignState, string> = {
   running: "এখন চলছে",
@@ -25,25 +29,19 @@ const STATE_LABEL: Record<CampaignState, string> = {
   ended: "শেষ হয়েছে",
 };
 
-function Card({ c, now }: { c: Campaign; now: Date }) {
+function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
   const { t, en, lang } = useTr();
   const state = stateOf(c, now);
   const place = [c.venue, c.upazila, c.district].filter(Boolean).join(", ");
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-line bg-surface p-5 shadow-xs">
+    <Card className="flex h-full flex-col p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={
-            state === "running"
-              ? "rounded-full bg-blood-50 px-2.5 py-0.5 text-caption font-bold text-blood dark:bg-blood-950 dark:text-blood-300"
-              : state === "upcoming"
-                ? "rounded-full bg-accent-50 px-2.5 py-0.5 text-caption font-bold text-accent-700 dark:bg-accent-950 dark:text-accent-300"
-                : "rounded-full bg-surface-2 px-2.5 py-0.5 text-caption font-bold text-ink-2"
-          }
+        <Badge
+          tone={state === "running" ? "blood" : state === "upcoming" ? "brand" : "neutral"}
         >
           {t(STATE_LABEL[state])}
-        </span>
+        </Badge>
         <span className="text-caption text-ink-3">{en ? "" : CAMPAIGN_KIND_BN[c.kind]}</span>
       </div>
 
@@ -88,7 +86,7 @@ function Card({ c, now }: { c: Campaign; now: Date }) {
           {en ? "Campaign donor list" : "ক্যাম্পেইনের দাতা-তালিকা"}
         </Link>
       )}
-    </article>
+    </Card>
   );
 }
 
@@ -147,8 +145,8 @@ export default function CampaignsClient() {
 
   if (failed) {
     return (
-      <div className="card space-y-3 p-6">
-        <p role="alert">{t("Campaigns could not be loaded. Please try again.")}</p>
+      <div className="space-y-3">
+        <Callout tone="blood">{t("Campaigns could not be loaded. Please try again.")}</Callout>
         <button type="button" className="btn-outline" onClick={() => setAttempt((n) => n + 1)}>
           {t("Try again")}
         </button>
@@ -167,13 +165,14 @@ export default function CampaignsClient() {
   if (groups.length === 0) {
     return (
       <div className="container-page py-12">
-        <div className="max-w-xl rounded-2xl border border-line bg-surface p-6">
-          <p className="text-ui leading-7 text-ink-2">
-            {en
+        <EmptyState
+          tone="brand"
+          title={
+            en
               ? "No campaign is scheduled right now. Please check back soon."
-              : "এই মুহূর্তে কোনো ক্যাম্পেইন নির্ধারিত নেই। নতুন ক্যাম্পেইন হলে এখানেই দেখতে পাবেন।"}
-          </p>
-        </div>
+              : "এই মুহূর্তে কোনো ক্যাম্পেইন নির্ধারিত নেই। নতুন ক্যাম্পেইন হলে এখানেই দেখতে পাবেন।"
+          }
+        />
       </div>
     );
   }
@@ -187,7 +186,7 @@ export default function CampaignsClient() {
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {g.items.map((c) => (
-              <Card key={c.id} c={c} now={now} />
+              <CampaignCard key={c.id} c={c} now={now} />
             ))}
           </div>
         </section>
