@@ -250,7 +250,7 @@ export default function CommandPalette() {
                               </span>
                             </span>
                             <span className="mt-0.5 shrink-0 rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink-3">
-                              ↵
+                              →
                             </span>
                           </button>
                         </li>

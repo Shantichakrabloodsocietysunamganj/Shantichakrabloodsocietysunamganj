@@ -159,7 +159,7 @@ export default function CertificatePage() {
                 : "কোডটি আপনার বর্তমান রেকর্ডের সঙ্গে মিলে গেছে। ছাপানো তথ্য নিচের সঙ্গে মিলিয়ে নিন।"
               : lang === "en"
                 ? "Code mismatch. This account or record may differ. Contact the society."
-                : "কোড মেলেনি। অ্যাকাউন্ট বা রেকর্ড ভিন্ন হতে পারে। সংগঠনের সঙ্গে যোগাযোগ করুন。"}
+                : "কোড মেলেনি। অ্যাকাউন্ট বা রেকর্ড ভিন্ন হতে পারে। সংগঠনের সঙ্গে যোগাযোগ করুন।"}
           </Callout>
         </Reveal>
       )}
