@@ -93,6 +93,7 @@ export default function ServicesClient() {
           onChange={setQ}
           placeholder={tx("যেমন: দাতা, সামঞ্জস্যতা, ট্র্যাক, SOS")}
           ariaLabel={tx("সেবা খুঁজুন…")}
+          id="service-search"
         />
         <p className="mt-2 text-center text-xs text-ink-3">
           {tx("Ctrl+K দিয়ে যেকোনো সেবা খুঁজুন")}

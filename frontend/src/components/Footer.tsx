@@ -62,7 +62,7 @@ export default function Footer({
         {/* ---- এক সারি: পরিচয় + যোগাযোগ ---- */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-surface ring-1 ring-line">
+            <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-surface ring-1 ring-line">
               <SmartImage
                 src={settings.logo_url || "/images/logo.png"}
                 alt=""
