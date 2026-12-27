@@ -18,6 +18,10 @@ import {
 } from "lucide-react";
 import DonorFormFields, { type FormState } from "./DonorFormFields";
 import { createClient } from "@/lib/supabase/client";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 import { scrollToPageTop } from "@/lib/motion";
 import { useLang, useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -129,14 +133,13 @@ export default function BecomeDonorPage() {
   if (done) {
     return (
       <div className="container-page py-10 sm:py-16">
-        <section
-          className="border border-line bg-surface shadow-xs mx-auto max-w-xl rounded-2xl p-6 text-center shadow-sm sm:p-10"
-          aria-live="polite"
-        >
+        <Reveal variant="scale">
+        <Card className="mx-auto max-w-xl text-center" aria-live="polite">
+        <CardBody>
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success ring-1 ring-success-200 dark:bg-success-950 dark:text-success-300 dark:ring-success-900/50">
             <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
           </span>
-          <p className="eyebrow mx-auto mt-5">{tx("Registration received")}</p>
+          <Badge tone="success" className="mx-auto mt-5">{tx("Registration received")}</Badge>
           <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             {tx("Thank you for stepping forward")}
           </h1>
@@ -158,7 +161,9 @@ export default function BecomeDonorPage() {
               {tx("Back home")}
             </Link>
           </div>
-        </section>
+          </CardBody>
+        </Card>
+        </Reveal>
       </div>
     );
   }
@@ -221,13 +226,9 @@ export default function BecomeDonorPage() {
           />
 
           {serverError && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 rounded-xl bg-blood-50 p-3 text-sm font-medium text-blood-900 ring-1 ring-blood-200 dark:bg-blood-950 dark:text-blood-200 dark:ring-blood-900/50"
-            >
-              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1 break-words">{serverError}</span>
-            </p>
+            <Callout tone="blood" title={tx("জমা দেওয়া হয়নি")}>
+              {serverError}
+            </Callout>
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

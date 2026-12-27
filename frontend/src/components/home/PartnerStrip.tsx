@@ -2,6 +2,7 @@
 import { Handshake } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { type Lang, trFor } from "@/lib/i18n";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 export default async function PartnerStrip({ lang }: { lang: Lang }) {
   const tx = (text: string) => trFor("app/page", text, lang);
@@ -33,13 +34,9 @@ export default async function PartnerStrip({ lang }: { lang: Lang }) {
               className="inline-flex items-center gap-2 text-ui-sm font-semibold text-ink-2 hover:text-brand"
             >
               {p.logo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.logo_url}
-                  alt=""
-                  loading="lazy"
-                  className="h-7 w-7 rounded object-contain opacity-80"
-                />
+                <div className="h-7 w-7 shrink-0 overflow-hidden rounded">
+                  <SmartImage src={p.logo_url} alt="" sizes="28px" className="object-contain opacity-80" />
+                </div>
               ) : (
                 <Handshake
                   className="h-5 w-5 text-ink-3"

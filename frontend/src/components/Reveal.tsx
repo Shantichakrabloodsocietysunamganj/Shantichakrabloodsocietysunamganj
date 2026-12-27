@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // স্ক্রল করলে ধীরে ধীরে দৃশ্যমান হওয়া (scroll reveal) — animation এর জন্য
+// variant: fade-up (default) · fade · scale — সবগুলো prefers-reduced-motion সমর্থন করে।
 export default function Reveal({
   children,
   delay = 0,
+  variant = "fade-up",
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
+  variant?: "fade-up" | "fade" | "scale";
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,8 +23,7 @@ export default function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || !("IntersectionObserver" in window)) {
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
       setVisible(true);
       return;
     }
@@ -44,13 +47,17 @@ export default function Reveal({
     };
   }, []);
 
+  const hiddenTransform =
+    variant === "scale" ? "scale(0.97)" : variant === "fade-up" ? "translate3d(0, 22px, 0)" : "none";
+
   return (
     <div
       ref={ref}
       className={className}
       style={{
-        transform: visible ? "translate3d(0, 0, 0)" : "translate3d(0, 22px, 0)",
-        transition: `transform 700ms cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
+        opacity: visible ? 1 : 0,
+        transform: visible ? "none" : hiddenTransform,
+        transition: `opacity 600ms cubic-bezier(0.22,1,0.36,1) ${delay}ms, transform 600ms cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
       }}
     >
       {children}

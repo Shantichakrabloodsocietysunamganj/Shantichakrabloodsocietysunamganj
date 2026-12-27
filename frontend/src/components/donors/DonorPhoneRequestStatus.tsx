@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock3, Phone, RefreshCw, XCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 
 type StatusRow = { request_status: string; donor_phone: string | null; donor_name: string | null; blood_group: string | null; expires_at: string | null };
 
@@ -53,7 +54,7 @@ export default function DonorPhoneRequestStatus() {
 
   return (
     <main className="container-page py-12 sm:py-16">
-      <section className="card mx-auto max-w-2xl p-6 sm:p-9">
+      <Card as="section" className="mx-auto max-w-2xl p-6 sm:p-9">
         <p className="eyebrow">{en ? "Donor contact request" : "দাতার নম্বরের অনুরোধ"}</p>
         <h1 className="mt-2 text-2xl font-extrabold text-ink">{en ? "Check your request" : "আপনার অনুরোধের অবস্থা"}</h1>
         {!token ? <p className="mt-4 rounded-xl bg-surface-2 p-4 text-sm leading-6 text-ink-2">{en ? "Open the private link you saved after submitting the request. No login is required." : "অনুরোধ পাঠানোর পর সংরক্ষণ করা ব্যক্তিগত লিংকটি খুলুন। লগইন লাগবে না।"}</p> : loading ? <p role="status" className="mt-6 text-sm text-ink-2">{en ? "Checking…" : "অবস্থা দেখা হচ্ছে…"}</p> : failed ? <div role="alert" className="mt-6 rounded-xl bg-blood-50 p-4 text-sm text-blood-900 dark:bg-blood-950 dark:text-blood-200">{en ? "Could not check the request. The private link may be invalid; try again." : "অনুরোধ দেখা যায়নি। ব্যক্তিগত লিংকটি ভুল হতে পারে; আবার চেষ্টা করুন।"}</div> : result ? (
@@ -73,7 +74,7 @@ export default function DonorPhoneRequestStatus() {
           </div>
         ) : null}
         <p className="mt-5 text-xs leading-5 text-ink-3">{en ? "Keep this private link secret. Anyone who has it may check the status; approved requests reveal the donor number until expiry." : "ব্যক্তিগত লিংকটি গোপন রাখুন। লিংক যার কাছে থাকবে সে অবস্থা দেখতে পারবে; অনুমোদনের পর মেয়াদ থাকা পর্যন্ত দাতার নম্বরও দেখতে পারবে।"}</p>
-      </section>
+      </Card>
     </main>
   );
 }

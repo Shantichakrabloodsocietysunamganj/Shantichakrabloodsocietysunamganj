@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { RefreshCw, ShieldAlert } from "lucide-react";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 
 // অ্যাডমিন প্যানেলের ভেতরের এরর সীমানা — আগে ছিল না, তাই একটি মডিউল
 // ব্যর্থ হলে পুরো সাইটের এরর পেজে চলে যেত এবং সাইডবার হারিয়ে যেত।
@@ -20,7 +21,7 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <div className="card p-8 sm:p-12">
+    <Card className="p-8 sm:p-12">
       <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-300">
         <ShieldAlert className="h-6 w-6" aria-hidden="true" />
       </span>
@@ -41,6 +42,6 @@ export default function AdminError({
           {tx("সমস্যার কোড")}: <span className="font-mono">{error.digest}</span>
         </p>
       )}
-    </div>
+    </Card>
   );
 }

@@ -2,19 +2,21 @@
 import { CalendarDays, MapPin } from "lucide-react";
 import { numLocaleOf, shortDate } from "@/lib/format";
 import { tr, type Lang } from "@/lib/i18n";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 export default function EventCard({ event, lang }: { event: any; lang: string }) {
   const tx = (v: string) => tr(v, lang as Lang);
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card">
       {event.cover_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={event.cover_url}
-          alt={`${tx(event.title)} — ${tx("রক্তদান কর্মসূচি, সুনামগঞ্জ")}`}
-          loading="lazy"
-          className="h-36 w-full object-cover"
-        />
+        <div className="relative h-36 w-full overflow-hidden">
+          <SmartImage
+            src={event.cover_url}
+            alt={`${tx(event.title)} — ${tx("রক্তদান কর্মসূচি, সুনামগঞ্জ")}`}
+            sizes="(max-width: 640px) 100vw, 33vw"
+            className="h-full w-full object-cover"
+          />
+        </div>
       )}
       <div className="p-4">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-ui-xs font-semibold text-on-tint">

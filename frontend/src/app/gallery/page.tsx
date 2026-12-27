@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GalleryGrid from "@/components/GalleryGrid";
+import EmptyState from "@/components/ui/EmptyState";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -62,19 +63,18 @@ export default async function GalleryPage() {
 
       <div className="mt-10">
         {!ok ? (
-          <p className="text-center text-sm text-ink-3">
-            {tx("গ্যালারি লোড করা যায়নি।")}
-          </p>
+          <EmptyState
+            icon={<ImageIcon className="h-10 w-10" aria-hidden />}
+            tone="brand"
+            title={tx("গ্যালারি লোড করা যায়নি।")}
+          />
         ) : images.length === 0 ? (
-          <div className="card p-12 text-center">
-            <ImageIcon className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
-            <p className="mt-2 font-medium text-ink">
-              {tx("এখনো কোনো ছবি যোগ করা হয়নি")}
-            </p>
-            <p className="mt-1 text-sm text-ink-2">
-              {tx("অ্যাডমিন ড্যাশবোর্ড থেকে ছবি যোগ করা হবে।")}
-            </p>
-          </div>
+          <EmptyState
+            icon={<ImageIcon className="h-10 w-10" aria-hidden />}
+            tone="brand"
+            title={tx("এখনো কোনো ছবি যোগ করা হয়নি")}
+            description={tx("অ্যাডমিন ড্যাশবোর্ড থেকে ছবি যোগ করা হবে।")}
+          />
         ) : (
           <GalleryGrid images={images} />
         )}

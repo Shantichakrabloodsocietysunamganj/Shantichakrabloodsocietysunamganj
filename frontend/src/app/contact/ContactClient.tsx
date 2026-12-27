@@ -10,6 +10,9 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { useLang } from "@/lib/useLang";
 import { contactSchema, zodErrors } from "@/lib/validation";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { FormField } from "@/components/ui/FormField";
 
 export default function ContactPage() {
   const supabase = createClient();
@@ -68,9 +71,11 @@ export default function ContactPage() {
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("Questions, suggestions or partnership? Reach out.")}
         </p>
-        <p role="note" className="mx-auto mt-3 max-w-xl rounded-xl bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-3">
-          {tx("These phone, email and address details come from the society's own list. Please do not send sensitive personal or medical information.")}
-        </p>
+        <div className="mx-auto mt-3 max-w-xl">
+          <Callout tone="info">
+            {tx("These phone, email and address details come from the society's own list. Please do not send sensitive personal or medical information.")}
+          </Callout>
+        </div>
       </div>
 
       <div className="mx-auto mt-10 grid max-w-4xl gap-8 lg:grid-cols-5">
@@ -82,76 +87,90 @@ export default function ContactPage() {
             href={site.facebook}
             target="_blank"
             rel="noreferrer"
-            className="card flex items-center gap-4 p-5 transition hover:border-brand-200 hover:bg-tint"
+            className="flex items-center gap-4 transition hover:border-brand-200 hover:bg-tint"
           >
+            <Card variant="interactive" className="flex w-full items-center gap-4 p-5">
             <ServiceIcon name="Share2" className="h-5 w-5 text-brand" />
             <div>
               <p className="font-medium text-ink">Facebook</p>
               <p className="text-sm text-brand">{tx("আমাদের পেজ দেখুন →")}</p>
             </div>
+            </Card>
           </a>
         </div>
 
         <div className="lg:col-span-3">
           {done ? (
-            <div className="card p-10 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-3xl">
-                ✓
-              </div>
-              <h2 className="text-xl font-bold text-ink">{tx("Thank you!")}</h2>
-              <p className="mt-1 text-ink-2">
-                {tx("The website accepted your message; a reply is not guaranteed.")}
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="card p-6 sm:p-8">
-              {serverError && (
-                <div className="mb-5 rounded-xl bg-tint p-3 text-sm font-medium text-on-tint">
-                  {serverError}
+            <Card className="p-10 text-center">
+              <CardBody>
+                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-3xl">
+                  ✓
                 </div>
+                <h2 className="text-xl font-bold text-ink">{tx("Thank you!")}</h2>
+                <p className="mt-1 text-ink-2">
+                  {tx("The website accepted your message; a reply is not guaranteed.")}
+                </p>
+              </CardBody>
+            </Card>
+          ) : (
+            <Card>
+            <CardBody>
+            <form onSubmit={submit} className="p-0">
+              {serverError && (
+                <Callout tone="blood" className="mb-5">
+                  {serverError}
+                </Callout>
               )}
               <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="label">{tx("Name *")}</label>
+                <FormField
+                  label={tx("Name *")}
+                  htmlFor="contact-name"
+                  required
+                  error={errors.name ? tx("Required") : undefined}
+                >
                   <input
-                  id="contact-name"
+                    id="contact-name"
                     className="input"
                     value={form.name}
                     onChange={(e) => set("name", e.target.value)}
                   />
-                  {errors.name && (
-                    <p className="mt-1 text-xs font-medium text-brand">
-                      {tx("Required")}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="contact-phone" className="label">{tx("Phone")}</label>
+                </FormField>
+                <FormField
+                  label={tx("Phone")}
+                  htmlFor="contact-phone"
+                >
                   <input
-                  id="contact-phone"
+                    id="contact-phone"
                     className="input"
                     value={form.phone}
                     onChange={(e) => set("phone", e.target.value)}
                   />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="contact-email" className="label">{tx("Email")}</label>
+                </FormField>
+                <FormField
+                  label={tx("Email")}
+                  htmlFor="contact-email"
+                  className="sm:col-span-2"
+                >
                   <input
-                  id="contact-email"
+                    id="contact-email"
                     className="input"
                     value={form.email}
                     onChange={(e) => set("email", e.target.value)}
                   />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="contact-message" className="label">{tx("Message *")}</label>
+                </FormField>
+                <FormField
+                  label={tx("Message *")}
+                  htmlFor="contact-message"
+                  required
+                  className="sm:col-span-2"
+                >
                   <textarea
-                  id="contact-message"
+                    id="contact-message"
                     className="input min-h-28"
                     value={form.message}
                     onChange={(e) => set("message", e.target.value)}
                   />
-                </div>
+                </FormField>
               </div>
               <button
                 type="submit"
@@ -161,6 +180,8 @@ export default function ContactPage() {
                 {submitting ? tx("Sending…") : tx("Send Message")}
               </button>
             </form>
+            </CardBody>
+            </Card>
           )}
         </div>
       </div>
@@ -178,12 +199,12 @@ function InfoCard({
   value: string;
 }) {
   return (
-    <div className="card flex items-start gap-4 p-5">
+    <Card className="flex items-start gap-4 p-5">
       <ServiceIcon name={icon} className="h-5 w-5 text-brand" />
       <div>
         <p className="text-sm font-medium text-ink-3">{title}</p>
         <p className="font-semibold text-ink">{value}</p>
       </div>
-    </div>
+    </Card>
   );
 }

@@ -15,6 +15,10 @@ import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import DonorCard from "@/components/DonorCard";
 import Reveal from "@/components/Reveal";
+import { Callout } from "@/components/ui/Callout";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Badge } from "@/components/ui/Badge";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { t } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
@@ -83,63 +87,53 @@ export default function DonorResults({
       aria-label={tx("রক্তদাতার ফলাফল")}
     >
       {error ? (
-        <div
-          className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12"
-          role="alert"
-        >
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
-            <AlertCircle className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h2 className="mt-4 text-lg font-bold text-ink">
-            {tx("রক্তদাতা তালিকা আনা যায়নি")}
-          </h2>
-          <p className="mt-2 text-sm text-ink-2">
-            {tx("ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")}
-          </p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="btn-primary mt-5 min-h-11"
+        <Reveal>
+          <Callout
+            tone="blood"
+            title={tx("রক্তদাতা তালিকা আনা যায়নি")}
+            action={
+              <button
+                type="button"
+                onClick={onRetry}
+                className="btn-primary min-h-11"
+              >
+                <RotateCw className="h-4 w-4" aria-hidden="true" />
+                {tx("আবার চেষ্টা করুন")}
+              </button>
+            }
           >
-            <RotateCw className="h-4 w-4" aria-hidden="true" />
-            {tx("আবার চেষ্টা করুন")}
-          </button>
-        </div>
+            {tx("ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")}
+          </Callout>
+        </Reveal>
       ) : loading ? (
         <div
-          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
           role="status"
           aria-label={tx("রক্তদাতার ফলাফল লোড হচ্ছে")}
         >
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="border border-line bg-surface shadow-xs h-40 animate-pulse rounded-2xl"
-            />
-          ))}
+          <CardGridSkeleton count={6} className="sm:grid-cols-2 xl:grid-cols-3" />
         </div>
       ) : donors.length === 0 ? (
-        <div className="border border-line bg-surface shadow-xs rounded-2xl p-8 text-center sm:p-12">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-on-tint">
-            <Search className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <h2 className="mt-4 text-lg font-bold text-ink">
-            {hasFilter
+        <Reveal>
+        <EmptyState
+          icon={<Search className="h-5 w-5" aria-hidden="true" />}
+          title={
+            hasFilter
               ? tx("No donors match these filters")
               : registeredTotal > 0
                 ? tx("No donor has agreed to be listed publicly yet")
-                : tx("No donor records are currently listed")}
-          </h2>
-          <p className="mt-2 text-sm text-ink-2">
-            {hasFilter
+                : tx("No donor records are currently listed")
+          }
+          description={
+            hasFilter
               ? tx("Try changing a blood group or location.")
               : registeredTotal > 0
                 ? `${tx(
                     "The society has registered donors, but a name appears here only with that donor's consent — so this public list can stay empty. Use “Request blood” to reach the blood desk.",
                   )} ${registeredTotal.toLocaleString(locale)} ${tx("donors registered")}, ${availableTotal.toLocaleString(locale)} ${tx("marked available")}.`
-                : tx("Not everyone listed is free to donate right now — confirm by phone before you rely on it.")}
-          </p>
-          {hasFilter && compatibleGroups.length > 0 && (
+                : tx("Not everyone listed is free to donate right now — confirm by phone before you rely on it.")
+          }
+        />
+        {hasFilter && compatibleGroups.length > 0 && (
             <div className="mt-5">
               <p className="text-sm font-medium text-ink-2">
                 {tx("এই গ্রুপে না মিললে রোগী এদের রক্ত নিতে পারেন:")}
@@ -158,7 +152,7 @@ export default function DonorResults({
               </div>
             </div>
           )}
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <div className="-mt-4 flex flex-wrap justify-center gap-3">
             {hasFilter && (
               <>
                 <Link href={requestHref} className="btn-primary min-h-11">
@@ -190,7 +184,7 @@ export default function DonorResults({
               </Link>
             )}
           </div>
-        </div>
+        </Reveal>
       ) : (
         <div className="space-y-9">
           {grouped.map(([bloodGroup, list]) => (
@@ -205,10 +199,10 @@ export default function DonorResults({
                 >
                   {tx("গ্রুপ")} {bloodGroup}
                 </h2>
-                <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
+                <Badge tone="neutral">
                   {list.length.toLocaleString(locale)}{" "}
                   {tx("জন")}
-                </span>
+                </Badge>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((donor, index) => (

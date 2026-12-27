@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Clock, Eye, EyeOff, KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 import { dbErrorMessage } from "@/lib/dbError";
 import { bnDate } from "@/lib/format";
 import { roleLabelBn } from "@/lib/roles";
@@ -117,7 +118,7 @@ export default function PhoneAccessPanel() {
   const active = rows.filter((r) => r.can_view_phone);
 
   return (
-    <section className="card p-5" aria-labelledby="phone-access-heading">
+    <Card as="section" className="p-5" aria-labelledby="phone-access-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="phone-access-heading"
@@ -253,6 +254,6 @@ export default function PhoneAccessPanel() {
           </div>
         </>
       )}
-    </section>
+    </Card>
   );
 }

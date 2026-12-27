@@ -36,6 +36,9 @@ import { num } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { FormField } from "@/components/ui/FormField";
 
 type OrgRow = {
   org_id: string;
@@ -248,16 +251,15 @@ export default function AdminPartnerOrgsPage() {
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 
       {/* নতুন সংগঠন */}
-      <form onSubmit={create} className="card space-y-3 p-5">
+      <Card>
+      <CardBody className="space-y-3 p-5">
+      <form onSubmit={create}>
         <h2 className="flex items-center gap-2 font-semibold text-ink">
           <Plus className="h-4 w-4 text-brand" aria-hidden="true" />
           {tx("নতুন সহযোগী সংগঠন")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label htmlFor="org-name" className="label">
-              {tx("সংগঠনের নাম")} <span className="text-blood">*</span>
-            </label>
+          <FormField label={<>{tx("সংগঠনের নাম")} <span className="text-blood">*</span></>} htmlFor="org-name" required>
             <input
               id="org-name"
               className="input min-h-11"
@@ -267,11 +269,8 @@ export default function AdminPartnerOrgsPage() {
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={tx("যেমন: স্বপ্ন সেবা সংস্থা")}
             />
-          </div>
-          <div>
-            <label htmlFor="org-slug" className="label">
-              {tx("ঠিকানা (slug)")}
-            </label>
+          </FormField>
+          <FormField label={tx("ঠিকানা (slug)")} htmlFor="org-slug" hint={tx("খালি রাখলে নাম থেকে তৈরি হবে। পরে বদলানো যাবে না।")}>
             <input
               id="org-slug"
               className="input min-h-11"
@@ -279,24 +278,14 @@ export default function AdminPartnerOrgsPage() {
               value={form.slug}
               onChange={(e) => setForm({ ...form, slug: e.target.value })}
               placeholder={slugify(form.name) || "swapno-seba"}
-              aria-describedby="org-slug-help"
             />
-            <p id="org-slug-help" className="mt-1 text-[11px] text-ink-3">
-              {tx("খালি রাখলে নাম থেকে তৈরি হবে। পরে বদলানো যাবে না।")}
-            </p>
-          </div>
-          <div>
-            <label htmlFor="org-logo" className="label">
-              {tx("লোগো")}
-            </label>
+          </FormField>
+          <FormField label={tx("লোগো")} htmlFor="org-logo">
             <div className="flex items-center gap-2">
               {form.logo_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={form.logo_url}
-                  alt=""
-                  className="h-10 w-10 shrink-0 rounded-lg object-contain"
-                />
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+                  <SmartImage src={form.logo_url} alt="" sizes="40px" className="object-contain" />
+                </div>
               )}
               <label className="btn-outline btn-sm min-h-11 cursor-pointer">
                 <ImageIcon className="h-4 w-4" aria-hidden="true" />
@@ -310,7 +299,7 @@ export default function AdminPartnerOrgsPage() {
                 />
               </label>
             </div>
-          </div>
+          </FormField>
           <div className="flex items-end">
             <button type="submit" disabled={creating} className="btn-primary min-h-11 w-full">
               {creating ? tx("যোগ হচ্ছে…") : tx("যোগ করুন")}
@@ -318,18 +307,19 @@ export default function AdminPartnerOrgsPage() {
           </div>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       {/* সম্পাদনা */}
       {editing && (
-        <form onSubmit={saveEdit} className="card space-y-3 border-brand-200 p-5">
+        <Card>
+        <CardBody className="space-y-3 border-brand-200 p-5">
+        <form onSubmit={saveEdit}>
           <h2 className="font-semibold text-ink">
             {tx("সম্পাদনা")} — {editing.org_name}
           </h2>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-            <div>
-              <label htmlFor="org-edit-name" className="label">
-                {tx("নাম")}
-              </label>
+            <FormField label={tx("নাম")} htmlFor="org-edit-name">
               <input
                 id="org-edit-name"
                 className="input min-h-11"
@@ -337,11 +327,8 @@ export default function AdminPartnerOrgsPage() {
                 value={editForm.name}
                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
               />
-            </div>
-            <div>
-              <label htmlFor="org-edit-logo" className="label">
-                {tx("লোগো")}
-              </label>
+            </FormField>
+            <FormField label={tx("লোগো")} htmlFor="org-edit-logo">
               <label className="btn-outline btn-sm min-h-11 cursor-pointer">
                 <ImageIcon className="h-4 w-4" aria-hidden="true" />
                 {editForm.logo_url ? tx("বদলান") : tx("যোগ করুন")}
@@ -353,7 +340,7 @@ export default function AdminPartnerOrgsPage() {
                   onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0], "edit")}
                 />
               </label>
-            </div>
+            </FormField>
             <div className="flex items-end gap-2">
               <button
                 type="submit"
@@ -372,29 +359,31 @@ export default function AdminPartnerOrgsPage() {
             </div>
           </div>
         </form>
+        </CardBody>
+        </Card>
       )}
 
       {/* তালিকা */}
       {rows.length === 0 ? (
-        <div className="card p-10 text-center">
+        <Card className="p-10 text-center">
+        <CardBody>
           <Building2 className="mx-auto h-6 w-6 text-ink-3" aria-hidden="true" />
           <p className="mt-3 font-medium text-ink">{tx("এখনো কোনো সহযোগী সংগঠন নেই।")}</p>
           <p className="mt-1 text-sm text-ink-3">
             {tx("উপরের ফর্ম দিয়ে প্রথম সংগঠন যোগ করুন, তারপর সদস্য ব্যবস্থাপনা থেকে প্রতিনিধি নির্ধারণ করুন।")}
           </p>
-        </div>
+        </CardBody>
+        </Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {rows.map((row) => (
-            <article key={row.org_id} className="card p-4">
+            <Card key={row.org_id} className="p-4">
+            <CardBody>
               <div className="flex items-start gap-3">
                 {row.org_logo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={row.org_logo_url}
-                    alt=""
-                    className="h-12 w-12 shrink-0 rounded-xl bg-surface-2 object-contain p-1"
-                  />
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
+                    <SmartImage src={row.org_logo_url} alt="" sizes="48px" className="object-contain" />
+                  </div>
                 ) : (
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tint font-display text-lg font-bold text-on-tint">
                     {row.org_name.charAt(0)}
@@ -471,7 +460,8 @@ export default function AdminPartnerOrgsPage() {
                   {tx("প্রতিনিধি নির্ধারণ")}
                 </Link>
               </div>
-            </article>
+            </CardBody>
+            </Card>
           ))}
         </div>
       )}

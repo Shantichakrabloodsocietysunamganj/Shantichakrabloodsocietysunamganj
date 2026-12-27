@@ -5,6 +5,9 @@ import Link from "next/link";
 import { scrollToPageTop } from "@/lib/motion";
 import { useTr } from "@/lib/useLang";
 import VerdictView from "@/components/eligibility/VerdictView";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
 
 /* ----------------------------------------------------------
  This is a non-clinically-reviewed screening heuristic, not a medical assessment.
@@ -253,7 +256,9 @@ export default function EligibilityChecker() {
   /* ---------- ফর্ম ভিউ ---------- */
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="card space-y-8 p-6 sm:p-8">
+      <Reveal>
+      <Card className="space-y-8 p-6 sm:p-8">
+        <CardBody>
         {/* ধাপ ১: মৌলিক তথ্য */}
         <section>
           <SectionLabel num={tx("১")} title={tx("মৌলিক তথ্য")} />
@@ -389,13 +394,17 @@ export default function EligibilityChecker() {
             ? tx("🔍 ফলাফল দেখুন")
             : tx("👆 সবগুলো প্রশ্নের উত্তর দিন")}
         </button>
-      </div>
+        </CardBody>
+      </Card>
+      </Reveal>
 
-      <p className="mt-4 text-center text-xs leading-relaxed text-ink-3">
-        {tx(
-          "এই পরীক্ষাটি শুধু আপনার ব্রাউজারেই চলে — কোনো তথ্য সার্ভারে পাঠানো হয় না। নাম বা ফোন নম্বর দেওয়ার দরকার নেই।",
-        )}
-      </p>
+      <Reveal className="mt-4">
+        <Callout tone="info">
+          {tx(
+            "এই পরীক্ষাটি শুধু আপনার ব্রাউজারেই চলে — কোনো তথ্য সার্ভারে পাঠানো হয় না। নাম বা ফোন নম্বর দেওয়ার দরকার নেই।",
+          )}
+        </Callout>
+      </Reveal>
     </div>
   );
 }

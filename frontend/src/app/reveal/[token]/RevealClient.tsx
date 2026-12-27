@@ -19,6 +19,7 @@ import { CheckCircle2, Clock, Loader2, Phone, ShieldAlert, XCircle } from "lucid
 import { createClient } from "@/lib/supabase/client";
 import { telHref } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 
 type RevealRow = {
   full_name: string;
@@ -115,7 +116,7 @@ export default function RevealClient({ token }: { token: string }) {
         )}
 
         {view === "missing" && (
-          <Card
+          <RevealCard
             icon={<ShieldAlert className="h-6 w-6" aria-hidden="true" />}
             tone="warn"
             title={t("এই লিংকটি খুঁজে পাওয়া গেল না")}
@@ -124,11 +125,11 @@ export default function RevealClient({ token }: { token: string }) {
               {t("লিংকটি ভুল হতে পারে, অথবা অনুরোধটি মুছে ফেলা হয়েছে। তালিকা থেকে আবার অনুরোধ করতে পারেন।")}
             </p>
             <BackToList t={t} />
-          </Card>
+          </RevealCard>
         )}
 
         {view === "pending" && (
-          <Card
+          <RevealCard
             icon={<Clock className="h-6 w-6" aria-hidden="true" />}
             tone="warn"
             title={t("অনুমোদনের অপেক্ষায়")}
@@ -142,11 +143,11 @@ export default function RevealClient({ token }: { token: string }) {
                 : "এই পৃষ্ঠাটি নিজেই অনুমোদন দেখে নেয় — খোলা রাখুন। অনুমোদন পেলে এখানেই ৩ মিনিটের জন্য নম্বর দেখা যাবে।"}
             </p>
             <BackToList t={t} />
-          </Card>
+          </RevealCard>
         )}
 
         {view === "approved" && row?.phone && (
-          <Card
+          <RevealCard
             icon={<CheckCircle2 className="h-6 w-6" aria-hidden="true" />}
             tone="ok"
             title={t("অনুমোদন হয়েছে")}
@@ -189,11 +190,11 @@ export default function RevealClient({ token }: { token: string }) {
             <p className="mt-3 text-caption leading-5 text-ink-3">
               {t("দাতাকে ফোন করার আগে নিজের পরিচয় দিন। ফোন নম্বরটি কোথাও প্রকাশ বা শেয়ার করবেন না।")}
             </p>
-          </Card>
+          </RevealCard>
         )}
 
         {view === "expired" && (
-          <Card
+          <RevealCard
             icon={<Clock className="h-6 w-6" aria-hidden="true" />}
             tone="warn"
             title={t("নম্বর দেখার সময় শেষ")}
@@ -204,11 +205,11 @@ export default function RevealClient({ token }: { token: string }) {
                 : `${donor}-এর নম্বর দেখার সময় শেষ হয়ে গেছে। নতুন করে অনুরোধ পাঠাতে পারেন।`}
             </p>
             <BackToList t={t} label={t("আবার অনুরোধ করুন")} />
-          </Card>
+          </RevealCard>
         )}
 
         {view === "rejected" && (
-          <Card
+          <RevealCard
             icon={<XCircle className="h-6 w-6" aria-hidden="true" />}
             tone="bad"
             title={t("অনুরোধটি নেওয়া হয়নি")}
@@ -217,14 +218,14 @@ export default function RevealClient({ token }: { token: string }) {
               {t("যাচাইয়ের পর অনুরোধটি অনুমোদন করা হয়নি। জরুরি প্রয়োজনে আমাদের হটলাইনে ফোন করুন।")}
             </p>
             <BackToList t={t} />
-          </Card>
+          </RevealCard>
         )}
       </div>
     </div>
   );
 }
 
-function Card({
+function RevealCard({
   icon,
   tone,
   title,
@@ -243,15 +244,13 @@ function Card({
         : "bg-accent-50 text-accent-700 dark:bg-accent-950 dark:text-accent-300";
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${toneClass}`}>
-          {icon}
-        </span>
-        <h1 className="text-title font-bold text-ink">{title}</h1>
-      </div>
-      <div className="mt-4">{children}</div>
-    </section>
+    <Card>
+      <CardHeader
+        title={title}
+        icon={<span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${toneClass}`}>{icon}</span>}
+      />
+      <CardBody className="mt-4">{children}</CardBody>
+    </Card>
   );
 }
 

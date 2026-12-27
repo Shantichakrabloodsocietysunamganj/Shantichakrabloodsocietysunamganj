@@ -10,6 +10,7 @@ import { ClipboardCheck, PhoneCall, Users, Wallet, ArrowRight } from "lucide-rea
 import { createClient } from "@/lib/supabase/client";
 import { todayTaskCards, type TaskKind } from "@/lib/todayTasks";
 import { num } from "@/lib/format";
+import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
 
 type Counts = Partial<Record<TaskKind, number>>;
@@ -112,10 +113,11 @@ export default function TodayTasks({ role }: { role: string | null }) {
           const m = meta[c.kind];
           const n = counts[c.kind];
           return (
-            <Link
+            <Card
+              as={Link}
               key={c.kind}
               href={c.href}
-              className="card group flex min-h-[44px] items-center gap-3 p-4 transition-colors hover:border-brand-300"
+              className="group flex min-h-[44px] items-center gap-3 p-4 transition-colors hover:border-brand-300"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
                 <m.Icon className="h-5 w-5" aria-hidden />
@@ -128,7 +130,7 @@ export default function TodayTasks({ role }: { role: string | null }) {
                 <span className="block truncate text-xs text-ink-3">{m.hint}</span>
               </span>
               <ArrowRight className="h-4 w-4 text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
+            </Card>
           );
         })}
       </div>

@@ -7,7 +7,6 @@ import Link from "next/link";
 import {
   Check,
   Droplet,
-  LockKeyhole,
   Phone,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +34,10 @@ import {
 
 import { trFor } from "@/lib/i18n";
 import { OptionalFields, RequiredFields } from "./RequestFields";
+import RequestPreview from "./RequestPreview";
+import { Card } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import Reveal from "@/components/Reveal";
 
 // Page order: the first invalid field in this list receives focus.
 const OPTIONAL_FIELDS = ["patient_age", "patient_gender", "disease", "message"];
@@ -245,7 +248,8 @@ export default function RequestBloodPage() {
   if (posted) {
     return (
       <div className="container-page py-10 sm:py-16">
-        <div className="border border-line bg-surface shadow-xs mx-auto max-w-2xl rounded-2xl p-6 text-center shadow-sm sm:p-10">
+        <Reveal className="mx-auto max-w-2xl">
+          <Card className="overflow-hidden p-6 text-center shadow-card sm:p-10">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success ring-1 ring-success-200 dark:bg-success-950 dark:text-success-300 dark:ring-success-900/50">
             <Check className="h-8 w-8" aria-hidden="true" />
           </span>
@@ -292,11 +296,13 @@ export default function RequestBloodPage() {
             </Link>
           </section>
           {followUpEnabled && (
-            <p className="mt-5 rounded-2xl bg-tint p-4 text-sm leading-6 text-on-tint">
-              {tx(
-                "If this browser keeps the reminder, it checks while you use the site. It may ask after 6 p.m. local time on the needed date, but not before 12 hours after submission. Choosing “still looking” schedules another check about 24 hours later; dismissing snoozes it for 6 hours. No SMS is sent, and the reminder does not confirm the request status.",
-              )}
-            </p>
+            <div className="mt-5 text-left">
+              <Callout tone="brand" title={tx("Reminder")}>
+                {tx(
+                  "If this browser keeps the reminder, it checks while you use the site. It may ask after 6 p.m. local time on the needed date, but not before 12 hours after submission. Choosing “still looking” schedules another check about 24 hours later; dismissing snoozes it for 6 hours. No SMS is sent, and the reminder does not confirm the request status.",
+                )}
+              </Callout>
+            </div>
           )}
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
             <Link href={donorSearchHref} className="btn-primary min-h-12">
@@ -306,114 +312,116 @@ export default function RequestBloodPage() {
             <Link href="/requests" className="btn-outline min-h-12">
               {tx("View blood requests")}
             </Link>
-          </div>
-        </div>
+            </div>
+          </Card>
+        </Reveal>
       </div>
     );
   }
 
   return (
     <div className="container-page py-8 sm:py-12">
-      <div className="mx-auto max-w-4xl">
-        <header className="rounded-2xl border border-line bg-app-hero p-5 sm:p-7">
-          <span className="eyebrow">{tx("Urgent assistance")}</span>
-          <h1 className="page-title mt-3">{tx("Request blood")}</h1>
-          <p className="mt-3 text-base leading-7 text-ink-2">
-            {tx(
-              "Submit only necessary details — some request information appears in the public list.",
-            )}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link className="btn-outline min-h-11" href="/emergency">{en ? "Emergency contacts" : "জরুরি যোগাযোগ"}</Link>
-            <Link className="btn-ghost min-h-11" href="/track">{en ? "Track an existing request →" : "আগের আবেদন খুঁজুন →"}</Link>
-          </div>
-        </header>
-
-        <form
-          onSubmit={submit}
-          // The form shows its own translated messages beside each field.
-          noValidate
-          className="border border-line bg-surface shadow-xs mt-4 rounded-2xl p-5 shadow-sm sm:p-8"
-        >
-          {serverError && (
-            <div
-              className="mb-5 rounded-2xl border border-blood-200 bg-blood-50 dark:bg-blood-950 p-4 text-sm font-semibold text-blood dark:text-blood-300"
-              role="alert"
-            >
-              {serverError}
-            </div>
-          )}
-          {draftRestored && (
-            <div
-              className="mb-5 flex flex-col gap-2 rounded-2xl border border-brand-100 bg-tint/70 p-4 sm:flex-row sm:items-center sm:justify-between"
-              role="status"
-            >
-              <p className="text-sm leading-6 text-on-tint">
-                {tx(
-                  "আপনার আগের পছন্দ (গ্রুপ, এলাকা, তারিখ) ফিরিয়ে এনেছি। নাম ও ফোন সংরক্ষণ করা হয়নি।",
-                )}
-              </p>
-              <button
-                type="button"
-                className="btn-ghost min-h-11 shrink-0 text-sm"
-                onClick={() => {
-                  clearRequestDraft(window.sessionStorage);
-                  setDraftRestored(false);
-                }}
-              >
-                {tx("সংরক্ষিত পছন্দ মুছুন")}
-              </button>
-            </div>
-          )}
-          <RequiredFields form={form} set={set} tx={tx} errorMessage={errorMessage} />
-          <OptionalFields
-            form={form}
-            set={set}
-            tx={tx}
-            errorMessage={errorMessage}
-            open={optionalOpen}
-            onToggle={setOptionalOpen}
-          />
-
-          <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-tint/70 p-4">
-            <LockKeyhole
-              className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-              aria-hidden="true"
-            />
-            <p className="text-sm leading-6 text-ink-2">
+      <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <header className="rounded-2xl border border-line bg-app-hero p-5 sm:p-7">
+            <span className="eyebrow">{tx("Urgent assistance")}</span>
+            <h1 className="page-title mt-3">{tx("Request blood")}</h1>
+            <p className="mt-3 text-base leading-7 text-ink-2">
               {tx(
-                "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
+                "Submit only necessary details — some request information appears in the public list.",
               )}
             </p>
-          </aside>
-
-          {hasErrors && (
-            <div
-              className="mt-5 rounded-2xl border border-blood-200 bg-blood-50 dark:bg-blood-950 p-4 text-sm font-semibold text-blood dark:text-blood-300 dark:border-blood-800"
-              role="alert"
-            >
-              {tx("Please review the highlighted fields.")}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link className="btn-outline min-h-11" href="/emergency">{en ? "Emergency contacts" : "জরুরি যোগাযোগ"}</Link>
+              <Link className="btn-ghost min-h-11" href="/track">{en ? "Track an existing request →" : "আগের আবেদন খুঁজুন →"}</Link>
             </div>
-          )}
+          </header>
 
-          {/* মোবাইলে সাবমিট বোতাম সবসময় হাতের কাছে — স্ক্রল করতে হয় না। */}
-          <div className="sticky bottom-3 z-10 mt-6 flex flex-col-reverse gap-3 rounded-2xl border border-line bg-surface/95 p-3 shadow-card backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pt-5 sm:shadow-none">
-            <Link
-              href="/"
-              className="btn-ghost min-h-11 justify-center sm:justify-start"
-            >
-              {tx("Cancel")}
-            </Link>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-blood min-h-12 w-full sm:w-auto"
-            >
-              <Droplet className="h-4 w-4" aria-hidden="true" />
-              {submitting ? tx("Posting…") : tx("Publish request")}
-            </button>
+          <Card
+            as="form"
+            onSubmit={submit}
+            // The form shows its own translated messages beside each field.
+            noValidate
+            className="mt-4 p-5 shadow-xs sm:p-8"
+          >
+            {serverError && (
+              <Callout tone="blood" title={tx("Could not post")}>
+                {serverError}
+              </Callout>
+            )}
+            {draftRestored && (
+              <div
+                className="mb-5 flex flex-col gap-2 rounded-2xl border border-brand-100 bg-tint/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                role="status"
+              >
+                <p className="text-sm leading-6 text-on-tint">
+                  {tx(
+                    "আপনার আগের পছন্দ (গ্রুপ, এলাকা, তারিখ) ফিরিয়ে এনেছি। নাম ও ফোন সংরক্ষণ করা হয়নি।",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="btn-ghost min-h-11 shrink-0 text-sm"
+                  onClick={() => {
+                    clearRequestDraft(window.sessionStorage);
+                    setDraftRestored(false);
+                  }}
+                >
+                  {tx("সংরক্ষিত পছন্দ মুছুন")}
+                </button>
+              </div>
+            )}
+            <RequiredFields form={form} set={set} tx={tx} errorMessage={errorMessage} />
+            <OptionalFields
+              form={form}
+              set={set}
+              tx={tx}
+              errorMessage={errorMessage}
+              open={optionalOpen}
+              onToggle={setOptionalOpen}
+            />
+
+            <Reveal className="mt-6">
+              <Callout tone="warning" title={tx("Treat as public")}>
+                {tx(
+                  "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
+                )}
+              </Callout>
+            </Reveal>
+
+            {hasErrors && (
+              <Callout tone="blood" title={tx("Please fix")}>
+                {tx("Please review the highlighted fields.")}
+              </Callout>
+            )}
+
+            {/* মোবাইলে সাবমিট বোতাম সবসময় হাতের কাছে — স্ক্রল করতে হয় না। */}
+            <div className="sticky bottom-3 z-10 mt-6 flex flex-col-reverse gap-3 rounded-2xl border border-line bg-surface/95 p-3 shadow-card backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pt-5 sm:shadow-none">
+              <Link
+                href="/"
+                className="btn-ghost min-h-11 justify-center sm:justify-start"
+              >
+                {tx("Cancel")}
+              </Link>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-blood min-h-12 w-full sm:w-auto"
+              >
+                <Droplet className="h-4 w-4" aria-hidden="true" />
+                {submitting ? tx("Posting…") : tx("Publish request")}
+              </button>
+            </div>
+          </Card>
+        </div>
+
+        <aside className="min-w-0">
+          <div className="lg:sticky lg:top-24">
+            <Reveal>
+              <RequestPreview form={form} />
+            </Reveal>
           </div>
-        </form>
+        </aside>
       </div>
     </div>
   );

@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 // =============================================================
@@ -199,7 +202,9 @@ export default function SecuritySettingsPage() {
       )}
 
       {mfaRequired && aal1 && verified && !pendingId && (
-        <form onSubmit={upgradeSession} className="card space-y-3 p-6">
+        <Card>
+        <CardBody className="space-y-3 p-6">
+        <form onSubmit={upgradeSession}>
           <h2 className="flex items-center gap-2 font-semibold text-ink">
             <ShieldCheck className="h-4 w-4 text-brand" />
             {t("সেশন যাচাই — ড্যাশবোর্ডে যাওয়ার আগে কোড দিন।")}
@@ -208,10 +213,7 @@ export default function SecuritySettingsPage() {
             {t("অথেন্টিকেটর অ্যাপে (Google/Microsoft Authenticator) দেখা ৬-সংখ্যার কোডটি লিখুন।")}
           </p>
           <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <label htmlFor="mfa-upgrade-code" className="mb-1 block text-xs font-semibold text-ink-2">
-                {t("অ্যাপের ৬-সংখ্যার কোড")}
-              </label>
+            <FormField label={t("অ্যাপের ৬-সংখ্যার কোড")} htmlFor="mfa-upgrade-code" className="w-44">
               <input
                 id="mfa-upgrade-code"
                 className="input w-44 py-2 text-center tracking-[0.4em]"
@@ -222,16 +224,19 @@ export default function SecuritySettingsPage() {
                 value={upgradeCode}
                 onChange={(e) => setUpgradeCode(e.target.value)}
               />
-            </div>
+            </FormField>
             <button disabled={busy} className="btn-primary">
               {busy ? t("যাচাই হচ্ছে…") : t("ড্যাশবোর্ডে যান")}
             </button>
           </div>
         </form>
+        </CardBody>
+        </Card>
       )}
 
       {/* ২FA স্ট্যাটাস */}
-      <div className="card space-y-4 p-6">
+      <Card>
+      <CardBody className="space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
@@ -278,12 +283,9 @@ export default function SecuritySettingsPage() {
 
             <div className="flex flex-wrap items-center gap-5">
               {qrCode && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={qrCode}
-                  alt="২FA QR কোড"
-                  className="h-40 w-40 rounded-2xl border border-line bg-surface p-2"
-                />
+                <div className="h-40 w-40 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface p-2">
+                  <SmartImage src={qrCode} alt="২FA QR কোড" sizes="160px" className="object-contain" />
+                </div>
               )}
               {secret && (
                 <div className="min-w-0 flex-1">
@@ -322,10 +324,12 @@ export default function SecuritySettingsPage() {
             </form>
           </div>
         )}
-      </div>
+        </CardBody>
+      </Card>
 
       {/* লগইন পদ্ধতি */}
-      <div className="card space-y-3 p-6">
+      <Card>
+      <CardBody className="space-y-3 p-6">
         <h2 className="font-semibold text-ink">{t("লগইন পদ্ধতি")}</h2>
         <ul className="space-y-2 text-sm text-ink-2">
           <li className="flex items-center gap-2">
@@ -342,7 +346,8 @@ export default function SecuritySettingsPage() {
             "পাসওয়ার্ড রিসেট করতে লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” ব্যবহার করুন। যেকোনো সমস্যায় সংগঠনের পদাধিকারীদের সাথে যোগাযোগ করুন।",
           )}
         </p>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   );
 }

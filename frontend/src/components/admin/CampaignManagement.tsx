@@ -16,6 +16,7 @@ import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2, X } from "lucide-rea
 import { createClient } from "@/lib/supabase/client";
 
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -229,7 +230,7 @@ export default function AdminCampaignsPage() {
         </p>
       )}
 
-      <form onSubmit={submit} className="card p-5">
+      <Card as="form" onSubmit={submit} className="p-5">
         <h2 className="mb-3 font-semibold text-ink">
           {editing ? tx("ক্যাম্পেইন সম্পাদনা") : tx("নতুন ক্যাম্পেইন")}
         </h2>
@@ -327,13 +328,13 @@ export default function AdminCampaignsPage() {
             </button>
           )}
         </div>
-      </form>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((c) => {
           const state = stateOf(c, now);
           return (
-            <div key={c.id} className="card flex flex-col p-5">
+            <Card key={c.id} className="flex flex-col p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span
@@ -397,7 +398,7 @@ export default function AdminCampaignsPage() {
                   {tx("সরান")}
                 </button>
               </div>
-            </div>
+            </Card>
           );
         })}
         {items.length === 0 && (

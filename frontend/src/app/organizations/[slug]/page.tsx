@@ -6,6 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/i18n-server";
 import { tr } from "@/lib/i18n";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { absoluteUrl } from "@/lib/site-url";
 
 export const revalidate = 300;
@@ -93,12 +97,9 @@ export default async function OrganizationPage({
 
       <header className="flex flex-wrap items-center gap-4">
         {org.logo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={org.logo_url}
-            alt=""
-            className="h-16 w-16 rounded-2xl bg-surface-2 object-contain p-1"
-          />
+          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-surface-2 p-1">
+            <SmartImage src={org.logo_url} alt="" sizes="64px" className="object-contain" />
+          </div>
         ) : (
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 font-display text-2xl font-extrabold text-white">
             {org.name.charAt(0)}
@@ -106,18 +107,16 @@ export default async function OrganizationPage({
         )}
         <div className="min-w-0">
           <h1 className="page-title">{org.name}</h1>
-          <p className="mt-1 text-sm text-ink-2">
+          <Badge tone={org.type === "own" ? "success" : "brand"} className="mt-1">
             {org.type === "own" ? tx("মূল সংগঠন") : tx("সহযোগী সংগঠন")}
-          </p>
+          </Badge>
         </div>
       </header>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <section className="card p-5 lg:col-span-2" aria-labelledby="org-donors">
-          <h2 id="org-donors" className="flex items-center gap-2 text-sm font-bold text-ink">
-            <Droplet className="h-4 w-4 text-blood" aria-hidden="true" />
-            {tx("দাতা-রেকর্ডের সংখ্যা")}
-          </h2>
+        <Card className="p-5 lg:col-span-2" aria-labelledby="org-donors">
+          <CardHeader title={tx("দাতা-রেকর্ডের সংখ্যা")} />
+          <CardBody>
           {totalDonors === 0 ? (
             <p className="mt-4 text-sm text-ink-2">
               {tx("এই সংগঠনের সারাংশে বর্তমানে কোনো দাতা-রেকর্ড নেই।")}
@@ -142,12 +141,16 @@ export default async function OrganizationPage({
               ))}
             </ul>
           ) : (
-            <p role="status" className="mt-4 text-sm text-ink-2">{tx("Blood-group counts are temporarily unavailable. The total above is still available.")}</p>
+            <Callout tone="warning" className="mt-4">
+              {tx("Blood-group counts are temporarily unavailable. The total above is still available.")}
+            </Callout>
           )}
-        </section>
+          </CardBody>
+        </Card>
 
-        <aside className="card space-y-3 p-5">
-          <h2 className="text-sm font-bold text-ink">{tx("যোগাযোগ")}</h2>
+        <Card>
+        <CardBody className="space-y-3 p-5">
+          <CardHeader title={tx("যোগাযোগ")} />
           {org.address && (
             <p className="flex items-start gap-2 text-sm text-ink-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
@@ -175,17 +178,18 @@ export default async function OrganizationPage({
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {tx("সব সংগঠন")}
           </Link>
-        </aside>
+        </CardBody>
+        </Card>
       </div>
 
-      <p className="mt-6 rounded-xl bg-tint/60 p-4 text-xs leading-relaxed text-ink-2">
+      <Callout tone="info" className="mt-6">
         {tx(
           "These contact details come from the society's own records. Please do not share sensitive personal or medical information when you call.",
         )}{" "}
         <Link href="/request-blood" className="font-bold text-brand underline">
           {tx("রক্তের অনুরোধ করুন")}
         </Link>
-      </p>
+      </Callout>
     </div>
   );
 }

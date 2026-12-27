@@ -23,6 +23,8 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
 import { PAYMENT_METHODS, methodLabel } from "@/data/payment";
 import { needsFinanceApproval } from "@/lib/finance-approval";
@@ -456,7 +458,8 @@ export default function FinancePage() {
       </div>
 
       {/* মাসিক আয়-ব্যয় চার্ট + এক্সপোর্ট */}
-      <div className="card space-y-4 p-5 print:border-0">
+      <Card className="space-y-4 p-5 print:border-0">
+      <CardBody>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
             <TrendingUp className="h-4 w-4 text-brand" />
@@ -474,12 +477,14 @@ export default function FinancePage() {
           </div>
         </div>
         <MonthlyChart data={monthly} />
-      </div>
+        </CardBody>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
         {/* ভাউচার ফর্ম (শুধু অনুমোদিত) */}
         {canEdit ? (
-          <form onSubmit={submit} className="card h-fit space-y-4 p-5">
+          <Card>
+          <CardBody className="h-fit space-y-4 p-5">
             <h2 className="flex items-center gap-2 font-semibold text-ink">
               <FileText className="h-4 w-4 text-brand" />
               {t("নতুন ভাউচার")}
@@ -508,8 +513,7 @@ export default function FinancePage() {
                 </button>
               ))}
             </div>
-            <div>
-              <label htmlFor="finance-amount" className="label">{t("টাকার পরিমাণ")}</label>
+            <FormField label={t("টাকার পরিমাণ")} htmlFor="finance-amount" required>
               <input
                 id="finance-amount"
                 type="number"
@@ -520,9 +524,8 @@ export default function FinancePage() {
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                 placeholder="৳"
               />
-            </div>
-            <div>
-              <label htmlFor="finance-category" className="label">{t("খাত")}</label>
+            </FormField>
+            <FormField label={t("খাত")} htmlFor="finance-category">
               <select
                 id="finance-category"
                 className="input"
@@ -535,10 +538,9 @@ export default function FinancePage() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="finance-txn-date" className="label">{t("তারিখ")}</label>
+              <FormField label={t("তারিখ")} htmlFor="finance-txn-date">
                 <input
                   id="finance-txn-date"
                   type="date"
@@ -546,9 +548,8 @@ export default function FinancePage() {
                   value={form.txn_date}
                   onChange={(e) => setForm({ ...form, txn_date: e.target.value })}
                 />
-              </div>
-              <div>
-                <label htmlFor="finance-method" className="label">{t("মাধ্যম")}</label>
+              </FormField>
+              <FormField label={t("মাধ্যম")} htmlFor="finance-method">
                 <select
                   id="finance-method"
                   className="input"
@@ -561,10 +562,9 @@ export default function FinancePage() {
                     </option>
                   ))}
                 </select>
-              </div>
+              </FormField>
             </div>
-            <div>
-              <label htmlFor="finance-description" className="label">{t("বিবরণ")}</label>
+            <FormField label={t("বিবরণ")} htmlFor="finance-description">
               <textarea
                 id="finance-description"
                 className="input min-h-[4.5rem]"
@@ -572,7 +572,7 @@ export default function FinancePage() {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder={t("কোন কাজে খরচ/আয় হলো…")}
               />
-            </div>
+            </FormField>
             <label className="flex items-start gap-2 text-xs text-ink-2">
               <input
                 type="checkbox"
@@ -585,8 +585,7 @@ export default function FinancePage() {
               </span>
             </label>
             {form.public_visible && (
-              <div>
-                <label htmlFor="finance-public-note" className="label">{t("পাবলিক সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)")}</label>
+              <FormField label={t("পাবলিক সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)")} htmlFor="finance-public-note" hint={`${form.public_note.length}/240`}>
                 <textarea
                   id="finance-public-note"
                   className="input min-h-[3.5rem]"
@@ -595,21 +594,19 @@ export default function FinancePage() {
                   onChange={(e) => setForm({ ...form, public_note: e.target.value })}
                   placeholder={t("কোনো ব্যক্তিগত নাম, ফোন বা সংবেদনশীল তথ্য দেবেন না।")}
                 />
-                <p className="mt-1 text-right text-xs text-ink-3">
-                  {form.public_note.length}/240
-                </p>
-              </div>
+              </FormField>
             )}
             <button disabled={saving} className="btn-primary w-full">
               <Plus className="h-4 w-4" />
               {saving ? t("সংরক্ষণ হচ্ছে…") : t("ভাউচার সংরক্ষণ")}
             </button>
             {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
-          </form>
+          </CardBody>
+          </Card>
         ) : (
-          <div className="card h-fit p-5 text-sm text-ink-2">
+          <Card className="h-fit p-5 text-sm text-ink-2">
             <p className="flex items-center gap-2"><LockKeyhole className="h-4 w-4 shrink-0" aria-hidden />{t("ভাউচার এন্ট্রি শুধু ক্যাশিয়ার ও পদাধিকারীরাই করতে পারেন।")}</p>
-          </div>
+          </Card>
         )}
 
         {/* লেনদেন তালিকা */}
@@ -644,7 +641,7 @@ function SummaryCard({
     brand: "bg-tint text-brand ",
   } as const;
   return (
-    <div className="card flex items-center gap-3 p-4">
+    <Card className="flex items-center gap-3 p-4">
       <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>
         {icon}
       </span>
@@ -652,6 +649,6 @@ function SummaryCard({
         <p className="text-xs text-ink-3">{label}</p>
         <p className="font-display text-xl font-bold text-ink">{value}</p>
       </div>
-    </div>
+    </Card>
   );
 }

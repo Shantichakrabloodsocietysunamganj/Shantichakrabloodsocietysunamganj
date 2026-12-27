@@ -6,6 +6,7 @@ import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { downloadImportReview } from "@/lib/import-review-report";
 import { reviewDonors } from "@/lib/donorImport";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card, CardBody } from "@/components/ui/Card";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
@@ -140,7 +141,8 @@ export default function AdminImportPage() {
         </h1>
       </header>
 
-      <div className="card p-6">
+      <Card>
+      <CardBody className="p-6">
         <h2 className="mb-2 font-semibold text-ink">
           {tx("CSV ফাইল আপলোড করুন")}
         </h2>
@@ -205,10 +207,12 @@ export default function AdminImportPage() {
         >
           {importing ? tx("ইমপোর্ট হচ্ছে…") : tx("ইমপোর্ট করুন")}
         </button>
-      </div>
+      </CardBody>
+      </Card>
 
       {results && (
-        <div className="mt-6 card p-6">
+        <Card className="mt-6">
+        <CardBody className="p-6">
           <h3 className="font-bold text-ink">{tx("ফলাফল")}</h3>
           <div className="mt-3 flex gap-4">
             <span className="rounded-lg bg-success-50 dark:bg-success-950 px-4 py-2 text-sm font-bold text-success dark:text-success-300">
@@ -227,7 +231,8 @@ export default function AdminImportPage() {
               ))}
             </div>
           )}
-        </div>
+        </CardBody>
+        </Card>
       )}
     </div>
   );

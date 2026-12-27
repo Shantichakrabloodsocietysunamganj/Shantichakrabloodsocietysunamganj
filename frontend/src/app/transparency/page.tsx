@@ -14,6 +14,9 @@ import { absoluteUrl } from "@/lib/site-url";
 import PageHeader from "@/components/ui/PageHeader";
 import StatTile from "@/components/ui/StatTile";
 import EmptyState from "@/components/ui/EmptyState";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { localeOf, numLocaleOf } from "@/lib/format";
 
@@ -205,19 +208,12 @@ export default async function TransparencyPage({
         </div>
 
         {/* ---- মাসভিত্তিক তুলনা ---- */}
-        <section
-          aria-labelledby="monthly-heading"
-          className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5"
-        >
-          <h2
-            id="monthly-heading"
-            className="font-display text-ui-lg font-bold text-ink"
-          >
-            {tx("Month by month")}
-          </h2>
-          <p className="mt-0.5 text-ui-xs text-ink-3">
-            {tx("Only published entries are counted.")}
-          </p>
+        <Card aria-labelledby="monthly-heading">
+          <CardHeader
+            title={tx("Month by month")}
+            subtitle={tx("Only published entries are counted.")}
+          />
+          <CardBody>
           <div
             className="mt-4 flex items-end justify-between gap-1.5 sm:gap-3"
             role="img"
@@ -271,7 +267,8 @@ export default async function TransparencyPage({
               {tx("Expense")}
             </span>
           </div>
-        </section>
+          </CardBody>
+        </Card>
 
         {/* ---- লেজার ---- */}
         <section aria-labelledby="ledger-heading">
@@ -347,9 +344,9 @@ export default async function TransparencyPage({
                             ? tx("Income")
                             : tx("Expense")}
                         {e.is_reversal && (
-                          <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs font-bold text-ink-2">
+                          <Badge tone="neutral" className="ml-2">
                             {tx("reversal")}
-                          </span>
+                          </Badge>
                         )}
                       </p>
                       <p className="truncate text-ui-xs text-ink-3">
@@ -378,16 +375,9 @@ export default async function TransparencyPage({
         </section>
 
         {/* ---- চাঁদা কীভাবে হিসাব হয় (সদস্যদের জন্য) ---- */}
-        <section
-          aria-labelledby="dues-how-heading"
-          className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5"
-        >
-          <h2
-            id="dues-how-heading"
-            className="font-display text-ui-lg font-bold text-ink"
-          >
-            {tx("How monthly dues are counted")}
-          </h2>
+        <Card aria-labelledby="dues-how-heading">
+          <CardHeader title={tx("How monthly dues are counted")} />
+          <CardBody>
           <ul className="mt-2 space-y-1.5 text-ui-sm text-ink-2">
             <li>
               •{" "}
@@ -422,33 +412,23 @@ export default async function TransparencyPage({
               {tx("My receipts →")}
             </Link>
           </p>
-        </section>
+          </CardBody>
+        </Card>
 
         {/* ---- প্রাইভেসি নোট ---- */}
-        <section className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-4">
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-brand"
-            aria-hidden="true"
-          />
-          <div className="text-ui-sm text-ink-2">
-            <p className="font-semibold text-ink">
-              {tx("Public data and privacy checks")}
-            </p>
-            <p className="mt-1">
-              {tx(
-                "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট প্রকাশ করা হয় না।",
-              )}
-            </p>
-            <p className="mt-2">
-              <Link
-                href="/privacy"
-                className="font-semibold text-brand hover:underline"
-              >
-                {tx("Privacy policy →")}
-              </Link>
-            </p>
-          </div>
-        </section>
+        <Callout tone="info" title={tx("Public data and privacy checks")}>
+          {tx(
+            "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট প্রকাশ করা হয় না।",
+          )}
+          <p className="mt-2">
+            <Link
+              href="/privacy"
+              className="font-semibold text-brand hover:underline"
+            >
+              {tx("Privacy policy →")}
+            </Link>
+          </p>
+        </Callout>
       </div>
     </>
   );

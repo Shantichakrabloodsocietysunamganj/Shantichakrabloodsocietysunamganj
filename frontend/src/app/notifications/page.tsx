@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { GridSkeleton } from "@/components/ui/Skeleton";
+import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
 import { BellOff } from "lucide-react";
 
@@ -55,17 +56,6 @@ export default function NotificationsPage() {
     load();
   };
 
-  if (failed) return <div className="container-page py-10" role="alert">
-    <p>{lang === "en" ? "Notifications could not be updated." : "বিজ্ঞপ্তি আপডেট করা যায়নি।"}</p>
-    <button type="button" className="btn-outline mt-3" onClick={load}>{lang === "en" ? "Reload" : "আবার দেখুন"}</button>
-  </div>;
-  if (loading)
-    return (
-      <div className="container-page py-12">
-        <GridSkeleton count={2} />
-      </div>
-    );
-
   return (
     <div className="container-page py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -77,15 +67,22 @@ export default function NotificationsPage() {
             {tx("আপনার সাম্প্রতিক নোটিফিকেশন।")}
           </p>
         </div>
-        {items.some((i) => !i.is_read) && (
+        {!failed && !loading && items.some((i) => !i.is_read) && (
           <button onClick={markAll} className="btn-outline">
             {tx("সব পঠিত হিসেবে চিহ্নিত করুন")}
           </button>
         )}
       </header>
 
-      {items.length === 0 ? (
-        <div className="card p-12 text-center">
+      {failed ? (
+        <div role="alert">
+          <p>{lang === "en" ? "Notifications could not be updated." : "বিজ্ঞপ্তি আপডেট করা যায়নি।"}</p>
+          <button type="button" className="btn-outline mt-3" onClick={load}>{lang === "en" ? "Reload" : "আবার দেখুন"}</button>
+        </div>
+      ) : loading ? (
+        <GridSkeleton count={2} />
+      ) : items.length === 0 ? (
+        <Card className="p-12 text-center">
           <BellOff className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
           <p className="mt-2 font-medium text-ink">
             {tx("কোনো নোটিফিকেশন নেই")}
@@ -93,13 +90,13 @@ export default function NotificationsPage() {
           <Link href="/" className="btn-outline mt-4">
             {tx("হোমে যান")}
           </Link>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-3">
           {items.map((n) => (
-            <div
+            <Card
               key={n.id}
-              className={`card p-5 ${n.is_read ? "opacity-70" : "ring-1 ring-brand-200"}`}
+              className={`p-5 ${n.is_read ? "opacity-70" : "ring-1 ring-brand-200"}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -112,7 +109,7 @@ export default function NotificationsPage() {
                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
                 )}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

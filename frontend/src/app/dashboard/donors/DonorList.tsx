@@ -6,6 +6,7 @@ import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
 import { genderLabel } from "@/data/payment";
+import { Card } from "@/components/ui/Card";
 
 export type DonorRow = {
   id: string;
@@ -48,7 +49,7 @@ export default function DonorList({
   onRemove,
 }: Props) {
   return (
-      <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
+      <Card className="divide-y divide-line overflow-hidden dark:divide-white/10">
         {rows.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blood-50 dark:bg-blood-950 font-display text-sm font-bold text-blood dark:text-blood-300">
@@ -127,6 +128,6 @@ export default function DonorList({
         {rows.length === 0 && (
           <p className="p-10 text-center text-sm text-ink-3">{t("কোনো ডোনার পাওয়া যায়নি")}</p>
         )}
-      </div>
+      </Card>
   );
 }

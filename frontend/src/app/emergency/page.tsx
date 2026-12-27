@@ -13,9 +13,11 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Card } from "@/components/ui/Card";
 import EmergencyFacilities from "./EmergencyFacilities";
 import CallLink from "@/components/CallLink";
 import ToolView from "@/components/ToolView";
+import { Callout } from "@/components/ui/Callout";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -60,9 +62,7 @@ export default async function EmergencyPage() {
 
       {/* ⚠️ সতর্ক বার্তা */}
       <Reveal className="mx-auto mt-8 max-w-3xl">
-        <div className="flex flex-col items-center gap-3 rounded-2xl bg-blood-700 px-6 py-5 text-center text-white shadow-lg sm:flex-row sm:text-left">
-          <ServiceIcon name="Ambulance" className="h-7 w-7 shrink-0" strokeWidth={1.6} />
-          <p className="text-sm leading-relaxed">
+        <Callout tone="blood" title={lang === "en" ? "Emergency first" : "জরুরি সেবা আগে"}>
             <span className="font-bold">
               {lang === "en" ? "National emergency number: " : "জাতীয় জরুরি নম্বর: "}
               <CallLink
@@ -85,13 +85,14 @@ export default async function EmergencyPage() {
               {site.phone}
             </CallLink>
             {lang === "en" ? " — for urgent blood needs." : " — জরুরি রক্তের প্রয়োজনে।"}
-          </p>
-        </div>
+        </Callout>
       </Reveal>
 
-      <div className="mx-auto mt-5 max-w-3xl rounded-xl border border-line bg-surface-2 p-4 text-sm leading-relaxed text-ink-2" role="note">
-        {lang === "en" ? "If someone is in immediate danger, call 999 first — this page is a directory, not an emergency service. Numbers and opening hours change; a quick call saves a wasted trip." : "কারও জীবন ঝুঁকিতে থাকলে আগে ৯৯৯-এ ফোন করুন — এই পাতা কেবল নম্বরের তালিকা, জরুরি সেবা নয়। ফোন নম্বর ও খোলার সময় বদলাতে পারে; যাওয়ার আগে একবার ফোন করে নিলে সময় নষ্ট হবে না।"}
-      </div>
+      <Reveal className="mx-auto mt-5 max-w-3xl">
+        <Callout tone="info">
+          {lang === "en" ? "If someone is in immediate danger, call 999 first — this page is a directory, not an emergency service. Numbers and opening hours change; a quick call saves a wasted trip." : "কারও জীবন ঝুঁকিতে থাকলে আগে ৯৯৯-এ ফোন করুন — এই পাতা কেবল নম্বরের তালিকা, জরুরি সেবা নয়। ফোন নম্বর ও খোলার সময় বদলাতে পারে; যাওয়ার আগে একবার ফোন করে নিলে সময় নষ্ট হবে না।"}
+        </Callout>
+      </Reveal>
 
       {/* এক ট্যাপে সবচেয়ে দরকারি তিনটি কল */}
       <section aria-labelledby="quick-call" className="mx-auto mt-6 max-w-4xl">
@@ -171,13 +172,13 @@ export default async function EmergencyPage() {
         </h2>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {ambulanceSteps.map((s, i) => (
-            <div key={s.title} className="card relative p-5 pt-6">
+            <Card key={s.title} className="relative p-5 pt-6">
               <span className="absolute -top-3 left-5 flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
                 {i + 1}
               </span>
               <p className="font-semibold text-ink">{tx(s.title)}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">{tx(s.desc)}</p>
-            </div>
+            </Card>
           ))}
         </div>
       </div>

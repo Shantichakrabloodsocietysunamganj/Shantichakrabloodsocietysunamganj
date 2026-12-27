@@ -10,6 +10,8 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import SearchField from "@/components/ui/SearchField";
 import { LockKeyhole } from "lucide-react";
 import PermissionCenter from "@/components/dashboard/PermissionCenter";
 
@@ -206,7 +208,8 @@ export default function MembersPage() {
 
   if (!allowed) {
     return (
-      <div className="card p-10 text-center">
+      <Card className="p-10 text-center">
+        <CardBody>
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-3">
           <LockKeyhole className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </span>
@@ -214,7 +217,8 @@ export default function MembersPage() {
         <p className="mt-1 text-sm text-ink-3">
           {t("সদস্য ব্যবস্থাপনা শুধু প্রতিষ্ঠাতা ও সভাপতিরা করতে পারেন।")}
         </p>
-      </div>
+        </CardBody>
+      </Card>
     );
   }
 
@@ -230,24 +234,24 @@ export default function MembersPage() {
             {t("রোল দিন বা পরিবর্তন করুন — প্রতিটি পরিবর্তন অডিট লগে সংরক্ষিত হয়।")}
           </p>
         </div>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-          <input
-            className="input w-full sm:w-64 py-2 pl-9" aria-label={t("নাম বা সদস্য নং খুঁজুন…")}
-            placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        <SearchField
+          ariaLabel={t("নাম বা সদস্য নং খুঁজুন…")}
+          placeholder={t("নাম বা সদস্য নং খুঁজুন…")}
+          value={search}
+          onChange={(value) => setSearch(value)}
+          className="w-full sm:w-64"
+        />
       </div>
 
-      <details className="card p-4">
+      <details>
+        <Card className="p-4">
         <summary className="cursor-pointer font-semibold">{lang === "en" ? "Role permissions (defaults only)" : "রোল অনুযায়ী মূল অনুমতি"}</summary>
         <p className="mt-2 text-sm text-ink-2">{lang === "en" ? "Individual grants and organization scope can differ." : "ব্যক্তিগত অনুমতি ও সংগঠন অনুযায়ী কার্যকর ক্ষমতা ভিন্ন হতে পারে।"}</p>
         {ASSIGNABLE_ROLES.map(role => <div key={role} className="mt-3 border-t border-line pt-2 text-sm">
           <strong>{t(roleLabelBn(role))}</strong>
           <p className="break-words text-ink-2">{defaultPermissions(role).join(" · ") || "—"}</p>
         </div>)}
+        </Card>
       </details>
       <label className="flex min-h-11 items-center gap-2 text-sm">
         <input type="checkbox" checked={missingOnly} onChange={e => setMissingOnly(e.target.checked)} />
@@ -257,7 +261,8 @@ export default function MembersPage() {
         <StatusLine kind={status.kind}>{status.text}</StatusLine>
       )}
 
-      <div className="card divide-y divide-line overflow-hidden dark:divide-white/10">
+      <Card className="divide-y divide-line overflow-hidden dark:divide-white/10">
+      <CardBody className="p-0">
         {filtered.map((m) => (
           <div key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-bold text-white">
@@ -312,15 +317,17 @@ export default function MembersPage() {
         {filtered.length === 0 && (
           <p className="p-10 text-center text-sm text-ink-3">{t("কেউ পাওয়া যায়নি")}</p>
         )}
-      </div>
+        </CardBody>
+      </Card>
 
       {partnerAssignment && (
         <div
           className="fixed inset-0 z-sheet flex items-center justify-center bg-black/50 p-4"
           role="presentation"
         >
-          <section
-            className="card w-full max-w-md space-y-4 p-5 shadow-2xl"
+          <Card
+            as="section"
+            className="w-full max-w-md space-y-4 p-5 shadow-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="partner-role-title"
@@ -369,7 +376,7 @@ export default function MembersPage() {
                 {busyId === partnerAssignment.id ? t("সংরক্ষণ হচ্ছে…") : t("প্রতিনিধি নির্ধারণ")}
               </button>
             </div>
-          </section>
+          </Card>
         </div>
       )}
 

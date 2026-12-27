@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Card } from "./Card";
 
 /**
  * StatTile — যেকোনো জায়গায় একই দেখতে পরিসংখ্যান কার্ড।
- * আগে homepage/admin/impact/dashboard-এ আলাদা আলাদা markup ছিল।
+ * ভিউ-সিস্টেমের `Card` এর উপর তৈরি — রূপ, hover, shadow সব একই।
  */
 export default function StatTile({
   icon,
@@ -45,18 +46,18 @@ export default function StatTile({
     </>
   );
 
-  const cls = `block rounded-2xl border border-line bg-surface p-4 shadow-xs ${
-    href
-      ? "transition-all duration-200 hover:border-line-strong hover:shadow-card active:scale-[0.995]"
-      : ""
-  } ${className}`;
-
   if (href) {
     return (
-      <Link href={href} className={cls}>
-        {inner}
+      <Link href={href} className="block">
+        <Card variant="interactive" className="p-4">
+          {inner}
+        </Card>
       </Link>
     );
   }
-  return <div className={cls}>{inner}</div>;
+  return (
+    <Card variant="default" className={`p-4 ${className}`}>
+      {inner}
+    </Card>
+  );
 }

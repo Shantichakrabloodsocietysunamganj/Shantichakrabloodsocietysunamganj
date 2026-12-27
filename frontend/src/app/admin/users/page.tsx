@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import StatTile from "@/components/ui/StatTile";
 import { fmtDate } from "@/lib/format";
 import { roleLabelBn, roleHas } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
@@ -166,30 +168,15 @@ export default function AdminUsersPage() {
       )}
 
       <div className="grid gap-3 sm:grid-cols-3 mb-6">
-        <div className="card p-4 text-center">
-          <p className="text-2xl font-bold text-ink">{users.length}</p>
-          <p className="text-xs text-ink-3">{tx("মোট ব্যবহারকারী")}</p>
-        </div>
-        <div className="card p-4 text-center">
-          <p className="text-2xl font-bold text-brand">
-            {users.filter((u) => ["admin", "founder"].includes(u.role)).length}
-          </p>
-          <p className="text-xs text-ink-3">{tx("প্রতিষ্ঠাতা")}</p>
-        </div>
-        <div className="card p-4 text-center">
-          <p className="text-2xl font-bold text-success">
-            {users.filter((u) => u.is_verified).length}
-          </p>
-          <p className="text-xs text-ink-3">{tx("যাচাইকৃত")}</p>
-        </div>
+        <StatTile label={tx("মোট ব্যবহারকারী")} value={users.length} tone="neutral" />
+        <StatTile label={tx("প্রতিষ্ঠাতা")} value={users.filter((u) => ["admin", "founder"].includes(u.role)).length} tone="brand" />
+        <StatTile label={tx("যাচাইকৃত")} value={users.filter((u) => u.is_verified).length} tone="success" />
       </div>
 
       <div className="space-y-3">
         {users.map((u) => (
-          <div
-            key={u.id}
-            className="card flex flex-wrap items-center justify-between gap-3 p-4"
-          >
+          <Card key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <CardBody>
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-sm font-bold text-brand">
                 {(u.full_name ?? "?").charAt(0)}
@@ -256,7 +243,8 @@ export default function AdminUsersPage() {
                 </button>
               )}
             </div>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {users.length === 0 && (
           <p className="py-10 text-center text-sm text-ink-3">

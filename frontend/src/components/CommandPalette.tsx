@@ -2,8 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Droplet, Search } from "lucide-react";
 import { BLOOD_GROUPS } from "@/data/constants";
-import { searchServices, serviceDesc, serviceTitle, type ServiceItem } from "@/data/services";
+import {
+  searchServices,
+  serviceDesc,
+  serviceTitle,
+  type ServiceItem,
+} from "@/data/services";
 import { OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 import { useTr } from "@/lib/useLang";
 import ServiceIcon from "@/components/ui/ServiceIcon";
@@ -11,7 +17,26 @@ import { useFocusTrap } from "@/components/ui/useFocusTrap";
 
 export { openCommandPalette, OPEN_PALETTE_EVENT } from "@/lib/commandPalette";
 
-type Row = { kind: "service"; item: ServiceItem } | { kind: "group"; group: string; href: string };
+type Row =
+  | { kind: "action"; id: string; href: string; icon: string; title: string; desc: string }
+  | { kind: "service"; item: ServiceItem }
+  | { kind: "group"; group: string; href: string };
+
+const QUICK_ACTIONS = [
+  { id: "sos", href: "/sos", icon: "Sparkles", key: "sos" },
+  { id: "request", href: "/request-blood", icon: "Heart", key: "request" },
+  { id: "donor", href: "/become-donor", icon: "Users", key: "donor" },
+  { id: "transparency", href: "/transparency", icon: "ShieldCheck", key: "transparency" },
+  { id: "campaigns", href: "/campaigns", icon: "Megaphone", key: "campaigns" },
+  { id: "donate", href: "/donate", icon: "Wallet", key: "donate" },
+] as const;
+
+const CATEGORY_TONES: Record<string, string> = {
+  emergency: "text-blood",
+  donor: "text-brand",
+  tools: "text-ink-2",
+  org: "text-ink-2",
+};
 
 export default function CommandPalette() {
   const { t: tx, lang, en } = useTr();
@@ -63,15 +88,48 @@ export default function CommandPalette() {
   }, [open]);
 
   const rows: Row[] = useMemo(() => {
-    const services = (q.trim() ? searchServices(q) : searchServices(""))
-      .slice(0, 10)
-      .map((item) => ({
-        kind: "service" as const,
-        item,
-      }));
     const needle = q.trim().toUpperCase();
+
+    const actions = QUICK_ACTIONS.map((a) => ({
+      kind: "action" as const,
+      id: `action:${a.id}`,
+      href: a.href,
+      icon: a.icon,
+      title:
+        {
+          sos: en ? "SOS share message" : "SOS শেয়ার বার্তা",
+          request: en ? "Request blood" : "রক্তের অনুরোধ",
+          donor: en ? "Become a donor" : "রক্তদাতা হোন",
+          transparency: en ? "Transparency ledger" : "স্বচ্ছতা ও আর্থিক প্রতিবেদন",
+          campaigns: en ? "Campaigns & camps" : "কর্মসূচি ও ক্যাম্প",
+          donate: en ? "Financial support" : "আর্থিক সহযোগিতা",
+        }[a.key]!,
+      desc:
+        {
+          sos: en ? "One-click WhatsApp, SMS, Facebook" : "WhatsApp, SMS, Facebook এক ক্লিকে",
+          request: en ? "Post a blood request" : "রক্তের অনুরোধ পোস্ট করুন",
+          donor: en ? "Register as a donor" : "দাতা হিসেবে নিবন্ধন করুন",
+          transparency: en ? "Public income & expenses" : "পাবলিক আয়-ব্যয় লেজার",
+          campaigns: en ? "See running & upcoming camps" : "চলমান ও আসন্ন ক্যাম্প দেখুন",
+          donate: en ? "Send support to the society" : "সমিতিকে সহযোগিতা পাঠান",
+        }[a.key]!,
+    })).filter(
+      (r) =>
+        !needle ||
+        r.title.toUpperCase().includes(needle) ||
+        r.desc.toUpperCase().includes(needle),
+    );
+
+    const services = searchServices(q).slice(0, 8).map((item) => ({
+      kind: "service" as const,
+      item,
+    }));
+
     const groups = BLOOD_GROUPS.filter(
-      (g) => !needle || g.includes(needle) || needle.includes(g.replace("+", "").replace("-", "")),
+      (g) =>
+        !needle ||
+        g.includes(needle) ||
+        needle.includes(g.replace("+", "").replace("-", "")),
     )
       .slice(0, 4)
       .map((group) => ({
@@ -79,17 +137,19 @@ export default function CommandPalette() {
         group,
         href: `/donors?group=${encodeURIComponent(group)}`,
       }));
-    return [...services, ...groups];
-  }, [q]);
+
+    return [...actions, ...services, ...groups];
+  }, [q, en]);
 
   useEffect(() => {
     setActive(0);
   }, [q]);
 
   const go = (row: Row) => {
-    const href = row.kind === "service" ? row.item.href : row.href;
+    const href =
+      row.kind === "service" ? row.item.href : row.href ?? "";
     close();
-    router.push(href);
+    if (href) router.push(href);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -118,7 +178,7 @@ export default function CommandPalette() {
     <div className="fixed inset-0 z-panel flex items-start justify-center px-4 pt-[12vh]">
       <button
         type="button"
-        className="absolute inset-0 bg-slate-950/50"
+        className="absolute inset-0 bg-slate-950/50 animate-fade-in"
         aria-label={tx("প্যালেট বন্ধ করুন")}
         onClick={close}
       />
@@ -131,7 +191,7 @@ export default function CommandPalette() {
         className="relative w-full max-w-xl origin-top animate-panel-in overflow-hidden rounded-2xl bg-surface shadow-2xl ring-1 ring-black/10"
       >
         <div className="flex items-center gap-2 border-b border-line px-4">
-          <span className="text-ink-3">⌘</span>
+          <Search className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
           <input
             ref={inputRef}
             aria-label={tx("সেবা বা পেজ খুঁজুন")}
@@ -139,7 +199,7 @@ export default function CommandPalette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder={tx("সেবা বা পেজ খুঁজুন")}
+            placeholder={tx("সেবা, পেজ বা গ্রুপ খুঁজুন…")}
             className="h-14 w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
           />
           <kbd className="hidden rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold text-ink-3 sm:inline">
@@ -152,55 +212,141 @@ export default function CommandPalette() {
           className="max-h-[22rem] overflow-y-auto p-2"
         >
           {rows.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-ink-3">{tx("কোনো ফলাফল নেই")}</p>
+            <div className="px-3 py-10 text-center">
+              <Droplet className="mx-auto mb-2 h-6 w-6 text-ink-3" aria-hidden="true" />
+              <p className="text-sm text-ink-3">{tx("কোনো ফলাফল নেই")}</p>
+            </div>
           ) : (
-            <ul>
-              {rows.map((row, i) => (
-                <li key={row.kind === "service" ? row.item.id : row.group}>
-                  <button
-                    type="button"
-                    id={`command-row-${i}`}
-                    data-idx={i}
-                    aria-current={i === active ? "true" : undefined}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => go(row)}
-                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left ${
-                      i === active ? "bg-tint text-brand" : "text-ink"
-                    }`}
-                  >
-                    <span className="mt-0.5 flex shrink-0">
-                      <ServiceIcon
-                        name={row.kind === "service" ? row.item.icon : "Droplet"}
-                        className="h-4 w-4 text-ink-3"
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold">
-                        {row.kind === "service"
-                          ? serviceTitle(row.item, lang)
-                          : en
-                            ? `${row.group} donors`
-                            : `${row.group} দাতা`}
-                      </span>
-                      <span className="block truncate text-xs text-ink-3">
-                        {row.kind === "service"
-                          ? serviceDesc(row.item, lang)
-                          : en
-                            ? `Jump to ${row.group} donors`
-                            : `${row.group} গ্রুপের দাতা দেখুন`}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              {/* ---- হটকে / সিগ্নেট অ্যাকশন ---- */}
+              {rows.some((r) => r.kind === "action") && (
+                <section aria-label={tx("Quick actions")}>
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-ink-3">
+                    {tx("Quick actions")}
+                  </p>
+                  <ul>
+                    {rows.map((row, i) =>
+                      row.kind === "action" ? (
+                        <li key={row.id}>
+                          <button
+                            type="button"
+                            data-idx={i}
+                            aria-current={i === active ? "true" : undefined}
+                            onMouseEnter={() => setActive(i)}
+                            onClick={() => go(row)}
+                            className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left ${
+                              i === active ? "bg-tint text-brand" : "text-ink"
+                            }`}
+                          >
+                            <span className="mt-0.5 flex shrink-0">
+                              <ServiceIcon name={row.icon} className="h-4 w-4 text-ink-3" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold">
+                                {row.title}
+                              </span>
+                              <span className="block truncate text-xs text-ink-3">
+                                {row.desc}
+                              </span>
+                            </span>
+                            <span className="mt-0.5 shrink-0 rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink-3">
+                              →
+                            </span>
+                          </button>
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </section>
+              )}
+              {/* ---- সেবা ---- */}
+              {rows.some((r) => r.kind === "service") && (
+                <section aria-label={tx("Services")}>
+                  <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-ink-3">
+                    {tx("Services")}
+                  </p>
+                  <ul>
+                    {rows.map((row, i) =>
+                      row.kind === "service" ? (
+                        <li key={row.item.id}>
+                          <button
+                            type="button"
+                            data-idx={i}
+                            aria-current={i === active ? "true" : undefined}
+                            onMouseEnter={() => setActive(i)}
+                            onClick={() => go(row)}
+                            className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left ${
+                              i === active ? "bg-tint text-brand" : "text-ink"
+                            }`}
+                          >
+                            <span className="mt-0.5 flex shrink-0">
+                              <ServiceIcon
+                                name={row.item.icon}
+                                className={`h-4 w-4 ${CATEGORY_TONES[row.item.category] ?? "text-ink-3"}`}
+                              />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold">
+                                {serviceTitle(row.item, lang)}
+                              </span>
+                              <span className="block truncate text-xs text-ink-3">
+                                {serviceDesc(row.item, lang)}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </section>
+              )}
+              {/* ---- রক্ত গ্রুপ ---- */}
+              {rows.some((r) => r.kind === "group") && (
+                <section aria-label={tx("Blood group")}>
+                  <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-ink-3">
+                    {tx("Blood group")}
+                  </p>
+                  <ul>
+                    {rows.map((row, i) =>
+                      row.kind === "group" ? (
+                        <li key={row.group}>
+                          <button
+                            type="button"
+                            data-idx={i}
+                            aria-current={i === active ? "true" : undefined}
+                            onMouseEnter={() => setActive(i)}
+                            onClick={() => go(row)}
+                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ${
+                              i === active ? "bg-tint text-brand" : "text-ink"
+                            }`}
+                          >
+                            <span className="flex shrink-0">
+                              <Droplet className="h-4 w-4 text-blood" aria-hidden="true" />
+                            </span>
+                            <span className="flex-1 text-sm font-semibold">
+                              {row.group}
+                            </span>
+                            <span className="text-xs text-ink-3">
+                              {en ? `${row.group} donors` : `${row.group} দাতা`}
+                            </span>
+                          </button>
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </section>
+              )}
+            </>
           )}
         </div>
         <p
           id="command-palette-hint"
           className="border-t border-line px-4 py-2 text-xs text-ink-3"
         >
-          {tx("নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc")}
+          {tx("নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc")}{" "}
+          <kbd className="ml-2 rounded-md bg-surface-2 px-1.5 py-0.5 font-semibold">
+            ⌘K
+          </kbd>
         </p>
       </div>
     </div>

@@ -7,6 +7,9 @@ import { SYLHET_DISTRICTS } from "@/data/constants";
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { useTr } from "@/lib/useLang";
 import { volunteerSchema, zodErrors } from "@/lib/validation";
+import { Card, CardBody } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { FormField } from "@/components/ui/FormField";
 import { normalizeBdPhone } from "@/lib/phone";
 
 // সিলেট বিভাগের সব উপজেলা (শুধু সুনামগঞ্জ নয়)
@@ -56,20 +59,22 @@ export default function VolunteerPage() {
   if (done) {
     return (
       <div className="container-page py-20">
-        <div className="mx-auto max-w-md card p-10 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 animate-pop items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-3xl">
-            ✓
-          </div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("ধন্যবাদ")}
-          </h1>
-          <p className="mt-2 text-ink-2">
-            {tx("The website accepted your volunteer application. Review, approval, or follow-up contact is not guaranteed.")}
-          </p>
-          <Link href="/" className="btn-primary mt-6">
-            {tx("হোমে ফিরুন")}
-          </Link>
-        </div>
+        <Card className="mx-auto max-w-md p-10 text-center">
+          <CardBody>
+            <div className="mx-auto mb-4 flex h-16 w-16 animate-pop items-center justify-center rounded-full bg-success-50 dark:bg-success-950 text-3xl">
+              ✓
+            </div>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+              {tx("ধন্যবাদ")}
+            </h1>
+            <p className="mt-2 text-ink-2">
+              {tx("The website accepted your volunteer application. Review, approval, or follow-up contact is not guaranteed.")}
+            </p>
+            <Link href="/" className="btn-primary mt-6">
+              {tx("হোমে ফিরুন")}
+            </Link>
+          </CardBody>
+        </Card>
       </div>
     );
   }
@@ -83,51 +88,49 @@ export default function VolunteerPage() {
           <p className="mx-auto mt-4 max-w-xl text-ink-2">
             {tx("Volunteer participation may support community coordination; outcomes and responses are not guaranteed.")}
           </p>
-          <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-ink-3">
-            {tx("This form collects contact details. Please give only what is necessary.")}
-          </p>
+          <div className="mx-auto mt-3 max-w-xl">
+            <Callout tone="info">
+              {tx("This form collects contact details. Please give only what is necessary.")}
+            </Callout>
+          </div>
         </header>
 
-        <form onSubmit={submit} aria-busy={saving} className="mt-8 card p-6 sm:p-8 space-y-4">
-          {serverError && <p role="alert" className="rounded-xl bg-blood-50 p-3 text-sm text-blood dark:bg-blood-950">{serverError}</p>}
+        <Card className="mt-8">
+        <CardBody className="space-y-4 p-6 sm:p-8">
+        <form onSubmit={submit} aria-busy={saving}>
+          {serverError && <Callout tone="blood">{serverError}</Callout>}
           {Object.keys(errors).length > 0 && (
-            <div className="rounded-xl bg-blood-50 dark:bg-blood-950 p-3 text-sm font-medium text-blood dark:text-blood-300">
-              {tx("অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।")}
-            </div>
+            <Callout tone="blood" title={tx("অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।")} />
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="vol-name" className="label">{tx("পুরো নাম *")}</label>
+            <FormField label={tx("পুরো নাম *")} htmlFor="vol-name" required>
               <input
-              id="vol-name"
+                id="vol-name"
                 required
                 className="input"
                 value={form.full_name}
                 onChange={(e) => set("full_name", e.target.value)}
               />
-            </div>
-            <div>
-              <label htmlFor="vol-phone" className="label">{tx("মোবাইল *")}</label>
+            </FormField>
+            <FormField label={tx("মোবাইল *")} htmlFor="vol-phone" required>
               <input
-              id="vol-phone"
+                id="vol-phone"
                 required
                 className="input"
                 value={form.phone}
                 onChange={(e) => set("phone", e.target.value)}
                 placeholder="01XXXXXXXXX"
               />
-            </div>
-            <div>
-              <label htmlFor="vol-email" className="label">{tx("ইমেইল")}</label>
+            </FormField>
+            <FormField label={tx("ইমেইল")} htmlFor="vol-email">
               <input
-              id="vol-email"
+                id="vol-email"
                 className="input"
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
               />
-            </div>
-            <div>
-              <label htmlFor="vol-upazila" className="label">{tx("উপজেলা")}</label>
+            </FormField>
+            <FormField label={tx("উপজেলা")} htmlFor="vol-upazila">
               <select
                 id="vol-upazila"
                 className="input"
@@ -141,10 +144,9 @@ export default function VolunteerPage() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
           </div>
-          <div>
-            <label htmlFor="vol-skill" className="label">{tx("আপনি কীভাবে সাহায্য করতে চান?")}</label>
+          <FormField label={tx("আপনি কীভাবে সাহায্য করতে চান?")} htmlFor="vol-skill" hint={tx("যেমন: রক্তদাতা সমন্বয়, প্রচার, ইভেন্ট ব্যবস্থাপনা")}>
             <input
               id="vol-skill"
               className="input"
@@ -152,11 +154,13 @@ export default function VolunteerPage() {
               onChange={(e) => set("role", e.target.value)}
               placeholder={tx("যেমন: রক্তদাতা সমন্বয়, প্রচার, ইভেন্ট ব্যবস্থাপনা")}
             />
-          </div>
+          </FormField>
           <button type="submit" disabled={saving} className="btn-primary w-full">
             {saving ? tx("পাঠানো হচ্ছে…") : tx("আবেদন জমা দিন")}
           </button>
         </form>
+        </CardBody>
+        </Card>
       </div>
     </div>
   );

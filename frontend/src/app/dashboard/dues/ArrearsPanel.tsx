@@ -7,6 +7,7 @@ import { AlertTriangle, CircleCheck, Copy, Download } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { num } from "@/lib/format";
 import { monthListText } from "@/lib/dues";
+import { Card } from "@/components/ui/Card";
 import { roleLabelBn } from "@/lib/roles";
 
 export type ArrearRow = {
@@ -75,7 +76,7 @@ export default function ArrearsPanel({
         </button>
       </div>
 
-      <div className="card divide-y divide-line dark:divide-white/10">
+      <Card className="divide-y divide-line dark:divide-white/10">
         {arrears.map((r) => (
           <div key={r.member.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">
@@ -133,7 +134,7 @@ export default function ArrearsPanel({
             {t("No unpaid months were found in the loaded records.")}
           </p>
         )}
-      </div>
+      </Card>
 
       <p className="text-xs text-ink-3">
         {t(

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTr } from "@/lib/useLang";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 type Img = { id: string; image_url: string; title?: string | null };
 
@@ -61,13 +62,14 @@ export default function GalleryGrid({ images }: { images: Img[] }) {
             }}
             className="group card relative cursor-pointer break-inside-avoid overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={img.image_url}
-              alt={img.title ?? "gallery"}
-              className="w-full transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
-            />
+            <div className="relative w-full">
+              <SmartImage
+                src={img.image_url}
+                alt={img.title ?? "gallery"}
+                sizes="(max-width: 640px) 100vw, 50vw"
+                className="transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
             {img.title && (
               <figcaption className="p-3 text-sm font-medium text-ink">{img.title}</figcaption>
             )}

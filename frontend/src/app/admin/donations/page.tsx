@@ -9,6 +9,8 @@ import { isStaffRole } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -142,12 +144,16 @@ export default function AdminDonationsPage() {
         </h1>
       </header>
 
-      <form onSubmit={record} className="card mb-6 p-5">
+      <Card className="mb-6">
+      <CardBody className="p-5">
+      <form onSubmit={record}>
         <h2 className="mb-3 font-semibold text-ink">
           {tx("নতুন রক্তদান রেকর্ড করুন")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <FormField label={tx("রক্তদাতা")} htmlFor="don-donor">
           <select
+            id="don-donor"
             className="input"
             required
             value={form.donor_id}
@@ -160,7 +166,10 @@ export default function AdminDonationsPage() {
               </option>
             ))}
           </select>
+          </FormField>
+          <FormField label={tx("ইউনিট")} htmlFor="don-units">
           <input
+            id="don-units"
             type="number"
             min={1}
             max={10}
@@ -171,28 +180,35 @@ export default function AdminDonationsPage() {
               setForm({ ...form, units: Number(e.target.value) })
             }
           />
+          </FormField>
+          <FormField label={tx("তারিখ")} htmlFor="don-date">
           <input
+            id="don-date"
             type="date" max={todayDateOnly()}
             className="input"
             value={form.donated_at}
             onChange={(e) => setForm({ ...form, donated_at: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("নোট (ঐচ্ছিক)")} htmlFor="don-note">
           <input
+            id="don-note"
             className="input"
             placeholder={tx("নোট (ঐচ্ছিক)")}
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
           />
+          </FormField>
         </div>
         <button className="btn-primary mt-3">{tx("রেকর্ড করুন")}</button>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="space-y-2">
         {items.map((it) => (
-          <div
-            key={it.id}
-            className="card flex items-center justify-between gap-3 p-4"
-          >
+          <Card key={it.id} className="flex items-center justify-between gap-3 p-4">
+          <CardBody>
             <div className="flex items-center gap-3">
               {it.donor && (
                 <BloodGroupBadge group={it.donor.blood_group} size="sm" />
@@ -215,7 +231,8 @@ export default function AdminDonationsPage() {
             >
               ✕
             </button>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {items.length === 0 && (
           <p className="text-center text-sm text-ink-3">

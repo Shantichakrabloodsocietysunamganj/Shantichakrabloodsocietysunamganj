@@ -14,6 +14,8 @@ import TodayTasks from "@/components/dashboard/TodayTasks";
 import { roleLabelBn } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import StatusBadge from "@/components/StatusBadge";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 import { Heart } from "lucide-react";
 import type { Donor, BloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
@@ -104,7 +106,8 @@ export default function DashboardPage() {
 
   return (
     <div className="container-page py-10">
-      <header className="mb-6 rounded-2xl border border-line bg-app-hero p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <Card className="mb-6 bg-app-hero p-4 sm:p-6">
+      <CardBody className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
             {tx("স্বাগতম,")} {profile?.full_name ?? tx("রক্তদাতা")}
@@ -123,10 +126,12 @@ export default function DashboardPage() {
             {tx("হোমে যান")}
           </Link>
         </div>
-      </header>
+        </CardBody>
+      </Card>
 
       {profile?.is_active && profile?.member_no?.trim() && (
-        <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+        <Card>
+        <CardBody>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xs font-bold text-brand">{lang === "en" ? "Digital membership card" : "ডিজিটাল সদস্য কার্ড"}</h2>
@@ -135,7 +140,8 @@ export default function DashboardPage() {
             </div>
             <strong className="rounded-xl bg-tint px-4 py-3 font-mono text-on-tint">{profile.member_no}</strong>
           </div>
-        </section>
+        </CardBody>
+        </Card>
       )}
       <ActiveRequests role={profile?.role ?? null} />
       <TodayTasks role={profile?.role ?? null} />
@@ -144,7 +150,8 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <aside className="space-y-3">
-          <div className="card p-5">
+          <Card className="p-5">
+          <CardBody>
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-lg font-bold text-white">
                 {(profile?.full_name ?? "?").charAt(0)}
@@ -157,10 +164,10 @@ export default function DashboardPage() {
                 {(() => {
                   const b = badgeOf(donations.length, lang);
                   return b ? (
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30">
-                      <ServiceIcon name={b.icon} className="h-3.5 w-3.5" />
+                    <Badge tone="warning" className="mt-1.5">
+                      <ServiceIcon name={b.icon} className="h-3 w-3" />
                       {tx(b.name)}
-                    </span>
+                    </Badge>
                   ) : null;
                 })()}
               </div>
@@ -182,8 +189,10 @@ export default function DashboardPage() {
                 </div>
               </div>
             )}
-          </div>
-          <nav className="card overflow-hidden">
+            </CardBody>
+          </Card>
+          <Card className="overflow-hidden">
+          <CardBody className="p-0">
             <TabBtn active={tab === "profile"} onClick={() => setTab("profile")}>
               {tx("আমার প্রোফাইল")}
             </TabBtn>
@@ -193,20 +202,21 @@ export default function DashboardPage() {
             <TabBtn active={tab === "donations"} onClick={() => setTab("donations")}>
               {tx("আমার রক্তদান")}{" "}
               {donations.length > 0 && (
-                <span className="ml-1 rounded-full bg-brand-100 dark:bg-brand-950 px-1.5 text-xs text-brand dark:text-brand-300">
+                <Badge tone="brand" className="ml-1">
                   {donations.length}
-                </span>
+                </Badge>
               )}
             </TabBtn>
             <TabBtn active={tab === "requests"} onClick={() => setTab("requests")}>
               {tx("আমার অনুরোধ")}{" "}
               {requests.length > 0 && (
-                <span className="ml-1 rounded-full bg-brand-100 dark:bg-brand-950 px-1.5 text-xs text-brand dark:text-brand-300">
+                <Badge tone="brand" className="ml-1">
                   {requests.length}
-                </span>
+                </Badge>
               )}
             </TabBtn>
-          </nav>
+            </CardBody>
+          </Card>
         </aside>
 
         <div className="lg:col-span-2">

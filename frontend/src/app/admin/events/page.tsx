@@ -11,6 +11,8 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { shortDate } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { MapPin } from "lucide-react";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminEventsPage() {
   const { t: tx, lang } = useTr();
@@ -98,29 +100,42 @@ export default function AdminEventsPage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 p-5">
+      <Card className="mb-6">
+      <CardBody className="p-5">
+      <form onSubmit={add}>
         <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("ইভেন্টের নাম")} htmlFor="ev-title" required>
           <input
+            id="ev-title"
             className="input"
             placeholder={tx("ইভেন্টের নাম *")}
             required
             value={form.title}
             onChange={(e) => set("title", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("স্থান")} htmlFor="ev-location">
           <input
+            id="ev-location"
             className="input"
             placeholder={tx("স্থান")}
             value={form.location}
             onChange={(e) => set("location", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("তারিখ")} htmlFor="ev-date" required>
           <input
+            id="ev-date"
             type="date"
             className="input"
             required
             value={form.event_date}
             onChange={(e) => set("event_date", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("অবস্থা")} htmlFor="ev-status">
           <select
+            id="ev-status"
             className="input"
             value={form.status}
             onChange={(e) => set("status", e.target.value)}
@@ -129,19 +144,26 @@ export default function AdminEventsPage() {
             <option value="ongoing">{tx("চলমান")}</option>
             <option value="completed">{tx("সম্পন্ন")}</option>
           </select>
+          </FormField>
         </div>
+        <FormField label={tx("বিবরণ")} htmlFor="ev-desc">
         <textarea
+          id="ev-desc"
           className="input mt-3"
           placeholder={tx("বিবরণ")}
           value={form.description}
           onChange={(e) => set("description", e.target.value)}
         />
+        </FormField>
         <button className="btn-primary mt-3">{tx("যোগ করুন")}</button>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((e) => (
-          <div key={e.id} className="card p-5">
+          <Card key={e.id} className="p-5">
+          <CardBody>
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-bold text-brand">
@@ -159,7 +181,8 @@ export default function AdminEventsPage() {
                 ✕
               </button>
             </div>
-          </div>
+          </CardBody>
+          </Card>
         ))}
         {items.length === 0 && (
           <p className="col-span-full text-center text-sm text-ink-3">

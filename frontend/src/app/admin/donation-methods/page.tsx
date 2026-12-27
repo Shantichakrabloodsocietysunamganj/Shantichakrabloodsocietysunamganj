@@ -9,6 +9,9 @@ import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminDonationMethodsPage() {
   const { t: tx, lang } = useTr();
@@ -117,40 +120,55 @@ export default function AdminDonationMethodsPage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 space-y-3 p-5">
+      <Card className="mb-6">
+      <CardBody className="space-y-3 p-5">
+      <form onSubmit={add}>
         <h2 className="font-semibold text-ink">{tx("নতুন পেমেন্ট মেথড")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("মেথড নাম")} htmlFor="dm-name" required>
           <input
+            id="dm-name"
             className="input"
             placeholder={tx("মেথড নাম (bKash…) *")}
             required
             value={form.method_name}
             onChange={(e) => setForm({ ...form, method_name: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("অ্যাকাউন্ট নম্বর")} htmlFor="dm-acct" required>
           <input
+            id="dm-acct"
             className="input"
             placeholder={tx("অ্যাকাউন্ট নম্বর *")}
             required
             value={form.account_number}
             onChange={(e) => setForm({ ...form, account_number: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("অ্যাকাউন্ট টাইপ")} htmlFor="dm-type">
           <input
+            id="dm-type"
             className="input"
             placeholder={tx("অ্যাকাউন্ট টাইপ (Personal/Merchant)")}
             value={form.account_type}
             onChange={(e) => setForm({ ...form, account_type: e.target.value })}
           />
+          </FormField>
+          <FormField label={tx("নির্দেশনা")} htmlFor="dm-instr">
           <input
+            id="dm-instr"
             className="input"
             placeholder={tx("নির্দেশনা")}
             value={form.instructions}
             onChange={(e) => setForm({ ...form, instructions: e.target.value })}
           />
+          </FormField>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {form.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={form.logo_url} alt="" className="h-10 w-10 rounded-lg object-cover" />
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+              <SmartImage src={form.logo_url} alt="" sizes="40px" className="object-cover" />
+            </div>
           )}
           <label className="btn-outline cursor-pointer text-sm">
             {form.logo_url ? tx("✓ লোগো") : tx("+ লোগো")}
@@ -162,8 +180,9 @@ export default function AdminDonationMethodsPage() {
             />
           </label>
           {form.qr_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={form.qr_url} alt="" className="h-12 w-12 rounded object-contain" />
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded">
+              <SmartImage src={form.qr_url} alt="" sizes="48px" className="object-contain" />
+            </div>
           )}
           <label className="btn-outline cursor-pointer text-sm">
             {form.qr_url ? tx("✓ QR") : tx("+ QR কোড")}
@@ -187,6 +206,8 @@ export default function AdminDonationMethodsPage() {
           </button>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       <div className="space-y-3">
         {items.length === 0 && (
@@ -195,7 +216,8 @@ export default function AdminDonationMethodsPage() {
           </p>
         )}
         {items.map((m) => (
-          <div key={m.id} className="card flex items-center gap-4 p-4">
+          <Card key={m.id} className="flex items-center gap-4 p-4">
+          <CardBody>
             <div className="min-w-0 flex-1">
               <p className="font-medium text-ink">
                 {m.method_name}{" "}
@@ -218,7 +240,8 @@ export default function AdminDonationMethodsPage() {
             >
               ✕
             </button>
-          </div>
+          </CardBody>
+          </Card>
         ))}
       </div>
     </div>

@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { SmartImage } from "@/components/ui/SmartImage";
 import {
   getReviewedStaticBlogArticle,
   STATIC_BLOG_ARTICLES,
@@ -91,31 +95,33 @@ export default async function BlogPage() {
         )}
       />
 
-      <p
-        role="note"
-        className="mx-auto mt-6 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-6 text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10"
-      >
-        {lang === "en"
-          ? "Articles on this page are general information about blood donation, not medical advice. For your own situation, follow your doctor or the blood bank."
-          : "এখানকার নিবন্ধগুলো রক্তদান নিয়ে সাধারণ তথ্য, চিকিৎসা-পরামর্শ নয়। নিজের অবস্থা নিয়ে প্রশ্ন থাকলে চিকিৎসক বা ব্লাড ব্যাংকের পরামর্শ নিন।"}
-      </p>
+      <Reveal className="mx-auto mt-6 max-w-3xl">
+        <Callout tone="warning">
+          {lang === "en"
+            ? "Articles on this page are general information about blood donation, not medical advice. For your own situation, follow your doctor or the blood bank."
+            : "এখানকার নিবন্ধগুলো রক্তদান নিয়ে সাধারণ তথ্য, চিকিৎসা-পরামর্শ নয়। নিজের অবস্থা নিয়ে প্রশ্ন থাকলে চিকিৎসক বা ব্লাড ব্যাংকের পরামর্শ নিন।"}
+        </Callout>
+      </Reveal>
 
       <div className="mt-10">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {allPosts.map((p) => (
-            <Link
-              key={p.id || p.slug}
+          {allPosts.map((p, i) => (
+            <Reveal key={p.id || p.slug} delay={(i % 3) * 80}>
+            <Card
+              as={Link}
               href={`/blog/${p.slug || p.id}`}
-              className="card-hover block overflow-hidden"
+              variant="interactive"
+              className="block overflow-hidden"
             >
               {p.cover_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.cover_url}
-                  alt={lang === "en" ? p.title_en || tx(p.title) : tx(p.title)}
-                  className="h-44 w-full object-cover"
-                  loading="lazy"
-                />
+                <div className="relative h-44 w-full overflow-hidden">
+                  <SmartImage
+                    src={p.cover_url}
+                    alt={lang === "en" ? p.title_en || tx(p.title) : tx(p.title)}
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
               )}
               <div className="p-5">
                 <p className="text-xs text-ink-3">
@@ -139,7 +145,8 @@ export default async function BlogPage() {
                   </p>
                 )}
               </div>
-            </Link>
+            </Card>
+            </Reveal>
           ))}
         </div>
       </div>

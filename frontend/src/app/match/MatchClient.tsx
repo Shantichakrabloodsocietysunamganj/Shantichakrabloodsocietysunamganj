@@ -5,7 +5,11 @@ import Link from "next/link";
 import { BLOOD_GROUPS, DISTRICTS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { FormField } from "@/components/ui/FormField";
 import { Ambulance } from "lucide-react";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import Reveal from "@/components/Reveal";
 
 type Intent = "need" | "donate" | "volunteer" | "numbers" | "";
 
@@ -42,14 +46,17 @@ export default function MatchClient() {
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("৩ ধাপে সঠিক জায়গায় পৌঁছে যান — কোনো অ্যাকাউন্ট লাগবে না।")}
         </p>
-        <p className="mt-3 text-xs font-semibold text-ink-3">
-          {en ? `Step ${step} of 3` : `ধাপ ${step} / ৩`}
-        </p>
+        <div className="mt-3">
+          <Badge tone="brand" dot>
+            {en ? `Step ${step} of 3` : `ধাপ ${step} / ৩`}
+          </Badge>
+        </div>
       </header>
 
       <div className="mx-auto mt-10 max-w-2xl">
         {step === 1 && (
           <div className="grid gap-3">
+            <Reveal>
             <IntentCard
               icon="Siren"
               title={tx("আমার রক্ত লাগবে")}
@@ -74,11 +81,15 @@ export default function MatchClient() {
               desc={tx("হাসপাতাল, ব্লাড ব্যাংক, ৯৯৯")}
               onClick={() => pickIntent("numbers")}
             />
+            </Reveal>
           </div>
         )}
 
         {step === 2 && needsDetails && (
-          <div className="card space-y-5 p-6">
+          <Reveal variant="scale">
+          <Card>
+            <CardHeader title={tx("রক্তের গ্রুপ ও এলাকা")} />
+            <CardBody className="space-y-5">
             <div>
               <p className="label">{tx("রক্তের গ্রুপ বেছে নিন")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -98,8 +109,7 @@ export default function MatchClient() {
                 ))}
               </div>
             </div>
-            <div>
-              <label htmlFor="match-102" className="label">{tx("জেলা (ঐচ্ছিক)")}</label>
+            <FormField label={tx("জেলা (ঐচ্ছিক)")} htmlFor="match-102">
               <select
                 id="match-102"
                 className="input"
@@ -113,7 +123,7 @@ export default function MatchClient() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
             {intent === "need" && (
               <div>
                 <p className="label">{tx("কত জরুরি?")}</p>
@@ -149,15 +159,17 @@ export default function MatchClient() {
                 {tx("পরবর্তী")}
               </button>
             </div>
-          </div>
+            </CardBody>
+          </Card>
+          </Reveal>
         )}
 
         {step === 3 && (
-          <div className="card p-6">
-            <h2 className="font-display text-lg font-bold text-ink">
-              {tx("আপনার জন্য প্রস্তুত পথ")}
-            </h2>
-            <div className="mt-5 grid gap-3">
+          <Reveal variant="scale">
+          <Card>
+            <CardHeader title={tx("আপনার জন্য প্রস্তুত পথ")} />
+            <CardBody>
+            <div className="mt-1 grid gap-3">
               {intent === "need" && (
                 <>
                   <Link href={requestHref} className="btn-blood">
@@ -231,7 +243,9 @@ export default function MatchClient() {
             >
               {tx("আগের ধাপ")}
             </button>
-          </div>
+            </CardBody>
+          </Card>
+          </Reveal>
         )}
       </div>
     </div>
@@ -250,10 +264,12 @@ function IntentCard({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Card
+      as="button"
       type="button"
+      variant="interactive"
       onClick={onClick}
-      className="card-hover flex w-full items-start gap-4 p-5 text-left"
+      className="flex w-full items-start gap-4 p-5 text-left"
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
         <ServiceIcon name={icon} className="h-5 w-5" />
@@ -264,7 +280,7 @@ function IntentCard({
         </span>
         <span className="mt-1 block text-sm text-ink-2">{desc}</span>
       </span>
-    </button>
+    </Card>
   );
 }
 

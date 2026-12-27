@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Icon from "@/components/ui/Icon";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { Badge } from "@/components/ui/Badge";
 import Reveal from "@/components/Reveal";
 import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
@@ -121,30 +124,26 @@ export default async function AboutPage() {
       <section className="container-page py-16">
         <div className="grid gap-6 md:grid-cols-2">
           <Reveal>
-            <div className="card h-full p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
-                <Target className="h-6 w-6" strokeWidth={1.8} />
-              </div>
-              <h2 className="mt-4 text-xl font-bold text-ink">
-                {t("about.mission", lang)}
-              </h2>
-              <p className="mt-2 leading-relaxed text-ink-2">
-                {tx(site.mission)}
-              </p>
-            </div>
+            <Card className="h-full">
+              <CardHeader
+                icon={<Target className="h-6 w-6" strokeWidth={1.8} />}
+                title={t("about.mission", lang)}
+              />
+              <CardBody>
+                <p className="leading-relaxed text-ink-2">{tx(site.mission)}</p>
+              </CardBody>
+            </Card>
           </Reveal>
           <Reveal delay={120}>
-            <div className="card h-full p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                <Star className="h-6 w-6" strokeWidth={1.8} />
-              </div>
-              <h2 className="mt-4 text-xl font-bold text-ink">
-                {t("about.vision", lang)}
-              </h2>
-              <p className="mt-2 leading-relaxed text-ink-2">
-                {tx(site.vision)}
-              </p>
-            </div>
+            <Card className="h-full">
+              <CardHeader
+                icon={<Star className="h-6 w-6" strokeWidth={1.8} />}
+                title={t("about.vision", lang)}
+              />
+              <CardBody>
+                <p className="leading-relaxed text-ink-2">{tx(site.vision)}</p>
+              </CardBody>
+            </Card>
           </Reveal>
         </div>
       </section>
@@ -160,15 +159,17 @@ export default async function AboutPage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {VALUES.map((v, i) => (
               <Reveal key={v.title} delay={i * 80}>
-                <div className="card h-full p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
-                    <Icon name={v.icon} className="h-6 w-6" strokeWidth={1.8} />
-                  </div>
-                  <h3 className="mt-3 font-semibold text-ink">{tx(v.title)}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-                    {tx(v.desc)}
-                  </p>
-                </div>
+                <Card className="h-full">
+                  <CardBody>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
+                      <Icon name={v.icon} className="h-6 w-6" strokeWidth={1.8} />
+                    </div>
+                    <h2 className="mt-3 font-semibold text-ink">{tx(v.title)}</h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                      {tx(v.desc)}
+                    </p>
+                  </CardBody>
+                </Card>
               </Reveal>
             ))}
           </div>
@@ -225,16 +226,18 @@ export default async function AboutPage() {
           <div className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-2">
             {PRESS.map((p, i) => (
               <Reveal key={p.url} delay={i * 80}>
-                <a
+                <Card
+                  as="a"
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="card-hover flex h-full flex-col gap-2 p-5"
+                  variant="interactive"
+                  className="flex h-full flex-col gap-2 p-5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-bold text-brand">
+                    <Badge tone="brand">
                       <Newspaper className="h-3.5 w-3.5" /> {p.source}
-                    </span>
+                    </Badge>
                     <span className="text-xs text-ink-3">{tx(p.date)}</span>
                   </div>
                   <p className="font-display text-sm font-bold leading-snug text-ink">
@@ -243,7 +246,7 @@ export default async function AboutPage() {
                   <span className="mt-auto text-xs font-semibold text-brand">
                     {tx("পড়ুন →")}
                   </span>
-                </a>
+                </Card>
               </Reveal>
             ))}
           </div>
@@ -292,14 +295,11 @@ function PeopleGroup({
       <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {people.map((p, i) => (
           <Reveal key={p.id} delay={i * 80}>
-            <div className="card-hover flex items-center gap-4 p-5">
+            <Card variant="interactive" className="p-5">
               {p.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.photo_url}
-                  alt={tx(p.name)}
-                  className="h-14 w-14 rounded-2xl object-cover"
-                />
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl">
+                  <SmartImage src={p.photo_url} alt={tx(p.name)} sizes="56px" className="object-cover" />
+                </div>
               ) : (
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-xl font-bold text-brand">
                   {tx(p.name ?? "?").charAt(0)}
@@ -309,7 +309,7 @@ function PeopleGroup({
                 <h4 className="font-semibold text-ink">{tx(p.name)}</h4>
                 <p className="text-sm text-brand">{tx(p.role)}</p>
               </div>
-            </div>
+            </Card>
           </Reveal>
         ))}
       </div>

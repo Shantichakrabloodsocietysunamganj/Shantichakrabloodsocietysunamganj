@@ -21,6 +21,7 @@ import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import { shortDate, telHref } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
 
 type RequestRow = {
   id: string;
@@ -165,7 +166,8 @@ export default function AdminContactRequestsPage() {
           const liveUntil = r.reveal_until ? new Date(r.reveal_until) : null;
           const stillLive = liveUntil ? liveUntil.getTime() > Date.now() : false;
           return (
-            <article key={r.id} className="card p-4">
+            <Card key={r.id} className="p-4">
+            <CardBody>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-sm text-ink-2">
@@ -233,7 +235,8 @@ export default function AdminContactRequestsPage() {
                   {new Date(r.reveal_until).toLocaleString(lang === "en" ? "en-GB" : "bn-BD")}
                 </p>
               )}
-            </article>
+            </CardBody>
+            </Card>
           );
         })}
 

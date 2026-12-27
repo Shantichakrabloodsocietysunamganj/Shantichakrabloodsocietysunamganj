@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 
 // =============================================================
 // ড্যাশবোর্ডের ভেতরের এরর সীমানা।
@@ -27,7 +28,7 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="card p-8 text-center sm:p-12">
+    <Card className="p-8 text-center sm:p-12">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-50 text-blood dark:bg-blood-950 dark:text-blood-300">
         <TriangleAlert className="h-6 w-6" aria-hidden="true" />
       </span>
@@ -53,6 +54,6 @@ export default function DashboardError({
           {tx("সমস্যার কোড")}: <span className="font-mono">{error.digest}</span>
         </p>
       )}
-    </div>
+    </Card>
   );
 }

@@ -19,6 +19,8 @@ import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
+import { Card, CardBody } from "@/components/ui/Card";
+import { FormField } from "@/components/ui/FormField";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
 import { PAYMENT_METHODS, methodLabel, type PaymentMethod } from "@/data/payment";
 import Link from "next/link";
@@ -451,9 +453,10 @@ export default function DuesPage() {
       </div>
 
       {canSetRate && (
-        <form onSubmit={saveRate} className="card flex flex-wrap items-end gap-3 p-4">
-          <div>
-            <label htmlFor="dues-366" className="label">{t("নতুন মাসিক হার")}</label>
+        <Card>
+        <CardBody className="flex flex-wrap items-end gap-3 p-4">
+        <form onSubmit={saveRate}>
+          <FormField label={t("নতুন মাসিক হার")} htmlFor="dues-366">
             <input
               id="dues-366"
               className="input w-36"
@@ -464,9 +467,8 @@ export default function DuesPage() {
               value={rateInput}
               onChange={(event) => setRateInput(event.target.value)}
             />
-          </div>
-          <div>
-            <label htmlFor="dues-378" className="label">{t("কার্যকর মাস")}</label>
+          </FormField>
+          <FormField label={t("কার্যকর মাস")} htmlFor="dues-378">
             <input
               id="dues-378"
               className="input w-44"
@@ -475,7 +477,7 @@ export default function DuesPage() {
               value={effectiveMonth}
               onChange={(event) => setEffectiveMonth(event.target.value)}
             />
-          </div>
+          </FormField>
           <button type="submit" className="btn-primary" disabled={savingRate}>
             {savingRate ? t("সংরক্ষণ হচ্ছে…") : t("হার সংরক্ষণ")}
           </button>
@@ -485,13 +487,16 @@ export default function DuesPage() {
             )}
           </p>
         </form>
+        </CardBody>
+        </Card>
       )}
 
       {/* রসিদ — সবার জন্য (সদস্য নিজের, পদাধিকারী সবার) */}
       <Link
         href="/dashboard/dues/receipts"
-        className="card flex items-center gap-3 p-3.5 transition-colors hover:border-brand-300"
+        className="flex items-center gap-3 p-3.5 transition-colors hover:border-brand-300"
       >
+        <Card variant="interactive" className="flex w-full items-center gap-3 p-3.5">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint text-brand">
           <ReceiptText className="h-5 w-5" aria-hidden />
         </span>
@@ -502,6 +507,7 @@ export default function DuesPage() {
           </span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+        </Card>
       </Link>
 
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
@@ -611,7 +617,7 @@ function SummaryCard({
     warning: "bg-warning-50 text-warning-600 dark:bg-warning-500/10 dark:text-warning-500",
   } as const;
   return (
-    <div className="card flex items-center gap-3 p-4">
+    <Card className="flex items-center gap-3 p-4">
       <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>
         {icon}
       </span>
@@ -620,6 +626,6 @@ function SummaryCard({
         <p className="font-display text-xl font-bold text-ink">{value}</p>
         {hint && <p className="text-xs text-ink-3">{hint}</p>}
       </div>
-    </div>
+    </Card>
   );
 }

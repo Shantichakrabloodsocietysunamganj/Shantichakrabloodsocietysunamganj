@@ -8,6 +8,10 @@ import {
   BLOOD_GROUPS,
 } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
+import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Badge } from "@/components/ui/Badge";
 
 export default function CompatibilityClient() {
   const { t: tx, lang, en } = useTr();
@@ -38,11 +42,9 @@ export default function CompatibilityClient() {
         </p>
       </header>
 
-      <div className="mx-auto mt-10 max-w-3xl card overflow-hidden">
-        <div className="border-b border-line p-5 sm:p-6">
-          <p className="text-sm font-semibold text-ink">
-            {tx("আপনার / রোগীর গ্রুপ")}
-          </p>
+      <Reveal className="mx-auto mt-10 max-w-3xl">
+      <Card>
+        <CardHeader title={tx("আপনার / রোগীর গ্রুপ")} />
           <div className="mt-3 flex flex-wrap gap-2">
             {BLOOD_GROUPS.map((g) => (
               <button
@@ -59,27 +61,28 @@ export default function CompatibilityClient() {
               </button>
             ))}
           </div>
-        </div>
 
         {group === "O-" && (
-          <div className="mx-5 mt-5 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-500/30">
-            {tx("O− in simplified red-cell charts")} —{" "}
-            {tx(
-              "O− is often called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule. A blood bank must assess the specific patient and product.",
-            )}
+          <div className="mx-5 mt-5">
+            <Callout tone="warning" title={tx("O− in simplified red-cell charts")}>
+              {tx(
+                "O− is often called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule. A blood bank must assess the specific patient and product.",
+              )}
+            </Callout>
           </div>
         )}
         {group === "AB+" && (
-          <div className="mx-5 mt-5 rounded-xl bg-tint p-3 text-sm font-semibold text-on-tint ring-1 ring-brand-200">
-            {tx("AB+ in simplified red-cell charts")} —{" "}
-            {tx(
-              "AB+ is shown as able to receive red cells from all listed ABO/Rh groups in this simplified chart; a blood bank must confirm specific suitability.",
-            )}
+          <div className="mx-5 mt-5">
+            <Callout tone="info" title={tx("AB+ in simplified red-cell charts")}>
+              {tx(
+                "AB+ is shown as able to receive red cells from all listed ABO/Rh groups in this simplified chart; a blood bank must confirm specific suitability.",
+              )}
+            </Callout>
           </div>
         )}
         {fact && <p className="mx-5 mt-4 text-sm text-ink-2">{tx(fact)}</p>}
 
-        <div className="grid gap-4 p-5 sm:grid-cols-2">
+        <CardBody className="grid gap-4 p-5 sm:grid-cols-2">
           <div className="rounded-2xl bg-success-50 dark:bg-success-950 p-5">
             <h2 className="font-semibold text-success">
               ➡️ {tx("এই গ্রুপ যাদেরকে দিতে পারে")}
@@ -112,9 +115,9 @@ export default function CompatibilityClient() {
               ))}
             </div>
           </div>
-        </div>
+        </CardBody>
 
-        <div className="flex flex-wrap gap-3 border-t border-line p-5">
+        <CardBody className="flex flex-wrap gap-3 border-t border-line p-5">
           <Link
             href={`/donors?group=${encodeURIComponent(group)}`}
             className="btn-primary"
@@ -130,8 +133,9 @@ export default function CompatibilityClient() {
           <Link href="/sos" className="btn-outline">
             {tx("SOS বার্তা তৈরি করুন")}
           </Link>
-        </div>
-      </div>
+          </CardBody>
+        </Card>
+      </Reveal>
 
       <section className="mx-auto mt-14 max-w-4xl">
         <h2 className="font-display text-xl font-bold text-ink">
@@ -190,19 +194,20 @@ export default function CompatibilityClient() {
         </div>
       </section>
 
-      <div className="mx-auto mt-10 max-w-3xl rounded-2xl bg-amber-50 p-5 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-500/30">
-        <p className="font-semibold">{tx("প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা")}</p>
+      <Reveal className="mx-auto mt-10 max-w-3xl">
+        <Callout tone="warning" title={tx("প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা")}>
         <p className="mt-1">
           {tx(
             "Plasma rules differ from this red-cell chart. In simplified ABO plasma guidance, group AB is often described as a universal donor and group O as a universal recipient; actual component suitability and testing must be determined by a hospital or blood bank. Platelet rules also differ.",
           )}
         </p>
-        <p className="mt-3 text-xs">
-          {tx(
-            "This simplified chart is for general education only; it does not determine suitability or required testing for a specific patient. A hospital or blood bank decides.",
-          )}
-        </p>
-      </div>
+          <p className="mt-3 text-xs">
+            {tx(
+              "This simplified chart is for general education only; it does not determine suitability or required testing for a specific patient. A hospital or blood bank decides.",
+            )}
+          </p>
+        </Callout>
+      </Reveal>
     </div>
   );
 }

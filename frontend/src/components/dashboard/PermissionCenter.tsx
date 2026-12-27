@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { roleLabelBn, defaultPermissions } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { Card } from "@/components/ui/Card";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import PermissionHistory from "./PermissionHistory";
 import CampaignAccess from "./CampaignAccess";
@@ -275,7 +276,7 @@ export default function PermissionCenter({ members }: { members: Member[] }) {
   const { en } = useTr();
   const [view, change] = useState(0);
   return (
-    <section className="card space-y-4 p-4">
+    <Card as="section" className="space-y-4 p-4">
       <h2 className="text-lg font-bold">
         {en ? "Permission center" : "কেন্দ্রীয় অনুমতি প্যানেল"}
       </h2>
@@ -302,6 +303,6 @@ export default function PermissionCenter({ members }: { members: Member[] }) {
       ) : view === 2 ? (
         <PhoneAccessPanel />
       ) : <PermissionHistory />}
-    </section>
+    </Card>
   );
 }

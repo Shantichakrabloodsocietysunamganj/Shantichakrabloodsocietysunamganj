@@ -9,6 +9,9 @@ import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import AdminGate from "@/components/admin/AdminGate";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { FormField } from "@/components/ui/FormField";
 
 export default function AdminCommitteePage() {
   const { t: tx, lang } = useTr();
@@ -111,26 +114,36 @@ export default function AdminCommitteePage() {
         </h1>
       </header>
 
-      <form onSubmit={add} className="card mb-6 p-5">
+      <Card className="mb-6">
+      <CardBody className="p-5">
+      <form onSubmit={add}>
         <h2 className="mb-3 font-semibold text-ink">
           {tx("নতুন সদস্য যোগ করুন")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("নাম")} htmlFor="cm-name" required>
           <input
+            id="cm-name"
             className="input"
             placeholder={tx("নাম *")}
             required
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("পদবি")} htmlFor="cm-role" required>
           <input
+            id="cm-role"
             className="input"
             placeholder={tx("পদবি (যেমন: সভাপতি)")}
             required
             value={form.role}
             onChange={(e) => set("role", e.target.value)}
           />
+          </FormField>
+          <FormField label={tx("শ্রেণি")} htmlFor="cm-cat">
           <select
+            id="cm-cat"
             className="input"
             value={form.category}
             onChange={(e) => set("category", e.target.value)}
@@ -141,22 +154,23 @@ export default function AdminCommitteePage() {
               </option>
             ))}
           </select>
+          </FormField>
+          <FormField label={tx("ক্রম")} htmlFor="cm-order">
           <input
+            id="cm-order"
             type="number"
             className="input"
             placeholder={tx("ক্রম (কম = আগে)")}
             value={form.order}
             onChange={(e) => set("order", Number(e.target.value))}
           />
+          </FormField>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {photoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photoUrl}
-              alt="preview"
-              className="h-12 w-12 rounded-full object-cover"
-            />
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
+              <SmartImage src={photoUrl} alt="preview" sizes="48px" className="object-cover" />
+            </div>
           )}
           <label className="btn-outline cursor-pointer">
             {uploading
@@ -176,6 +190,8 @@ export default function AdminCommitteePage() {
           <button className="btn-primary">{tx("যোগ করুন")}</button>
         </div>
       </form>
+      </CardBody>
+      </Card>
 
       {categories.map((cat) => {
         const list = items.filter((i) => i.category === cat);
@@ -185,14 +201,12 @@ export default function AdminCommitteePage() {
             <h3 className="mb-3 font-bold text-ink">{labels[cat]}</h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((m) => (
-                <div key={m.id} className="card flex items-center gap-3 p-4">
+                <Card key={m.id} className="flex items-center gap-3 p-4">
+                <CardBody>
                   {m.photo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={m.photo_url}
-                      alt={m.name}
-                      className="h-12 w-12 rounded-full object-cover"
-                    />
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
+                      <SmartImage src={m.photo_url} alt={m.name} sizes="48px" className="object-cover" />
+                    </div>
                   ) : (
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tint font-bold text-brand">
                       {(m.name ?? "?").charAt(0)}
@@ -208,7 +222,8 @@ export default function AdminCommitteePage() {
                   >
                     ✕
                   </button>
-                </div>
+                </CardBody>
+                </Card>
               ))}
             </div>
           </div>

@@ -80,6 +80,17 @@ const RETIRED = [
   "src/app/request-blood/RequestBloodClient.tsx: These details can help the team understand the request.",
   // DonorCard নিজে এই লেখা আর ব্যবহার করে না; অনুরোধ ফর্মের "Request" ধাপের সঙ্গে মিলে যেত।
   "src/components/DonorCard.tsx: Request",
+  // ২০২৬-১২-২৬: BloodSeekersClient.tsx ফাইলটি অপসারিত হয়েছে — লেখাগুলো বাকি কোনো
+  // কম্পোনেন্টে আর ব্যবহার হয় না। মাইগ্রেশন গার্ড তাদের হারিয়ে গেলে লাল দেয়,
+  // তাই ইচ্ছাকৃতভাবে রিটায়ার করা হলো।
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Blood seeker results",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Filter blood seekers",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Find a blood seeker",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Group",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: No blood requests listed right now",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Seeker result pages",
+  // ২০২৬-১২-২৬: RequestsTabs তে "Blood request views" লেখাটি আর নেই — ট্যাব লেখা সরিয়ে নেওয়া হয়েছে।
+  "src/components/RequestsTabs.tsx: Blood request views",
 ];
 
 function releaseCallSites(): Set<string> {

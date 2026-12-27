@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
+import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
 import { authErrorMessage } from "@/lib/authError";
 import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-policy";
@@ -113,10 +114,7 @@ export default function ResetPasswordPage() {
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <AuthError text={error} />}
-          <div>
-            <label htmlFor="new-password" className="label">
-              {tx("নতুন পাসওয়ার্ড")}
-            </label>
+          <FormField label={tx("নতুন পাসওয়ার্ড")} htmlFor="new-password" required hint={tx("কমপক্ষে ৮ অক্ষর")}>
             <input
               id="new-password"
               type="password"
@@ -126,13 +124,9 @@ export default function ResetPasswordPage() {
               className="input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={tx("কমপক্ষে ৮ অক্ষর")}
             />
-          </div>
-          <div>
-            <label htmlFor="confirm-password" className="label">
-              {tx("আবার লিখুন")}
-            </label>
+          </FormField>
+          <FormField label={tx("আবার লিখুন")} htmlFor="confirm-password" required>
             <input
               id="confirm-password"
               type="password"
@@ -141,9 +135,8 @@ export default function ResetPasswordPage() {
               className="input"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              placeholder={tx("একই পাসওয়ার্ড")}
             />
-          </div>
+          </FormField>
           <button disabled={busy} className="btn-primary w-full">
             {busy ? tx("সংরক্ষণ হচ্ছে…") : tx("পাসওয়ার্ড সংরক্ষণ করুন")}
           </button>

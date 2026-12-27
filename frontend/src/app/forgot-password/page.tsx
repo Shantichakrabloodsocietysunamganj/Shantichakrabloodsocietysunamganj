@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
+import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
 import { authErrorMessage } from "@/lib/authError";
 
@@ -43,8 +44,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <AuthError text={error} />}
-          <div>
-            <label htmlFor="reset-email" className="label">{tx("ইমেইল")}</label>
+          <FormField label={tx("ইমেইল")} htmlFor="reset-email" required>
             <input
               id="reset-email"
               type="email"
@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
             />
-          </div>
+          </FormField>
           <button disabled={loading} className="btn-primary w-full">
             {loading ? tx("পাঠানো হচ্ছে…") : tx("রিসেট লিংক পাঠান")}
           </button>

@@ -14,6 +14,10 @@ import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CopyButton from "@/components/CopyButton";
 import Reveal from "@/components/Reveal";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import EmptyState from "@/components/ui/EmptyState";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { site } from "@/data/site";
 import { telHref } from "@/lib/format";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -118,7 +122,7 @@ export default async function DonatePage() {
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {supports.map((s, i) => (
           <Reveal key={s.title} delay={i * 60}>
-            <div className="card h-full p-5 text-center">
+            <Card className="h-full p-5 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-brand">
                 <s.icon className="h-6 w-6" strokeWidth={1.8} />
               </span>
@@ -126,18 +130,18 @@ export default async function DonatePage() {
               <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
                 {tx(s.desc)}
               </p>
-            </div>
+            </Card>
           </Reveal>
         ))}
       </div>
 
       {/* অনুদানের মাধ্যম */}
       <div className="mt-14">
-        <p role="note" className="mx-auto mb-5 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
+        <Callout tone="warning" className="mx-auto mb-5 max-w-3xl">
           {lang === "en"
             ? "Send money only to the numbers listed below. If anyone asks you to pay a different account, call the society first to confirm."
             : "শুধু নিচে দেওয়া নম্বরেই অর্থ পাঠান। অন্য কোনো অ্যাকাউন্টে টাকা চাইলে প্রথমে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন।"}
-        </p>
+        </Callout>
         <h2 className="flex items-center justify-center gap-2 text-center font-display text-xl font-bold text-ink">
           <CreditCard className="h-5 w-5 text-brand" />{" "}
           {tx("অনুদান পাঠানোর মাধ্যম")}
@@ -147,15 +151,13 @@ export default async function DonatePage() {
           <div className="mx-auto mt-8 grid max-w-4xl gap-5 sm:grid-cols-2">
             {methods.map((m, i) => (
               <Reveal key={m.id} delay={i * 60}>
-                <div className="card h-full p-6">
+                <Card className="h-full p-6">
+                  <CardBody>
                   <div className="flex items-center gap-3">
                     {m.logo_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={m.logo_url}
-                        alt={m.method_name}
-                        className="h-11 w-11 rounded-xl object-cover ring-1 ring-black/5"
-                      />
+                      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
+                        <SmartImage src={m.logo_url} alt={m.method_name} sizes="44px" className="object-cover" />
+                      </div>
                     ) : (
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
                         <CreditCard className="h-5 w-5" />
@@ -188,58 +190,52 @@ export default async function DonatePage() {
 
                   {m.qr_url && (
                     <div className="mt-4 flex justify-center">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={m.qr_url}
-                        alt={`${m.method_name} QR`}
-                        className="h-36 w-36 rounded-xl object-contain ring-1 ring-black/5"
-                      />
+                      <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
+                        <SmartImage src={m.qr_url} alt={`${m.method_name} QR`} sizes="144px" className="object-contain" />
+                      </div>
                     </div>
                   )}
-                </div>
+                  </CardBody>
+                </Card>
               </Reveal>
             ))}
           </div>
         ) : (
-          <div className="card mx-auto mt-8 max-w-xl p-10 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blood-500/10 text-blood">
-              <Wallet className="h-6 w-6" strokeWidth={1.8} />
-            </span>
-            <p className="mt-3 font-semibold text-ink">
-              {tx("সরাসরি সহযোগিতা করতে চান?")}
-            </p>
-            <p className="mt-1 text-sm text-ink-2">
-              {tx(
-                "সহযোগিতা পাঠানোর পদ্ধতি জানতে সরাসরি যোগাযোগ করুন —",
-              )}{" "}
-              <a
-                href={`tel:${site.phone}`}
-                className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
-              >
-                <Phone className="h-3.5 w-3.5" /> {site.phone}
-              </a>
-            </p>
-          </div>
+          <EmptyState
+            icon={<Wallet className="h-6 w-6" strokeWidth={1.8} />}
+            tone="brand"
+            title={tx("সরাসরি সহযোগিতা করতে চান?")}
+            description={
+              <>
+                {tx("সহযোগিতা পাঠানোর পদ্ধতি জানতে সরাসরি যোগাযোগ করুন —")}{" "}
+                <a
+                  href={`tel:${site.phone}`}
+                  className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                >
+                  <Phone className="h-3.5 w-3.5" /> {site.phone}
+                </a>
+              </>
+            }
+            className="mx-auto mt-8 max-w-xl"
+          />
         )}
       </div>
 
       {/* স্বচ্ছতা + বিকল্প */}
       <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
-        <div className="card p-6">
-          <p className="flex items-center gap-2 font-display font-bold text-ink">
-            <ShieldCheck className="h-5 w-5 text-brand" />{" "}
-            {lang === "en" ? "Verify before sending money" : "অর্থ পাঠানোর আগে যাচাই করুন"}
-          </p>
+        <Card className="p-6">
+          <CardHeader title={lang === "en" ? "Verify before sending money" : "অর্থ পাঠানোর আগে যাচাই করুন"} />
+          <CardBody>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
             {lang === "en"
               ? "We publish every income and expense in the transparency ledger. If a payment does not appear there, call us — do not assume it reached the society."
               : "প্রতিটি আয় ও ব্যয় আমরা স্বচ্ছতা পাতায় প্রকাশ করি। পাঠানো অর্থ সেখানে না দেখলে আমাদের ফোন করুন — নিজে থেকে ধরে নেবেন না যে টাকা পৌঁছেছে।"}
           </p>
-        </div>
-        <div className="card bg-gradient-to-br from-blood-500 to-blood-600 p-6 text-white">
-          <p className="flex items-center gap-2 font-display font-bold">
-            <Droplets className="h-5 w-5" /> {tx("সবচেয়ে বড় দান: আপনার রক্ত")}
-          </p>
+          </CardBody>
+        </Card>
+        <Card className="bg-gradient-to-br from-blood-500 to-blood-600 p-6 text-white">
+          <CardHeader title={tx("সবচেয়ে বড় দান: আপনার রক্ত")} />
+          <CardBody>
           <p className="mt-2 text-sm leading-relaxed text-white/85">
             {tx(
               "এক ব্যাগ রক্ত একটি প্রাণ বাঁচাতে পারে। আপনার গ্রুপ ও এলাকা জানিয়ে আজই রক্তদাতা হিসেবে যুক্ত হোন।",
@@ -259,7 +255,8 @@ export default async function DonatePage() {
               {tx("যোগ্যতা যাচাই করুন")}
             </Link>
           </div>
-        </div>
+          </CardBody>
+        </Card>
       </div>
     </div>
   );

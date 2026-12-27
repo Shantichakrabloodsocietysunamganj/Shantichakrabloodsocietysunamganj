@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { getReviewedStaticBlogArticle } from "@/data/blog-articles";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { Callout } from "@/components/ui/Callout";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
@@ -113,12 +116,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {tx("← সব পোস্ট")}
         </Link>
 
-        <article className="card overflow-hidden">
+        <article>
+        <Card className="overflow-hidden">
           {p.cover_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.cover_url} alt={articleTitle} className="h-64 w-full object-cover sm:h-80" />
+            <div className="relative h-64 w-full overflow-hidden sm:h-80">
+              <SmartImage src={p.cover_url} alt={articleTitle} sizes="100vw" className="object-cover" priority />
+            </div>
           )}
-          <div className="p-6 sm:p-10">
+          <CardBody className="p-6 sm:p-10">
             <p className="text-xs text-ink-3">
               {new Date(p.created_at).toLocaleDateString(localeOf(lang), {
                 day: "numeric",
@@ -133,11 +138,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {articleExcerpt && (
               <p className="mt-3 text-lg leading-relaxed text-ink-2">{articleExcerpt}</p>
             )}
-            <div role="note" className="mt-5 rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-relaxed text-ink-2 dark:border-warning-500/30 dark:bg-warning-500/10">
+            <Callout tone="warning" className="mt-5">
               {lang === "en"
                 ? "This article is general information about blood donation, not medical advice. Do not use it to make medical decisions — ask a doctor or the blood bank."
                 : "এই নিবন্ধটি রক্তদান নিয়ে সাধারণ তথ্য, চিকিৎসা-পরামর্শ নয়। এর ভিত্তিতে চিকিৎসার সিদ্ধান্ত নেবেন না — চিকিৎসক বা ব্লাড ব্যাংকের পরামর্শ নিন।"}
-            </div>
+            </Callout>
             {contentParagraphs.length > 0 && (
               <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-2">
                 {contentParagraphs.map((para: string, i: number) => (
@@ -149,7 +154,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 ))}
               </div>
             )}
-          </div>
+          </CardBody>
+        </Card>
         </article>
       </div>
     </div>

@@ -13,6 +13,8 @@ import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
 import { adminGroupsFor } from "@/lib/adminNav";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { Card, CardBody } from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 
 export function StatCard({
   icon,
@@ -26,7 +28,8 @@ export function StatCard({
   color: string;
 }) {
   return (
-    <div className="card p-5">
+    <Card className="p-5">
+      <CardBody>
       <div
         className={`flex h-11 w-11 items-center justify-center rounded-xl ${color}`}
       >
@@ -36,12 +39,13 @@ export function StatCard({
         {value.toLocaleString("bn-BD")}
       </p>
       <p className="text-sm text-ink-2">{label}</p>
-    </div>
+      </CardBody>
+    </Card>
   );
 }
 
 export function Empty({ text }: { text: string }) {
-  return <div className="card p-10 text-center text-ink-3">{text}</div>;
+  return <EmptyState tone="neutral" title={text} />;
 }
 
 
@@ -184,8 +188,8 @@ export function AdminModuleGrid({ role }: { role: string }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
                 >
+                <Card variant="interactive" className="group flex items-center gap-3 p-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
                     <item.Icon
                       className="h-4.5 w-4.5"
@@ -200,6 +204,7 @@ export function AdminModuleGrid({ role }: { role: string }) {
                     className="h-4 w-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
+                  </Card>
                 </Link>
               ))}
             </div>

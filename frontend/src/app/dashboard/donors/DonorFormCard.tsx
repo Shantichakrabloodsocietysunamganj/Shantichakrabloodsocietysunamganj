@@ -4,6 +4,7 @@
 // state, ভ্যালিডেশন ও Supabase কল পেজেই থাকে, এখানে শুধু ঘরগুলো।
 import { Check } from "lucide-react";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
+import { Card } from "@/components/ui/Card";
 
 export type DonorForm = {
   id: string | null;
@@ -40,7 +41,7 @@ export default function DonorFormCard({
   onSubmit,
 }: Props) {
   return (
-          <form onSubmit={onSubmit} className="card space-y-4 p-5">
+          <Card as="form" onSubmit={onSubmit} className="space-y-4 p-5">
       <h2 className="font-semibold text-ink">
         {form.id ? t("ডোনার তথ্য সম্পাদনা") : t("নতুন ডোনার যোগ করুন")}
       </h2>
@@ -206,6 +207,6 @@ export default function DonorFormCard({
         <Check className="h-4 w-4" />
         {saving ? t("সংরক্ষণ হচ্ছে…") : form.id ? t("আপডেট করুন") : t("যোগ করুন")}
       </button>
-    </form>
+    </Card>
   );
 }

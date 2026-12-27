@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, AuthError } from "@/components/auth/AuthShell";
+import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
 import { authErrorMessage } from "@/lib/authError";
 
@@ -51,8 +52,7 @@ export default function LoginPage() {
           />
         )}
         {error && <AuthError text={error} />}
-        <div>
-          <label htmlFor="login-email" className="label">{tx("ইমেইল")}</label>
+        <FormField label={tx("ইমেইল")} htmlFor="login-email" required>
           <input
             id="login-email"
             type="email"
@@ -62,9 +62,8 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
           />
-        </div>
-        <div>
-          <label htmlFor="login-password" className="label">{tx("পাসওয়ার্ড")}</label>
+        </FormField>
+        <FormField label={tx("পাসওয়ার্ড")} htmlFor="login-password" required>
           <input
             id="login-password"
             type="password"
@@ -74,7 +73,7 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
           />
-        </div>
+        </FormField>
         <button disabled={loading} className="btn-primary w-full">
           {loading ? tx("লগইন হচ্ছে…") : tx("লগইন")}
         </button>
