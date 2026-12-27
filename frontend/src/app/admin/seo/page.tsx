@@ -171,7 +171,6 @@ export default function AdminSeoPage() {
         <FormField label="Open Graph Image (Social Share)" htmlFor="seo-og" hint={tx("Facebook/WhatsApp শেয়ারে এই ছবি দেখায়। ১২০০×৬৩০ আদর্শ।")}>
           <div className="flex items-center gap-4">
             {ogImage && (
-              // eslint-disable-next-line @next/next/no-img-element
               <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg">
                 <SmartImage src={ogImage} alt="OG" sizes="64px" className="object-cover" />
               </div>
