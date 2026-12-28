@@ -31,13 +31,28 @@ export function Button({
   size = "md",
   className,
   children,
+  loading = false,
+  disabled,
   ...props
 }: {
   variant?: Variant;
   size?: Size;
+  /** লোডিং অবস্থা — স্পিনার + disabled, ডাবল-সাবমিট প্রতিরোধ। */
+  loading?: boolean;
 } & ComponentProps<"button">) {
   return (
-    <button className={classes(variant, size, className)} {...props}>
+    <button
+      className={classes(variant, size, className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading && (
+        <span
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+        />
+      )}
       {children}
     </button>
   );

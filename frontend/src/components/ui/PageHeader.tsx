@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import { HeroImage } from "./HeroImage";
 
 /**
  * PageHeader — প্রতিটি পাবলিক পেজের একই রকম হেডার।
  * title / eyebrow / description / actions এক জায়গায়,
  * তাই পেজভেদে আলাদা `h1` লেখার দরকার নেই। Breadcrumb rendering ও schema
  * আলাদা `Breadcrumbs` component-এ রাখা হয়।
+ * `image` দিলে ডানদিকে HeroImage (ছবি না থাকলে gradient প্যাটার্ন)।
  */
 export default function PageHeader({
   eyebrow,
@@ -13,6 +15,8 @@ export default function PageHeader({
   actions,
   tone = "app",
   align = "left",
+  image,
+  imageAlt,
   className = "",
   children,
 }: {
@@ -23,6 +27,9 @@ export default function PageHeader({
   /** "app" = soft tinted panel · "plain" = no panel · "brand" = dark brand band */
   tone?: "app" | "plain" | "brand";
   align?: "left" | "center";
+  /** হিরো ছবির URL (Cloudinary) — না দিলে gradient প্যাটার্ন দেখায়। */
+  image?: string | null;
+  imageAlt?: string;
   className?: string;
   children?: ReactNode;
 }) {
@@ -90,6 +97,11 @@ export default function PageHeader({
             </div>
           )}
         </div>
+        {image !== undefined && !centered && (
+          <div className="mt-6">
+            <HeroImage src={image} alt={imageAlt ?? ""} />
+          </div>
+        )}
       </div>
     </header>
   );
