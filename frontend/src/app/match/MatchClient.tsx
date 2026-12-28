@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BLOOD_GROUPS, DISTRICTS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import { ProgressSteps } from "@/components/ui/ProgressSteps";
 import { FormField } from "@/components/ui/FormField";
 import { Ambulance } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -46,10 +47,16 @@ export default function MatchClient() {
         <p className="mx-auto mt-4 max-w-xl text-ink-2">
           {tx("৩ ধাপে সঠিক জায়গায় পৌঁছে যান — কোনো অ্যাকাউন্ট লাগবে না।")}
         </p>
-        <div className="mt-3">
-          <Badge tone="brand" dot>
-            {en ? `Step ${step} of 3` : `ধাপ ${step} / ৩`}
-          </Badge>
+        <div className="mt-5">
+          <ProgressSteps
+            current={step - 1}
+            label={en ? "Wizard progress" : "উইজার্ডের অগ্রগতি"}
+            steps={[
+              { label: tx("কী দরকার"), description: tx("একটি বাছাই") },
+              { label: tx("বিস্তারিত"), description: tx("গ্রুপ ও এলাকা") },
+              { label: tx("পরবর্তী ধাপ"), description: tx("সরাসরি লিংক") },
+            ]}
+          />
         </div>
       </header>
 

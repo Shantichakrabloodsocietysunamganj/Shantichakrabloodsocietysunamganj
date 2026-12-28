@@ -191,7 +191,15 @@
 | অনুবাদ | `i18n-dict/pages.ts`-এ ২০+ নতুন বাংলা→ইংরেজি এন্ট্রি (coverage test পাস) |
 | টেস্ট | ProgressSteps-এর ধাপ-অনুসরণ ও সফল-স্ক্রিনের "এরপর কী হবে" — ২টি নতুন টেস্ট |
 
-**Phase 2 বাকি:** `/emergency` জেলা-ট্যাব + "শেষ যাচাই" তারিখ (ডেটা-মালিকের সিদ্ধান্ত D2), `/donors`-এ "আমি দিতে পারি" claim-flow, তালিকায় map/list টগল।
+**Phase 2 — চূড়ান্ত (একই দিনে):**
+
+| জায়গা | কী বদলালো |
+|---|---|
+| `/requests/[id]` | মোবাইলে **sticky অ্যাকশন বার** (কল · শেয়ার) — BottomNav-এর ঠিক উপরে, `safe-area` মেনে; কনটেন্ট ঢাকতে পেজে `pb-28` |
+| `/match` | `ProgressSteps` — "কী দরকার → বিস্তারিত → পরবর্তী ধাপ" (আগের "ধাপ ১/৩" ব্যাজের জায়গায়, এখন ভিজ্যুয়াল) |
+| `/compatibility` | ম্যাট্রিক্সে বাছাই করা গ্রুপের **সারি ও কলাম হাইলাইট** + লেজেন্ড (sr-only `aria-current` সহ) |
+
+**Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
 
 
 ### Phase 0 — ডিজাইন সিস্টেম v3 (১ সপ্তাহ) — ভিত্তি ✅ সম্পন্ন (2026-12-28)
@@ -206,14 +214,14 @@
 - **Navbar/Footer/BottomNav:** scroll-shadow + active-pill + mega-menu polish; Footer-এ newsletter + social + "শেষ আপডেট" তারিখ।
 - **Acceptance:** ৩ সেকেন্ডে নতুন দর্শক বোঝে "রক্ত লাগলে এখানে, দিতে চাইলে এখানে"; Lighthouse Performance ≥ ৯০।
 
-### Phase 2 — জরুরি + দাতা প্রবাহ (২ সপ্তাহ) — সবচেয়ে গুরুত্বপূর্ণ ⏳ আংশিক (ফর্ম-অগ্রগতি + "এরপর কী হবে" সম্পন্ন)
+### Phase 2 — জরুরি + দাতা প্রবাহ (২ সপ্তাহ) — সবচেয়ে গুরুত্বপূর্ণ ✅ সম্পন্ন (map/list টগল ও যাচাই-তারিখ বাদে)
 - **`/request-blood`:** ProgressSteps (রোগী → রক্ত → যোগাযোগ) + inline validation + draft-indicator + success-page (SOS deep-link + "দাতা খুঁজুন" prefill + timeline "এরপর কী হবে")।
 - **`/requests` + `/donors`:** live-pulse + urgency-sort + saved-filter + sort-dropdown + map/list toggle (উপজেলা) + claim-flow ("আমি দেব")।
 - **`/emergency`:** district-tabs + "শেষ যাচাই" + ভুল-নম্বর রিপোর্ট + offline (service-worker cache)।
 - **`/become-donor`:** stepper + consent-explainer + success (certificate teaser + "আপনার ব্যাজ")।
 - **Acceptance:** অনুরোধ-শুরু → সফল-জমা ≥ ৬০%; দাতা-খোঁজায় শূন্য-ফল < ২৫% (GA4 দিয়ে মাপা)।
 
-### Phase 3 — স্মার্ট টুলস (১–২ সপ্তাহ)
+### Phase 3 — স্মার্ট টুলস (১–২ সপ্তাহ) ⏳ শুরু (match stepper + compatibility হাইলাইট সম্পন্ন)
 - **`/match`:** animated stepper + result-card + prefill-deep-link।
 - **`/track`:** Timeline-view + status-explainer + SOS-link + device-list আগে (ইতিমধ্যে) + print।
 - **`/sos`:** template-picker (৩টি টোন: জরুরি/সাধারণ/সচেতনতা) + channel-preview + copy-feedback।

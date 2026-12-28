@@ -408,6 +408,17 @@ export const PAGES: Record<string, string> = {
   "বাকি আছে": "Still needed",
   "অনুরোধ ফর্মের অগ্রগতি": "Request form progress",
   "এরপর কী হবে": "What happens next",
+  "কী দরকার": "What is needed",
+  "একটি বাছাই": "One choice",
+  "বিস্তারিত": "Details",
+  "গ্রুপ ও এলাকা": "Group and area",
+  "পরবর্তী ধাপ": "Next step",
+  "সরাসরি লিংক": "Direct links",
+  "উইজার্ডের অগ্রগতি": "Wizard progress",
+  "বাছাই করা গ্রুপের সারি ও কলাম হাইলাইট করা আছে":
+    "The selected group's row and column are highlighted",
+  "শেয়ার করুন": "Share",
+
   "আপনার অনুরোধ তালিকায় উঠেছে": "Your request is listed",
   "এটি প্রকাশ্য অনুরোধ-তালিকায় দেখা যাচ্ছে; ফোন নম্বর কখনো দেখানো হয় না।":
     "It appears on the public request list; the phone number is never shown.",
