@@ -13,6 +13,7 @@ import {
   Target,
 } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import TrustStrip from "@/components/ui/TrustStrip";
 import Icon from "@/components/ui/Icon";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -107,6 +108,7 @@ export default async function AboutPage() {
             donation organization working to connect blood donors with people
             who need blood support in Sunamganj and surrounding areas.
           </p>
+          <TrustStrip lang={lang} className="mt-6" />
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-2">
             {tx(site.mission)}
           </p>

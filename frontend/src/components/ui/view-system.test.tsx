@@ -12,6 +12,7 @@ import { Avatar } from "./Avatar";
 import { Countdown } from "./Countdown";
 import { ShareButtons } from "./ShareButtons";
 import TrustStrip from "./TrustStrip";
+import { ReadingProgress } from "./ReadingProgress";
 import LanguageProvider from "../LanguageProvider";
 
 vi.mock("next/link", () => ({ default: "a" }));
@@ -200,5 +201,15 @@ describe("TrustStrip view-system", () => {
     cleanup();
     render(<TrustStrip lang="en" />);
     expect(screen.getByText("Phone numbers never public")).toBeTruthy();
+  });
+});
+
+describe("ReadingProgress view-system", () => {
+  it("renders a decorative bar that starts empty", () => {
+    const { container } = render(<ReadingProgress />);
+    const bar = container.firstElementChild as HTMLElement;
+    expect(bar.getAttribute("aria-hidden")).toBe("true");
+    const fill = bar.firstElementChild as HTMLElement;
+    expect(fill.style.transform).toBe("scaleX(0)");
   });
 });

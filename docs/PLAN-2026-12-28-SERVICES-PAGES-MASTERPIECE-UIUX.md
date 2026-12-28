@@ -210,6 +210,20 @@
 
 `/track`, `/sos`, `/eligibility` আগেই পূর্ণ (ট্র্যাক-ফলাফল, টেমপ্লেট-বার্তা + কপি/WhatsApp, যোগ্যতা-চেকার) — অডিটে নতুন ফাঁক পাওয়া যায়নি।
 
+**Phase 4 — প্রথম অংশ (2026-12-28)**
+
+| জায়গা | কী বদলালো |
+|---|---|
+| `/blog/[slug]` | **ReadingProgress** — নেভবারের নিচে সরু অগ্রগতি-রেখা (নতুন `components/ui/ReadingProgress.tsx`, `transform: scaleX` — layout shift নেই) |
+| `/blog/[slug]` | **"পড়তে N মিনিট"** ব্যাজ (শব্দ/১৮০ হিসাবে, ভাষা অনুযায়ী টেক্সট) |
+| `/blog/[slug]` | লেখার শেষে **ShareButtons** (WhatsApp/সোশ্যাল/কপি) |
+| `/blog` | কার্ডে excerpt ৩ লাইনে সীমিত + "পড়ুন →" hover-অ্যারো |
+| `/about` | হিরোতে `TrustStrip` — বাকি সাইটের সঙ্গে সামঞ্জস্যপূর্ণ |
+| গ্যালারি | আগেই ছিল: lightbox + ফোকাস-ট্র্যাপ + কীবোর্ড নেভিগেশন (নতুন কাজ লাগেনি) |
+| `/impact` | আগেই ছিল: `DonutChart` + স্ট্যাট-কার্ড |
+
+**Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
+
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
 
 
@@ -241,7 +255,7 @@
 - **`/campaigns` + `/donors-roster`:** countdown + venue-map + RSVP + export-CSV + saved-filter।
 - **Acceptance:** প্রতিটি টুল ৩ ক্লিকে কাজ শেষ; NextStepLinks থেকে পরের ধাপে যাওয়া ≥ ৪০%।
 
-### Phase 4 — সংগঠন ও কন্টেন্ট (২ সপ্তাহ) ⬜ পরবর্তী
+### Phase 4 — সংগঠন ও কন্টেন্ট (২ সপ্তাহ) ⏳ চলছে (ব্লগ-রিডার সম্পন্ন)
 - **`/about`:** story-timeline (২০২৪→২০২৬) + team-cards (photo + role) + values + stats-animated।
 - **`/impact` + `/transparency`:** chart (donut/bar) + monthly-filter + receipt-download + "প্রতিটি টাকা কোথায়"।
 - **`/blog`:** hero-card + category-filter + reading-progress + related + share; `/blog/[slug]`-এ TOC + author + updated-date।
