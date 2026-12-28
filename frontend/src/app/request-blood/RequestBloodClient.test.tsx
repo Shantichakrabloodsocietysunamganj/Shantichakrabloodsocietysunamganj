@@ -189,3 +189,73 @@ describe("blood request field helpers", () => {
     );
   });
 });
+
+describe("blood request progress and next-step guidance", () => {
+  beforeEach(() => {
+    rpc.mockReset().mockResolvedValue({ data: "id", error: null });
+    Element.prototype.scrollIntoView = vi.fn();
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+    sessionStorage.clear();
+    const Provider = LanguageProvider as ComponentType<{ lang: string; children?: ReactNode }>;
+    render(createElement(Provider, { lang: "bn" }, createElement(RequestBloodPage)));
+  });
+  afterEach(cleanup);
+
+  it("tracks which section of the form is still incomplete", () => {
+    expect(screen.getByText(/বাকি আছে/).textContent).toContain("রোগীর তথ্য");
+    expect(screen.getByRole("list", { name: "অনুরোধ ফর্মের অগ্রগতি" })).toBeTruthy();
+
+    fireEvent.change(document.getElementById("request-patient_name")!, {
+      target: { value: "Test Patient" },
+    });
+    fireEvent.change(document.getElementById("request-hospital")!, {
+      target: { value: "Sadar Hospital" },
+    });
+    fireEvent.change(document.getElementById("request-upazila")!, {
+      target: { value: "সুনামগঞ্জ সদর" },
+    });
+    expect(screen.getByText(/বাকি আছে/).textContent).toContain("রক্তের তথ্য");
+
+    fireEvent.change(document.getElementById("request-blood_group")!, {
+      target: { value: "O+" },
+    });
+    fireEvent.change(document.getElementById("request-needed_date")!, {
+      target: { value: todayDateOnly() },
+    });
+    expect(screen.getByText(/বাকি আছে/).textContent).toContain("যোগাযোগ");
+
+    fireEvent.change(document.getElementById("request-contact_name")!, {
+      target: { value: "Test Contact" },
+    });
+    fireEvent.change(document.getElementById("request-contact_phone")!, {
+      target: { value: "01712345678" },
+    });
+    expect(screen.queryByText(/বাকি আছে/)).toBeNull();
+    expect(screen.getByText(/সব তথ্য পূর্ণ/)).toBeTruthy();
+  });
+
+  it("explains what happens after publishing", async () => {
+    fireEvent.change(document.getElementById("request-patient_name")!, {
+      target: { value: "Test Patient" },
+    });
+    fireEvent.change(document.getElementById("request-blood_group")!, { target: { value: "O+" } });
+    fireEvent.change(document.getElementById("request-hospital")!, { target: { value: "Sadar Hospital" } });
+    fireEvent.change(document.getElementById("request-upazila")!, {
+      target: { value: "সুনামগঞ্জ সদর" },
+    });
+    fireEvent.change(document.getElementById("request-needed_date")!, {
+      target: { value: todayDateOnly() },
+    });
+    fireEvent.change(document.getElementById("request-hemoglobin")!, { target: { value: "7.5" } });
+    fireEvent.change(document.getElementById("request-contact_name")!, { target: { value: "Test Contact" } });
+    fireEvent.change(document.getElementById("request-contact_phone")!, {
+      target: { value: "01712345678" },
+    });
+
+    fireEvent.submit(document.querySelector("form")!);
+    await waitFor(() => expect(rpc).toHaveBeenCalled());
+    expect(await screen.findByText("এরপর কী হবে")).toBeTruthy();
+    expect(screen.getByText("আপনার অনুরোধ তালিকায় উঠেছে")).toBeTruthy();
+  });
+});

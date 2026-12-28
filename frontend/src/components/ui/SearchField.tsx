@@ -1,5 +1,6 @@
 "use client";
 
+import type { KeyboardEventHandler } from "react";
 import { Search, X } from "lucide-react";
 import { useTr } from "@/lib/useLang";
 
@@ -15,6 +16,7 @@ export function SearchField({
   ariaLabel,
   id,
   maxLength,
+  onKeyDown,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -23,6 +25,8 @@ export function SearchField({
   ariaLabel?: string;
   id?: string;
   maxLength?: number;
+  /** কীবোর্ড হ্যান্ডলার — সার্চ থেকে ↑↓ দিয়ে ফলাফলে যাওয়ার জন্য। */
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 }) {
   const { t } = useTr();
   return (
@@ -36,6 +40,7 @@ export function SearchField({
         value={value}
         maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={ariaLabel}
         id={id}

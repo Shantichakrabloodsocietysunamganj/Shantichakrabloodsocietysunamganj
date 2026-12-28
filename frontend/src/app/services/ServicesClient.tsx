@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, Search } from "lucide-react";
+import { ArrowRight, Clock, Compass, Search } from "lucide-react";
 import {
   SERVICE_CATEGORIES,
   SERVICES,
@@ -26,10 +26,59 @@ import Reveal from "@/components/Reveal";
 
 type Filter = "all" | ServiceCategory;
 
+const RECENT_KEY = "scs.recentServices";
+
 export default function ServicesClient() {
   const { t: tx, lang, en } = useTr();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+
+  /* সম্প্রতি দেখা সেবা — ডিভাইসে সংরক্ষিত (কোনো ব্যক্তিগত তথ্য নয়)। */
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(RECENT_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setRecentIds(parsed.filter((id): id is string => typeof id === "string").slice(0, 4));
+      }
+    } catch {
+      /* localStorage বন্ধ থাকলে চুপচাপ বাদ */
+    }
+  }, []);
+
+  const remember = (id: string) => {
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((x) => x !== id)].slice(0, 4);
+      try {
+        window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        /* উপেক্ষা */
+      }
+      return next;
+    });
+  };
+
+  const recentItems = recentIds
+    .map((id) => SERVICES.find((s) => s.id === id))
+    .filter((s): s is ServiceItem => Boolean(s));
+
+  /* সার্চ বক্স থেকে ↑↓ — ফলাফল-কার্ডে ফোকাস, Esc আবার সার্চে ফেরে। */
+  const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const cards = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("[data-service-link]"),
+    );
+    if (cards.length === 0) return;
+    event.preventDefault();
+    const index = cards.indexOf(document.activeElement as HTMLAnchorElement);
+    const target =
+      event.key === "ArrowDown"
+        ? cards[index < 0 ? 0 : Math.min(index + 1, cards.length - 1)]
+        : cards[index < 0 ? cards.length - 1 : Math.max(index - 1, 0)];
+    target?.focus();
+  };
 
   const counts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -154,6 +203,7 @@ export default function ServicesClient() {
           placeholder={tx("যেমন: দাতা, সামঞ্জস্যতা, ট্র্যাক, SOS")}
           ariaLabel={tx("সেবা খুঁজুন…")}
           id="service-search"
+          onKeyDown={onSearchKeyDown}
         />
         <div className="mt-2 flex items-center gap-2">
           <div className="scroll-x flex flex-1 items-center gap-2">
@@ -174,10 +224,31 @@ export default function ServicesClient() {
         </div>
         <p className="mt-2 px-1 text-ui-xs text-ink-3">
           {en
-            ? `${results.length} of ${SERVICES.length} services shown · Ctrl+K searches everything`
-            : `${SERVICES.length}টির মধ্যে ${results.length}টি সেবা দেখানো হচ্ছে · Ctrl+K দিয়ে যেকোনো সেবা খুঁজুন`}
+            ? `${results.length} of ${SERVICES.length} services · ↓ to jump into results · Ctrl+K for anything`
+            : `${SERVICES.length}টির মধ্যে ${results.length}টি সেবা · ↓ চাপলে ফলাফলে যাবে · Ctrl+K-তে সব খুঁজুন`}
         </p>
       </div>
+
+      {/* ---- সম্প্রতি দেখা ---- */}
+      {recentItems.length > 0 && !q.trim() && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-ui-xs font-semibold text-ink-3">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {en ? "Recently opened" : "সম্প্রতি খোলা"}
+          </span>
+          {recentItems.map((s) => (
+            <Link
+              key={s.id}
+              href={s.href}
+              onClick={() => remember(s.id)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-ui-sm font-medium text-ink-2 transition-colors hover:border-brand-300 hover:text-brand"
+            >
+              <ServiceIcon name={s.icon} className="h-3.5 w-3.5 text-brand" />
+              {serviceTitle(s, lang)}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* ---- বিষয়ভিত্তিক ঝাঁপ-লিংক ---- */}
       {!q.trim() && filter === "all" && (
@@ -255,7 +326,7 @@ export default function ServicesClient() {
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((s, i) => (
                     <Reveal key={s.id} delay={(i % 3) * 70}>
-                      <ServiceCard item={s} lang={lang} />
+                      <ServiceCard item={s} lang={lang} onOpen={remember} />
                     </Reveal>
                   ))}
                 </div>
@@ -268,10 +339,23 @@ export default function ServicesClient() {
   );
 }
 
-function ServiceCard({ item, lang }: { item: ServiceItem; lang: "bn" | "en" }) {
+function ServiceCard({
+  item,
+  lang,
+  onOpen,
+}: {
+  item: ServiceItem;
+  lang: "bn" | "en";
+  onOpen: (id: string) => void;
+}) {
   const badge = serviceBadge(item, lang);
   return (
-    <Link href={item.href} className="group block h-full">
+    <Link
+      href={item.href}
+      data-service-link
+      onClick={() => onOpen(item.id)}
+      className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40"
+    >
       <Card variant="interactive" className="flex h-full flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint text-brand transition-colors group-hover:bg-brand-600 group-hover:text-white">

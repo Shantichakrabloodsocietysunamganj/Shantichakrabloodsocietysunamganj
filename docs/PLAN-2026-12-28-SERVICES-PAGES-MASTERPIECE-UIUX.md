@@ -162,7 +162,7 @@
 | `StatTile` | `components/ui/StatTile.tsx` | `trend` (↑↓→ + tone) সাপোর্ট |
 | টেস্ট | `components/ui/view-system.test.tsx` | ১১টি নতুন টেস্ট (মোট ১৭টি এই ফাইলে) |
 
-**Phase 1 — প্রথম সংস্করণ সম্পন্ন (2026-12-28)**
+**Phase 1 — সম্পন্ন (2026-12-28)**
 
 | জায়গা | কী বদলালো |
 |---|---|
@@ -172,7 +172,26 @@
 | `Footer` | লিংক-তালিকার শুরুতে "সব সেবা" (`/services`) — ফাউটারের এক-লাইন নীতি অক্ষত |
 
 **যাচাই:** `tsc --noEmit` পরিষ্কার · `vitest run` ৭৫৬ পাস / ১ skip · `scripts/check-release-suite.mjs` OK · `/` ও `/services` লাইভ প্রিভিউতে HTTP 200।
-**বাকি (Phase 1-এর দ্বিতীয় অংশ):** recently-used (localStorage), keyboard-nav (↑↓ Enter), Navbar scroll-shadow/active-pill।
+**Phase 1 — দ্বিতীয় অংশ (একই দিনে সম্পন্ন):**
+
+| জায়গা | কী বদলালো |
+|---|---|
+| `/services` | **সম্প্রতি খোলা** (localStorage, সর্বশেষ ৪টি, কোনো ব্যক্তিগত তথ্য নয়) |
+| `/services` | **কীবোর্ড-নেভিগেশন** — সার্চে ↓/↑ চাপলে ফলাফল-কার্ডে ফোকাস, `SearchField`-এ `onKeyDown` prop |
+| `ServiceCard` | `data-service-link` + ক্লিক-ফোকাস রিং |
+| `Navbar` | সক্রিয় লিংকে brand-tint pill (`bg-tint text-on-tint`); scroll-shadow আগেই ছিল |
+
+**Phase 2 — আংশিক সম্পন্ন (2026-12-28)**
+
+| জায়গা | কী বদলালো |
+|---|---|
+| `/request-blood` | **ProgressSteps** — রোগীর তথ্য → রক্তের তথ্য → যোগাযোগ; কোন ধাপ বাকি তা লাইভ লেখা হয় ("বাকি আছে: রক্তের তথ্য" / "সব তথ্য পূর্ণ") |
+| `/request-blood` সফল-স্ক্রিন | **Timeline "এরপর কী হবে"** — তালিকায় ওঠা → স্বেচ্ছাসেবকেরা দেখা → দাতা রাজি হলে যোগাযোগ (সাড়ার নিশ্চয়তা নেই — স্পষ্ট) |
+| `/become-donor` সফল-স্ক্রিন | একই Timeline প্যাটার্ন — যাচাই → প্রয়োজনে যোগাযোগ → রক্তদানের পর সনদ; প্রকাশ্য তালিকা/ফোন গোপনীয়তার বার্তা অপরিবর্তিত |
+| অনুবাদ | `i18n-dict/pages.ts`-এ ২০+ নতুন বাংলা→ইংরেজি এন্ট্রি (coverage test পাস) |
+| টেস্ট | ProgressSteps-এর ধাপ-অনুসরণ ও সফল-স্ক্রিনের "এরপর কী হবে" — ২টি নতুন টেস্ট |
+
+**Phase 2 বাকি:** `/emergency` জেলা-ট্যাব + "শেষ যাচাই" তারিখ (ডেটা-মালিকের সিদ্ধান্ত D2), `/donors`-এ "আমি দিতে পারি" claim-flow, তালিকায় map/list টগল।
 
 
 ### Phase 0 — ডিজাইন সিস্টেম v3 (১ সপ্তাহ) — ভিত্তি ✅ সম্পন্ন (2026-12-28)
@@ -187,7 +206,7 @@
 - **Navbar/Footer/BottomNav:** scroll-shadow + active-pill + mega-menu polish; Footer-এ newsletter + social + "শেষ আপডেট" তারিখ।
 - **Acceptance:** ৩ সেকেন্ডে নতুন দর্শক বোঝে "রক্ত লাগলে এখানে, দিতে চাইলে এখানে"; Lighthouse Performance ≥ ৯০।
 
-### Phase 2 — জরুরি + দাতা প্রবাহ (২ সপ্তাহ) — সবচেয়ে গুরুত্বপূর্ণ
+### Phase 2 — জরুরি + দাতা প্রবাহ (২ সপ্তাহ) — সবচেয়ে গুরুত্বপূর্ণ ⏳ আংশিক (ফর্ম-অগ্রগতি + "এরপর কী হবে" সম্পন্ন)
 - **`/request-blood`:** ProgressSteps (রোগী → রক্ত → যোগাযোগ) + inline validation + draft-indicator + success-page (SOS deep-link + "দাতা খুঁজুন" prefill + timeline "এরপর কী হবে")।
 - **`/requests` + `/donors`:** live-pulse + urgency-sort + saved-filter + sort-dropdown + map/list toggle (উপজেলা) + claim-flow ("আমি দেব")।
 - **`/emergency`:** district-tabs + "শেষ যাচাই" + ভুল-নম্বর রিপোর্ট + offline (service-worker cache)।

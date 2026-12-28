@@ -36,6 +36,8 @@ import { trFor } from "@/lib/i18n";
 import { OptionalFields, RequiredFields } from "./RequestFields";
 import RequestPreview from "./RequestPreview";
 import { Card } from "@/components/ui/Card";
+import { ProgressSteps } from "@/components/ui/ProgressSteps";
+import { Timeline } from "@/components/ui/Timeline";
 import { Callout } from "@/components/ui/Callout";
 import Reveal from "@/components/Reveal";
 
@@ -243,6 +245,24 @@ export default function RequestBloodPage() {
   };
 
   const hasErrors = Object.keys(errors).length > 0;
+
+  /* ---- অগ্রগতি: কোন ধাপ ইতিমধ্যে পূর্ণ, কোনটি বাকি ---- */
+  const patientDone = Boolean(
+    form.patient_name?.trim() && form.hospital?.trim() && form.district && form.upazila,
+  );
+  const bloodDone = Boolean(
+    form.blood_group && Number(form.units_needed) >= 1 && form.needed_date,
+  );
+  const contactDone = Boolean(
+    form.contact_name?.trim() && normalizeBdPhone(form.contact_phone ?? ""),
+  );
+  const stepIndex = !patientDone ? 0 : !bloodDone ? 1 : !contactDone ? 2 : 3;
+  const progressSteps = [
+    { label: tx("রোগীর তথ্য"), description: tx("নাম, হাসপাতাল, এলাকা") },
+    { label: tx("রক্তের তথ্য"), description: tx("গ্রুপ, ব্যাগ, তারিখ") },
+    { label: tx("যোগাযোগ"), description: tx("নাম ও মোবাইল নম্বর") },
+  ];
+
   const donorSearchHref = `/donors?group=${encodeURIComponent(form.blood_group)}&district=${encodeURIComponent(form.district)}&upazila=${encodeURIComponent(form.upazila)}`;
 
   if (posted) {
@@ -295,6 +315,40 @@ export default function RequestBloodPage() {
               {en ? "Open your request →" : "আপনার অনুরোধ দেখুন →"}
             </Link>
           </section>
+          <section
+            aria-labelledby="request-next-title"
+            className="mt-6 rounded-2xl border border-line bg-surface-2 p-4 text-left"
+          >
+            <h2 id="request-next-title" className="font-bold text-ink">
+              {en ? "What happens next" : "এরপর কী হবে"}
+            </h2>
+            <Timeline
+              className="mt-4"
+              items={[
+                {
+                  title: en ? "Your request is listed" : "আপনার অনুরোধ তালিকায় উঠেছে",
+                  description: en
+                    ? "It appears on the public requests list; the phone number is never shown."
+                    : "এটি প্রকাশ্য অনুরোধ-তালিকায় দেখা যাচ্ছে; ফোন নম্বর কখনো দেখানো হয় না।",
+                  tone: "done",
+                },
+                {
+                  title: en ? "Volunteers see it" : "স্বেচ্ছাসেবকেরা দেখছেন",
+                  description: en
+                    ? "Our volunteers check the list, but a response is not guaranteed."
+                    : "আমাদের স্বেচ্ছাসেবকেরা তালিকা দেখেন, তবে সাড়া মেলার নিশ্চয়তা নেই।",
+                  tone: "active",
+                },
+                {
+                  title: en ? "You are contacted if a donor agrees" : "দাতা রাজি হলে আপনাকে জানানো হবে",
+                  description: en
+                    ? "Keep the number you gave reachable. For urgent care, contact the hospital directly."
+                    : "যে নম্বর দিয়েছেন সেটি খোলা রাখুন। জরুরি প্রয়োজনে সরাসরি হাসপাতালে যোগাযোগ করুন।",
+                  tone: "pending",
+                },
+              ]}
+            />
+          </section>
           {followUpEnabled && (
             <div className="mt-5 text-left">
               <Callout tone="brand" title={tx("Reminder")}>
@@ -344,6 +398,18 @@ export default function RequestBloodPage() {
             noValidate
             className="mt-4 p-5 shadow-xs sm:p-8"
           >
+            <div className="mb-6 border-b border-line pb-5">
+              <ProgressSteps
+                steps={progressSteps}
+                current={Math.min(stepIndex, progressSteps.length - 1)}
+                label={tx("অনুরোধ ফর্মের অগ্রগতি")}
+              />
+              <p className="mt-3 text-ui-xs text-ink-3">
+                {stepIndex >= progressSteps.length
+                  ? tx("সব তথ্য পূর্ণ — এখন অনুরোধ প্রকাশ করতে পারেন।")
+                  : `${tx("বাকি আছে")}: ${progressSteps[stepIndex].label}`}
+              </p>
+            </div>
             {serverError && (
               <Callout tone="blood" title={tx("Could not post")}>
                 {serverError}

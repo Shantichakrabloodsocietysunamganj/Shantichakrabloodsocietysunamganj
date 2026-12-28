@@ -22,6 +22,7 @@ import Reveal from "@/components/Reveal";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
 import { Badge } from "@/components/ui/Badge";
+import { Timeline } from "@/components/ui/Timeline";
 import { scrollToPageTop } from "@/lib/motion";
 import { useLang, useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -152,6 +153,40 @@ export default function BecomeDonorPage() {
                 ? "আপনার নাম, রক্তের গ্রুপ ও এলাকা প্রকাশ্য দাতা তালিকায় দেখা যাবে। আপনার ফোন নম্বর গোপন থাকবে।"
                 : "আপনার তথ্য আমাদের কাছে সংরক্ষিত থাকবে, তবে প্রকাশ্য দাতা তালিকায় দেখা যাবে না।"}
           </p>
+          <section
+            aria-labelledby="donor-next-title"
+            className="mt-6 rounded-2xl border border-line bg-surface-2 p-4 text-left"
+          >
+            <h2 id="donor-next-title" className="font-bold text-ink">
+              {tx("এরপর কী হবে")}
+            </h2>
+            <Timeline
+              className="mt-4"
+              items={[
+                {
+                  title: tx("স্বেচ্ছাসেবক দল আপনার তথ্য দেখছেন"),
+                  description: tx(
+                    "আপনি প্রকাশ্য তালিকায় থাকতে রাজি দিলে নাম, গ্রুপ ও এলাকা দেখা যাবে — ফোন নম্বর কখনো নয়।",
+                  ),
+                  tone: "done",
+                },
+                {
+                  title: tx("রক্তের প্রয়োজন হলে যোগাযোগ"),
+                  description: tx(
+                    "কাছাকাছি কোনো অনুরোধ এলে আমাদের স্বেচ্ছাসেবকেরা ফোন বা মেসেজে জানতে পারেন। সাড়া দেওয়া আপনার সিদ্ধান্ত।",
+                  ),
+                  tone: "active",
+                },
+                {
+                  title: tx("রক্তদান শেষে সনদ"),
+                  description: tx(
+                    "রক্তদান সম্পন্ন হলে সাইট থেকে সনদ তৈরি করে রাখতে পারবেন।",
+                  ),
+                  tone: "pending",
+                },
+              ]}
+            />
+          </section>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/donors" className="btn-primary min-h-12">
               {tx("View donor directory")}

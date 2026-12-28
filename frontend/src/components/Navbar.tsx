@@ -171,7 +171,7 @@ export default function Navbar({
               aria-current={isCurrent(l.href) ? "page" : undefined}
               className={`inline-flex min-h-10 items-center rounded-lg px-3 text-ui-sm font-semibold transition-colors ${
                 isCurrent(l.href)
-                  ? "bg-surface-2 text-ink"
+                  ? "bg-tint text-on-tint"
                   : "text-ink-2 hover:bg-surface-2 hover:text-ink"
               }`}
             >
