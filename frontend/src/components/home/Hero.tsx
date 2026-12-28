@@ -18,10 +18,13 @@ export default function Hero({
   lang,
   heroBadge,
   heroDesc,
+  groupCounts,
 }: {
   lang: Lang;
   heroBadge?: string;
   heroDesc?: string;
+  /** সার্ভার থেকে আসা গ্রুপভিত্তিক দাতা-সংখ্যা — ক্লায়েন্টে আর ডাকতে হয় না। */
+  groupCounts?: Record<string, number> | null;
 }) {
   return (
     <section className="relative overflow-hidden border-b border-line bg-app-hero">
@@ -104,7 +107,7 @@ export default function Hero({
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
-            <BloodGroupFinder lang={lang} />
+            <BloodGroupFinder lang={lang} counts={groupCounts} />
             <p className="mt-3 px-1 text-xs leading-relaxed text-ink-2">
               {lang === "en" ? "Counts include registered donors outside the public directory. Select a group to search public listings." : "সংখ্যায় ব্যক্তিগত তালিকার দাতারাও অন্তর্ভুক্ত। প্রকাশ্য তালিকা দেখতে রক্তের গ্রুপ বেছে নিন।"}
             </p>

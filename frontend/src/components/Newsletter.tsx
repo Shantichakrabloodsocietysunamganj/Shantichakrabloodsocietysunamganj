@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useToast } from "@/components/Toast";
-import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { newsletterSchema } from "@/lib/validation";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -38,6 +37,8 @@ export default function Newsletter() {
     }
     setBusy(true);
     try {
+      // Supabase ক্লায়েন্ট শুধু সাবমিটের সময়ে লোড হয় — প্রাথমিক বান্ডলে থাকে না।
+      const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
       const { error: rpcError } = await supabase.rpc("subscribe_to_newsletter", {
         p_email: parsed.data.email,

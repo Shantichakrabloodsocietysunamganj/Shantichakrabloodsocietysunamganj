@@ -231,6 +231,24 @@
 | `/dashboard/approvals` | একই লোকেল-বাগ ঠিক + তারিখ `shortDate()` দিয়ে; লোডিং-এ কার্ড-স্কেলিটন (আগে একটাই বড় pulse বক্স) |
 | `/admin/activity`, `/admin/trash`, `/admin/reports`, `DonutChart`, `EmergencyBanner` | সব জায়গায় `numLocaleOf`/`localeOf` — বাংলা/ইংরেজি সংখ্যা ও তারিখ সামঞ্জস্যপূর্ণ |
 
+**Phase 6 — প্রথম রাউন্ড (2026-12-28) — মাপা ফলাফল**
+
+`next build` চালিয়ে সত্যিকারের First Load JS মাপা হয়েছে (placeholder env দিয়ে, বিল্ড ৮৩ পেজ সফল):
+
+| পেজ | আগে | পরে | কী করলাম |
+|---|---|---|---|
+| `/` (হোম) | **315 kB** | **249 kB** (−66) | দাতা-সংখ্যা এখন সার্ভার থেকেই (`get_donor_group_overview` → `groupTotals`/`groupAvailable`); `BloodGroupFinder` ও `BloodAvailability` আর ক্লায়েন্ট-ফেচ করে না (হুক-মুক্ত) |
+| `/request-blood` | **318 kB** | **253 kB** (−65) | Supabase ক্লায়েন্ট `await import()` — মাউন্টে auth চেক, সাবমিটে RPC |
+| `/volunteer` | **304 kB** | **238 kB** (−66) | একই প্যাটার্ন; ডুপ্লিকেট-সাবমিট লক আগেই sync, তাই আচরণ অপরিবর্তিত (টেস্টে `waitFor` যোগ) |
+| `Newsletter` | — | হোমের ভেতরে | Supabase import সাবমিটে lazy |
+
+**SEO/হেডার**
+- `sitemap.ts`: ডুপ্লিকেট `/requests` এন্ট্রি বাদ, `/donors-roster` যোগ।
+- `next.config`: `/login`, `/register`, `/forgot-password`, `/notifications` এখন `X-Robots-Tag: noindex, nofollow` + `private, no-store` (আগে শুধু reset/auth/reveal/track/certificate-এ ছিল)।
+- নতুন `loading.tsx`: `/media`, `/organizations`, `/transparency`, `/events` (PageSkeleton)।
+
+**বাকি (Phase 6):** ছবি/ছবি-সাইজ অডিট, Lighthouse রান (প্রিভিউতে), a11y স্ক্যান (axe), ধীরতম পেজের LCP যাচাই।
+
 **Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
 
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
@@ -280,7 +298,7 @@
 - **শান্তি AI:** quick-replies + tool-deep-link ("রক্ত লাগবে?" → `/request-blood` prefill) + voice-waveform + "মানুষের সঙ্গে কথা" handoff।
 - **Acceptance:** স্টাফের দৈনন্দিন কাজ ৩০% দ্রুত; AI থেকে টুলে যাওয়া মাপযোগ্য।
 
-### Phase 6 — পলিশ, পারফরম্যান্স, SEO (১ সপ্তাহ)
+### Phase 6 — পলিশ, পারফরম্যান্স, SEO (১ সপ্তাহ) ⏳ চলছে (বান্ডল −৬৬ kB × ৩ পেজ, sitemap/headers ঠিক)
 - Image optimization (Cloudinary `f_auto,q_auto,w_*`), font-subset, bundle-split (dynamic import for AI/CommandPalette), Core Web Vitals মনিটরিং।
 - SEO: প্রতি পেজে metadata-audit, internal-linking (NextStepLinks), sitemap-স্বয়ংক্রিয়, OG-image-স্বয়ংক্রিয়।
 - A11y: `npm run a11y` (৬ রুট) + keyboard-walkthrough + screen-reader-test।

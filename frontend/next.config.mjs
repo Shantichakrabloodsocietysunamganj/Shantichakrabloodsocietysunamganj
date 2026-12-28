@@ -22,7 +22,7 @@ const nextConfig = {
     ];
     return [
       { source: "/(.*)", headers: securityHeaders },
-      ...["/invite/:path*", "/reveal/:path*", "/donor-contact/:path*", "/track/:path*", "/certificate/:path*", "/auth/:path*", "/reset-password/:path*"].map(source => ({ source, headers: privateHeaders })),
+      ...["/invite/:path*", "/reveal/:path*", "/donor-contact/:path*", "/track/:path*", "/certificate/:path*", "/auth/:path*", "/reset-password/:path*", "/login", "/register", "/forgot-password", "/notifications"].map(source => ({ source, headers: privateHeaders })),
     ];
   },
 };

@@ -9,7 +9,6 @@ import {
   Droplet,
   Phone,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { scrollToPageTop } from "@/lib/motion";
 import {
   createManagementToken,
@@ -59,7 +58,15 @@ const FIELD_ORDER = [
 ];
 
 export default function RequestBloodPage() {
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট কেবল দরকারের সময়ে লোড হয় (মাউন্টে auth চেক,
+  // সাবমিটে RPC) — এতে ফর্মের প্রাথমিক JS বান্ডল প্রায় ৬০ kB হালকা থাকে।
+  const getSupabase = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const lang = useLang();
   const en = lang === "en";
   const tx = (text: string) => trFor("app/request-blood", text, lang);
@@ -92,10 +99,19 @@ export default function RequestBloodPage() {
   const [draftRestored, setDraftRestored] = useState(false);
 
   useEffect(() => {
-    supabase.auth
-      .getUser()
-      .then(({ data }) => setUserId(data.user?.id ?? null));
-  }, [supabase]);
+    let cancelled = false;
+    getSupabase()
+      .then((client) => client.auth.getUser())
+      .then(({ data }) => {
+        if (!cancelled) setUserId(data.user?.id ?? null);
+      })
+      .catch(() => {
+        /* auth জানা না গেলেও ফর্ম কাজ করবে */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [getSupabase]);
   // শুধু গ্রুপ/এলাকা/তারিখ ফেরে — নাম বা ফোন কখনো সংরক্ষিত হয় না।
   useEffect(() => {
     const draft = readRequestDraft(window.sessionStorage);
@@ -207,6 +223,7 @@ export default function RequestBloodPage() {
       };
 
       // Keep the existing atomic ownership RPC and its compatibility fallback.
+      const supabase = await getSupabase();
       const rpcResult = await supabase.rpc("create_blood_request_with_access", {
         p_request: { ...request, next_prompt_at: nextPromptAt },
         p_token: managementToken,
