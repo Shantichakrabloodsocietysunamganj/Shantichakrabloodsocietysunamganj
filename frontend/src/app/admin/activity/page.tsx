@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { localeOf } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
 import { Card, CardBody } from "@/components/ui/Card";
 
@@ -104,7 +105,7 @@ export default function AdminActivityPage() {
               <p className="text-xs text-ink-3">by {l.actorLabel ?? l.actor}</p>
             </div>
             <span className="text-xs text-ink-3">
-              {new Date(l.created_at).toLocaleString("bn-BD")}
+              {new Date(l.created_at).toLocaleString(localeOf(lang))}
             </span>
           </CardBody>
           </Card>

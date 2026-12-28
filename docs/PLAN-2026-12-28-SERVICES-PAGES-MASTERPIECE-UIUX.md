@@ -222,6 +222,15 @@
 | গ্যালারি | আগেই ছিল: lightbox + ফোকাস-ট্র্যাপ + কীবোর্ড নেভিগেশন (নতুন কাজ লাগেনি) |
 | `/impact` | আগেই ছিল: `DonutChart` + স্ট্যাট-কার্ড |
 
+**Phase 5 — প্রথম অংশ (2026-12-28)**
+
+| জায়গা | কী বদলালো |
+|---|---|
+| `/admin` ওভারভিউ | ৬টি KPI এখন শেয়ার্ড `StatTile`-এ (আগের আলাদা `StatCard`) — টোন-ভিত্তিক, `hint`/`href` সাপোর্ট |
+| `/admin` KPI সংখ্যা | **ইংরেজি মোডেও বাংলা অঙ্ক** দেখাচ্ছিল (hardcoded `bn-BD`) → এখন ভাষা-অনুসারী |
+| `/dashboard/approvals` | একই লোকেল-বাগ ঠিক + তারিখ `shortDate()` দিয়ে; লোডিং-এ কার্ড-স্কেলিটন (আগে একটাই বড় pulse বক্স) |
+| `/admin/activity`, `/admin/trash`, `/admin/reports`, `DonutChart`, `EmergencyBanner` | সব জায়গায় `numLocaleOf`/`localeOf` — বাংলা/ইংরেজি সংখ্যা ও তারিখ সামঞ্জস্যপূর্ণ |
+
 **Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
 
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
@@ -265,7 +274,7 @@
 - **`/faq` + `/contact` + `/volunteer` + `/media` + `/organizations`:** search-FAQ + contact-cards + role-cards + press-cards + partner-cards।
 - **Acceptance:** সংগঠনের বিশ্বাসযোগ্যতা স্পষ্ট; blog-এ গড়-পড়া-সময় ↑; donate-এ QR-স্ক্যান ↑।
 
-### Phase 5 — ড্যাশবোর্ড + অ্যাডমিন + AI (২ সপ্তাহ)
+### Phase 5 — ড্যাশবোর্ড + অ্যাডমিন + AI (২ সপ্তাহ) ⏳ চলছে (KPI + সংখ্যা-লোকেল ঠিক)
 - **Dashboard:** data-table (sort/filter/bulk) + chart (finance/dues) + keyboard-shortcut (⌘K) + empty-state polish।
 - **Admin:** bulk-action + audit-log-view + report-export + SEO-preview (title/desc/OG)।
 - **শান্তি AI:** quick-replies + tool-deep-link ("রক্ত লাগবে?" → `/request-blood` prefill) + voice-waveform + "মানুষের সঙ্গে কথা" handoff।
