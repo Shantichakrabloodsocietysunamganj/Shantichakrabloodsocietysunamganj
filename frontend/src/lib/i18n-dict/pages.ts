@@ -418,7 +418,6 @@ export const PAGES: Record<string, string> = {
   "শেয়ার করুন": "Share",
   "চেকলিস্ট অগ্রগতি": "Checklist progress",
   "পোস্টটি শেয়ার করুন": "Share this post",
-  "পড়ুন →": "Read →",
 
   "আপনার অনুরোধ তালিকায় উঠেছে": "Your request is listed",
   "এটি প্রকাশ্য অনুরোধ-তালিকায় দেখা যাচ্ছে; ফোন নম্বর কখনো দেখানো হয় না।":
