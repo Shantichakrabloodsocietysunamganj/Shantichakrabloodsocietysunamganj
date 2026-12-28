@@ -199,6 +199,17 @@
 | `/match` | `ProgressSteps` — "কী দরকার → বিস্তারিত → পরবর্তী ধাপ" (আগের "ধাপ ১/৩" ব্যাজের জায়গায়, এখন ভিজ্যুয়াল) |
 | `/compatibility` | ম্যাট্রিক্সে বাছাই করা গ্রুপের **সারি ও কলাম হাইলাইট** + লেজেন্ড (sr-only `aria-current` সহ) |
 
+**Phase 3 — সম্পন্ন (2026-12-28)**
+
+| টুল | কী বদলালো |
+|---|---|
+| `/match` | ৩-ধাপের উইজার্ডে `ProgressSteps` (কী দরকার → বিস্তারিত → পরবর্তী ধাপ) |
+| `/compatibility` | বাছাই করা গ্রুপের সারি+কলাম হাইলাইট, লেজেন্ড, `aria-current` |
+| `/guide` | চেকলিস্টে **অগ্রগতি-বার** (`role="progressbar"`, শতাংশ) + প্রতি ধাপের চিপে আইটেম-সংখ্যা |
+| `/campaigns` | লোডিং-এ স্কেলিটন গ্রিড (আগের "লোড হচ্ছে…" লেখার বদলে) + প্রতিটি সেকশন-হেডারে কাউন্ট ব্যাজ |
+
+`/track`, `/sos`, `/eligibility` আগেই পূর্ণ (ট্র্যাক-ফলাফল, টেমপ্লেট-বার্তা + কপি/WhatsApp, যোগ্যতা-চেকার) — অডিটে নতুন ফাঁক পাওয়া যায়নি।
+
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
 
 
@@ -221,7 +232,7 @@
 - **`/become-donor`:** stepper + consent-explainer + success (certificate teaser + "আপনার ব্যাজ")।
 - **Acceptance:** অনুরোধ-শুরু → সফল-জমা ≥ ৬০%; দাতা-খোঁজায় শূন্য-ফল < ২৫% (GA4 দিয়ে মাপা)।
 
-### Phase 3 — স্মার্ট টুলস (১–২ সপ্তাহ) ⏳ শুরু (match stepper + compatibility হাইলাইট সম্পন্ন)
+### Phase 3 — স্মার্ট টুলস (১–২ সপ্তাহ) ✅ সম্পন্ন (2026-12-28)
 - **`/match`:** animated stepper + result-card + prefill-deep-link।
 - **`/track`:** Timeline-view + status-explainer + SOS-link + device-list আগে (ইতিমধ্যে) + print।
 - **`/sos`:** template-picker (৩টি টোন: জরুরি/সাধারণ/সচেতনতা) + channel-preview + copy-feedback।
@@ -230,7 +241,7 @@
 - **`/campaigns` + `/donors-roster`:** countdown + venue-map + RSVP + export-CSV + saved-filter।
 - **Acceptance:** প্রতিটি টুল ৩ ক্লিকে কাজ শেষ; NextStepLinks থেকে পরের ধাপে যাওয়া ≥ ৪০%।
 
-### Phase 4 — সংগঠন ও কন্টেন্ট (২ সপ্তাহ)
+### Phase 4 — সংগঠন ও কন্টেন্ট (২ সপ্তাহ) ⬜ পরবর্তী
 - **`/about`:** story-timeline (২০২৪→২০২৬) + team-cards (photo + role) + values + stats-animated।
 - **`/impact` + `/transparency`:** chart (donut/bar) + monthly-filter + receipt-download + "প্রতিটি টাকা কোথায়"।
 - **`/blog`:** hero-card + category-filter + reading-progress + related + share; `/blog/[slug]`-এ TOC + author + updated-date।

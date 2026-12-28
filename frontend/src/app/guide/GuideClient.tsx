@@ -177,6 +177,7 @@ export default function GuideClient() {
               key={p}
               active={phase === p}
               onClick={() => setPhase(p)}
+              count={CHECKLIST.filter((c) => c.phase === p).length}
             >
               {p === "before"
                 ? tx("আগে")
@@ -203,6 +204,27 @@ export default function GuideClient() {
               }
             />
             <CardBody>
+            <div className="mt-4">
+              <div className="flex items-center justify-between text-ui-xs font-semibold text-ink-3">
+                <span>{tx("চেকলিস্ট অগ্রগতি")}</span>
+                <span className="tabular-nums">
+                  {num(checkedCount, lang)}/{num(CHECKLIST.length, lang)}
+                </span>
+              </div>
+              <div
+                className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-3"
+                role="progressbar"
+                aria-valuenow={Math.round((checkedCount / CHECKLIST.length) * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={tx("চেকলিস্ট অগ্রগতি")}
+              >
+                <div
+                  className="h-full rounded-full bg-success transition-all duration-300"
+                  style={{ width: `${(checkedCount / CHECKLIST.length) * 100}%` }}
+                />
+              </div>
+            </div>
             <ul className="mt-4 space-y-2">
               {items.map((item) => (
                 <li key={item.id}>

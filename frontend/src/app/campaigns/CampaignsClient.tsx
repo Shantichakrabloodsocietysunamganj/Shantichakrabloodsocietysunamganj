@@ -22,6 +22,7 @@ import { Card, CardBody } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
 import { Badge } from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 
 const STATE_LABEL: Record<CampaignState, string> = {
   running: "এখন চলছে",
@@ -156,8 +157,8 @@ export default function CampaignsClient() {
 
   if (loading) {
     return (
-      <div className="container-page py-12">
-        <p className="text-ui text-ink-2">{t("লোড হচ্ছে…")}</p>
+      <div className="container-page py-10" role="status" aria-label={t("লোড হচ্ছে…")}>
+        <CardGridSkeleton count={3} className="sm:grid-cols-2 lg:grid-cols-3" />
       </div>
     );
   }
@@ -181,9 +182,14 @@ export default function CampaignsClient() {
     <div className="container-page space-y-10 py-10">
       {groups.map((g) => (
         <section key={g.state} aria-labelledby={`campaigns-${g.state}`}>
-          <h2 id={`campaigns-${g.state}`} className="text-heading-sm font-bold text-ink">
-            {t(STATE_LABEL[g.state])}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 id={`campaigns-${g.state}`} className="text-heading-sm font-bold text-ink">
+              {t(STATE_LABEL[g.state])}
+            </h2>
+            <Badge tone={g.state === "running" ? "blood" : g.state === "upcoming" ? "brand" : "neutral"}>
+              {g.items.length}
+            </Badge>
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {g.items.map((c) => (
               <CampaignCard key={c.id} c={c} now={now} />
