@@ -10,6 +10,7 @@ import MyProfileCard from "@/components/dashboard/MyProfileCard";
 import QuickActions from "@/components/dashboard/QuickActions";
 import ActiveRequests from "@/components/dashboard/ActiveRequests";
 import AlertSettings from "@/components/dashboard/AlertSettings";
+import AlertDelivery from "@/components/dashboard/AlertDelivery";
 import TodayTasks from "@/components/dashboard/TodayTasks";
 import { roleLabelBn } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
@@ -246,6 +247,7 @@ export default function DashboardPage() {
 
       {/* সেটিংস কাজের নিচে, আলাদা করে — যাতে "আজকের কাজ" স্ক্রল না করে পাওয়া যায়। */}
       <AlertSettings role={profile?.role ?? null} />
+      <AlertDelivery role={profile?.role ?? null} />
     </div>
   );
 }

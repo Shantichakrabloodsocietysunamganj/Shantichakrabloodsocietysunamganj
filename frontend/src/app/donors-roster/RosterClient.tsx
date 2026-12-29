@@ -16,7 +16,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Phone, Search, ShieldCheck, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { num } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
@@ -61,10 +60,20 @@ function saveToken(entry: SavedToken) {
   }
 }
 
-
-export default function RosterClient({ campaignId }: { campaignId: string | null }) {
+export default function RosterClient({
+  campaignId,
+}: {
+  campaignId: string | null;
+}) {
   const { t, en } = useTr();
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম বান্ডল হালকা থাকে।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
 
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,29 +96,36 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
     setLoading(true);
     setFailed(false);
 
-    let q = supabase
-      .from("public_campaign_donors")
-      .select("id, campaign_id, full_name, blood_group, upazila, phone_masked, created_at")
-      .order("created_at", { ascending: false })
-      .limit(200);
+    const run = async () => {
+      const supabase = await getClient();
+      let q = supabase
+        .from("public_campaign_donors")
+        .select(
+          "id, campaign_id, full_name, blood_group, upazila, phone_masked, created_at",
+        )
+        .order("created_at", { ascending: false })
+        .limit(200);
 
-    if (campaignId) q = q.eq("campaign_id", campaignId);
+      if (campaignId) q = q.eq("campaign_id", campaignId);
 
-    q.then(({ data, error }) => {
-      if (!alive) return;
-      if (error) {
-        setFailed(true);
-        setRows([]);
-      } else {
-        setRows((data as Row[]) ?? []);
-      }
-      setLoading(false);
-    });
+      q.then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          setFailed(true);
+          setRows([]);
+        } else {
+          setRows((data as Row[]) ?? []);
+        }
+        setLoading(false);
+      });
+    };
+
+    void run();
 
     return () => {
       alive = false;
     };
-  }, [supabase, campaignId]);
+  }, [getClient, campaignId]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -147,78 +163,84 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
 
       {saved.length > 0 && (
         <Reveal className="mt-6">
-        <Card aria-labelledby="saved-requests">
-          <CardHeader title={t("আপনার পাঠানো অনুরোধ")} />
-          <CardBody>
-          <ul className="mt-2 space-y-1 text-ui-sm">
-            {saved.slice(0, 3).map((s) => (
-              <li key={s.token}>
-                <Link
-                  href={`/reveal/${s.token}`}
-                  className="font-semibold text-brand underline underline-offset-2"
-                >
-                  {s.donor}
-                </Link>
-                <span className="ml-2 text-ink-3">
-                  {t("অবস্থা দেখতে চাপুন")}
-                </span>
-              </li>
-            ))}
-          </ul>
-          </CardBody>
-        </Card>
+          <Card aria-labelledby="saved-requests">
+            <CardHeader title={t("আপনার পাঠানো অনুরোধ")} />
+            <CardBody>
+              <ul className="mt-2 space-y-1 text-ui-sm">
+                {saved.slice(0, 3).map((s) => (
+                  <li key={s.token}>
+                    <Link
+                      href={`/reveal/${s.token}`}
+                      className="font-semibold text-brand underline underline-offset-2"
+                    >
+                      {s.donor}
+                    </Link>
+                    <span className="ml-2 text-ink-3">
+                      {t("অবস্থা দেখতে চাপুন")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </CardBody>
+          </Card>
         </Reveal>
       )}
 
       <Reveal className="mt-6">
-      <Card>
-        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <FormField label={t("নাম বা এলাকা")} htmlFor="roster-search">
-            <SearchField
-              id="roster-search"
-              className="flex-1"
-              placeholder={t("নাম বা এলাকা দিয়ে খুঁজুন")}
-              ariaLabel={t("নাম বা এলাকা")}
-              value={query}
-              onChange={(value) => {
-                setQuery(value);
-                setPage(1);
-              }}
-            />
-          </FormField>
-          <FormField label={t("রক্তের গ্রুপ")} htmlFor="roster-group">
-            <Select
-              id="roster-group"
-              className="w-full sm:w-44"
-              value={group}
-              onChange={(e) => {
-                setGroup(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">{t("সব গ্রুপ")}</option>
-              {BLOOD_GROUPS.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-        </CardBody>
-      </Card>
+        <Card>
+          <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <FormField label={t("নাম বা এলাকা")} htmlFor="roster-search">
+              <SearchField
+                id="roster-search"
+                className="flex-1"
+                placeholder={t("নাম বা এলাকা দিয়ে খুঁজুন")}
+                ariaLabel={t("নাম বা এলাকা")}
+                value={query}
+                onChange={(value) => {
+                  setQuery(value);
+                  setPage(1);
+                }}
+              />
+            </FormField>
+            <FormField label={t("রক্তের গ্রুপ")} htmlFor="roster-group">
+              <Select
+                id="roster-group"
+                className="w-full sm:w-44"
+                value={group}
+                onChange={(e) => {
+                  setGroup(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">{t("সব গ্রুপ")}</option>
+                {BLOOD_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </CardBody>
+        </Card>
       </Reveal>
       {campaignId && (
-          <p className="mt-3 text-caption text-ink-2">
-            {t("শুধু এই ক্যাম্পেইনের তালিকা দেখছেন।")}{" "}
-            <Link href="/donors-roster" className="font-bold text-brand underline">
-              {t("সবার তালিকা")}
-            </Link>
-          </p>
-        )}
+        <p className="mt-3 text-caption text-ink-2">
+          {t("শুধু এই ক্যাম্পেইনের তালিকা দেখছেন।")}{" "}
+          <Link
+            href="/donors-roster"
+            className="font-bold text-brand underline"
+          >
+            {t("সবার তালিকা")}
+          </Link>
+        </p>
+      )}
 
       <div className="mt-5">
         {loading ? (
-          <p className="inline-flex items-center gap-2 text-ui text-ink-2" role="status">
+          <p
+            className="inline-flex items-center gap-2 text-ui text-ink-2"
+            role="status"
+          >
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             {t("তালিকা আসছে…")}
           </p>
@@ -242,7 +264,8 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
                   <div>
                     <p className="font-bold text-ink">{r.full_name}</p>
                     <p className="mt-0.5 text-caption text-ink-2">
-                      {[r.upazila].filter(Boolean).join(" · ") || t("এলাকা লেখা নেই")}
+                      {[r.upazila].filter(Boolean).join(" · ") ||
+                        t("এলাকা লেখা নেই")}
                     </p>
                   </div>
                   {r.blood_group && (
@@ -272,7 +295,10 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
       </div>
 
       {pageCount > 1 && (
-        <nav className="mt-6 flex items-center justify-center gap-3" aria-label={t("পৃষ্ঠা")}>
+        <nav
+          className="mt-6 flex items-center justify-center gap-3"
+          aria-label={t("পৃষ্ঠা")}
+        >
           <button
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -303,7 +329,9 @@ export default function RosterClient({ campaignId }: { campaignId: string | null
         </Callout>
       </Reveal>
 
-      {ask && <AskDialog row={ask} onClose={() => setAsk(null)} onSent={onSent} />}
+      {ask && (
+        <AskDialog row={ask} onClose={() => setAsk(null)} onSent={onSent} />
+      )}
     </div>
   );
 }
@@ -318,7 +346,14 @@ function AskDialog({
   onSent: (token: string, donor: string, name: string) => void;
 }) {
   const { t } = useTr();
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম বান্ডল হালকা থাকে।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [reason, setReason] = useState("");
@@ -341,6 +376,7 @@ function AskDialog({
     }
 
     setBusy(true);
+    const supabase = await getClient();
     const { data, error: err } = await supabase.rpc("request_contact_reveal", {
       p_campaign_donor_id: row.id,
       p_name: name.trim(),
@@ -391,7 +427,9 @@ function AskDialog({
         {token ? (
           <div className="mt-3 space-y-3">
             <p className="text-ui leading-7 text-ink-2">
-              {t("অনুরোধ পাঠানো হয়েছে। আমাদের একজন ফোন করে যাচাই করে অনুমোদন দেবেন।")}
+              {t(
+                "অনুরোধ পাঠানো হয়েছে। আমাদের একজন ফোন করে যাচাই করে অনুমোদন দেবেন।",
+              )}
             </p>
             <p className="text-ui-sm leading-6 text-ink-2">
               {t("অনুমোদনের পর নম্বর দেখতে এই লিংকটি খুলুন (৩ মিনিট দেখা যাবে):")}
@@ -417,7 +455,9 @@ function AskDialog({
             </p>
 
             <label className="block">
-              <span className="text-ui-sm font-semibold text-ink">{t("আপনার নাম")}</span>
+              <span className="text-ui-sm font-semibold text-ink">
+                {t("আপনার নাম")}
+              </span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -429,7 +469,9 @@ function AskDialog({
             </label>
 
             <label className="block">
-              <span className="text-ui-sm font-semibold text-ink">{t("আপনার ফোন নম্বর")}</span>
+              <span className="text-ui-sm font-semibold text-ink">
+                {t("আপনার ফোন নম্বর")}
+              </span>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -455,13 +497,18 @@ function AskDialog({
             </label>
 
             {error && (
-              <p role="alert" className="rounded-lg bg-blood-50 px-3 py-2 text-ui-sm text-blood dark:bg-blood-950 dark:text-blood-300">
+              <p
+                role="alert"
+                className="rounded-lg bg-blood-50 px-3 py-2 text-ui-sm text-blood dark:bg-blood-950 dark:text-blood-300"
+              >
                 {error}
               </p>
             )}
 
             <p className="text-caption leading-5 text-ink-3">
-              {t("আমাদের একজন ফোন করে যাচাই করবেন; অনুমোদনের পর ৩ মিনিটের জন্য নম্বরটি দেখা যাবে।")}
+              {t(
+                "আমাদের একজন ফোন করে যাচাই করবেন; অনুমোদনের পর ৩ মিনিটের জন্য নম্বরটি দেখা যাবে।",
+              )}
             </p>
 
             <button
@@ -469,7 +516,9 @@ function AskDialog({
               disabled={busy}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-ui font-bold text-white hover:bg-brand-600 disabled:opacity-60"
             >
-              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {busy && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
               {t("অনুরোধ পাঠান")}
             </button>
           </form>

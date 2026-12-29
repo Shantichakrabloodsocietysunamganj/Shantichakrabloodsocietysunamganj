@@ -760,6 +760,26 @@ export const ADMIN: Record<string, string> = {
     "To reset your password, use “Forgot password?” on the login page. Contact your organization's officers if you need help.",
   লগআউট: "Log out",
 
+  // Telegram alert delivery card (admin dashboard)
+  "Telegram সতর্কতা (শুধু অ্যাডমিন)": "Telegram alerts (admin only)",
+  "বট চালু": "Bot configured",
+  "বট সেট করা হয়নি": "Bot not configured",
+  "রিট্রাই জব ঠিক আছে": "Retry job healthy",
+  "রিট্রাই জবে সমস্যা": "Retry job failing",
+  "শেষ পাঠানো": "Last sent",
+  "শেষ চেষ্টা": "Last attempt",
+  "২৪ ঘণ্টায় পাঠানো": "Sent in 24 hours",
+  "ব্যর্থ": "Failed",
+  "শেষ উত্তর": "Last reply",
+  "শেষ ত্রুটি": "Last error",
+  "এখনো কোনো অনুরোধের বার্তা পাঠানো হয়নি — নিচের বোতামে পরীক্ষা করুন।":
+    "No request alert has been sent yet — use the button below to test.",
+  "Telegram শেষ বার্তাটি গ্রহণ করেনি।": "Telegram did not accept the last message.",
+  "পরীক্ষা বার্তা পাঠান": "Send a test message",
+  "বার্তা পাঠানো হয়েছে — কয়েক সেকেন্ড পর টেলিগ্রাম দেখুন।":
+    "Message sent — check Telegram in a few seconds.",
+  "পরীক্ষা বার্তা পাঠানো যায়নি।": "The test message could not be sent.",
+  "সতর্কতার অবস্থা লোড করা যায়নি।": "Could not load the alert status.",
   // Emergency directory verification (admin settings + /emergency)
   "তারিখ ভবিষ্যতের হতে পারবে না।": "The date cannot be in the future.",
   "✓ যাচাইয়ের তথ্য সংরক্ষিত হয়েছে": "✓ Verification details saved",
