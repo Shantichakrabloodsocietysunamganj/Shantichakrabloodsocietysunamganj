@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import StatusBadge from "@/components/StatusBadge";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { GridSkeleton } from "@/components/ui/Skeleton";
@@ -63,7 +62,14 @@ export default function AdminPage() {
   const { t: tx, lang } = useTr();
   const en = lang === "en";
   const confirmDialog = useConfirm();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
@@ -92,6 +98,7 @@ export default function AdminPage() {
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -146,7 +153,7 @@ export default function AdminPage() {
       volunteers: v.count ?? 0,
     });
     setLoading(false);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -164,6 +171,7 @@ export default function AdminPage() {
       return;
     }
     setPhoneBusyId(id);
+    const supabase = await getClient();
     const { data, error } = await supabase.rpc("get_donor_phone", {
       p_donor_id: id,
     });
@@ -180,6 +188,7 @@ export default function AdminPage() {
   }
 
   async function deleteContact(id: string) {
+    const supabase = await getClient();
     await supabase.from("contacts").delete().eq("id", id);
     logActivity(tx("যোগাযোগ বার্তা মুছেছেন"));
     load();
@@ -227,6 +236,7 @@ export default function AdminPage() {
     });
     if (!okDonors) return;
     setBulkBusy(true);
+    const supabase = await getClient();
     const ids = Array.from(selectedDonors);
     for (const id of ids) {
       await supabase
@@ -249,6 +259,7 @@ export default function AdminPage() {
     });
     if (!okReqs) return;
     setBulkBusy(true);
+    const supabase = await getClient();
     const ids = Array.from(selectedReqs);
     for (const id of ids) {
       await supabase

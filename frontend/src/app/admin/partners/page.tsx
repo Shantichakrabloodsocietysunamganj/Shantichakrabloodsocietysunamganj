@@ -14,7 +14,7 @@
 //   চেক করে, তাই UI বাইপাস করেও কিছু করা যায় না।
 // =============================================================
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -28,7 +28,6 @@ import {
   Droplet,
   ExternalLink,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { roleHas } from "@/lib/roles";
@@ -63,7 +62,14 @@ function slugify(value: string) {
 export default function AdminPartnerOrgsPage() {
   const { t: tx, lang } = useTr();
   const confirm = useConfirm();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
 
   const [ready, setReady] = useState(false);
@@ -79,6 +85,7 @@ export default function AdminPartnerOrgsPage() {
   const [uploading, setUploading] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -105,7 +112,7 @@ export default function AdminPartnerOrgsPage() {
       setRows((data as OrgRow[]) ?? []);
     }
     setReady(true);
-  }, [supabase, router, lang]);
+  }, [getClient, router, lang]);
 
   useEffect(() => {
     void load();
@@ -150,6 +157,7 @@ export default function AdminPartnerOrgsPage() {
 
     setCreating(true);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("create_partner_organization", {
       p_name: name,
       p_slug: slug,
@@ -173,6 +181,7 @@ export default function AdminPartnerOrgsPage() {
       return;
     }
     setBusy(editing.org_id);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("update_organization_profile", {
       p_org_id: editing.org_id,
       p_name: editForm.name.trim(),
@@ -205,6 +214,7 @@ export default function AdminPartnerOrgsPage() {
     if (!ok) return;
 
     setBusy(row.org_id);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_partner_organization_status", {
       p_org_id: row.org_id,
       p_status: suspend ? "suspended" : "active",

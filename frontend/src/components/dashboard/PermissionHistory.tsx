@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 const ACTIONS = ["donor_contact_grant", "donor_contact_revoke", "campaigns_permission_granted", "campaigns_permission_revoked", "donor_request_reviewer_grant", "donor_request_reviewer_revoke"];
 type Event = { id: string; action: string; created_at: string };
@@ -15,7 +15,8 @@ export default function PermissionHistory() {
     let active = true; setLoading(true); setFailed(false); setRows([]);
     (async () => {
       try {
-        const { data, error } = await createClient().from("activity_logs").select("id, action, created_at").in("action", ACTIONS).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(50);
+        const db = await getBrowserClient();
+        const { data, error } = await db.from("activity_logs").select("id, action, created_at").in("action", ACTIONS).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(50);
         if (error || !Array.isArray(data)) throw new Error("Unavailable");
         if (active) setRows(data.filter(row => ACTIONS.includes(row.action)));
       } catch { if (active) setFailed(true); }

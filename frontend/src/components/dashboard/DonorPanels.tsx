@@ -15,9 +15,9 @@ import type { Donor, BloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { isValidBdPhone, toBdE164 } from "@/lib/phone";
-import { createClient } from "@/lib/supabase/client";
 import { Droplet, Heart } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 /** রক্তদানের সংখ্যা অনুযায়ী ব্যাজ */
 export function badgeOf(
@@ -166,7 +166,6 @@ export function DonorProfile({
   onChanged: () => void;
 }) {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const [saving, setSaving] = useState(false);
   const [available, setAvailable] = useState(donor.is_available);
   const [form, setForm] = useState({
@@ -186,6 +185,7 @@ export function DonorProfile({
   const toggleAvailable = async () => {
     const next = !available;
     setAvailable(next);
+    const supabase = await getBrowserClient();
     const { error } = await supabase
       .from("donors")
       .update({ is_available: next })
@@ -198,6 +198,7 @@ export function DonorProfile({
     e.preventDefault();
     setSaving(true);
     setProfileStatus(null);
+    const supabase = await getBrowserClient();
     const { error } = await supabase
       .from("donors")
       .update({
@@ -234,6 +235,7 @@ export function DonorProfile({
     }
     setPhoneBusy(true);
     setPhoneStatus(null);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc("request_phone_change", { p_phone: phoneE164 });
     setPhoneBusy(false);
     if (error) {
@@ -251,6 +253,7 @@ export function DonorProfile({
     if (consentBusy) return;
     setConsentBusy(true);
     setConsentStatus(null);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc("set_donor_public_consent", {
       p_donor_id: donor.id,
       p_public_visible: next,
@@ -463,8 +466,8 @@ export function MyDonations({ donations, hasDonor }: { donations: any[]; hasDono
 
 export function MyRequests({ requests, onChanged }: { requests: BloodRequest[]; onChanged: () => void }) {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const cancel = async (id: string) => {
+    const supabase = await getBrowserClient();
     await supabase.from("blood_requests").update({ status: "cancelled" }).eq("id", id);
     onChanged();
   };

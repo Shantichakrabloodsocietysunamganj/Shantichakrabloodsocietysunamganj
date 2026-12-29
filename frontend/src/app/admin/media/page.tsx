@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -30,7 +29,14 @@ export default function AdminMediaPage() {
   const confirm = useConfirm();
   const mutation = useSubmissionLock();
   const [mutationError, setMutationError] = useState("");
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -40,6 +46,7 @@ export default function AdminMediaPage() {
   const [preview, setPreview] = useState<Item | null>(null);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -120,7 +127,7 @@ export default function AdminMediaPage() {
     );
     setItems(list);
     setReady(true);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -130,6 +137,7 @@ export default function AdminMediaPage() {
     if (!mutation.acquire()) return;
     setMutationError("");
     try {
+      const supabase = await getClient();
       const target = mediaTarget(it.source);
       if (!target) throw new Error("Unsupported media source");
       const references = loadedMediaReferences(items, it.url);

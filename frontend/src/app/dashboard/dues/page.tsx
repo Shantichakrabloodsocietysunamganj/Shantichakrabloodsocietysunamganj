@@ -9,7 +9,6 @@ import {
   ChevronRight,
   ReceiptText,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import DuesCalendar, { type DuesMonth } from "@/components/dashboard/DuesCalendar";
 import DuesMarkingPanel, { type MemberRow } from "./DuesMarkingPanel";
 import ArrearsPanel from "./ArrearsPanel";
@@ -72,7 +71,14 @@ type Arrear = Omit<
 export default function DuesPage() {
   const { lang, t } = useTr();
   const askReason = usePrompt();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -116,6 +122,7 @@ export default function DuesPage() {
   const thisYear = now.getFullYear();
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -202,7 +209,7 @@ export default function DuesPage() {
     }
 
     setLoading(false);
-  }, [supabase, router, year, thisMonth, thisYear, lang]);
+  }, [getClient, router, year, thisMonth, thisYear, lang]);
 
   useEffect(() => {
     load();
@@ -344,6 +351,7 @@ export default function DuesPage() {
     if (!selectedId || busyMonth !== null) return;
     setBusyMonth(month);
     setStatus(null);
+    const supabase = await getClient();
     const existing = memberDues[month];
     try {
       if (existing) {
@@ -408,6 +416,7 @@ export default function DuesPage() {
     }
     setSavingRate(true);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_monthly_dues_amount", {
       p_amount: amount,
       p_effective_from: `${effectiveMonth}-01`,

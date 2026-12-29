@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -19,7 +18,14 @@ import { Search } from "lucide-react";
 
 export default function AdminSeoPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -36,6 +42,7 @@ export default function AdminSeoPage() {
   const [uploading, setUploading] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -68,7 +75,7 @@ export default function AdminSeoPage() {
       setOgImage(s.og_image ?? null);
     }
     setReady(true);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -100,6 +107,7 @@ export default function AdminSeoPage() {
     }
     // আগে ফলাফল না দেখেই "সংরক্ষিত হয়েছে" দেখানো হতো — RLS বা নেটওয়ার্ক
     // ব্যর্থ হলেও সবুজ বার্তা আসত, অথচ কিছুই সেভ হতো না।
+    const supabase = await getClient();
     const { error } = await supabase
       .from("site_settings")
       .update({ ...form, ga_id: gaId ?? "", og_image: ogImage })

@@ -7,12 +7,12 @@
 // pg_net পথ ব্যবহার করে, তাই পাস করলে আসল অনুরোধও পৌঁছাবে।
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { Card } from "@/components/ui/Card";
 import { StatusLine } from "@/components/ui/StatusLine";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { num, shortDate, localeOf } from "@/lib/format";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 type Health = {
   configured: boolean;
@@ -39,7 +39,6 @@ function stamp(value: string | null, lang: "bn" | "en"): string {
 
 export default function AlertDelivery({ role }: { role: string | null }) {
   const { t, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const admin = isAdminRole(role);
   const [health, setHealth] = useState<Health | null>(null);
   const [failed, setFailed] = useState(false);
@@ -48,6 +47,7 @@ export default function AlertDelivery({ role }: { role: string | null }) {
   const alive = useRef(true);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const { data, error } = await supabase.rpc("alert_delivery_status");
     if (!alive.current) return;
     const row = Array.isArray(data) ? (data[0] as Health | undefined) : (data as Health | null);
@@ -57,7 +57,7 @@ export default function AlertDelivery({ role }: { role: string | null }) {
     }
     setFailed(false);
     setHealth(row);
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     alive.current = true;
@@ -80,6 +80,7 @@ export default function AlertDelivery({ role }: { role: string | null }) {
   async function sendTest() {
     setSending(true);
     setNote(null);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc("send_test_alert");
     setSending(false);
     setNote(

@@ -6,7 +6,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { StatusLine } from "@/components/ui/StatusLine";
 import { Card } from "@/components/ui/Card";
@@ -14,6 +13,7 @@ import { dbErrorMessage } from "@/lib/dbError";
 import { num, shortDate } from "@/lib/format";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 export type ActiveRequest = {
   id: string;
@@ -31,7 +31,6 @@ export type ActiveRequest = {
 
 export default function ActiveRequests({ role }: { role: string | null }) {
   const { t, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [rows, setRows] = useState<ActiveRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -39,11 +38,12 @@ export default function ActiveRequests({ role }: { role: string | null }) {
   const staff = isStaffRole(role);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const { data, error } = await supabase.rpc("list_active_requests_for_staff");
     const ok = !error && Array.isArray(data);
     setFailed(!ok);
     if (ok) setRows(data as ActiveRequest[]);
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     if (!staff) return;
@@ -61,6 +61,7 @@ export default function ActiveRequests({ role }: { role: string | null }) {
   async function change(id: string, action: "claim_blood_request" | "release_blood_request") {
     setBusy(id);
     setMessage(null);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc(action, { p_request_id: id });
     if (error) {
       setMessage(

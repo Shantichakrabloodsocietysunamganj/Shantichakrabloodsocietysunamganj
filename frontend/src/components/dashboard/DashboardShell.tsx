@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   ReceiptText,
@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
 import {
@@ -29,6 +28,7 @@ import {
 } from "@/lib/roles";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { Card } from "@/components/ui/Card";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 // =============================================================
 // DashboardShell — রোল-ভিত্তিক ড্যাশবোর্ড কাঠামো
@@ -54,26 +54,31 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const { lang, t } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [campaignAccess, setCampaignAccess] = useState(false);
   const [canReviewDonorRequests, setCanReviewDonorRequests] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void supabase.rpc("has_permission", { p_permission_key: "campaigns.manage", p_org_id: null })
-      .then(({data, error}) => { if (active) setCampaignAccess(!error && data === true); });
-    void supabase
-      .rpc("has_permission", {
-        p_permission_key: "donor.contact.requests.manage",
-        p_org_id: null,
-      })
-      .then(({ data, error }) => {
-        if (active) setCanReviewDonorRequests(!error && data === true);
-      });
+    void (async () => {
+      // ক্লায়েন্ট এখানেই লোড হয়, তাই শেল প্রথম পেইন্টে হালকা থাকে।
+      const supabase = await getBrowserClient();
+      const [campaigns, reviews] = await Promise.all([
+        supabase.rpc("has_permission", { p_permission_key: "campaigns.manage", p_org_id: null }),
+        supabase.rpc("has_permission", {
+          p_permission_key: "donor.contact.requests.manage",
+          p_org_id: null,
+        }),
+      ]);
+      if (!active) return;
+      setCampaignAccess(!campaigns.error && campaigns.data === true);
+      setCanReviewDonorRequests(!reviews.error && reviews.data === true);
+    })().catch(() => {
+      // অনুমতি যাচাই ব্যর্থ হলে মেনু কেবল নিরাপদ (কম) অপশন দেখাবে।
+    });
     return () => {
       active = false;
     };
-  }, [supabase]);
+  }, []);
 
   const role = profile.role ?? "member";
   const partner = isPartnerRole(role);
@@ -123,6 +128,7 @@ export default function DashboardShell({
     nav.push({ href: "/admin", key: "অ্যাডমিন প্যানেল", Icon: Shield });
 
   const logout = async () => {
+    const supabase = await getBrowserClient();
     await supabase.auth.signOut();
     router.push("/");
     router.refresh();
