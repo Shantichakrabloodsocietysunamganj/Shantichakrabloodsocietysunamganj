@@ -24,7 +24,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { bnDate } from "@/lib/format";
@@ -65,7 +65,6 @@ type OrgOption = { id: string; name: string };
 export default function InvitationsPage() {
   const { t: tx, lang } = useTr();
   const confirm = useConfirm();
-  const supabase = createClient();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -89,6 +88,7 @@ export default function InvitationsPage() {
   const allowedRoles = useMemo(() => canInviteRoles(role), [role]);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -126,7 +126,7 @@ export default function InvitationsPage() {
     }
     if (!orgPicker.error) setOrgs((orgPicker.data as OrgOption[]) ?? []);
     setLoading(false);
-  }, [supabase, router, lang]);
+  }, [router, lang]);
 
   useEffect(() => {
     void load();
@@ -165,6 +165,7 @@ export default function InvitationsPage() {
   const options = roleOptionsFor(allowedRoles, people, lang);
 
   const create = async (event: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     event.preventDefault();
     if (busy) return;
     if (invitationBlocker(form.role, people) === "seat_full") {
@@ -207,6 +208,7 @@ export default function InvitationsPage() {
   };
 
   const revoke = async (row: Invitation) => {
+    const supabase = await getBrowserClient();
     const ok = await confirm({
       title: tx("আমন্ত্রণ বাতিল করবেন?"),
       description: tx("লিংকটি আর কাজ করবে না। পরে নতুন আমন্ত্রণ পাঠানো যাবে।"),

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import { useToast } from "@/components/Toast";
 import { useTr } from "@/lib/useLang";
@@ -14,7 +14,6 @@ import { FormField } from "@/components/ui/FormField";
 
 export default function AdminBroadcastPage() {
   const { t: tx } = useTr();
-  const supabase = createClient();
   const router = useRouter();
   const toast = useToast();
   const [ready, setReady] = useState(false);
@@ -24,6 +23,7 @@ export default function AdminBroadcastPage() {
   const [recent, setRecent] = useState<any[]>([]);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -48,13 +48,14 @@ export default function AdminBroadcastPage() {
       .limit(8);
     setRecent(r ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function send(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     setSending(true);
     // সব profile এর জন্য একটি করে notification insert

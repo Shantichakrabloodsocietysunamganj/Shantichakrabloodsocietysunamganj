@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
@@ -17,7 +17,6 @@ import { FormField } from "@/components/ui/FormField";
 export default function AdminCommitteePage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -32,6 +31,7 @@ export default function AdminCommitteePage() {
   const [uploading, setUploading] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -55,7 +55,7 @@ export default function AdminCommitteePage() {
       .order("order", { ascending: true });
     setItems(data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -74,6 +74,7 @@ export default function AdminCommitteePage() {
   }
 
   async function add(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     const { error } = await supabase
       .from("committee_members")
@@ -87,6 +88,7 @@ export default function AdminCommitteePage() {
     }
   }
   async function remove(id: string) {
+    const supabase = await getBrowserClient();
     await supabase.from("committee_members").delete().eq("id", id);
     load();
   }

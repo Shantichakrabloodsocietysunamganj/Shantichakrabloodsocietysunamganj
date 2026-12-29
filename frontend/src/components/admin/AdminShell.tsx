@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, LogOut, Menu, ShieldAlert, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { ADMIN_ITEMS, activeAdminItem, adminGroupsFor } from "@/lib/adminNav";
 import { isStaffRole, roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
@@ -33,25 +33,25 @@ export default function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { lang, en, t } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [drawer, setDrawer] = useState(false);
   const [canReviewDonorRequests, setCanReviewDonorRequests] = useState(false);
 
   const role = profile?.role ?? null;
   useEffect(() => {
     let active = true;
-    void supabase
-      .rpc("has_permission", {
+    // অনুমতি যাচাইয়ের ক্লায়েন্টও দরকার হলেই লেজি লোড হয়।
+    void (async () => {
+      const supabase = await getBrowserClient();
+      const { data, error } = await supabase.rpc("has_permission", {
         p_permission_key: "donor.contact.requests.manage",
         p_org_id: null,
-      })
-      .then(({ data, error }) => {
-        if (active) setCanReviewDonorRequests(!error && data === true);
       });
+      if (active) setCanReviewDonorRequests(!error && data === true);
+    })();
     return () => {
       active = false;
     };
-  }, [supabase]);
+  }, []);
 
   // একই ছক কেবল এই সাইডবারেই নয় — প্রতিটি অ্যাডমিন পাতার গার্ডেও খাটে।
   const roleGroups = isStaffRole(role) ? adminGroupsFor(role) : [];
@@ -87,6 +87,7 @@ export default function AdminShell({
   }, [drawer]);
 
   const logout = async () => {
+    const supabase = await getBrowserClient();
     await supabase.auth.signOut();
     router.push("/");
     router.refresh();

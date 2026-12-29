@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
@@ -21,7 +21,6 @@ import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-policy";
  */
 export default function ResetPasswordPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [hasSession, setHasSession] = useState(false);
@@ -33,18 +32,22 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let cancelled = false;
-    void supabase.auth.getUser().then(({ data }) => {
+    // ক্লায়েন্ট শুধু দরকারের মুহূর্তে লেজি লোড হয়।
+    void (async () => {
+      const supabase = await getBrowserClient();
+      const { data } = await supabase.auth.getUser();
       if (cancelled) return;
       setHasSession(Boolean(data.user));
       setReady(true);
-    });
+    })();
     return () => {
       cancelled = true;
     };
-  }, [supabase]);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const supabase = await getBrowserClient();
     if (busy) return;
     setError(null);
     const pwProblem = passwordProblem(password);

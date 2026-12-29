@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { isStaffRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { localeOf } from "@/lib/format";
@@ -13,7 +13,6 @@ import { Card, CardBody } from "@/components/ui/Card";
 
 export default function AdminActivityPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const [pageSize, setPageSize] = useState(100);
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -21,6 +20,7 @@ export default function AdminActivityPage() {
   const [logs, setLogs] = useState<any[]>([]);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -72,7 +72,7 @@ export default function AdminActivityPage() {
       })),
     );
     setReady(true);
-  }, [supabase, router, pageSize]);
+  }, [router, pageSize]);
 
   useEffect(() => {
     load();

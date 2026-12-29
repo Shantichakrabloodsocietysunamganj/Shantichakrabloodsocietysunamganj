@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Clock3, Droplets, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import {
   forgetOwnedBloodRequest,
   getOwnedBloodRequests,
@@ -16,7 +16,6 @@ import { tr } from "@/lib/i18n";
 
 /** Only appears in the browser that originally posted the request. */
 export default function RequesterFollowUp() {
-  const supabase = useMemo(() => createClient(), []);
   const lang = useLang();
   const en = lang === "en";
   const toast = useToast();
@@ -38,6 +37,7 @@ export default function RequesterFollowUp() {
   });
 
   const check = useCallback(async () => {
+    const supabase = await getBrowserClient();
     if (request || document.hidden) return;
     const due = getOwnedBloodRequests().filter(
       (item) => new Date(item.nextPromptAt).getTime() <= Date.now(),
@@ -72,7 +72,7 @@ export default function RequesterFollowUp() {
         break;
       }
     }
-  }, [request, supabase]);
+  }, [request]);
 
   useEffect(() => {
     check();
@@ -90,6 +90,7 @@ export default function RequesterFollowUp() {
   }, [check]);
 
   const respond = async (received: boolean) => {
+    const supabase = await getBrowserClient();
     if (!request) return;
     setBusy(true);
     const { error } = await supabase.rpc("respond_to_blood_request", {

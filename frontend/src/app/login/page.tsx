@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { AuthShell, AuthError } from "@/components/auth/AuthShell";
 import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
@@ -11,7 +11,6 @@ import { authErrorMessage } from "@/lib/authError";
 
 export default function LoginPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const router = useRouter();
   const searchParams = useSearchParams();
   /* সুরক্ষিত পেজ থেকে পাঠানো হলে লগইনের পরে সেখানেই ফিরবে */
@@ -27,6 +26,7 @@ export default function LoginPage() {
   const linkProblem = searchParams.get("error") === "link_used";
 
   const submit = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     setError(null);
     setLoading(true);

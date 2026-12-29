@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
@@ -12,7 +12,6 @@ import { BellOff } from "lucide-react";
 
 export default function NotificationsPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const [pageSize, setPageSize] = useState(50);
   const router = useRouter();
   const [failed, setFailed] = useState(false);
@@ -20,6 +19,7 @@ export default function NotificationsPage() {
   const [items, setItems] = useState<any[]>([]);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -36,13 +36,14 @@ export default function NotificationsPage() {
     setFailed(Boolean(error));
     setItems(data ?? []);
     setLoading(false);
-  }, [supabase, router, pageSize]);
+  }, [router, pageSize]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const markAll = async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

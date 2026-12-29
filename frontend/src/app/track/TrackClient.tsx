@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { Card } from "@/components/ui/Card";
 import { looksLikeRequestId, sanitizePublicSearch } from "@/lib/sos";
@@ -20,7 +20,6 @@ const PUBLIC_COLS =
 
 export default function TrackClient() {
   const { t: tx, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -31,17 +30,20 @@ export default function TrackClient() {
   useEffect(() => {
     const ids = getOwnedBloodRequests().map((o) => o.id);
     if (ids.length === 0) return;
-    supabase
-      .from("public_blood_requests")
-      .select(PUBLIC_COLS)
-      .in("id", ids)
-      .then(({ data }) => {
-        if (data) setOwned(data as PublicBloodRequest[]);
-      });
-  }, [supabase]);
+    // ক্লায়েন্ট শুধু দরকারের মুহূর্তে লেজি লোড হয়।
+    void (async () => {
+      const supabase = await getBrowserClient();
+      const { data } = await supabase
+        .from("public_blood_requests")
+        .select(PUBLIC_COLS)
+        .in("id", ids);
+      if (data) setOwned(data as PublicBloodRequest[]);
+    })();
+  }, []);
 
   const search = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    const supabase = await getBrowserClient();
     const raw = sanitizePublicSearch(q);
     if (!raw) return;
     setLoading(true);

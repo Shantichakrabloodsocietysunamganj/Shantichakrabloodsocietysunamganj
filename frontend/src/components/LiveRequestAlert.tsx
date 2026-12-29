@@ -10,10 +10,10 @@
 // public columns. Contact always goes through the rate-limited endpoint.
 // =====================================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Droplets, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import type { PublicBloodRequest } from "@/lib/types";
 import { useLang } from "@/lib/useLang";
 import { maskName } from "@/lib/sanitize";
@@ -24,7 +24,6 @@ const POLL_MS = 30000;
 const FRESH_MS = 60 * 1000;
 
 export default function LiveRequestAlert() {
-  const supabase = useMemo(() => createClient(), []);
   const lang = useLang();
   const en = lang === "en";
   const [item, setItem] = useState<PublicBloodRequest | null>(null);
@@ -35,6 +34,7 @@ export default function LiveRequestAlert() {
     let firstRun = true;
 
     const check = async () => {
+      const supabase = await getBrowserClient();
       const { data } = await supabase
         .from("public_blood_requests")
         .select(
@@ -100,7 +100,7 @@ export default function LiveRequestAlert() {
       clearInterval(interval);
       clearTimeout(hideTimer);
     };
-  }, [supabase]);
+  }, []);
 
   if (!item) return null;
 

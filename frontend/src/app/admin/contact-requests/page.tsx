@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
 import { Check, Clock, Phone, RefreshCw, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { CONTACT_REVEAL_MINUTES, canReviewContactRequests } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
@@ -46,7 +46,6 @@ const TABS = [
 export default function AdminContactRequestsPage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
 
   const [ready, setReady] = useState(false);
@@ -56,6 +55,7 @@ export default function AdminContactRequestsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -81,7 +81,7 @@ export default function AdminContactRequestsPage() {
       setRows((data as RequestRow[]) ?? []);
     }
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -99,6 +99,7 @@ export default function AdminContactRequestsPage() {
   const shown = rows.filter((r) => r.status === tab);
 
   async function review(row: RequestRow, approve: boolean) {
+    const supabase = await getBrowserClient();
     if (!approve && !window.confirm(tx("এই অনুরোধটি না নিয়ে বাতিল করবেন?"))) return;
 
     setBusyId(row.id);
