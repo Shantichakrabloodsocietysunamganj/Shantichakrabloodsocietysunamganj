@@ -259,6 +259,25 @@
 
 **মোট সাশ্রয় ≈ ৪০০ kB First Load JS** (৬টি পাবলিক পেজে)।
 
+#### দ্বিতীয় ঢেউ — বাকি ৮টি ভারী পাতা (১৪ ফাইল, `38d717f`)
+
+যেখানে Supabase ক্লায়েন্ট ছিল স্ট্যাটিক `import`, সেখানে `useMemo`-ঘেরা `getClient` (`await import()`), আর প্রতিটি async হ্যান্ডলারে নিজের `const supabase = await getClient()`:
+
+| রুট | আগে | পরে |
+|---|---|---|
+| `/certificate` | 285 kB | **220 kB** |
+| `/dashboard/donors` | 282 kB | **218 kB** |
+| `/dashboard/donors/consent` | 284 kB | **220 kB** |
+| `/admin/blog` | 283 kB | **220 kB** |
+| `/admin/users` | 280 kB | **214 kB** |
+| `/admin/volunteers` | 275 kB | **212 kB** |
+| `/contact` | 313 kB | **248 kB** |
+| `/become-donor` | 312 kB | **247 kB** |
+
+Shared JS অপরিবর্তিত ১০৩ kB; এখন সব পাবলিক পাতা ≈২৫০ kB-এর নিচে। বাকি ভারীগুলো (`/admin` 298, `/dashboard` 296, `/admin/settings` 289 …) সব লগইন-পিছনের পাতা।
+
+> ⚠️ **ডিপ্লয়-শিক্ষা (`8358b7c`):** Vercel চালায় `npm run vercel-build`, যার ভেতরে `scripts/check-release-suite.mjs` আছে — সেটি `frontend/src`-এ বাংলা/অনুমোদিত-তালিকার বাইরের গ্লিফ পেলে বিল্ড ফেল করে। `TrafficCard`-এর **▲/▼** (U+25B2/25BC) তালিকায় ছিল না, ফলে #112 ও #113 — দুই প্রোডাকশন বিল্ডই `next build`-এ পৌঁছানোর আগেই মরে যায় (`BUILD_UTILS_SPAWN_1`)। ঠিক হয়েছে **↑/↓** (U+2191/2193) দিয়ে। **নিয়ম:** লোকাল যাচাইয়ে `next build`-এর পাশাপাশি `node ../scripts/check-release-suite.mjs` আর `CHECKS_BUILT_CSS=1 NODE_ENV=test npx vitest run` — ঠিক যা Vercel চালায়।
+
 **বাকি (Phase 6):** Lighthouse রান (ব্রাউজার দরকার), axe a11y স্ক্যান, LCP যাচাই।
 
 **Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
