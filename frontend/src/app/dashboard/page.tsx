@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import ServiceIcon from "@/components/ui/ServiceIcon";
@@ -31,7 +30,14 @@ import {
 
 export default function DashboardPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
@@ -41,6 +47,7 @@ export default function DashboardPage() {
   const [tab, setTab] = useState<"profile" | "account" | "requests" | "donations">("profile");
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -89,7 +96,7 @@ export default function DashboardPage() {
     }
     setDonations(myDons);
     setLoading(false);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();

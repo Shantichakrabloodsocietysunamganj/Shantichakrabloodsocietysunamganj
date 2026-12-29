@@ -7,11 +7,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ClipboardCheck, PhoneCall, Users, Wallet, ArrowRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { todayTaskCards, type TaskKind } from "@/lib/todayTasks";
 import { num } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 type Counts = Partial<Record<TaskKind, number>>;
 
@@ -25,11 +25,12 @@ export default function TodayTasks({ role }: { role: string | null }) {
     let cancelled = false;
     setCounts({});
     setLoaded(false);
-    const supabase = createClient();
     const year = new Date().getFullYear();
     const want = new Set(cards.map((c) => c.kind));
 
     (async () => {
+      // ক্লায়েন্ট এখানেই লোড হয় — ড্যাশবোর্ডের প্রথম বান্ডলে supabase-js নেই।
+      const supabase = await getBrowserClient();
       const next: Counts = {};
       const jobs: PromiseLike<void>[] = [];
 
@@ -81,7 +82,11 @@ export default function TodayTasks({ role }: { role: string | null }) {
         setCounts(next);
         setLoaded(true);
       }
-    })();
+    })().catch(() => {
+      // চাঙ্ক লোড ব্যর্থ হলেও (অফলাইন, পুরোনো ক্যাশ) ড্যাশবোর্ড ভাঙবে না —
+      // "সংখ্যা পাওয়া যায়নি" অবস্থাতেই থাকে, ভুয়া শূন্য দেখায় না।
+      if (!cancelled) setLoaded(true);
+    });
 
     return () => {
       cancelled = true;

@@ -11,7 +11,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Clock, Eye, EyeOff, KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { Card } from "@/components/ui/Card";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -19,6 +18,7 @@ import { bnDate } from "@/lib/format";
 import { roleLabelBn } from "@/lib/roles";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
 import { usePrompt } from "@/components/ui/ConfirmDialog";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 type StaffRow = {
   user_id: string;
@@ -41,7 +41,6 @@ const DURATIONS = [
 export default function PhoneAccessPanel() {
   const { t: tx, lang } = useTr();
   const ask = usePrompt();
-  const supabase = createClient();
 
   const [rows, setRows] = useState<StaffRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,6 +50,7 @@ export default function PhoneAccessPanel() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    const supabase = await getBrowserClient();
     const { data, error } = await supabase.rpc("get_staff_permissions");
     setLoading(false);
     if (error) {
@@ -58,7 +58,7 @@ export default function PhoneAccessPanel() {
       return;
     }
     setRows((data as StaffRow[]) ?? []);
-  }, [supabase, lang]);
+  }, [lang]);
 
   useEffect(() => {
     void load();
@@ -83,6 +83,7 @@ export default function PhoneAccessPanel() {
       return;
     }
     setBusy(row.user_id);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc("grant_donor_contact_permission", {
       p_user_id: row.user_id,
       p_days: days,
@@ -102,6 +103,7 @@ export default function PhoneAccessPanel() {
 
   const revoke = async (row: StaffRow) => {
     setBusy(row.user_id);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc("revoke_donor_contact_permission", {
       p_user_id: row.user_id,
     });

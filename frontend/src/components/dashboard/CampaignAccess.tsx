@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Card } from "@/components/ui/Card";
-import { createClient } from "@/lib/supabase/client";
 import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 type Access = {
   user_id: string;
@@ -25,13 +25,12 @@ export default function CampaignAccess() {
   const [days, setDays] = useState(30);
   const [message, setMessage] = useState("");
   const [query, setQuery] = useState("");
-  const db = createClient();
-
   async function refresh() {
     setBusy(true);
     setRows([]);
     setMessage("");
     try {
+      const db = await getBrowserClient();
       const { data, error } = await db.rpc("list_campaigns_permissions");
       if (error) return setMessage(dbErrorMessage(error, lang));
       setRows(data ?? []);
@@ -51,6 +50,7 @@ export default function CampaignAccess() {
     })) return;
     setBusy(true);
     try {
+      const db = await getBrowserClient();
       const { data, error } = await db.rpc("grant_campaigns_permission", {
         p_user_id: row.user_id, p_grant: grant, p_days: days, p_note: null,
       });

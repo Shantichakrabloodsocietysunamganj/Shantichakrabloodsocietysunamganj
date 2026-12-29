@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ShieldCheck, UserCog, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { defaultPermissions, roleHas, roleLabelBn, type Role } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -46,7 +45,14 @@ const ASSIGNABLE_ROLES: Role[] = [
 export default function MembersPage() {
   const { lang, t } = useTr();
   const confirmAction = useConfirm();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -61,6 +67,7 @@ export default function MembersPage() {
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -91,7 +98,7 @@ export default function MembersPage() {
     setMembers((data ?? []) as MemberRow[]);
     setOrganizations((orgs ?? []) as OrganizationOption[]);
     setLoading(false);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -114,6 +121,7 @@ export default function MembersPage() {
       description: member.full_name, confirmLabel: lang === "en" ? "Assign number" : "নম্বর দিন"})) return;
     setBusyId(member.id);
     try {
+      const supabase = await getClient();
       const {error, data} = await supabase.rpc("issue_member_number", {p_target: member.id});
       if (error) return setStatus({kind:"error",text:dbErrorMessage(error,lang)});
       setStatus({kind:"ok",text:`${lang === "en" ? "Member number" : "সদস্য নম্বর"}: ${data}`});
@@ -135,6 +143,7 @@ export default function MembersPage() {
     })) return;
     setBusyId(m.id);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_member_role", {
       p_target: m.id,
       p_new_role: newRole,
@@ -160,6 +169,7 @@ export default function MembersPage() {
     })) return;
     setBusyId(partnerAssignment.id);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_member_role_scoped", {
       p_target: partnerAssignment.id,
       p_new_role: "partner_org",
@@ -187,6 +197,7 @@ export default function MembersPage() {
     })) return;
     setBusyId(m.id);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_member_status", {
       p_target: m.id,
       p_is_active: !m.is_active,

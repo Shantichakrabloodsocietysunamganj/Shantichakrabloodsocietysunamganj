@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -26,7 +25,14 @@ import { Image as ImageIcon } from "lucide-react";
 export default function AdminSettingsPage() {
   const { t: tx, lang } = useTr();
   const confirmDialog = useConfirm();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম স্ক্রিন আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -61,6 +67,7 @@ export default function AdminSettingsPage() {
   const [uploadingImg, setUploadingImg] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -101,7 +108,7 @@ export default function AdminSettingsPage() {
     }
     setGallery(g.data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -110,6 +117,7 @@ export default function AdminSettingsPage() {
   async function uploadLogo(file: File) {
     setUploadingLogo(true);
     try {
+      const supabase = await getClient();
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
@@ -142,6 +150,7 @@ export default function AdminSettingsPage() {
     setSaving(true);
     setSaveError(null);
     // আগে যাচাই ছাড়াই "সংরক্ষিত হয়েছে" — ব্যর্থ হলে মিথ্যা নিশ্চয়তা
+    const supabase = await getClient();
     const { error } = await supabase.from("site_settings").update(form).eq("id", 1);
     setSaving(false);
     if (error) {
@@ -160,6 +169,7 @@ export default function AdminSettingsPage() {
       return;
     }
     setSavingEmergency(true);
+    const supabase = await getClient();
     const { error } = await supabase
       .from("site_settings")
       .update({
@@ -179,6 +189,7 @@ export default function AdminSettingsPage() {
 
   async function uploadGallery(files: FileList) {
     setUploadingImg(true);
+    const supabase = await getClient();
     for (const file of Array.from(files)) {
       const fd = new FormData();
       fd.append("file", file);
@@ -195,6 +206,7 @@ export default function AdminSettingsPage() {
   }
 
   async function deleteImage(id: string) {
+    const supabase = await getClient();
     await supabase.from("gallery").delete().eq("id", id);
     load();
   }

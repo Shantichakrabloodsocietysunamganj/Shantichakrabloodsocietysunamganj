@@ -5,11 +5,11 @@
 // অনুমতির আসল সীমা ডেটাবেসে (get_alert_settings, set_alert_settings, is_admin)।
 
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { StatusLine } from "@/components/ui/StatusLine";
 import { Card } from "@/components/ui/Card";
 import { isAdminRole } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 type Settings = {
   show_units: boolean;
@@ -34,7 +34,6 @@ const OPTIONS: { key: keyof Settings; label: string }[] = [
 
 export default function AlertSettings({ role }: { role: string | null }) {
   const { t } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const admin = isAdminRole(role);
   const [value, setValue] = useState<Settings | null>(null);
   const [failed, setFailed] = useState(false);
@@ -44,22 +43,27 @@ export default function AlertSettings({ role }: { role: string | null }) {
   useEffect(() => {
     if (!admin) return;
     let alive = true;
-    void supabase.rpc("get_alert_settings").then(({ data, error }) => {
+    void (async () => {
+      const supabase = await getBrowserClient();
+      const { data, error } = await supabase.rpc("get_alert_settings");
       if (!alive) return;
       const row = Array.isArray(data) ? data[0] : null;
       if (error || !row) setFailed(true);
       else setValue(row as Settings);
+    })().catch(() => {
+      if (alive) setFailed(true);
     });
     return () => {
       alive = false;
     };
-  }, [admin, supabase]);
+  }, [admin]);
 
   if (!admin) return null;
 
   async function save(next: Settings) {
     setSaving(true);
     setStatus(null);
+    const supabase = await getBrowserClient();
     const { error } = await supabase.rpc("set_alert_settings", {
       p_units: next.show_units,
       p_hospital: next.show_hospital,

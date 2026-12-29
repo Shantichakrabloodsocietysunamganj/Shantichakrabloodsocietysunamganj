@@ -43,6 +43,9 @@ it('blocks repeated deletion while the confirmation is pending',async()=>{
   render(<MediaPage/>);await screen.findByAltText('Gallery fixture');
   const button=screen.getAllByRole('button',{name:'মুছুন'})[0];
   fireEvent.click(button);fireEvent.click(button);
-  expect(mock.confirm).toHaveBeenCalledOnce();expect(mock.mutate).not.toHaveBeenCalled();
+  // ক্লায়েন্ট এখন লেজি-লোড হয়, তাই প্রথম ক্লিকের প্রবেশ-পথ কয়েক মাইক্রোটাস্ক
+  // পরে সেখানে confirm-এ পৌঁছায়; দ্বিতীয় ক্লিকটা ততক্ষণে mutex-এ আটকে গেছে।
+  await waitFor(()=>expect(mock.confirm).toHaveBeenCalledOnce());
+  expect(mock.mutate).not.toHaveBeenCalled();
   decide(false);await waitFor(()=>expect(screen.getByAltText('Gallery fixture')).toBeTruthy());
 });

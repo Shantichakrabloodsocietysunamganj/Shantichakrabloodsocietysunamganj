@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { roleLabelBn, defaultPermissions } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { Card } from "@/components/ui/Card";
@@ -9,6 +8,7 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import PermissionHistory from "./PermissionHistory";
 import CampaignAccess from "./CampaignAccess";
 import PhoneAccessPanel from "./PhoneAccessPanel";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 type Member = {
   id: string;
@@ -48,12 +48,14 @@ function Overview({ members }: { members: Member[] }) {
   }, []);
   useEffect(() => {
     let active = true;
-    const db = createClient();
-    Promise.all([
-      db.rpc("list_campaigns_permissions"),
-      db.rpc("get_staff_permissions"),
-      db.rpc("list_donor_request_reviewers"),
-    ])
+    void (async () => {
+      const db = await getBrowserClient();
+      return Promise.all([
+        db.rpc("list_campaigns_permissions"),
+        db.rpc("get_staff_permissions"),
+        db.rpc("list_donor_request_reviewers"),
+      ]);
+    })()
       .then(([c, p, r]) => {
         if (!active) return;
         setSnapshot({
@@ -111,7 +113,8 @@ function Overview({ members }: { members: Member[] }) {
       return;
     setBusy(true);
     try {
-      const result = await createClient().rpc("set_donor_request_reviewer", {
+      const db = await getBrowserClient();
+      const result = await db.rpc("set_donor_request_reviewer", {
         p_user_id: id,
         p_grant: grant,
         p_days: days,

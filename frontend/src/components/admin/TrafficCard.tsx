@@ -8,8 +8,7 @@
  * হয় না। তাই এটিকে প্রবণতা (trend) হিসেবে দেখানো হয়, নির্ভুল জনসংখ্যা নয়।
  */
 
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
 import { Card, CardBody } from "@/components/ui/Card";
 import { StatusLine } from "@/components/ui/StatusLine";
 import { useTr } from "@/lib/useLang";
@@ -35,7 +34,6 @@ function delta(now: number, prev: number): number | null {
 
 export default function TrafficCard({ role }: { role: string | null }) {
   const { t, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const admin = isAdminRole(role);
   const [data, setData] = useState<Summary | null>(null);
   const [failed, setFailed] = useState(false);
@@ -43,7 +41,10 @@ export default function TrafficCard({ role }: { role: string | null }) {
   useEffect(() => {
     if (!admin) return;
     let alive = true;
-    void supabase.rpc("traffic_summary").then(({ data: rows, error }) => {
+    void (async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
+      const { data: rows, error } = await supabase.rpc("traffic_summary");
       if (!alive) return;
       const row = Array.isArray(rows) ? rows[0] : rows;
       if (error || !row) {
@@ -51,11 +52,14 @@ export default function TrafficCard({ role }: { role: string | null }) {
         return;
       }
       setData(row as Summary);
+    })().catch(() => {
+      // চাঙ্ক লোড ব্যর্থ হলে কার্ডটি "পাওয়া যায়নি" দেখাবে, পেজ ভাঙবে না।
+      if (alive) setFailed(true);
     });
     return () => {
       alive = false;
     };
-  }, [admin, supabase]);
+  }, [admin]);
 
   if (!admin) return null;
 

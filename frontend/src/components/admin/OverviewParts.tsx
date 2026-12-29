@@ -7,7 +7,6 @@ import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import Link from "next/link";
 import { ChevronRight, Eye, EyeOff, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import type { BloodRequest, Donor } from "@/lib/types";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
@@ -61,9 +60,14 @@ export function RequestActions({
   onChanged: () => void;
 }) {
   const { t: tx } = useTr();
-  const supabase = createClient();
   const status = (req as any).status ?? "pending";
+  // ক্লায়েন্ট শুধু ক্লিকের সময় লোড হয় — প্রথম বান্ডলে supabase-js থাকে না।
+  const getClient = async () => {
+    const { createClient } = await import("@/lib/supabase/client");
+    return createClient();
+  };
   async function setStatus(s: string) {
+    const supabase = await getClient();
     await supabase
       .from("blood_requests")
       .update({ status: s })
@@ -75,6 +79,7 @@ export function RequestActions({
     onChanged();
   }
   async function remove() {
+    const supabase = await getClient();
     await supabase
       .from("blood_requests")
       .update({ deleted_at: new Date().toISOString() })
@@ -146,6 +151,7 @@ export function DonorActions({
     setBusy(true);
     try {
       const patch = field === "deleted_at" ? { deleted_at: new Date().toISOString() } : { [field]: !donor[field] };
+      const { createClient } = await import("@/lib/supabase/client");
       let query = createClient().from("donors").update(patch).eq("id", donor.id).is("deleted_at", null);
       if (field !== "deleted_at") query = query.eq(field, donor[field]);
       const { error } = await query.select("id").single();

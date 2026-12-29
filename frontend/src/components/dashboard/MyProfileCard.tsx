@@ -11,12 +11,12 @@
 
 import { useState } from "react";
 import { BadgeCheck, IdCard, Save } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import { roleLabelBn } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { Card } from "@/components/ui/Card";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 export type MyProfile = {
   full_name: string | null;
@@ -35,7 +35,6 @@ export default function MyProfileCard({
   onSaved: () => void;
 }) {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
 
   type FormState = {
     full_name: string;
@@ -67,6 +66,7 @@ export default function MyProfileCard({
     setSaving(true);
     setMessage(null);
     setError(null);
+    const supabase = await getBrowserClient();
     const { error: rpcError } = await supabase.rpc("update_my_profile", {
       p_full_name: name,
       p_blood_group: form.blood_group || null,

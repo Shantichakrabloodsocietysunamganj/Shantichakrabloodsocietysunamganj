@@ -294,6 +294,38 @@ Lighthouse-এর বদলে রিপোজিটরির নিজের Ch
 
 **বাকি (Phase 6):** শুধু আসল ডিভাইসে (৩জি/৪জি ফোন) যাচাই — স্যান্ডবক্সে তা সম্ভব নয়।
 
+#### চতুর্থ ঢেউ — লগইন-পিছনের ভারী পাতাও হালকা
+
+আগের দুই ঢেউ শেষ করেছিল ১৫টি পাতায়। এবার বাকি সবচেয়ে ভারী ৮টি (এবং তাদের টেনে আনা শেয়ার্ড কম্পোনেন্টগুলো):
+
+| রুট | আগে | পরে |
+|---|---|---|
+| `/admin` | 298 kB | **233 kB** |
+| `/dashboard` | 296 kB | **231 kB** |
+| `/admin/settings` | 289 kB | **224 kB** |
+| `/admin/partners` | 289 kB | **224 kB** |
+| `/dashboard/dues` | 288 kB | **223 kB** |
+| `/admin/seo` | 287 kB | **222 kB** |
+| `/admin/media` | 286 kB | **221 kB** |
+| `/dashboard/members` | 285 kB | **220 kB** |
+
+সব ক্ষেত্রেই **−৬৫ kB First Load JS**। ৭০টি রুটের গড় এখন **২৪০.৭ kB**।
+
+**আসল কৃতিত্ব শেয়ার্ড কম্পোনেন্টগুলোর:** একটি পাতা হালকা করেও লাভ হয় না যদি তার ভেতরের কম্পোনেন্ট supabase-js টেনে আনে। তাই এই ফাইলগুলোও লেজি করা হলো — এতেই ~৪০টি অ্যাডমিন পাতা একসাথে হালকা হয়েছে:
+
+- `lib/activity.ts` — `logActivity()` এখন ভেতরে `await import(...)` করে (প্রায় প্রতিটি অ্যাডমিন পাতা এটি ডাকে)
+- `components/admin/TrafficCard.tsx`, `components/admin/OverviewParts.tsx`
+- `components/dashboard/`: `DashboardShell` (সব `/dashboard/*`-এর খোলস), `MyProfileCard`, `ActiveRequests`, `AlertSettings`, `AlertDelivery`, `TodayTasks`, `DonorPanels`, `PermissionCenter`, `PermissionHistory`, `PhoneAccessPanel`, `CampaignAccess`
+
+**নতুন হেল্পার:** `src/lib/supabase/lazy.ts` → `getBrowserClient()`। নতুন কোডে এটিই ব্যবহার করুন; পুরোনো পাতাগুলোয় `useMemo`-ঘেরা `getClient` আছে, ধীরে ধীরে সরানো হবে। `createBrowserClient` একই URL/key-এ একটিই ইনস্ট্যান্স দেয়, তাই বারবার ডাকা নিরাপদ।
+
+**দুটি আসল বাগও ঠিক হলো এই সুবাদে:**
+1. `TodayTasks`-এর এফেক্টে চাঙ্ক লোড ব্যর্থ হলে unhandled rejection হতো → এখন `.catch()` দিয়ে "সংখ্যা পাওয়া যায়নি" অবস্থায় থাকে (ভুয়া শূন্য দেখায় না)। `TrafficCard`, `AlertSettings`, `DashboardShell`-এও একই।
+2. `admin/media`-র "বারবার মোছা আটকাও" টেস্ট দেখাল mutex ঠিকই কাজ করছে, কিন্তু confirm এখন চাঙ্ক লোডের পরে ডাকা হয় — টেস্ট `waitFor` দিয়ে সঠিকভাবে লেখা হলো।
+
+**বাকি (পরের ঢেউ):** আরও ~৪৫টি অ্যাডমিন/ড্যাশবোর্ড পাতা এখনো স্ট্যাটিক `createClient` আমদানি করে (প্রতিটি ~২৮৩ kB)। একই কৌশলে নামালে গড় ~২৪০ → ~২০০ kB-এর নিচে আসবে।
+
+
 **Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
 
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
