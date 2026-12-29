@@ -25,7 +25,7 @@ import { Timeline } from "@/components/ui/Timeline";
 import { scrollToPageTop } from "@/lib/motion";
 import { useLang, useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
-import { donorSchema, zodErrors } from "@/lib/validation";
+
 import { normalizeBdPhone } from "@/lib/phone";
 
 export default function BecomeDonorPage() {
@@ -89,6 +89,8 @@ export default function BecomeDonorPage() {
     event.preventDefault();
     setServerError(null);
     setErrors({});
+    // যাচাইয়ের স্কিমা ও zod শুধু সাবমিটের সময় লোড হয় — প্রথম বান্ডলে থাকে না।
+    const { donorSchema, zodErrors } = await import("@/lib/validation");
     const parsed = donorSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(zodErrors(parsed.error));

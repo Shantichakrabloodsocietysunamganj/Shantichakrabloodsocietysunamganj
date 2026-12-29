@@ -17,7 +17,6 @@ import {
 } from "@/lib/requestOwnership";
 import type { BloodRequest, PublicBloodRequest } from "@/lib/types";
 import { useLang } from "@/lib/useLang";
-import { bloodRequestSchema, zodErrors } from "@/lib/validation";
 import { normalizeBdPhone } from "@/lib/phone";
 import CopyButton from "@/components/CopyButton";
 import WhatsAppShare from "@/components/WhatsAppShare";
@@ -178,6 +177,8 @@ export default function RequestBloodPage() {
     event.preventDefault();
     setServerError(null);
     setErrors({});
+    // যাচাইয়ের স্কিমা ও zod শুধু সাবমিটের সময় লোড হয় — প্রথম বান্ডলে থাকে না।
+    const { bloodRequestSchema, zodErrors } = await import("@/lib/validation");
     const parsed = bloodRequestSchema.safeParse(form);
     if (!parsed.success) {
       const nextErrors = zodErrors(parsed.error);

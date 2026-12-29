@@ -55,12 +55,9 @@ export const PAGES: Record<string, string> = {
     "Reports on our work in various media outlets.",
   "পড়ুন →": "Read →",
   "ডিজাইন ও ডেভেলপ করেছেন": "Designed and developed by",
-  "আপনার সংগঠনের জন্য এরকম ওয়েবসাইট দরকার?": "Need a website like this for your organisation?",
   "ওয়েবসাইট অর্ডার করুন": "Order a website",
   "ওয়েবসাইট দেখুন": "Visit website",
   পোর্টফোলিও: "Portfolio",
-  "প্রজেক্টের জন্য উপলব্ধ": "Available for projects",
-  "রাহাত আহমেদের সাথে যোগাযোগ →": "Contact Rahat Ahmed →",
   "টি অর্জন": "achievements",
   "বার জিপিএ ৫.০০": "× GPA 5.00",
   "বার প্রথম স্থান": "× first place",
@@ -95,14 +92,10 @@ export const PAGES: Record<string, string> = {
   "ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত": "Listed as a blood bank",
   "এই সংগঠনের সারাংশে বর্তমানে কোনো দাতা-রেকর্ড নেই।":
     "No donor records are currently included in this organization summary.",
-  "জন রক্তদাতা — শুধু মোট সংখ্যা দেখানো হয়েছে, কারও ব্যক্তিগত তথ্য নয়।":
-    "donors — only the total count is shown, no personal details.",
   "• প্রকাশ্য দাতা-তালিকার রেকর্ড": "• Public donor listing record",
   "প্রকাশ্য দাতা-তালিকার QR কোড": "Public donor listing QR code",
   "এই পাতায় দাতার নাম, রক্তের গ্রুপ ও এলাকা দেখা যায় — ফোন নম্বর নয়।":
     "This page shows the donor's name, blood group and area — not a phone number.",
-  "সাইটে তালিকাভুক্ত সহযোগী সংগঠন ও তাদের দাতা-রেকর্ড।":
-    "Partner organisations listed on the site and their donor records.",
   "সহযোগী সংগঠন ও তাদের নিজস্ব দাতা-রেকর্ড এখানে দেখানো হয়। প্রতিটি সংগঠন কেবল নিজের রেকর্ড দেখতে পায়।":
     "Partner organisations and their own donor records are listed here. Each organisation can see only its own records.",
   "তালিকাভুক্ত দাতা-রেকর্ড": "Listed donor records",
@@ -114,13 +107,7 @@ export const PAGES: Record<string, string> = {
   "জরুরি রক্ত প্রয়োজন?": "Need blood urgently?",
   "এই ডিরেক্টরির নম্বরগুলো জনস্বার্থে উন্মুক্ত উৎস থেকে সংগৃহীত। কোনো নম্বর পরিবর্তিত বা ভুল মনে হলে অনুগ্রহ করে":
     "These numbers were collected from public sources in the public interest. If a number has changed or appears incorrect, please",
-  "জনস্বার্থে সংগৃহীত যোগাযোগের তথ্য এখানে তালিকাভুক্ত। বেরোনোর আগে ফোন করে সেবা ও সময় নিশ্চিত করে নিন।":
-    "Contact details collected in the public interest. Call ahead to confirm the service and its hours.",
-  "ডিরেক্টরিতে তালিকাভুক্ত জরুরি নম্বর:":
-    "Emergency number listed in the directory:",
   "৯৯৯": "999",
-  "— নির্ভর করার আগে বর্তমান সরকারি নির্দেশনা যাচাই করুন।":
-    "— check current official guidance before relying on it.",
   "রক্ত-অনুরোধ সমন্বয়ের জন্য তালিকাভুক্ত সংগঠনের যোগাযোগ:":
     "Organization contact listed for blood-request coordination:",
   "— জরুরি রক্তের প্রয়োজনে।": "— for urgent blood needs.",
@@ -129,19 +116,13 @@ export const PAGES: Record<string, string> = {
   "🏘️ উপজেলা স্বাস্থ্য কমপ্লেক্স": "🏘️ Upazila health complexes",
   "🩸 সিলেটের হাসপাতাল ও ব্লাড ব্যাংক": "🩸 Hospitals and blood banks in Sylhet",
   "🩸 চিহ্নিত প্রতিষ্ঠানে ব্লাড ব্যাংক আছে": "🩸 Marked facilities have a blood bank",
-  "🚑 অ্যাম্বুলেন্স কীভাবে পাবেন?": "🚑 How to get an ambulance",
-  "🩸 জরুরি রক্ত প্রয়োজন?": "🩸 Need blood urgently?",
   "হাসপাতালে রক্ত না পেলে আমাদের ওয়েবসাইটে অনুরোধ পোস্ট করুন — নিবন্ধিত দাতারা দ্রুত সাড়া দেন।":
     "You can submit a request on our website, but donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.",
-  "⚠️ এই ডিরেক্টরির নম্বরগুলো জনস্বার্থে উন্মুক্ত উৎস থেকে সংগৃহীত। কোনো নম্বর পরিবর্তিত বা ভুল মনে হলে অনুগ্রহ করে":
-    "⚠️ These numbers were collected from public sources in the public interest. If a number has changed or looks wrong, please",
   "আমাদের জানান": "let us know",
   "— তথ্য যাচাই করে তারপর সংশোধন করা হবে।": "— we will verify the information before updating it.",
 
   // ---- Eligibility landing ----
   "আমি কি এখন রক্ত দিতে পারব?": "Can I donate blood right now?",
-  "এই পরীক্ষা চিকিৎসা পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা রক্তদান কেন্দ্র নির্ধারণ করে।":
-    "This পরীক্ষা is not medical advice or clinical clearance; a blood service makes the final eligibility decision.",
 
   // ---- Contact ----
   "আমাদের পেজ দেখুন →": "Visit our page →",
@@ -157,8 +138,6 @@ export const PAGES: Record<string, string> = {
 
   // Home FAQ entries
   "রক্তদাতা হিসেবে নিবন্ধন করতে কী লাগে?": "What do I need to register as a donor?",
-  "রক্তদাতা নিবন্ধন ফর্মে প্রয়োজনীয় তথ্য ও প্রকাশ্য তালিকার পছন্দ দেওয়া যায়। শুধু প্রয়োজনীয় তথ্য দিন।":
-    "The donor registration form asks for essential details and lets you choose whether to be listed publicly.",
   "রক্ত দিতে বয়সের সীমা কত?": "What is the age limit for donating blood?",
   "রক্তদানের যোগ্যতা নির্ভর করে আপনার স্বাস্থ্য, স্থানীয় নিয়ম ও রক্তকেন্দ্রের পরীক্ষার ওপর। এই সাইট যোগ্যতা ঠিক করে না; রক্ত দেওয়ার আগে রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে কথা বলুন।":
     "Donation eligibility depends on personal health, local rules, and screening by a blood service. This site does not determine eligibility; consult a blood service or clinician before donating.",
@@ -172,8 +151,6 @@ export const PAGES: Record<string, string> = {
   "এই FAQ থেকে তথ্যের নিরাপত্তা যাচাই করা যায় না। কী তথ্য সংগ্রহ ও ব্যবহার হয় জানতে গোপনীয়তা নীতি পড়ুন এবং ফর্মে প্রয়োজনের অতিরিক্ত বা সংবেদনশীল তথ্য দেবেন না।":
     "This FAQ cannot verify how information is protected. Read the Privacy Policy to learn what is collected and how it is used; do not submit unnecessary or sensitive details in forms.",
   "এই পরিষেবা কি ফ্রি?": "Is this service free?",
-  "এই ফর্মগুলোর জন্য কোনো ফি দেখানো হয়নি; আর্থিক সহায়তার পদ্ধতি আলাদা পৃষ্ঠায় তালিকাভুক্ত। অর্থ পাঠানোর আগে প্রাপক ও হিসাব যাচাই করুন। দাতা পাওয়া বা সাড়া নিশ্চিত নয়।":
-    "No fee is shown for these forms; financial support methods are listed on a separate page. Verify the recipient and account before sending money. Donor availability and response are not guaranteed.",
 
   // ---- Gallery / blog / events landing ----
   "আমাদের মুহূর্তগুলো": "Our moments",
@@ -216,8 +193,6 @@ export const PAGES: Record<string, string> = {
   "সম্পন্ন/বাতিল রক্তের অনুরোধ: ৩৬৫ দিন পর আর্কাইভ হয়":
     "Completed/cancelled blood requests: archived after 365 days",
   "দাতার opt-out (তালিকা থেকে লুকানো)": "Donor opt-out (hidden from directory)",
-  "পাবলিক দাতা তালিকায় ফোন নম্বর প্রকাশ করা হয় না। যোগাযোগের অনুরোধ আলাদা প্রক্রিয়ায় পরিচালিত হয় এবং দাতার সম্মতি ও প্রাপ্যতার ওপর নির্ভর করে।":
-    "Phone numbers are never published in the donor listing. Contact requests go through a separate process that depends on the donor's consent and availability.",
   "অপব্যবহার রোধে প্রতিটি 'কল' বা 'WhatsApp' ক্লিক লগ করা হয়। এই লগে আপনার IP ঠিকানা সরাসরি সংরক্ষিত হয় না — বরং একটি one-way hash (SHA-256) হিসেবে রাখা হয়, যা থেকে আসল IP উদ্ধার করা যায় না।":
     "To prevent abuse, every 'Call' or 'WhatsApp' click is logged. Your IP address is not stored directly — it is kept as a one-way hash (SHA-256) from which the original IP cannot be recovered.",
   "রক্তদাতা প্রকাশ্য ডিরেক্টরি থেকে নিজের তথ্য সরানোর অনুরোধ করতে পারেন। ইমেইলে বা যোগাযোগ পৃষ্ঠায় অনুরোধ পাঠান; প্রক্রিয়াকরণ ও নিশ্চিতকরণের জন্য আমাদের সঙ্গে অনুসরণ করুন।":
@@ -230,11 +205,7 @@ export const PAGES: Record<string, string> = {
   "-এর পরিষেবা ব্যবহার করে আপনি নিচের শর্তাবলীতে সম্মত হচ্ছেন।":
     "— by using this service you agree to the terms below.",
   "স্বেচ্ছাসেবী পরিষেবা": "A voluntary service",
-  "এই প্ল্যাটফর্ম সম্পূর্ণ স্বেচ্ছাসেবী ও অলাভজনক। রক্তদান বা সমন্বয়ের জন্য কোনো আর্থিক লেনদেন হয় না।":
-    "This platform is entirely voluntary and non-profit. No money is exchanged for blood donation or coordination.",
   দায়বদ্ধতা: "Liability",
-  "সংগঠন রক্তদাতা ও গ্রহীতার মধ্যে সমন্বয় সাহায্য করে মাত্র; রক্তের গুণগত মান বা চিকিৎসা সম্পর্কিত বিষয়ে দায়বদ্ধ নয়।":
-    "The organisation only helps coordinate between donors and recipients; it is not responsible for blood quality or medical matters.",
   "সঠিক তথ্য": "Accurate information",
   "ব্যবহারকারী সঠিক তথ্য প্রদানের জন্য দায়ী। ভুল তথ্য দিলে অ্যাকাউন্ট স্থগিত করা হতে পারে।":
     "Users are responsible for providing accurate information. Accounts may be suspended for false information.",
@@ -245,9 +216,6 @@ export const PAGES: Record<string, string> = {
   "🚨 জরুরি": "🚨 Urgent",
   "ইউনিট •": "units •",
   "লাগবে তারিখ": "Needed by",
-  হিমোগ্লোবিন: "Haemoglobin",
-  "রোগীর বয়স": "Patient age",
-  "রোগীর লিঙ্গ": "Patient gender",
   "রোগীর অবস্থা": "Patient condition",
   "কী দরকার": "What is needed",
   প্লেটলেট: "Platelets",
@@ -257,31 +225,16 @@ export const PAGES: Record<string, string> = {
   "📞 কল করুন": "📞 Call now",
   "💬 WhatsApp শেয়ার": "💬 Share on WhatsApp",
 
-  // ---- Donor profile / QR ----
-  "যাচাই প্রয়োজন": "Verification needed",
-  "• রক্তদাতা যাচাই": "• Donor verification",
-  "যাচাই QR": "Verification QR",
-  "যাচাইকৃত রক্তদাতা": "Verified donor",
-  "যাচাই চলমান": "Verification in progress",
-  "এই রক্তদাতা শান্তিচক্র ব্লাড সোসাইটি কর্তৃক যাচাইকৃত।":
-    "This donor has been verified by Shantichakra Blood Society.",
-  "অ্যাডমিন কর্তৃক যাচাইের অপেক্ষায়।": "Awaiting verification by an admin.",
-  "এই QR স্ক্যান করে রক্তদাতার সত্যতা যাচাই করুন।": "Scan this QR code to verify the donor.",
-
   // ---- Volunteer ----
   "স্বেচ্ছাসেবী নিবন্ধন": "Volunteer registration",
   "স্বেচ্ছাসেবক হোন": "Become a volunteer",
   "স্বেচ্ছাসেবক হিসেবে যুক্ত হোন": "Join us as a volunteer",
-  "রক্তদান কার্যক্রমে সরাসরি অংশ নিন, জীবন বাঁচানোর এই মিশনের অংশীদার হোন।":
-    "Take part in our blood donation work and become a partner in this life-saving mission.",
   "আপনি কীভাবে সাহায্য করতে চান?": "How would you like to help?",
   "যেমন: রক্তদাতা সমন্বয়, প্রচার, ইভেন্ট ব্যবস্থাপনা":
     "e.g. donor coordination, outreach, event management",
   "আবেদন জমা দিন": "Submit application",
   "নিবন্ধনে সমস্যা হয়েছে": "Registration failed",
   "ধন্যবাদ! 🙌": "Thank you! 🙌",
-  "আপনার স্বেচ্ছাসেবক আবেদন গৃহীত হয়েছে। অ্যাডমিন অনুমোদন করলে যোগাযোগ করা হবে।":
-    "Your volunteer application has been received. We will contact you once an admin approves it.",
 
   // ---- Manifest / misc ----
   "শান্তিচক্র ব্লাড সোসাইটি": "Shantichakra Blood Society",
@@ -296,10 +249,6 @@ export const PAGES: Record<string, string> = {
   "বাংলাদেশের ৮টি বিভাগ (Division Map)": "The 8 divisions of Bangladesh",
   "বাংলাদেশের ৩ডি ম্যাপ ও বিভাগসমূহ": "3D map of Bangladesh and its divisions",
   "বিভাগ (": "divisions (",
-
-  // ---- Blood group facts ----
-  "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয়।":
-    "O-negative is sometimes called a universal red-cell donor in simplified ABO/Rh charts; this is not a blanket transfusion rule.",
   "দিতে পারেন": "Shown as compatible in this simplified red-cell chart",
   "দিতে পারেন না": "Not shown as compatible in this simplified red-cell chart",
   "প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা":
@@ -367,7 +316,6 @@ export const PAGES: Record<string, string> = {
     "This map is a rough guide; the markers do not show exact service areas or which donors are free today.",
   "সাইটে সিলেট বিভাগের জন্য রক্ত-অনুরোধ সমন্বয়ের তথ্য তালিকাভুক্ত; বর্তমান কার্যক্রম যাচাই করা হয়নি।":
     "The site lists blood-request coordination information for Sylhet Division; current operations have not been verified.",
-  "টি জরুরি রক্তের অনুরোধ অপেক্ষমাণ — দেখুন →": "urgent blood requests are waiting — view →",
   "সুনামগঞ্জে জরুরি রক্তের প্রয়োজন হলে কী করবেন":
     "What to do when you need blood urgently in Sunamganj",
   "এই গ্রুপে না মিললে রোগী এদের রক্ত নিতে পারেন:":

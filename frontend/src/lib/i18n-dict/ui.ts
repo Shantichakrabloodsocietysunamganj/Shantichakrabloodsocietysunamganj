@@ -10,7 +10,6 @@ export const UI: Record<string, string> = {
   "← ড্যাশবোর্ড": "← Dashboard",
   "লোড হচ্ছে…": "Loading…",
   "শুধু অ্যাডমিনদের জন্য।": "Admins only.",
-  "এই পেজ শুধু অ্যাডমিনদের জন্য।": "This page is for admins only.",
   "যোগ করুন": "Add",
   "যোগ হচ্ছে…": "Adding…",
   মুছুন: "Delete",
@@ -25,7 +24,6 @@ export const UI: Record<string, string> = {
   "রক্তদান কর্মসূচি, সুনামগঞ্জ": "blood donation programme, Sunamganj",
   "কপি হয়েছে": "Copied",
   "ক্লিয়ার করুন": "Clear search",
-  "সেবার ধরন দিয়ে ফিল্টার": "Filter by service type",
   শেয়ার: "Share",
   "উপরে যান": "Back to top",
   "ঠিক আছে": "Got it",
@@ -65,7 +63,6 @@ export const UI: Record<string, string> = {
   "প্রশ্ন *": "Question *",
   "উত্তর *": "Answer *",
   "লিংক (URL)": "Link (URL)",
-  "রেটিং:": "Rating:",
   "কলাম:": "Columns:",
   ফলাফল: "Result",
   "✓ সফল:": "✓ Successful:",
@@ -135,7 +132,6 @@ export const UI: Record<string, string> = {
   "জরুরি রক্তের অনুরোধ": "Emergency blood request",
   "জরুরি রক্ত": "Urgent blood",
   "জরুরি অনুরোধ তালিকা": "Emergency request list",
-  "রক্তপ্রার্থী তালিকা": "Blood seekers",
   "যোগ্যতা যাচাই": "Eligibility check",
   "যোগ্যতা যাচাই করুন": "Check your eligibility",
   সেবা: "Services",
@@ -145,14 +141,11 @@ export const UI: Record<string, string> = {
   "মোট অনুরোধ": "Total requests",
   "চলমান অনুরোধ": "Active requests",
   "সম্পন্ন অনুরোধ": "Completed requests",
-  "মোট বাঁচানো জীবন": "Total lives saved",
   "মোট রক্তদান": "Total donations",
   "মোট ইউনিট": "Total units",
   "মোট বার": "Total times",
   "ইউনিট রক্তদান": "units donated",
   "সর্বশেষ রক্তদান": "Last donation",
-  "সর্বশেষ দান": "Last donation",
-  "পরবর্তী উপযুক্ত": "Next eligible",
   প্রস্তুততা: "Availability",
   হাসপাতাল: "Hospital",
   তারিখ: "Date",
@@ -182,7 +175,6 @@ export const UI: Record<string, string> = {
   "অ্যাকাউন্ট তৈরি করুন": "Create an account",
   "আগে থেকে অ্যাকাউন্ট আছে?": "Already have an account?",
   "তৈরি হচ্ছে…": "Creating…",
-  "কমপক্ষে ৬ অক্ষর": "At least 6 characters",
   "আপনি ইতিমধ্যেই রক্তদাতা হিসেবে নিবন্ধিত — নতুন করে নিবন্ধন লাগবে না। তথ্য বদলাতে প্রোফাইল থেকে সম্পাদনা করুন।":
     "You are already registered as a blood donor — no need to register again. Edit your details from your profile.",
   "কমপক্ষে ৮ অক্ষর": "At least 8 characters",
@@ -213,17 +205,10 @@ export const UI: Record<string, string> = {
   "পেজ পাওয়া যায়নি": "Page not found",
   "আপনি যে পেজটি খুঁজছেন সেটি এখানে নেই। হয়তো সরে গেছে বা আর নেই।":
     "The page you are looking for is not here. It may have moved or no longer exists.",
-  "এক্সপোর্ট করার মতো তথ্য নেই": "There is no data to export",
   "গ্যালারি লোড করা যায়নি।": "The gallery could not be loaded.",
-
-  // Cookie / newsletter
-  "এই সাইট আপনার অভিজ্ঞতা উন্নত করতে কুকি ব্যবহার করে। চালিয়ে যাওয়া মানে আপনি এতে সম্মত।":
-    "This site uses cookies to improve your experience. By continuing you agree to their use.",
   "গোপনীয়তা নীতি পড়ুন": "Read privacy policy",
   "ধন্যবাদ! আপনি নিউজলেটারে যুক্ত হয়েছেন।": "Thank you! You have joined the newsletter.",
   "আপডেট পেতে চান?": "Want updates?",
-  "রক্তদান শিবির, জরুরি অনুরোধ ও সমিতির খবর সরাসরি আপনার ইনবক্সে পান।":
-    "Get blood camps, urgent requests and society news straight to your inbox.",
 
   // Password reset (forgot → email → /reset-password)
   "নতুন পাসওয়ার্ড": "New password",
@@ -250,13 +235,11 @@ export const UI: Record<string, string> = {
   "WhatsApp গ্রুপ": "WhatsApp group",
   "Messenger গ্রুপ": "Messenger group",
   "WhatsApp-এ শেয়ার করুন": "Share on WhatsApp",
-  "🔍 দেখুন": "🔍 View",
 
   // Validation / empty states
   "সঠিক ইমেইল ঠিকানা দিন।": "Please enter a valid email address.",
   "কোনো দাতা নেই।": "No donors yet.",
   "কোনো বার্তা নেই।": "No messages yet.",
-  "এখনো কোনো পার্টনার নেই।": "No partners yet.",
   "+ QR কোড": "+ QR code",
   "✓ QR": "✓ QR",
 
@@ -275,7 +258,6 @@ export const UI: Record<string, string> = {
   "রক্তদাতা খোঁজা হচ্ছে…": "Searching donors…",
   "রক্তদাতা তালিকা আনা যায়নি": "Donors could not be loaded",
   "রক্তদাতার ফলাফল লোড হচ্ছে": "Loading donor results",
-  "দাতা দিয়ে ফিল্টার করুন": "donors filter",
 
   // Media / about
   "গণমাধ্যমে": "Media Coverage",

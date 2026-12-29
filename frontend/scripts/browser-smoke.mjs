@@ -104,6 +104,9 @@ try {
       // Incomplete form: cannot be sent and must preserve typed patient name.
       await page.locator('form:has(#request-patient_name) button[type="submit"]').click();
       assert.equal(await patient.inputValue(),'Synthetic browser patient');
+      // যাচাইয়ের স্কিমা (zod) এখন সাবমিটে লেজি লোড হয় — তাই ত্রুটি-চিহ্ন
+      // সঙ্গে সঙ্গে নয়, চাঙ্ক আসার পরে বসে। অপেক্ষা করে তারপর যাচাই করি।
+      await page.locator('[aria-invalid="true"]').first().waitFor({state:'attached',timeout:10_000});
       assert.ok(await page.locator('[aria-invalid="true"]').count()>0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`request horizontal overflow at ${width}`);
       report.scenarios.push({route:'/request-blood',lang,width,validation:true,typedValueRetained:true,noHorizontalOverflow:true});

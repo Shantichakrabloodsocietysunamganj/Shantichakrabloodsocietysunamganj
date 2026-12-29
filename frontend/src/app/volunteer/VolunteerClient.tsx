@@ -5,7 +5,6 @@ import Link from "next/link";
 import { SYLHET_DISTRICTS } from "@/data/constants";
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { useTr } from "@/lib/useLang";
-import { volunteerSchema, zodErrors } from "@/lib/validation";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
 import { FormField } from "@/components/ui/FormField";
@@ -29,6 +28,8 @@ export default function VolunteerPage() {
     e.preventDefault();
     setErrors({});
     setServerError("");
+    // যাচাইয়ের স্কিমা ও zod শুধু সাবমিটের সময় লোড হয় — প্রথম বান্ডলে থাকে না।
+    const { volunteerSchema, zodErrors } = await import("@/lib/validation");
     const parsed = volunteerSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(zodErrors(parsed.error));
