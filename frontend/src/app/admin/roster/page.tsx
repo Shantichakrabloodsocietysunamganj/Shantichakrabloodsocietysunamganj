@@ -445,7 +445,7 @@ export default function AdminRosterPage() {
         </select>
       </div>
 
-      <Card className="overflow-x-auto">
+      <Card className="overflow-x-auto" role="region" aria-label={tx("সারণি — পাশে স্ক্রল করা যায়")} tabIndex={0}>
         <table className="w-full text-sm" aria-label={tx("দাতা-তালিকা")}>
           <thead>
             <tr className="border-b border-line text-left text-xs text-ink-2">

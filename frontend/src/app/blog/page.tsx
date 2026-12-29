@@ -121,6 +121,10 @@ export default async function BlogPage() {
                     alt={lang === "en" ? p.title_en || tx(p.title) : tx(p.title)}
                     sizes="(max-width: 640px) 100vw, 33vw"
                     className="object-cover"
+                    // প্রথম সারির কার্ডগুলো প্রথম স্ক্রিনেই দেখা যায় — ওগুলো
+                    // lazy হলে LCP ছবিটাই সবচেয়ে দেরিতে আঁকা হয় (মোবাইলে মাপা
+                    // হয়েছে ৪.২ সেকেন্ড)। বাকিগুলো lazy-ই থাকে।
+                    priority={i < 3}
                   />
                 </div>
               )}

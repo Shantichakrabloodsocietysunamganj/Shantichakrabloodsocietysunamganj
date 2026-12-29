@@ -148,7 +148,14 @@ export default function CompatibilityClient() {
           <span className="inline-block h-3 w-3 rounded-sm bg-brand-600" aria-hidden="true" />
           {tx("বাছাই করা গ্রুপের সারি ও কলাম হাইলাইট করা আছে")}
         </p>
-        <div className="relative mt-4 overflow-x-auto rounded-2xl ring-1 ring-line">
+        <div
+          // প্রশস্ত ছক মোবাইলে পাশে স্ক্রল হয় — কীবোর্ড ব্যবহারকারীরা যেন
+          // Tab দিয়ে ঢুকে তীর-কি দিয়ে স্ক্রল করতে পারেন (axe: scrollable-region-focusable)।
+          role="region"
+          aria-label={tx("Simplified ABO/Rh red-cell chart")}
+          tabIndex={0}
+          className="relative mt-4 overflow-x-auto rounded-2xl ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+        >
           <table className="min-w-full border-collapse text-center text-sm">
             <caption className="sr-only">
               {tx("Simplified red-cell compatibility chart — rows are donors and columns are recipients; confirm suitability with a hospital or blood bank.")}

@@ -532,7 +532,7 @@ export default function DonorConsentPage() {
           {eventsLoading && <div className="card h-48 animate-pulse" />}
           {eventsError && <StatusLine kind="error">{eventsError}</StatusLine>}
           {!eventsLoading && !eventsError && (
-            <Card className="overflow-x-auto">
+            <Card className="overflow-x-auto" role="region" aria-label={t("সারণি — পাশে স্ক্রল করা যায়")} tabIndex={0}>
               <table className="w-full min-w-[36rem] text-left text-sm" aria-label={t("দাতার নম্বর কে কখন দেখেছেন")}>
                 <thead className="bg-surface-2 text-xs uppercase text-ink-3">
                   <tr>

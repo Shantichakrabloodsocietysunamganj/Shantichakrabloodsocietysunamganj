@@ -11,10 +11,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "a11y": "node scripts/a11y-audit.mjs",
-    "check:suite": "node ../scripts/check-release-suite.mjs",
     "test:built": "CHECKS_BUILT_CSS=1 vitest run",
-    "test:browser": "node scripts/browser-smoke.mjs"
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "test:a11y": "node scripts/a11y-sweep.mjs",
+    "test:perf": "node scripts/perf-budget.mjs",
+    "a11y": "node scripts/a11y-audit.mjs",
+    "check:suite": "node ../scripts/check-release-suite.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

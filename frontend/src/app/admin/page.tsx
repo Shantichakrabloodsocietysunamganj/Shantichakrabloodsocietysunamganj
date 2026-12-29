@@ -430,7 +430,12 @@ export default function AdminPage() {
               {phoneNotice}
             </Callout>
           )}
-          <div className="overflow-x-auto">
+          <div
+            role="region"
+            aria-label={tx("সারণি — পাশে স্ক্রল করা যায়")}
+            tabIndex={0}
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
             <table className="w-full text-sm">
               <caption className="sr-only">{tx("সাম্প্রতিক রক্তদাতা তালিকা")}</caption>
               <thead className="bg-surface-2 text-left text-xs uppercase text-ink-3">
