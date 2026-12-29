@@ -386,3 +386,20 @@ drop table public.request_claims, public.request_alerts;
 admin-only optional lines), retry, cap, flood, unconfigured and broken-sender
 cases and the claim permissions. It uses
 stand-ins for `pg_net` and Vault, so real delivery needs the hosted test above.
+
+## site_settings.emergency_verified_on / emergency_verified_by (2026-12-29)
+
+`supabase/site-emergency-verified.sql` (already applied) adds the two columns the
+`/emergency` page reads. An officer sets the date and their name in
+**Admin → সেটিংস → জরুরি নম্বরের সর্বশেষ যাচাই**; the public page then shows
+"তালিকা সর্বশেষ যাচাই: <তারিখ> · <নাম>" and, once the date is more than
+`EMERGENCY_STALE_DAYS` (120) days old, an amber "call ahead" warning. Leaving
+the field empty shows no date at all — never a guessed one.
+
+Rollback (drops the two columns and the badge with them):
+
+```sql
+alter table public.site_settings
+  drop column if exists emergency_verified_on,
+  drop column if exists emergency_verified_by;
+```

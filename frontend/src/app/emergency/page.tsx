@@ -11,6 +11,9 @@ import {
 } from "@/data/emergency";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { getSettings } from "@/lib/settings";
+import { verifiedDaysAgo, isEmergencyStale } from "@/lib/emergencyVerified";
+import { num, shortDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import { Card } from "@/components/ui/Card";
@@ -41,6 +44,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EmergencyPage() {
   const lang = await getLang();
+  const settings = await getSettings();
+  const verifiedOn = settings.emergency_verified_on;
+  const verifiedDays = verifiedDaysAgo(verifiedOn);
+  const stale = isEmergencyStale(verifiedOn);
   const tx = (v: string) => tr(v, lang);
   const sadarPhone = sunamganjFacilities[0]?.phones[0] ?? site.phone;
   return (
@@ -59,6 +66,50 @@ export default async function EmergencyPage() {
           ? "Hospitals, blood banks, ambulances and national hotlines in one place. Call ahead to confirm the service is open."
           : "হাসপাতাল, ব্লাড ব্যাংক, অ্যাম্বুলেন্স ও জাতীয় হটলাইন এক জায়গায়। বেরোনোর আগে ফোন করে সেবা চালু আছে কি না নিশ্চিত করে নিন।"}
       />
+
+      {/* নম্বরগুলো কবে যাচাই করা হয়েছে — তারিখ না থাকলে কিছু দেখানো হয় না,
+          বানানো তারিখ কখনো নয়। পুরোনো হলে স্পষ্ট সতর্কতা। */}
+      {verifiedOn && (
+        <Reveal className="mx-auto mt-6 max-w-3xl">
+          <div
+            className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-4 py-3 text-sm ring-1 ${
+              stale
+                ? "bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900/50"
+                : "bg-success-50 text-success-900 ring-success-200 dark:bg-success-950/40 dark:text-success-100 dark:ring-success-900/50"
+            }`}
+          >
+            <span className="font-semibold">
+              {lang === "en" ? "Directory last verified: " : "তালিকা সর্বশেষ যাচাই: "}
+              {shortDate(verifiedOn, lang)}
+            </span>
+            {settings.emergency_verified_by && (
+              <span className="opacity-90">
+                · {lang === "en" ? "by " : "যাচাই করেছেন "}
+                {settings.emergency_verified_by}
+              </span>
+            )}
+            {verifiedDays !== null && (
+              <span className="opacity-80">
+                ·{" "}
+                {verifiedDays === 0
+                  ? lang === "en"
+                    ? "today"
+                    : "আজ"
+                  : lang === "en"
+                    ? `${num(verifiedDays, "en")} days ago`
+                    : `${num(verifiedDays, "bn")} দিন আগে`}
+              </span>
+            )}
+            {stale && (
+              <span className="w-full font-medium">
+                {lang === "en"
+                  ? "This is getting old — call ahead before you travel."
+                  : "তালিকা পুরোনো হয়ে যাচ্ছে — যাওয়ার আগে অবশ্যই ফোন করে নম্বর মিলিয়ে নিন।"}
+              </span>
+            )}
+          </div>
+        </Reveal>
+      )}
 
       {/* ⚠️ সতর্ক বার্তা */}
       <Reveal className="mx-auto mt-8 max-w-3xl">

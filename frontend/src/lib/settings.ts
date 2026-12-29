@@ -24,6 +24,10 @@ export type SiteSettings = {
   meta_keywords: string;
   og_image: string | null;
   ga_id: string;
+  /** /emergency তালিকা শেষ কবে যাচাই হয়েছে (null = কখনো নয়) */
+  emergency_verified_on: string | null;
+  /** কে যাচাই করেছেন (নাম বা পদ) */
+  emergency_verified_by: string;
 };
 
 /**
@@ -49,13 +53,15 @@ export const getSettings = cache(async function getSettings(): Promise<SiteSetti
     meta_keywords: "",
     og_image: null,
     ga_id: "",
+    emergency_verified_on: null,
+    emergency_verified_by: "",
   };
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("site_settings")
       .select(
-        "logo_url,phone,email,address,facebook,whatsapp,hero_image,hero_badge,hero_desc,mission,vision,meta_title,meta_description,meta_keywords,og_image,ga_id",
+        "logo_url,phone,email,address,facebook,whatsapp,hero_image,hero_badge,hero_desc,mission,vision,meta_title,meta_description,meta_keywords,og_image,ga_id,emergency_verified_on,emergency_verified_by",
       )
       .eq("id", 1)
       .abortSignal(AbortSignal.timeout(SETTINGS_FETCH_TIMEOUT_MS))
@@ -79,6 +85,8 @@ export const getSettings = cache(async function getSettings(): Promise<SiteSetti
       meta_keywords: data.meta_keywords || fb.meta_keywords,
       og_image: data.og_image || fb.og_image,
       ga_id: normalizeGa4MeasurementId(data.ga_id) || fb.ga_id,
+      emergency_verified_on: data.emergency_verified_on || null,
+      emergency_verified_by: data.emergency_verified_by || "",
     };
   } catch {
     return fb;

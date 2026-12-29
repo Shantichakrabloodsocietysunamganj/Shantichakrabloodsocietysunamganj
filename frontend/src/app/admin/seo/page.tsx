@@ -11,6 +11,7 @@ import { normalizeGa4MeasurementId } from "@/lib/analytics-consent";
 import AdminGate from "@/components/admin/AdminGate";
 import { Card, CardBody } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
+import { StatusLine } from "@/components/ui/StatusLine";
 import { Callout } from "@/components/ui/Callout";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { Search } from "lucide-react";
@@ -204,6 +205,57 @@ export default function AdminSeoPage() {
       </form>
       </CardBody>
       </Card>
+
+      {/* GA4 সেটআপের সহায়িকা — আইডি কোথা থেকে আসে আর সেট করার পর কী হয় */}
+      <div className="mt-6 card p-5">
+        <h2 className="mb-2 font-semibold text-ink">
+          {tx("Google Analytics 4 — কীভাবে চালু করবেন")}
+        </h2>
+        {normalizeGa4MeasurementId(form.ga_id) ? (
+          <StatusLine kind="ok">
+            {lang === "en"
+              ? `Measurement ID ${normalizeGa4MeasurementId(form.ga_id)} is saved. Data starts arriving in GA4 → Reports → Realtime after a visitor accepts analytics cookies.`
+              : `মেজারমেন্ট আইডি ${normalizeGa4MeasurementId(form.ga_id)} সংরক্ষিত আছে। দর্শনার্থী analytics কুকি অনুমোদন করার পর GA4 → রিপোর্ট → রিয়েলটাইম-এ ডেটা দেখা যাবে।`}
+          </StatusLine>
+        ) : (
+          <StatusLine kind="info">
+            {lang === "en"
+              ? "No ID yet — nothing is loaded and no data is collected. The site works exactly the same without it."
+              : "এখনো আইডি নেই — কিছুই লোড হয় না, কোনো ডেটাও জমা হয় না। আইডি না দিলেও সাইট একদম একইভাবে চলে।"}
+          </StatusLine>
+        )}
+        <ol className="mt-3 space-y-1.5 text-sm text-ink-2">
+          <li>
+            {lang === "en" ? "1. Open " : "১. "}
+            <a
+              href="https://analytics.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand underline"
+            >
+              analytics.google.com
+            </a>{" "}
+            {lang === "en"
+              ? "→ Admin → Create property → add a Web data stream for this site."
+              : "→ Admin → Create property → এই সাইটের জন্য একটি Web data stream যোগ করুন।"}
+          </li>
+          <li>
+            {lang === "en"
+              ? "2. Copy the Measurement ID (looks like G-AB12CD34EF) and paste it in the field above, then save."
+              : "২. Measurement ID কপি করুন (দেখতে G-AB12CD34EF-এর মতো) এবং উপরের ঘরে বসিয়ে সংরক্ষণ করুন।"}
+          </li>
+          <li>
+            {lang === "en"
+              ? "3. Open the site in a browser, accept analytics cookies, then check Realtime in GA4."
+              : "৩. ব্রাউজারে সাইট খুলে analytics কুকি অনুমোদন করুন, তারপর GA4-এর Realtime দেখুন।"}
+          </li>
+          <li>
+            {lang === "en"
+              ? "Privacy: without consent only an anonymous page view is recorded and nothing is sent to Google."
+              : "গোপনীয়তা: অনুমোদন ছাড়া শুধু একটি বেনামি পেজ-ভিউ গণনা হয়, Google-এ কিছুই পাঠানো হয় না।"}
+          </li>
+        </ol>
+      </div>
 
       <div className="mt-6 card p-5">
         <h2 className="mb-2 font-semibold text-ink">

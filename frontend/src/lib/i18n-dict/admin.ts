@@ -759,4 +759,17 @@ export const ADMIN: Record<string, string> = {
   "পাসওয়ার্ড রিসেট করতে লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” ব্যবহার করুন। যেকোনো সমস্যায় সংগঠনের পদাধিকারীদের সাথে যোগাযোগ করুন।":
     "To reset your password, use “Forgot password?” on the login page. Contact your organization's officers if you need help.",
   লগআউট: "Log out",
+
+  // Emergency directory verification (admin settings + /emergency)
+  "তারিখ ভবিষ্যতের হতে পারবে না।": "The date cannot be in the future.",
+  "✓ যাচাইয়ের তথ্য সংরক্ষিত হয়েছে": "✓ Verification details saved",
+  "জরুরি নম্বরের সর্বশেষ যাচাই": "Emergency directory — last verified",
+  "এই তারিখ ও নাম /emergency পাতায় দেখাবে। ফোন নম্বর বদলাতে পারে, তাই কে কবে যাচাই করেছেন তা জানানো দরকার। খালি রাখলে কোনো তারিখ দেখানো হবে না।":
+    "This date and name appear on /emergency. Phone numbers change, so showing who checked and when matters. Leave it empty to show no date at all.",
+  "শেষ কবে যাচাই করেছেন": "Last verified on",
+  "কে যাচাই করেছেন (নাম বা পদ)": "Verified by (name or role)",
+  "যেমন: সাধারণ সম্পাদক": "e.g. General Secretary",
+  "আজকের তারিখ বসান": "Use today's date",
+  "তারিখ মুছুন": "Clear the date",
+  "Google Analytics 4 — কীভাবে চালু করবেন": "Google Analytics 4 — how to switch it on",
 };
