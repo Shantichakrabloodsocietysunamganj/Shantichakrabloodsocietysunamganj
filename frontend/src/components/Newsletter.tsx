@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useToast } from "@/components/Toast";
 import { useTr } from "@/lib/useLang";
-import { newsletterSchema } from "@/lib/validation";
 import { dbErrorMessage } from "@/lib/dbError";
 
 /**
@@ -30,6 +29,8 @@ export default function Newsletter() {
     e.preventDefault();
     if (busy) return;
     setError(null);
+    // যাচাইয়ের স্কিমা ও zod শুধু সাবমিটের সময় লোড হয় — প্রথম বান্ডলে থাকে না।
+    const { newsletterSchema } = await import("@/lib/validation");
     const parsed = newsletterSchema.safeParse({ email });
     if (!parsed.success) {
       setError(tx("সঠিক ইমেইল ঠিকানা দিন।"));

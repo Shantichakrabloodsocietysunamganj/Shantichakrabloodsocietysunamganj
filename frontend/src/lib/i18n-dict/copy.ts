@@ -154,8 +154,6 @@ export const EN_COPY: Record<string, string> = {
     "তালিকা আপডেট হয়েছে।",
   "Fetching the list…":
     "তালিকা আসছে…",
-  "The list cannot be shown right now. Please try again shortly.":
-    "তালিকা এখন দেখা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
   "Edit entry":
     "তালিকা সম্পাদনা",
   "Names on the list":
@@ -198,8 +196,6 @@ export const EN_COPY: Record<string, string> = {
     "নম্বরের অনুরোধ",
   "Name or area":
     "নাম বা এলাকা",
-  "Name or number":
-    "নাম বা নম্বর",
   "Name, number or area":
     "নাম, নম্বর বা এলাকা",
   "Enter your own name.":
@@ -256,7 +252,6 @@ export const EN_COPY: Record<string, string> = {
     "সাধারণ তালিকা",
   "Place / venue":
     "স্থান / ভেন্যু",
-  "100% free": "১০০% ফ্রি",
   "About us": "আমাদের সম্পর্কে",
   Breadcrumb: "পৃষ্ঠার পথনির্দেশ",
   "Active Requests": "চলমান অনুরোধ",
@@ -269,7 +264,6 @@ export const EN_COPY: Record<string, string> = {
   "Age must be between 18 and 60.": "বয়স ১৮ থেকে ৬০-এর মধ্যে হতে হবে।",
   "All donors": "সব দাতা",
   "All groups": "সব গ্রুপ",
-  "All registered donors": "সব নিবন্ধিত দাতা",
   "Choose a blood group": "রক্তের গ্রুপ বেছে নিন",
   // সংখ্যাটা গতিশীল, তাই অভিধানে শুধু শেষাংশ — কল-সাইটে
   // `${সংখ্যা} ${tr("donors found")}`
@@ -291,8 +285,6 @@ export const EN_COPY: Record<string, string> = {
   "Area or neighborhood (optional)": "এলাকা বা মহল্লা (ঐচ্ছিক)",
   "Ask about blood, donors & emergencies • / for shortcuts":
     "রক্ত, দাতা, জরুরি সেবা নিয়ে প্রশ্ন করুন • / দিয়ে শর্টকাট",
-  "Assalamu Alaikum! 👋 I'm Shanti 🤖, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts.":
-    "আসসালামু আলাইকুম! 👋 আমি শান্তি 🤖 — আপনার AI সহকারী। রক্ত লাগলে, দাতা খুঁজতে, বা যেকোনো প্রশ্নে আমি সবসময় পাশে আছি। শর্টকাট: / দিয়ে শুরু করুন।",
   "Auto-refresh": "স্বয়ংক্রিয় আপডেট",
   Back: "পেছনে",
   "Back home": "হোমে ফিরুন",
@@ -313,7 +305,6 @@ export const EN_COPY: Record<string, string> = {
   "Blood group *": "রক্তের গ্রুপ *",
   "Blood request results": "রক্তের অনুরোধের ফলাফল",
   "Blood request views": "রক্তের অনুরোধের ভিউ",
-  "Blood seeker results": "রক্তপ্রার্থীর ফলাফল",
   "Blood support": "রক্ত সহায়তা",
   Call: "কল",
   "Call Us": "কল করুন",
@@ -402,12 +393,9 @@ export const EN_COPY: Record<string, string> = {
     "সংগঠনে দাতা নিবন্ধিত আছেন, তবে প্রত্যেকের নাম এখানে দেখা যায় কেবল তাঁর সম্মতিতে — তাই এই প্রকাশ্য তালিকা খালি থাকতে পারে। “রক্তের অনুরোধ” দিয়ে আমাদের সঙ্গে যোগাযোগ করুন।",
   "donors registered": "জন নিবন্ধিত দাতা",
   Donor: "দাতা",
-  "Donor profile photo preview": "রক্তদাতার প্রোফাইল ছবির প্রিভিউ",
   "Donors by blood group": "গ্রুপ অনুযায়ী দাতা",
   "Donor records marked available by blood group": "রক্তের গ্রুপভিত্তিক উপলভ্য হিসেবে চিহ্নিত দাতা-রেকর্ড",
-  "Counts reflect donor-record flags, not confirmed real-time availability.": "এই সংখ্যা দাতা-রেকর্ডে চিহ্নিত অবস্থা; তাৎক্ষণিক উপলভ্যতার নিশ্চয়তা নয়।",
   "Requests marked completed": "সম্পন্ন হিসেবে চিহ্নিত অনুরোধ",
-  "Edit request details": "অনুরোধের তথ্য সম্পাদনা",
   Email: "ইমেইল",
   "Emergency numbers": "জরুরি নম্বর",
   "Enter a valid Bangladesh mobile number.":
@@ -426,15 +414,11 @@ export const EN_COPY: Record<string, string> = {
   "Fields marked with * are required. Your phone number is never shown in the public donor listing.":
     "* চিহ্নিত তথ্যগুলো আবশ্যক। আপনার ফোন নম্বর প্রকাশ্য দাতা তালিকায় কখনো দেখানো হয় না।",
   "Filter blood requests": "রক্তের অনুরোধ ফিল্টার",
-  "Filter blood seekers": "রক্তপ্রার্থীর তালিকা ফিল্টার",
   Find: "খুঁজুন",
-  "Find a blood seeker": "রক্তপ্রার্থী খুঁজুন",
   "Find a donor": "রক্তদাতা খুঁজুন",
   "Find a request": "অনুরোধ খুঁজুন",
   "Find matching donors": "মিল থাকা রক্তদাতা খুঁজুন",
   "For donors": "দাতার জন্য",
-  "Registration is free. The public donor listing is designed not to show phone numbers; contact access uses a separate permission-based process.":
-    "নিবন্ধন বিনামূল্যে; প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে, যোগাযোগের তথ্য আলাদা অনুমতি-নির্ভর প্রক্রিয়ায় ব্যবহৃত হতে পারে।",
   "Frequently asked questions": "প্রায়শই জিজ্ঞাসিত প্রশ্ন",
   Fulfilled: "সম্পন্ন",
   "Full compatibility table": "পূর্ণ সামঞ্জস্যতা সারণি",
@@ -449,8 +433,6 @@ export const EN_COPY: Record<string, string> = {
   "Hemoglobin (g/dL) *": "হিমোগ্লোবিন (g/dL) *",
   "Enter the hemoglobin value.": "হিমোগ্লোবিনের মান লিখুন।",
   "Enter an age from 0 to 120.": "০ থেকে ১২০-এর মধ্যে বয়স লিখুন।",
-  "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public.":
-    "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।",
   Hospital: "হাসপাতাল",
   "Hospital *": "হাসপাতাল *",
   "How Support May Help": "সহায়তা কীভাবে কাজে লাগতে পারে",
@@ -462,8 +444,6 @@ export const EN_COPY: Record<string, string> = {
     "আমি বর্তমানে রক্তদানে প্রস্তুত আছি।",
   "I can help with blood requests, finding donors, registration, donations, and more. Type / for shortcuts or ask me anything!":
     "আমি রক্ত চাওয়া, দাতা খোঁজা, নিবন্ধন, ডোনেশন ইত্যাদিতে সাহায্য করি। / দিয়ে শর্টকাট বা যা খুশি জিজ্ঞাসা করুন!",
-  "Image must be under 200KB. Please compress it and try again.":
-    "ছবি ২০০ কিলোবাইটের মধ্যে হতে হবে। ছবি ছোট করে আবার চেষ্টা করুন।",
   Impact: "আমাদের অর্জন",
   Income: "আয়",
   "Income − expense": "আয় − ব্যয়",
@@ -479,11 +459,7 @@ export const EN_COPY: Record<string, string> = {
   "Last donation date (optional)": "সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)",
   Listen: "শুনুন",
   Live: "লাইভ",
-  "Live Activity": "লাইভ কার্যকলাপ",
   "Live requests": "লাইভ অনুরোধ",
-  "Live seekers": "লাইভ রক্তপ্রার্থী",
-  "Live status": "লাইভ স্ট্যাটাস",
-  "Lives this network has touched.": "যাদের জীবন এই নেটওয়ার্ক ছুঁয়ে গেছে।",
   "Loading requests": "অনুরোধ লোড হচ্ছে",
   "Loading requests…": "অনুরোধ লোড হচ্ছে…",
   Location: "স্থান",
@@ -491,17 +467,12 @@ export const EN_COPY: Record<string, string> = {
   "Main navigation": "মূল নেভিগেশন",
   Male: "পুরুষ",
   "Mark this request as fulfilled": "অনুরোধটি সম্পন্ন হিসেবে দেখাবে",
-  "Maximum 200 KB; a square crop works best.":
-    "সর্বোচ্চ ২০০ কিলোবাইট; চৌকো ছবি ভালো দেখাবে।",
   Media: "মিডিয়া",
   "Media Coverage": "মিডিয়া কভারেজ",
-  "Medical details and review": "চিকিৎসা তথ্য ও পর্যালোচনা",
-  "Medical information and review": "চিকিৎসা তথ্য ও যাচাই",
   "Member names and dues, donor contact details, private notes, voucher images and the person who recorded an entry. Totals include dues income without naming who paid.":
     "সদস্যের নাম ও চাঁদার ব্যক্তিগত হিসাব, দাতার যোগাযোগ, অভ্যন্তরীণ নোট, ভাউচারের ছবি বা এন্ট্রি কে করেছেন — কিছুই প্রকাশ করা হয় না। চাঁদার মোট আয় সামগ্রিকভাবে অন্তর্ভুক্ত, কিন্তু কে কত দিয়েছেন তা নয়।",
   "Message *": "বার্তা *",
   "Mobile number *": "মোবাইল নম্বর *",
-  Moderate: "মোটামুটি",
   "Month by month": "মাস অনুযায়ী আয় ও ব্যয়",
   "Monthly income and expense chart": "মাসিক আয় ও ব্যয়ের চার্ট",
   NEW: "এইমাত্র এলো",
@@ -522,8 +493,6 @@ export const EN_COPY: Record<string, string> = {
     "এই মুহূর্তে কোনো রক্তের অনুরোধ তালিকাভুক্ত নেই",
   "No donors yet.": "এখনো কেউ নিবন্ধন করেননি।",
   "No events yet": "এখনো কোনো কর্মসূচি নেই",
-  "No one is waiting for blood right now":
-    "এই মুহূর্তে কেউ রক্তের অপেক্ষায় নেই",
   "No requests match these filters": "এই ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি",
   "No voices loaded yet…": "এখনো ভয়েস লোড হচ্ছে…",
   "No, still looking": "না, এখনো পাইনি",
@@ -553,7 +522,6 @@ export const EN_COPY: Record<string, string> = {
   "Patients Helped": "সাহায্যপ্রাপ্ত রোগী",
   "Patients helped": "সাহায্যপ্রাপ্ত রোগী",
   Phone: "ফোন",
-  "The public donor directory is designed not to display phone numbers.": "প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে।",
   Plasma: "প্লাজমা",
   Platelets: "প্লেটলেট",
   "Please choose an option.": "অনুগ্রহ করে একটি অপশন বেছে নিন।",
@@ -572,15 +540,9 @@ export const EN_COPY: Record<string, string> = {
   "Public request listings": "প্রকাশ্য অনুরোধের তালিকা",
   "Your request appears publicly with the patient's name, the contact name and your note. Provide only what is needed, and never put phone numbers or private medical details in the note.":
     "আপনার অনুরোধে রোগীর নাম, যোগাযোগকারীর নাম ও আপনার লেখা নোট প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।",
-  "Donor listings never show phone numbers. The request form asks for a number so the family can be reached — give one you are happy to be called on, and do not repeat it in the note.":
-    "দাতা-তালিকায় ফোন নম্বর কখনো দেখা যায় না। অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয় যাতে পরিবারকে ফোনে পাওয়া যায় — যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন, আর নোটে আবার লিখবেন না।",
   "Public listing is optional in this form": "এই ফর্মে প্রকাশ্য তালিকা ঐচ্ছিক",
   "Public donor listing": "প্রকাশ্য দাতা তালিকা",
   "Public listing preference": "প্রকাশ্য তালিকার পছন্দ",
-  "Profile photo (optional)": "প্রোফাইল ছবি (ঐচ্ছিক)",
-  "Provide a contact so the organization can follow up.":
-    "সংগঠন থেকে যোগাযোগের জন্য একটি নম্বর ও নাম দিন।",
-  "Public request details": "প্রকাশ্য অনুরোধের তথ্য",
   "Publish request": "অনুরোধ প্রকাশ করুন",
   "Published entries": "প্রকাশিত এন্ট্রি",
   "Published income, expense and balance — no member or donor names, no private notes.":
@@ -603,18 +565,15 @@ export const EN_COPY: Record<string, string> = {
   "Request blood": "রক্তের অনুরোধ করুন",
   "Request details": "বিস্তারিত",
   "Request form progress": "অনুরোধ ফর্মের অগ্রগতি",
-  "By date": "তারিখ অনুযায়ী",
   "By blood group": "রক্তের গ্রুপ অনুযায়ী",
   "Request result pages": "অনুরোধের ফলাফলের পৃষ্ঠা",
   "Request status timeline": "অনুরোধের অবস্থা",
-  "Request steps": "অনুরোধের ধাপ",
   "Request submitted": "অনুরোধ জমা হয়েছে",
   "Requests could not be loaded": "অনুরোধের তালিকা আনা যায়নি",
   Required: "দিন",
   "SOS message": "SOS মেসেজ",
   "Search name or place": "নাম বা এলাকা দিয়ে খুঁজুন",
   "See all": "সব দেখুন",
-  "Seeker result pages": "রক্তপ্রার্থীর ফলাফলের পৃষ্ঠা",
   Select: "নির্বাচন",
   "Select a group": "রক্তের গ্রুপ নির্বাচন করুন",
   "Select an upazila": "উপজেলা নির্বাচন করুন",
@@ -627,7 +586,6 @@ export const EN_COPY: Record<string, string> = {
     "শান্তি AI — রক্ত, দাতা ও জরুরি সেবা নিয়ে প্রশ্ন করুন",
   "Share the essential details in a few clear steps. The request is published as soon as you submit.":
     "কয়েকটি সহজ ধাপে প্রয়োজনীয় তথ্য দিন। জমা দেওয়ার সঙ্গে সঙ্গেই অনুরোধটি প্রকাশ করা হয়।",
-  "Since 2024": "২০২৪ থেকে",
   Stop: "থামুন",
   "Success stories": "সাফল্যের গল্প",
   "Services and information": "সেবা ও তথ্য",
@@ -650,8 +608,6 @@ export const EN_COPY: Record<string, string> = {
   "The request will stay live. We will ask again tomorrow.":
     "অনুরোধটি লাইভ থাকবে। আগামীকাল আবার জানতে চাইব।",
   "The society": "সংগঠন",
-  "These details can help the team understand the request.":
-    "এই তথ্যগুলো অনুরোধের প্রয়োজন বুঝতে সহায়তা করে।",
   "This note may be visible publicly. Do not include phone numbers or private medical details.":
     "এই বিবরণ প্রকাশ্য তালিকায় দেখা যেতে পারে। ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।",
   "This notice is visible only on the browser used to post the request.":
@@ -679,17 +635,13 @@ export const EN_COPY: Record<string, string> = {
   View: "কার্ড",
   "View blood requests": "অনুরোধের তালিকা দেখুন",
   "View donor directory": "রক্তদাতা তালিকা দেখুন",
-  "Visit our page →": "আমাদের পেজে লাইক দিন →",
   Voice: "ভয়েস",
   "Voice input not supported in this browser.":
     "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়।",
   "Voice settings": "ভয়েস সেটিংস",
   "Voluntary society": "স্বেচ্ছাসেবী সংগঠন",
   Volunteer: "স্বেচ্ছাসেবক",
-  "Volunteer-run": "স্বেচ্ছাসেবক পরিচালিত",
   Volunteers: "স্বেচ্ছাসেবক",
-  "Walaikum Assalam! 😊 How can I help? Need blood, find a donor, or become one?":
-    "ওয়ালাইকুম আসসালাম! 😊 বলুন — রক্ত লাগবে, দাতা খুঁজবেন, নাকি রক্তদাতা হবেন?",
   "Want to support us directly?": "সরাসরি সহযোগিতা করতে চান?",
   "We couldn't post the request. Please try again.":
     "অনুরোধটি পোস্ট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
@@ -698,19 +650,13 @@ export const EN_COPY: Record<string, string> = {
   "Where the money goes": "আমাদের হিসাব, সবার সামনে",
   "Where the press has covered our work.":
     "বিভিন্ন গণমাধ্যমে আমাদের কার্যক্রমের প্রতিবেদন।",
-  "Which groups match?": "কোন গ্রুপ কার সাথে মেলে?",
   "Whole blood": "সম্পূর্ণ রক্ত",
   "Yes, we received blood": "হ্যাঁ, রক্ত পেয়েছি",
-  "This form lets you choose whether your details appear in the public listing.":
-    "এই ফর্মে আপনি নিজেই ঠিক করতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না।",
   "You're welcome! 🤍 Donate blood, save lives.":
     "আপনাকেও ধন্যবাদ! 🤍 রক্ত দিন, জীবন বাঁচান।",
   "Your details": "আপনার তথ্য",
   "Phone numbers are never published in the donor listing; only authorised volunteers can see them.":
     "দাতা-তালিকায় ফোন নম্বর কখনো প্রকাশ করা হয় না; কেবল অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা তা দেখেন।",
-  "Your message has been received.":
-    "আপনার বার্তা পেয়েছি। শীঘ্রই যোগাযোগ করব।",
-  "Your request is now posted": "আপনার অনুরোধটি প্রকাশ করা হয়েছে",
   available: "জন উপলভ্য হিসেবে চিহ্নিত",
   "marked available": "জন উপলভ্য হিসেবে চিহ্নিত",
   "e.g. 7.5": "যেমন: ৭.৫",
@@ -729,16 +675,10 @@ export const EN_COPY: Record<string, string> = {
   "↺ Reset to auto": "↺ অটোতে ফিরুন",
   "✓ You may be eligible to donate now.":
     "✓ আপনি এখন রক্তদানে প্রস্তুত হতে পারেন।",
-  "🔊 Voice": "🔊 ভয়েস",
   "How monthly dues are counted": "মাসিক চাঁদা কীভাবে হিসাব হয়",
-  "Billing starts from the month a member joins — months before that are never charged.": "সদস্য যে মাসে যোগ দেন, বিলিং শুরু হয় সেই মাস থেকে — তার আগের মাস কখনো ধরা হয় না।",
-  "Each month uses the rate that was in force that month, not today's rate.": "প্রতিটি মাসে সেই মাসে প্রচলিত হার ধরা হয়, আজকের হার নয়।",
-  "Every recorded payment creates exactly one ledger entry, and its receipt is verifiable by voucher number.": "প্রতিটি রেকর্ড করা পরিশোধে লেজারে ঠিক একটি এন্ট্রি তৈরি হয়, আর রসিদটি ভাউচার নং দিয়ে যাচাই করা যায়।",
-  "A voided payment is never deleted: a reversing entry stays in the ledger.": "বাতিল করা পরিশোধ কখনো মুছে ফেলা হয় না — লেজারে বিপরীত এন্ট্রি থেকে যায়।",
   "See my dues →": "আমার চাঁদা দেখুন →",
   "My receipts →": "আমার রসিদ →",
   "Print and verify": "প্রিন্ট ও যাচাই",
-  "A receipt for every payment — print, PDF or verify later": "প্রতিটি পরিশোধের রসিদ — প্রিন্ট, PDF বা যাচাইয়ের জন্য",
   "Total arrears": "মোট বকেয়া",
   "month(s) paid before joining — needs reconciling": "মাসের চাঁদা যোগদানের আগে জমা — সমন্বয় দরকার",
   "Receipt no.": "রসিদ নং",
@@ -755,18 +695,14 @@ export const EN_COPY: Record<string, string> = {
   "Received by": "গ্রহণকারী",
   "Status": "অবস্থা",
   "Total paid": "মোট পরিশোধিত",
-  "A digital receipt for every payment — keep a print or PDF; it can be checked against the voucher number in the ledger.": "প্রতিটি পরিশোধের ডিজিটাল রসিদ — প্রিন্ট বা PDF করে রাখতে পারেন, ভাউচার নং দিয়ে লেজারে যাচাই করা যায়।",
   "Dues screen": "চাঁদার পর্দা",
   "Name, receipt or voucher no…": "নাম, রসিদ বা ভাউচার নং…",
   "Search receipts": "রসিদ খুঁজুন",
-  "No receipts in this year": "এই বছরে কোনো রসিদ নেই",
   "No unpaid months were found in the loaded records.":
     "লোড করা রেকর্ডে কোনো অপরিশোধিত মাস পাওয়া যায়নি।",
   "Nothing found": "কিছু পাওয়া যায়নি",
-  "Once dues are recorded, receipts appear here — each with its own code.": "চাঁদা রেকর্ড হলে এখানে রসিদ তৈরি হবে — প্রতিটি রসিদের নিজস্ব কোড থাকবে।",
   "Try another name, receipt code or year.": "অন্য নাম, রসিদ কোড বা বছর দিয়ে খুঁজুন।",
   "Go to the dues screen": "চাঁদার পর্দায় যান",
-  "Voided receipts are never deleted — the ledger keeps a reversing entry, so old paper receipts can still be matched.": "বাতিল করা রসিদ মুছে ফেলা হয় না — লেজারে বিপরীত এন্ট্রি থাকে, তাই পুরোনো কাগজের রসিদও মিলিয়ে দেখা যায়।",
   "month(s) overdue": "মাসের বকেয়া",
   "Unpaid months": "বকেয়া মাস",
   "Dues were recorded for a month before you joined — please contact the cashier to reconcile.": "আপনার যোগদানের আগের মাসের চাঁদা জমা পড়েছে — হিসাব সমন্বয়ের জন্য ক্যাশিয়ারের সঙ্গে যোগাযোগ করুন।",
@@ -784,12 +720,8 @@ export const EN_COPY: Record<string, string> = {
     "ওয়েবসাইটে আপনার অনুরোধ জমা হয়েছে",
   "If this browser keeps the reminder, it checks while you use the site. It may ask after 6 p.m. local time on the needed date, but not before 12 hours after submission. Choosing “still looking” schedules another check about 24 hours later; dismissing snoozes it for 6 hours. No SMS is sent, and the reminder does not confirm the request status.":
     "এই ব্রাউজারে রিমাইন্ডার থাকলে সাইট ব্যবহার করার সময় এটি পরীক্ষা করা হয়। প্রয়োজনের তারিখে এই ডিভাইসের স্থানীয় সময় সন্ধ্যা ৬টার পর, তবে জমা দেওয়ার অন্তত ১২ ঘণ্টা পরে জানতে চাইতে পারে। “এখনও খুঁজছি” বাছলে প্রায় ২৪ ঘণ্টা পরে আবার পরীক্ষা হয়; বন্ধ করলে ৬ ঘণ্টার জন্য স্থগিত থাকে। SMS পাঠানো হয় না, আর রিমাইন্ডার অনুরোধের অবস্থা নিশ্চিত করে না।",
-  "This step collects contact details. Please give only what is needed.":
-    "এই ধাপে যোগাযোগের তথ্য নেওয়া হয়। শুধু যা দরকার তাই দিন।",
   "A contact number is required for this form. Please do not add sensitive details beyond it.":
     "এই ফর্মে যোগাযোগের নম্বর আবশ্যক। এর বাইরে সংবেদনশীল তথ্য যোগ করবেন না।",
-  "The form collects health and contact details, and some of it appears publicly. Submit only what is necessary and keep sensitive details out of the optional note.":
-    "ফর্মে স্বাস্থ্য ও যোগাযোগের তথ্য নেওয়া হয়, আর এর কিছু অংশ প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর ঐচ্ছিক নোটে সংবেদনশীল তথ্য এড়িয়ে চলুন।",
   "This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.":
     "এটি সাইটে তালিকাভুক্ত অনুরোধের রেকর্ড। তথ্য, অবস্থা বা যোগাযোগের সুযোগ পুরোনো বা অনুপলভ্য হতে পারে; দাতা পাওয়া বা সাড়া নিশ্চিত নয়। জরুরি প্রয়োজনে সরাসরি হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।",
   "Marked active": "সক্রিয় হিসেবে চিহ্নিত",
@@ -797,8 +729,6 @@ export const EN_COPY: Record<string, string> = {
   "Listed as needing blood": "রক্তের প্রয়োজন হিসেবে তালিকাভুক্ত",
   "request records are marked active on this site — view →":
     "এই সাইটে সক্রিয় হিসেবে চিহ্নিত অনুরোধের রেকর্ড — দেখুন →",
-  "NEW REQUEST RECORD": "নতুন অনুরোধের রেকর্ড",
-  "Try to contact": "যোগাযোগের চেষ্টা করুন",
   "Search for a request record": "অনুরোধের রেকর্ড খুঁজুন",
   "This page shows site-listed status only; details may be outdated, and a completed mark does not confirm blood receipt or patient outcome.":
     "এই পৃষ্ঠায় শুধু সাইটে থাকা অবস্থা দেখানো হয়; তথ্য পুরোনো হতে পারে, আর সম্পন্ন হিসেবে চিহ্নিত হওয়া রক্ত পাওয়া বা রোগীর ফল নিশ্চিত করে না।",
@@ -858,18 +788,12 @@ export const EN_COPY: Record<string, string> = {
     "এখানে দেখানো রসিদ-রেকর্ড অসম্পূর্ণ হতে পারে; অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে পরিশোধ ও ভাউচারের তথ্য নিশ্চিত করুন।",
   "The site estimates dues from the recorded join month; verify the member record and applicable rate with an authorized finance officer.":
     "সাইটে নথিভুক্ত যোগদানের মাস ধরে চাঁদা হিসাব করা হয়; সদস্যের রেকর্ড ও প্রযোজ্য হার অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন।",
-  "If you have a question about a rate or an amount, confirm it with the finance officer.":
-    "হার বা অঙ্ক নিয়ে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে নিশ্চিত হয়ে নিন।",
   "Every receipt and ledger entry is listed here, and the voucher behind each one is kept on file.":
     "এখানে প্রতিটি রসিদ ও হিসাবের এন্ট্রি দেখা যায়, আর প্রতিটির পেছনের ভাউচার সংরক্ষিত থাকে।",
-  "Voided or corrected entries are shown here as they are. Ask the finance officer about any correction.":
-    "বাতিল বা সংশোধিত এন্ট্রি এখানেই যেমন আছে তেমন দেখানো হয়। সংশোধন নিয়ে অর্থ সম্পাদকের সঙ্গে কথা বলুন।",
   "Try a different area or blood group, or search the request listings.":
     "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা তালিকাভুক্ত অনুরোধ খুঁজুন।",
-  "This request record was not found": "এই অনুরোধের রেকর্ড পাওয়া যায়নি",
   "এই পদে সব আসন পূর্ণ — বর্তমানে আমন্ত্রণ পাঠানো যাবে না।":
     "Every seat for this role is taken — no invitation can be sent right now.",
-
 
   "Your request may appear in the public list, so avoid sharing sensitive details.":
     "আপনার অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে — তাই সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।",
@@ -883,14 +807,10 @@ export const EN_COPY: Record<string, string> = {
   "The form lets you choose whether to be listed publicly. A listing does not guarantee the donor is free to donate right now.":
     "ফর্মে আপনি নিজেই বেছে নিতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না। তালিকায় থাকা মানে এই নয় যে দাতা এখনই রক্ত দিতে প্রস্তুত।",
   "Directory summary": "তালিকার সারসংক্ষেপ",
-  "No records were returned by the listing query; this does not indicate whether anyone chose public listing.":
-    "তালিকার query কোনো রেকর্ড ফেরত দেয়নি; এতে কেউ প্রকাশ্য তালিকা বেছে নিয়েছেন কি না বোঝা যায় না।",
   "Some request details may appear in a public list. Follow-up, donor availability, and response are not guaranteed; if you want follow-up, keep the number you provided reachable.":
     "কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। পরে যোগাযোগ, দাতা পাওয়া বা সাড়া নিশ্চিত নয়; পরে যোগাযোগ চাইলে আপনার দেওয়া নম্বরটি সচল রাখুন।",
   "Submit only necessary details — some request information appears in the public list.":
     "শুধু প্রয়োজনীয় তথ্য দিন — অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যায়।",
-  "The society's income and expenses are published here. This is not an outside auditor's report.":
-    "সংগঠনের আয় ও ব্যয় এখানে প্রকাশ করা হয়। এটি বহিরাগত নিরীক্ষকের প্রতিবেদন নয়।",
   "Public data and privacy checks": "প্রকাশ্য তথ্য ও গোপনীয়তা যাচাই",
   "Only the society's income and expense summaries and entries are shown here — no member's personal information or internal notes.":
     "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট নয়।",
@@ -899,8 +819,6 @@ export const EN_COPY: Record<string, string> = {
   "Donor records": "দাতা-রেকর্ড",
   "Recorded blood units": "নথিভুক্ত রক্তের ইউনিট",
   "Volunteer records": "স্বেচ্ছাসেবক-রেকর্ড",
-  "Before sending money, call the society to confirm who you are paying.":
-    "টাকা পাঠানোর আগে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন আপনি কাকে টাকা পাঠাচ্ছেন।",
   "Stories are published with the consent of the people involved; patients' personal details are kept private.":
     "গল্পগুলো সংশ্লিষ্ট ব্যক্তিদের সম্মতি নিয়ে প্রকাশ করা হয়; রোগীর ব্যক্তিগত তথ্য গোপন রাখা হয়।",
   "You're welcome! Voluntary donation may support patient care; medical outcomes are not guaranteed.":
@@ -927,10 +845,6 @@ export const EN_COPY: Record<string, string> = {
     "তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।",
   "Only a cashier or an office-holder can open a receipt copy.":
     "রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।",
-  "Your own payments are listed on the “My dues” page; ask the cashier if you need a printed receipt.":
-    "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।",
-  "Receipts are seen by the cashier and office-holders. To see your own payments, open “My dues” in the dashboard.":
-    "চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।",
   "Donor phone request permission required": "দাতার নম্বরের অনুরোধ দেখার অনুমতি নেই",
   "Donor phone-number requests": "দাতার ফোন নম্বরের অনুরোধ",
   "Pending requests": "অপেক্ষমাণ অনুরোধ",
@@ -1127,8 +1041,6 @@ export const CODEX: Record<string, string> = {
     "List updated.",
   "তালিকা আসছে…":
     "Fetching the list…",
-  "তালিকা এখন দেখা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।":
-    "The list cannot be shown right now. Please try again shortly.",
   "তালিকা সম্পাদনা":
     "Edit entry",
   "তালিকায় নাম":
@@ -1171,8 +1083,6 @@ export const CODEX: Record<string, string> = {
     "Number requests",
   "নাম বা এলাকা":
     "Name or area",
-  "নাম বা নম্বর":
-    "Name or number",
   "নাম, নম্বর বা এলাকা":
     "Name, number or area",
   "নিজের নাম লিখুন।":
@@ -1231,10 +1141,6 @@ export const CODEX: Record<string, string> = {
     "Place / venue",
   "রসিদের কপি দেখতে ক্যাশিয়ার বা পদাধিকারের অনুমতি লাগে।":
     "Only a cashier or an office-holder can open a receipt copy.",
-  "আপনার দেওয়া চাঁদা “আমার চাঁদা” পাতায় দেখা যায়; প্রিন্ট করা রসিদ দরকার হলে ক্যাশিয়ারের সাথে কথা বলুন।":
-    "Your own payments are listed on the “My dues” page; ask the cashier if you need a printed receipt.",
-  "চাঁদার রসিদ দেখেন ক্যাশিয়ার ও পদাধিকারীরা। নিজের দেওয়া চাঁদা দেখতে ড্যাশবোর্ডের “আমার চাঁদা” পাতায় যান।":
-    "Receipts are seen by the cashier and office-holders. To see your own payments, open “My dues” in the dashboard.",
   "তালিকায় কারও ফোন নম্বর নেই। নম্বর দেখেন কেবল সংগঠনের অনুমতিপ্রাপ্ত স্বেচ্ছাসেবকেরা — তাঁরা রোগীর পরিবারের সঙ্গে যোগাযোগ করিয়ে দেন।":
     "No phone number appears in this list. Only the society's authorised volunteers see numbers — they make the contact with the patient's family.",
   "সরলীকৃত ছকে O−-কে অনেক সময় ‘সর্বজনীন দাতা’ বলা হয়; তবে এটি সব ক্ষেত্রে নিয়ম নয় — নির্দিষ্ট রোগীর জন্য উপযুক্ততা ঠিক করে ব্লাড ব্যাংক।":
@@ -1269,7 +1175,6 @@ export const CODEX: Record<string, string> = {
   "অনুরোধ খুঁজুন": "Find a request",
   "অনুরোধ জমা হয়েছে": "Request submitted",
   "অনুরোধ ট্র্যাক": "Track a request",
-  "তারিখ অনুযায়ী": "By date",
   "রক্তের গ্রুপ অনুযায়ী": "By blood group",
   "অনুরোধ প্রকাশ করুন": "Publish request",
   "অনুরোধ ফর্মের অগ্রগতি": "Request form progress",
@@ -1285,12 +1190,10 @@ export const CODEX: Record<string, string> = {
     "The request will stay live. We will ask again tomorrow.",
   "অনুরোধটি সম্পন্ন হিসেবে দেখাবে": "Mark this request as fulfilled",
   "অনুরোধের অবস্থা": "Request status timeline",
-  "অনুরোধের তথ্য সম্পাদনা": "Edit request details",
   "অনুরোধের তালিকা আনা যায়নি": "Requests could not be loaded",
   "অনুরোধের তালিকা দেখুন": "View blood requests",
   "অনুরোধের তথ্য প্রকাশ্য ধরে নিন — রোগীর নাম, যোগাযোগকারীর নাম ও আপনার নোট সবার দেখার জন্য থাকে। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর, ব্যক্তিগত চিকিৎসা-তথ্য বা অন্য সংবেদনশীল তথ্য লিখবেন না।":
     "Treat request details as public: the patient's name, the contact name and your note are visible to everyone. Submit only what is necessary and never put phone numbers, private medical details or other sensitive information in the note.",
-  "অনুরোধের ধাপ": "Request steps",
   "অনুরোধের ফলাফলের পৃষ্ঠা": "Request result pages",
   "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা নতুন অনুরোধ তৈরি করুন।":
     "Try a different area or blood group, or create a new request.",
@@ -1303,21 +1206,14 @@ export const CODEX: Record<string, string> = {
   "আজ অথবা পরের কোনো তারিখ বেছে নিন।": "Choose today or a later date.",
   "রক্তের গ্রুপভিত্তিক উপলভ্য হিসেবে চিহ্নিত দাতা-রেকর্ড":
     "Donor records marked available by blood group",
-  "এই সংখ্যা দাতা-রেকর্ডে চিহ্নিত অবস্থা; তাৎক্ষণিক উপলভ্যতার নিশ্চয়তা নয়।":
-    "Counts reflect donor-record flags, not confirmed real-time availability.",
   "সম্পন্ন হিসেবে চিহ্নিত অনুরোধ": "Requests marked completed",
   "আপনার সহায়তা স্বেচ্ছাসেবী সমন্বয় ও জনসচেতনতায় কাজে লাগতে পারে; দাতা পাওয়া বা চিকিৎসার ফল নিশ্চিত নয়।":
     "Your support may help with volunteer coordination and community awareness; donor availability and medical outcomes cannot be guaranteed.",
-  "প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে।":
-    "The public donor directory is designed not to display phone numbers.",
   "আপনাকেও ধন্যবাদ! 🤍 রক্ত দিন, জীবন বাঁচান।":
     "You're welcome! 🤍 Donate blood, save lives.",
   "আপনাদের অভিজ্ঞতা": "Experiences from our community",
-  "আপনার অনুরোধটি প্রকাশ করা হয়েছে": "Your request is now posted",
   "আপনার তথ্য": "Your details",
   "আপনার নাম লিখুন।": "Enter your name.",
-  "আপনার বার্তা পেয়েছি। শীঘ্রই যোগাযোগ করব।":
-    "Your message has been received.",
   "সহায়তা কীভাবে কাজে লাগতে পারে": "How Support May Help",
   "আপনার সহায়তায় যে কাজগুলো হতে পারে": "What Your Support May Help With",
   "আপনার সাথে যোগাযোগ": "How the team can reach you",
@@ -1326,7 +1222,6 @@ export const CODEX: Record<string, string> = {
   "আমাদের অর্জন": "Impact",
   "আমাদের পরবর্তী রক্তদান শিবির ও কর্মসূচিতে যুক্ত হোন।":
     "Join our next blood donation camps and programs.",
-  "আমাদের পেজে লাইক দিন →": "Visit our page →",
   "আমাদের মিশনে পাশে দাঁড়ান": "Support Our Mission",
   "আমাদের লক্ষ্য ও স্বপ্ন": "Our Mission & Vision",
   "আমাদের সম্পর্কে": "About us",
@@ -1342,8 +1237,6 @@ export const CODEX: Record<string, string> = {
   "আয় − ব্যয়": "Income − expense",
   আসছে: "upcoming",
   "আসন্ন কর্মসূচি": "Upcoming",
-  "আসসালামু আলাইকুম! 👋 আমি শান্তি 🤖 — আপনার AI সহকারী। রক্ত লাগলে, দাতা খুঁজতে, বা যেকোনো প্রশ্নে আমি সবসময় পাশে আছি। শর্টকাট: / দিয়ে শুরু করুন।":
-    "Assalamu Alaikum! 👋 I'm Shanti 🤖, your AI helper. Need blood, find a donor, or have a question? I'm always here. Type / for shortcuts.",
   ইউনিট: "Units",
   "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।":
     "Check your connection and try again.",
@@ -1355,8 +1248,6 @@ export const CODEX: Record<string, string> = {
   "উপজেলা নির্বাচন করুন।": "Choose an upazila.",
   "উপজেলা বেছে নিন": "Choose an upazila",
   "উল্লেখ করতে চাই না": "Prefer not to say",
-  "এই তথ্যগুলো অনুরোধের প্রয়োজন বুঝতে সহায়তা করে।":
-    "These details can help the team understand the request.",
   "এই নোটিশটি শুধু যে ব্রাউজার থেকে অনুরোধ করা হয়েছিল সেখানেই দেখা যায়।":
     "This notice is visible only on the browser used to post the request.",
   "এই ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি": "No requests match these filters",
@@ -1364,8 +1255,6 @@ export const CODEX: Record<string, string> = {
     "This note may be visible publicly. Do not include phone numbers or private medical details.",
   "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়।":
     "Voice input not supported in this browser.",
-  "এই মুহূর্তে কেউ রক্তের অপেক্ষায় নেই":
-    "No one is waiting for blood right now",
   "এই মুহূর্তে কোনো চলমান অনুরোধ তালিকাভুক্ত নেই":
     "No active requests listed right now",
   "এই মুহূর্তে কোনো রক্তের অনুরোধ তালিকাভুক্ত নেই":
@@ -1382,8 +1271,6 @@ export const CODEX: Record<string, string> = {
   "এলাকা বা মহল্লা (ঐচ্ছিক)": "Area or neighborhood (optional)",
   "ঐচ্ছিক বিবরণ ২,০০০ অক্ষরের মধ্যে রাখুন।":
     "Keep the optional note within 2,000 characters.",
-  "ওয়ালাইকুম আসসালাম! 😊 বলুন — রক্ত লাগবে, দাতা খুঁজবেন, নাকি রক্তদাতা হবেন?":
-    "Walaikum Assalam! 😊 How can I help? Need blood, find a donor, or become one?",
   "কপি করুন": "Copy",
   "কপি হয়েছে!": "Copied!",
   কম: "Low",
@@ -1403,7 +1290,6 @@ export const CODEX: Record<string, string> = {
     "Only published entries are counted.",
   "কোথায় রক্ত দিতে পারবেন?": "Where can you donate?",
   "কোন উপাদান প্রয়োজন": "Component needed",
-  "কোন গ্রুপ কার সাথে মেলে?": "Which groups match?",
   "ক্যাশিয়ার হিসাব প্রকাশ করলে এখানে দেখা যাবে।":
     "Entries appear here once the cashier publishes them.",
   খুঁজুন: "Find",
@@ -1412,19 +1298,13 @@ export const CODEX: Record<string, string> = {
   "প্রকাশ্য অনুরোধের তালিকা": "Public request listings",
   "আপনার অনুরোধে রোগীর নাম, যোগাযোগকারীর নাম ও আপনার লেখা নোট প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর নোটে কখনো ফোন নম্বর বা ব্যক্তিগত চিকিৎসা-তথ্য লিখবেন না।":
     "Your request appears publicly with the patient's name, the contact name and your note. Provide only what is needed, and never put phone numbers or private medical details in the note.",
-  "দাতা-তালিকায় ফোন নম্বর কখনো দেখা যায় না। অনুরোধের ফর্মে যোগাযোগের নম্বর নেওয়া হয় যাতে পরিবারকে ফোনে পাওয়া যায় — যে নম্বরে যোগাযোগ করতে আপনি সম্মত, সেটিই দিন, আর নোটে আবার লিখবেন না।":
-    "Donor listings never show phone numbers. The request form asks for a number so the family can be reached — give one you are happy to be called on, and do not repeat it in the note.",
   গ্রুপ: "Group",
   "গ্রুপ অনুযায়ী দাতা": "Donors by blood group",
   "গ্রুপ বেছে নিন": "Choose a group",
   "চলমান অনুরোধ": "Active Requests",
   "চলমান রক্তের অনুরোধ": "Open blood requests",
-  "চিকিৎসা তথ্য ও পর্যালোচনা": "Medical details and review",
-  "চিকিৎসা তথ্য ও যাচাই": "Medical information and review",
   "চিহ্নিত তথ্যগুলো যাচাই করে ঠিক করুন।":
     "Please review the highlighted fields.",
-  "ছবি ২০০ কিলোবাইটের মধ্যে হতে হবে। ছবি ছোট করে আবার চেষ্টা করুন।":
-    "Image must be under 200KB. Please compress it and try again.",
   "জন উপলভ্য হিসেবে চিহ্নিত": "marked available",
   জরুরি: "urgent",
   "জরুরি ঘাটতি": "Critical",
@@ -1445,7 +1325,6 @@ export const CODEX: Record<string, string> = {
   "রক্তের গ্রুপ বেছে নিন": "Choose a blood group",
   "জন দাতা পাওয়া গেছে": "donors found",
   "সব গ্রুপ": "All groups",
-  "সব নিবন্ধিত দাতা": "All registered donors",
   "এই ফিল্টারে কোনো দাতা পাওয়া যায়নি": "No donors match these filters",
   "বর্তমানে কোনো দাতা-রেকর্ড তালিকাভুক্ত নেই": "No donor records are currently listed",
   "এখনো কোনো দাতা প্রকাশ্যে তালিকাভুক্ত হতে সম্মতি দেননি": "No donor has agreed to be listed publicly yet",
@@ -1481,8 +1360,6 @@ export const CODEX: Record<string, string> = {
   "নিবন্ধিত রক্তদাতা": "Registered donors",
   নির্বাচন: "Select",
   "পড়ুন →": "Read article →",
-  "এই ফর্মে আপনি নিজেই ঠিক করতে পারেন আপনার তথ্য প্রকাশ্য তালিকায় দেখানো হবে কি না।":
-    "This form lets you choose whether your details appear in the public listing.",
   "পরে মনে করিয়ে দিন": "Remind me later",
   "পরের ধাপ": "Continue",
   "পরের পৃষ্ঠা": "Next",
@@ -1503,7 +1380,6 @@ export const CODEX: Record<string, string> = {
     "Posting a request adds the patient's name, hospital and your note to the public list.",
   "আপনার অনুরোধ প্রকাশ্য তালিকায় দেখা যেতে পারে — তাই সংবেদনশীল তথ্য শেয়ার করা এড়িয়ে চলুন।":
     "Your request may appear in the public list, so avoid sharing sensitive details.",
-  "প্রকাশ্য অনুরোধের তথ্য": "Public request details",
   "প্রথম রক্তদাতা হিসেবে যুক্ত হোন!":
     "Be the first to join the public directory.",
   "প্রয়োজন হলে লিখুন": "Only if relevant",
@@ -1511,7 +1387,6 @@ export const CODEX: Record<string, string> = {
   "প্রশ্ন, পরামর্শ বা সহযোগিতার জন্য যোগাযোগ করুন।":
     "Questions, suggestions or partnership? Reach out.",
   "প্রায়শই জিজ্ঞাসিত প্রশ্ন": "Frequently asked questions",
-  "প্রোফাইল ছবি (ঐচ্ছিক)": "Profile photo (optional)",
   প্লাজমা: "Plasma",
   প্লেটলেট: "Platelets",
   ফোন: "Phone",
@@ -1524,8 +1399,6 @@ export const CODEX: Record<string, string> = {
   বাতিল: "Cancel",
   "বার্তা *": "Message *",
   "বার্তা পাঠান": "Send Message",
-  "নিবন্ধন বিনামূল্যে; প্রকাশ্য দাতা তালিকায় ফোন নম্বর না দেখানোর নকশা রয়েছে, যোগাযোগের তথ্য আলাদা অনুমতি-নির্ভর প্রক্রিয়ায় ব্যবহৃত হতে পারে।":
-    "Registration is free. The public donor listing is designed not to show phone numbers; contact access uses a separate permission-based process.",
   "বিপরীত এন্ট্রি": "reversal",
   "বিভিন্ন গণমাধ্যমে আমাদের কার্যক্রমের প্রতিবেদন।":
     "Where the press has covered our work.",
@@ -1551,9 +1424,7 @@ export const CODEX: Record<string, string> = {
   "মূল নেভিগেশন": "Main navigation",
   "মোট আয়": "Total income",
   "মোট ব্যয়": "Total expense",
-  মোটামুটি: "Moderate",
   "মোবাইল নম্বর *": "Mobile number *",
-  "যাদের জীবন এই নেটওয়ার্ক ছুঁয়ে গেছে।": "Lives this network has touched.",
   "যে জেলা ও উপজেলায় আপনার সঙ্গে যোগাযোগ করা যাবে তা বেছে নিন।":
     "Choose the district and upazila where donors can reach you.",
   "যে তারিখে রক্ত লাগবে *": "Date blood is needed *",
@@ -1581,7 +1452,6 @@ export const CODEX: Record<string, string> = {
   "রক্তদাতা তালিকা লোড করা যায়নি": "Could not load donors",
   "রক্তদাতা হিসেবে নিবন্ধন করুন": "Register as a blood donor",
   "রক্তদাতা হোন": "Become a donor",
-  "রক্তদাতার প্রোফাইল ছবির প্রিভিউ": "Donor profile photo preview",
   "রক্তদান গাইড": "Donation guide",
   "এই পরীক্ষা চিকিৎসা-পরামর্শ বা ছাড়পত্র নয়; চূড়ান্ত যোগ্যতা ঠিক করে রক্তদান কেন্দ্র।":
     "This check is not medical advice or clearance; the blood-donation centre makes the final eligibility decision.",
@@ -1617,10 +1487,6 @@ export const CODEX: Record<string, string> = {
   "রক্তদান শিবির, সচেতনতামূলক ও সামাজিক কর্মসূচি।":
     "Blood donation camps, awareness programs and community events.",
   "রক্তদানের প্রস্তুতি": "Donation availability",
-  "রক্তপ্রার্থী খুঁজুন": "Find a blood seeker",
-  "রক্তপ্রার্থীর তালিকা ফিল্টার": "Filter blood seekers",
-  "রক্তপ্রার্থীর ফলাফল": "Blood seeker results",
-  "রক্তপ্রার্থীর ফলাফলের পৃষ্ঠা": "Seeker result pages",
   "রক্তের অনুরোধ করুন": "Request blood",
   "রক্তের অনুরোধ ফিল্টার": "Filter blood requests",
   "রক্তের অনুরোধের ফলাফল": "Blood request results",
@@ -1648,9 +1514,6 @@ export const CODEX: Record<string, string> = {
   "রোগীর লিঙ্গ (ঐচ্ছিক)": "Patient gender (optional)",
   লাইভ: "LIVE",
   "লাইভ অনুরোধ": "Live requests",
-  "লাইভ কার্যকলাপ": "Live Activity",
-  "লাইভ রক্তপ্রার্থী": "Live seekers",
-  "লাইভ স্ট্যাটাস": "Live status",
   "লাগবে তারিখ": "Needed by",
   "লাগবে যেদিন": "Needed on",
   "লিখুন বা / শর্টকাট…": "Type or / shortcuts…",
@@ -1663,8 +1526,6 @@ export const CODEX: Record<string, string> = {
   "শুধু জরুরি / সংকটাপন্ন": "Urgent or critical only",
   শুনুন: "Listen",
   সংগঠন: "The society",
-  "সংগঠন থেকে যোগাযোগের জন্য একটি নম্বর ও নাম দিন।":
-    "Provide a contact so the organization can follow up.",
   "সংগৃহীত রক্ত (ইউনিট)": "Blood Units Collected",
   "সক্রিয় স্বেচ্ছাসেবক": "Active Volunteers",
   "সেবা ও তথ্য": "Services and information",
@@ -1686,8 +1547,6 @@ export const CODEX: Record<string, string> = {
   "সর্বশেষ রক্তদানের তারিখ দিলে পরবর্তীবার কবে দিতে পারবেন তা বোঝা সহজ হবে।":
     "An optional last donation date helps estimate when you may be eligible again.",
   "সর্বশেষ ১০০টি এন্ট্রি": "Newest 100 entries",
-  "সর্বোচ্চ ২০০ কিলোবাইট; চৌকো ছবি ভালো দেখাবে।":
-    "Maximum 200 KB; a square crop works best.",
   "সহযোগিতা করুন": "Support Us",
   "সাধারণ প্রশ্ন": "FAQ",
   "সাফল্যের গল্প": "Success stories",
@@ -1699,26 +1558,19 @@ export const CODEX: Record<string, string> = {
   স্বচ্ছতা: "Transparency",
   "স্বয়ংক্রিয় আপডেট": "Auto-refresh",
   স্বেচ্ছাসেবক: "Volunteer",
-  "স্বেচ্ছাসেবক পরিচালিত": "Volunteer-run",
   "স্বেচ্ছাসেবী সংগঠন": "Voluntary society",
   হাসপাতাল: "Hospital",
   "হাসপাতাল *": "Hospital *",
   "হিমোগ্লোবিন (g/dL) *": "Hemoglobin (g/dL) *",
   "হিমোগ্লোবিনের মান লিখুন।": "Enter the hemoglobin value.",
   "০ থেকে ১২০-এর মধ্যে বয়স লিখুন।": "Enter an age from 0 to 120.",
-  "হিমোগ্লোবিন, বয়স, লিঙ্গ, রোগের তথ্য ও ফোন নম্বর প্রকাশ্য অনুরোধ ফিডে থাকে না। আগের ধাপের ঐচ্ছিক বিবরণ প্রকাশ্য হতে পারে।":
-    "Hemoglobin, age, gender, condition, and phone are not part of the public request feed. The optional note from the previous step may be public.",
   "হিসাব আনা যায়নি": "The ledger could not be loaded",
   "হোমে ফিরুন": "Back home",
   "হ্যাঁ, রক্ত পেয়েছি": "Yes, we received blood",
   "১ থেকে ১০ ইউনিটের মধ্যে লিখুন।": "Enter between 1 and 10 units.",
-  "১০০% ফ্রি": "100% free",
-  "২০২৪ থেকে": "Since 2024",
   "↺ অটোতে ফিরুন": "↺ Reset to auto",
   "✓ আপনি এখন রক্তদানে প্রস্তুত হতে পারেন।":
     "✓ You may be eligible to donate now.",
-  "🔊 ভয়েস": "🔊 Voice",
-  "প্রতিটি পরিশোধের রসিদ — প্রিন্ট, PDF বা যাচাইয়ের জন্য": "A receipt for every payment — print, PDF or verify later",
   "মোট বকেয়া": "Total arrears",
   "মাসের চাঁদা যোগদানের আগে জমা — সমন্বয় দরকার": "month(s) paid before joining — needs reconciling",
   "রসিদ নং": "Receipt no.",
@@ -1735,16 +1587,12 @@ export const CODEX: Record<string, string> = {
   "গ্রহণকারী": "Received by",
   "অবস্থা": "Status",
   "মোট পরিশোধিত": "Total paid",
-  "প্রতিটি পরিশোধের ডিজিটাল রসিদ — প্রিন্ট বা PDF করে রাখতে পারেন, ভাউচার নং দিয়ে লেজারে যাচাই করা যায়।": "A digital receipt for every payment — keep a print or PDF; it can be checked against the voucher number in the ledger.",
   "চাঁদার পর্দা": "Dues screen",
   "নাম, রসিদ বা ভাউচার নং…": "Name, receipt or voucher no…",
   "রসিদ খুঁজুন": "Search receipts",
-  "এই বছরে কোনো রসিদ নেই": "No receipts in this year",
   "কিছু পাওয়া যায়নি": "Nothing found",
-  "চাঁদা রেকর্ড হলে এখানে রসিদ তৈরি হবে — প্রতিটি রসিদের নিজস্ব কোড থাকবে।": "Once dues are recorded, receipts appear here — each with its own code.",
   "অন্য নাম, রসিদ কোড বা বছর দিয়ে খুঁজুন।": "Try another name, receipt code or year.",
   "চাঁদার পর্দায় যান": "Go to the dues screen",
-  "বাতিল করা রসিদ মুছে ফেলা হয় না — লেজারে বিপরীত এন্ট্রি থাকে, তাই পুরোনো কাগজের রসিদও মিলিয়ে দেখা যায়।": "Voided receipts are never deleted — the ledger keeps a reversing entry, so old paper receipts can still be matched.",
   "মাসের বকেয়া": "month(s) overdue",
   "বকেয়া মাস": "Unpaid months",
   "আপনার যোগদানের আগের মাসের চাঁদা জমা পড়েছে — হিসাব সমন্বয়ের জন্য ক্যাশিয়ারের সঙ্গে যোগাযোগ করুন।": "Dues were recorded for a month before you joined — please contact the cashier to reconcile.",
@@ -1760,10 +1608,6 @@ export const CODEX: Record<string, string> = {
   "আমার চাঁদা দেখুন →": "See my dues →",
   "আমার রসিদ →": "My receipts →",
   "মাসিক চাঁদা কীভাবে হিসাব হয়": "How monthly dues are counted",
-  "সদস্য যে মাসে যোগ দেন, বিলিং শুরু হয় সেই মাস থেকে — তার আগের মাস কখনো ধরা হয় না।": "Billing starts from the month a member joins — months before that are never charged.",
-  "প্রতিটি মাসে সেই মাসে প্রচলিত হার ধরা হয়, আজকের হার নয়।": "Each month uses the rate that was in force that month, not today's rate.",
-  "প্রতিটি রেকর্ড করা পরিশোধে লেজারে ঠিক একটি এন্ট্রি তৈরি হয়, আর রসিদটি ভাউচার নং দিয়ে যাচাই করা যায়।": "Every recorded payment creates exactly one ledger entry, and its receipt is verifiable by voucher number.",
-  "বাতিল করা পরিশোধ কখনো মুছে ফেলা হয় না — লেজারে বিপরীত এন্ট্রি থেকে যায়।": "A voided payment is never deleted: a reversing entry stays in the ledger.",
   "প্রিন্ট ও যাচাই": "Print and verify",
   "সক্রিয় হিসেবে চিহ্নিত": "Marked active",
   "সম্পন্ন হিসেবে চিহ্নিত": "Marked completed",
@@ -1778,22 +1622,14 @@ export const CODEX: Record<string, string> = {
     "No requests marked active are listed right now",
   "ওয়েবসাইটে আপনার অনুরোধ জমা হয়েছে":
     "The website accepted your request submission",
-  "এই ধাপে যোগাযোগের তথ্য নেওয়া হয়। শুধু যা দরকার তাই দিন।":
-    "This step collects contact details. Please give only what is needed.",
   "এই ফর্মে যোগাযোগের নম্বর আবশ্যক। এর বাইরে সংবেদনশীল তথ্য যোগ করবেন না।":
     "A contact number is required for this form. Please do not add sensitive details beyond it.",
-  "ফর্মে স্বাস্থ্য ও যোগাযোগের তথ্য নেওয়া হয়, আর এর কিছু অংশ প্রকাশ্যে দেখা যায়। শুধু প্রয়োজনীয় তথ্য দিন, আর ঐচ্ছিক নোটে সংবেদনশীল তথ্য এড়িয়ে চলুন।":
-    "The form collects health and contact details, and some of it appears publicly. Submit only what is necessary and keep sensitive details out of the optional note.",
   "এটি সাইটে তালিকাভুক্ত অনুরোধের রেকর্ড। তথ্য, অবস্থা বা যোগাযোগের সুযোগ পুরোনো বা অনুপলভ্য হতে পারে; দাতা পাওয়া বা সাড়া নিশ্চিত নয়। জরুরি প্রয়োজনে সরাসরি হাসপাতাল বা ব্লাড ব্যাংকে যোগাযোগ করুন।":
     "This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.",
   "রক্তের প্রয়োজন হিসেবে তালিকাভুক্ত":
     "Listed as needing blood",
   "এই সাইটে সক্রিয় হিসেবে চিহ্নিত অনুরোধের রেকর্ড — দেখুন →":
     "request records are marked active on this site — view →",
-  "নতুন অনুরোধের রেকর্ড":
-    "NEW REQUEST RECORD",
-  "যোগাযোগের চেষ্টা করুন":
-    "Try to contact",
   "অনুরোধের রেকর্ড খুঁজুন":
     "Search for a request record",
   "এই পৃষ্ঠায় শুধু সাইটে থাকা অবস্থা দেখানো হয়; তথ্য পুরোনো হতে পারে, আর সম্পন্ন হিসেবে চিহ্নিত হওয়া রক্ত পাওয়া বা রোগীর ফল নিশ্চিত করে না।":
@@ -1858,16 +1694,10 @@ export const CODEX: Record<string, string> = {
     "Receipt records shown here may be incomplete; confirm payment and voucher details with an authorized finance officer.",
   "সাইটে নথিভুক্ত যোগদানের মাস ধরে চাঁদা হিসাব করা হয়; সদস্যের রেকর্ড ও প্রযোজ্য হার অনুমোদিত অর্থ-দায়িত্বশীল ব্যক্তির কাছে যাচাই করুন।":
     "The site estimates dues from the recorded join month; verify the member record and applicable rate with an authorized finance officer.",
-  "হার বা অঙ্ক নিয়ে প্রশ্ন থাকলে অর্থ সম্পাদকের সঙ্গে নিশ্চিত হয়ে নিন।":
-    "If you have a question about a rate or an amount, confirm it with the finance officer.",
   "এখানে প্রতিটি রসিদ ও হিসাবের এন্ট্রি দেখা যায়, আর প্রতিটির পেছনের ভাউচার সংরক্ষিত থাকে।":
     "Every receipt and ledger entry is listed here, and the voucher behind each one is kept on file.",
-  "বাতিল বা সংশোধিত এন্ট্রি এখানেই যেমন আছে তেমন দেখানো হয়। সংশোধন নিয়ে অর্থ সম্পাদকের সঙ্গে কথা বলুন।":
-    "Voided or corrected entries are shown here as they are. Ask the finance officer about any correction.",
   "অন্য এলাকা বা রক্তের গ্রুপ বেছে দেখুন, অথবা তালিকাভুক্ত অনুরোধ খুঁজুন।":
     "Try a different area or blood group, or search the request listings.",
-  "এই অনুরোধের রেকর্ড পাওয়া যায়নি":
-    "This request record was not found",
 
   "আমি বর্তমানে রক্তদানে সম্ভাব্যভাবে উপলভ্য বলে ইঙ্গিত দিচ্ছি; এটি নিশ্চিত প্রাপ্যতা নয়।":
     "I currently indicate possible availability to donate; this is not confirmed.",
@@ -1881,14 +1711,10 @@ export const CODEX: Record<string, string> = {
     "The form lets you choose whether to be listed publicly. A listing does not guarantee the donor is free to donate right now.",
   "তালিকার সারসংক্ষেপ":
     "Directory summary",
-  "তালিকার query কোনো রেকর্ড ফেরত দেয়নি; এতে কেউ প্রকাশ্য তালিকা বেছে নিয়েছেন কি না বোঝা যায় না।":
-    "No records were returned by the listing query; this does not indicate whether anyone chose public listing.",
   "কিছু অনুরোধের তথ্য প্রকাশ্য তালিকায় দেখা যেতে পারে। পরে যোগাযোগ, দাতা পাওয়া বা সাড়া নিশ্চিত নয়; পরে যোগাযোগ চাইলে আপনার দেওয়া নম্বরটি সচল রাখুন।":
     "Some request details may appear in a public list. Follow-up, donor availability, and response are not guaranteed; if you want follow-up, keep the number you provided reachable.",
   "শুধু প্রয়োজনীয় তথ্য দিন — অনুরোধের কিছু তথ্য প্রকাশ্য তালিকায় দেখা যায়।":
     "Submit only necessary details — some request information appears in the public list.",
-  "সংগঠনের আয় ও ব্যয় এখানে প্রকাশ করা হয়। এটি বহিরাগত নিরীক্ষকের প্রতিবেদন নয়।":
-    "The society's income and expenses are published here. This is not an outside auditor's report.",
   "প্রকাশ্য তথ্য ও গোপনীয়তা যাচাই":
     "Public data and privacy checks",
   "এখানে কেবল সংগঠনের আয়-ব্যয়ের সারাংশ ও এন্ট্রি দেখা যায় — কোনো সদস্যের ব্যক্তিগত তথ্য বা অভ্যন্তরীণ নোট নয়।":
@@ -1901,8 +1727,6 @@ export const CODEX: Record<string, string> = {
     "Recorded blood units",
   "স্বেচ্ছাসেবক-রেকর্ড":
     "Volunteer records",
-  "টাকা পাঠানোর আগে সমিতির নম্বরে ফোন করে নিশ্চিত হয়ে নিন আপনি কাকে টাকা পাঠাচ্ছেন।":
-    "Before sending money, call the society to confirm who you are paying.",
   "গল্পগুলো সংশ্লিষ্ট ব্যক্তিদের সম্মতি নিয়ে প্রকাশ করা হয়; রোগীর ব্যক্তিগত তথ্য গোপন রাখা হয়।":
     "Stories are published with the consent of the people involved; patients' personal details are kept private.",
   "আপনাকেও ধন্যবাদ! স্বেচ্ছায় রক্তদান রোগীর চিকিৎসায় সহায়তা করতে পারে; চিকিৎসার ফল নিশ্চিত নয়।":

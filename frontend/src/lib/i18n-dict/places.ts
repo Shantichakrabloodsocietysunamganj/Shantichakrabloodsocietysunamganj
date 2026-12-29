@@ -113,8 +113,6 @@ export const PLACES: Record<string, string> = {
   উপদেষ্টা: "Advisors",
   "কার্যনির্বাহী সদস্য": "Executive Members",
   "রোগীর স্বজন": "Patient's relative",
-  "স্বেচ্ছা রক্তদাতা": "Voluntary blood donor",
-  "রোগীর মা": "Patient's mother",
   স্বেচ্ছাসেবক: "Volunteer",
   শিক্ষক: "Teacher",
   রক্তদাতা: "Blood Donor",
@@ -175,17 +173,14 @@ export const PLACES: Record<string, string> = {
   "নিকটস্থ প্রতিষ্ঠানের অবস্থান, রেফারেল ও পরিবহনের তথ্য স্থানীয় স্বাস্থ্য কর্তৃপক্ষের কাছে যাচাই করুন।":
     "Confirm nearby facility locations, referrals and transport information with the local health authority.",
   "উপজেলা স্বাস্থ্য কমপ্লেক্স": "Upazila Health Complex",
-  "🏥 সরকারি": "🏥 Government",
   // জরুরি ডিরেক্টরির ব্যাজ — emoji ছাড়া রূপটাই পর্দায় যায়
   "সরকারি": "Government",
   "বেসরকারি": "Private",
-  "🏨 বেসরকারি": "🏨 Private",
   // জরুরি ডিরেক্টরির ব্যাজ ও নোট — ইংরেজি পাতায় বাংলা থেকে যাচ্ছিল
   "যোগাযোগ ও খোলা থাকার সময় নিশ্চিত করুন":
     "Confirm the contact number and opening hours",
   সংগঠন: "Organisation",
   "ব্লাড ব্যাংক হিসেবে তালিকাভুক্ত": "Listed as a blood bank",
-  "🤝 সংগঠন": "🤝 Organisation",
   // জরুরি ডিরেক্টরির সার্চ ও দ্রুত-কল — ২০২৬-১২-২৫
   "ব্লাড ব্যাংক": "Blood bank",
   "হাসপাতাল ও ব্লাড ব্যাংক": "Hospitals and blood banks",

@@ -73,12 +73,13 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
-  it.each(["", "   "])("requires hemoglobin (%j)", (value) => {
+  it.each(["", "   "])("requires hemoglobin (%j)", async (value) => {
     fillRequired();
     type("hemoglobin", value);
     submit();
+    // যাচাইয়ের স্কিমা এখন সাবমিটে লেজি লোড হয় — ফলাফলের জন্য অপেক্ষা করি।
+    await waitFor(() => expect(field("hemoglobin").getAttribute("aria-invalid")).toBe("true"));
     expect(rpc).not.toHaveBeenCalled();
-    expect(field("hemoglobin").getAttribute("aria-invalid")).toBe("true");
     expect(document.getElementById("request-hemoglobin-error")!.textContent).toBe(
       trFor("app/request-blood", "Enter the hemoglobin value.", lang),
     );
@@ -89,9 +90,9 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     fillRequired();
     type("patient_age", "150");
     submit();
+    await waitFor(() => expect(document.activeElement).toBe(field("patient_age")));
     expect(rpc).not.toHaveBeenCalled();
     expect(field("patient_age").closest("details")!.open).toBe(true);
-    await waitFor(() => expect(document.activeElement).toBe(field("patient_age")));
   });
 
   it("submits once, then offers ways to spread the request", async () => {

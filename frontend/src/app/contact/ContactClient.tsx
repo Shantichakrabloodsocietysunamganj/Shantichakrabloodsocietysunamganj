@@ -7,7 +7,6 @@ import { site } from "@/data/site";
 import { t, tr } from "@/lib/i18n";
 import { dbErrorMessage } from "@/lib/dbError";
 import { useLang } from "@/lib/useLang";
-import { contactSchema, zodErrors } from "@/lib/validation";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
@@ -43,6 +42,8 @@ export default function ContactPage() {
     e.preventDefault();
     setErrors({});
     setServerError(null);
+    // যাচাইয়ের স্কিমা ও zod শুধু সাবমিটের সময় লোড হয় — প্রথম বান্ডলে থাকে না।
+    const { contactSchema, zodErrors } = await import("@/lib/validation");
     const parsed = contactSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(zodErrors(parsed.error));

@@ -18,25 +18,15 @@ export const ELIGIBILITY: Record<string, string> = {
     "This পরীক্ষা cannot determine eligibility with this health condition; discuss your condition and medicines with a blood service or clinician.",
   "এই পরীক্ষা স্বাস্থ্য-উত্তরের ভিত্তিতে যোগ্যতা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন।":
     "This পরীক্ষা cannot determine eligibility from these health answers; check with a blood service or health professional.",
-  "সম্পূর্ণ সুস্থ হওয়ার পর রক্ত দিন।": "Donate once you have fully recovered.",
   "গত ৭২ ঘণ্টায় কি দাঁত তোলা বা কোনো ডেন্টাল সার্জারি হয়েছে?":
     "Have you had a tooth extraction or dental surgery in the last 72 hours?",
-  "ছোটখাটো ডেন্টাল চিকিৎসার কয়েক দিন পর রক্ত দেওয়া যায়।":
-    "You can donate a few days after minor dental treatment.",
   "আপনি কি গর্ভবতী অথবা বুকের দুধ পান করছেন?": "Are you pregnant or breastfeeding?",
-  "গর্ভাবস্থায় ও স্তন্যদানকালে রক্তদান নিরাপদ নয় — পরে আবার চেষ্টা করুন।":
-    "Donating is not safe during pregnancy or breastfeeding — please try again later.",
   "গত ৬ মাসে কি বড় শল্যচিকিৎসা হয়েছে বা রক্ত/রক্তের উপাদান গ্রহণ করেছেন?":
     "In the last 6 months have you had major surgery or received blood or blood products?",
-  "ঘটনার অন্তত ৬ মাস পর চিকিৎসকের পরামর্শে রক্ত দিন।":
-    "Donate at least 6 months afterwards, on your doctor's advice.",
   "গত ৬ মাসে কি ট্যাটু, বডি পিয়ার্সিং করেছেন বা ব্যবহৃত সুই/সিরিঞ্জ শরীরে লেগেছে?":
     "In the last 6 months have you had a tattoo or body piercing, or been exposed to a used needle/syringe?",
-  "ঘটনার অন্তত ৬ মাস পর রক্তদান করা যাবে।": "You may donate at least 6 months after that.",
   "হৃদরোগ, চিকিৎসাধীন উচ্চ রক্তচাপ, ডায়াবেটিস, কিডনি-লিভারের দীর্ঘস্থায়ী রোগ, হেপাটাইটিস বি/সি, এইচআইভি বা ক্যান্সারের ইতিহাস আছে কি?":
     "Do you have a history of heart disease, treated high blood pressure, diabetes, chronic kidney or liver disease, hepatitis B/C, HIV or cancer?",
-  "এই অবস্থাগুলো থাকলে চিকিৎসকের সুনির্দিষ্ট পরামর্শ ছাড়া রক্তদান করবেন না — অনেক ক্ষেত্রে এটি স্থায়ীভাবে নিষেধ।":
-    "With these conditions do not donate without specific medical advice — in many cases it is permanently disallowed.",
   "এই মুহূর্তে কি নিয়মিত কোনো ঔষধ (অ্যান্টিবায়োটিকসহ) সেবন করছেন?":
     "Are you currently taking any regular medication (including antibiotics)?",
   "রক্তদানের দিন ঔষধের নাম টেকনিশিয়ান/চিকিৎসককে অবশ্যই জানাবেন।":
@@ -49,10 +39,6 @@ export const ELIGIBILITY: Record<string, string> = {
     "The 50 kg threshold used by this পরীক্ষা has not been clinically reviewed; confirm your eligibility with a blood service or health professional.",
   "শেষ রক্তদানের ব্যবধানের ৯০/১২০ দিনের হিসাবটি কেবল প্রাথমিক অনুমান; রক্তকেন্দ্রের সঙ্গে নিশ্চিত করুন।":
     "The 90/120-day interval calculation is only a preliminary estimate; confirm it with a blood service.",
-  "সাময়িক কারণে এই মুহূর্তে রক্তদানে বিরত থাকুন।":
-    "For temporary reasons, please hold off donating right now.",
-  "৪ মাস (১২০ দিন)": "4 months (120 days)",
-  "৩ মাস (৯০ দিন)": "3 months (90 days)",
   "শেষ রক্তদানের ব্যবধানের প্রাথমিক হিসাব পূর্ণ হয়েছে; রক্তকেন্দ্রে যাচাই করুন।":
     "The preliminary interval estimate has passed; confirm with a blood service.",
   "প্রাথমিক পরীক্ষা অনুযায়ী আপনি সম্ভাব্যভাবে উপযুক্ত হতে পারেন":
@@ -109,17 +95,4 @@ export const ELIGIBILITY: Record<string, string> = {
   "🔍 ফলাফল দেখুন": "🔍 See the result",
   "👆 সবগুলো প্রশ্নের উত্তর দিন": "👆 Please answer every question",
   "এই পরীক্ষাটি শুধু আপনার ব্রাউজারেই চলে — কোনো তথ্য সার্ভারে পাঠানো হয় না। নাম বা ফোন নম্বর দেওয়ার দরকার নেই।":
-    "This check runs only in your browser — nothing is sent to a server. You do not need to give your name or phone number.",
-
-  // AI assistant quick-reply chips
-  "🔎 দাতা খুঁজুন": "🔎 Find donors",
-  "📞 যোগাযোগ": "📞 Contact",
-  "🩸 রক্তদাতা হব": "🩸 I want to donate",
-  "📊 আমাদের অর্জন": "📊 Our impact",
-  "🚨 রক্ত লাগবে": "🚨 I need blood",
-  "🩸 রক্ত লাগবে": "🩸 I need blood",
-  "🔊 শান্তির ভয়েস": "🔊 Shanti's voice",
-  "📰 মিডিয়া": "📰 Media",
-  "📅 কর্মসূচি": "📅 Events",
-  "🙋 স্বেচ্ছাসেবক": "🙋 Volunteer",
-};
+    "This check runs only in your browser — nothing is sent to a server. You do not need to give your name or phone number.",};

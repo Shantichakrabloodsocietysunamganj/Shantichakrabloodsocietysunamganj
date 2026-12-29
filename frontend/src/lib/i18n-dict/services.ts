@@ -8,9 +8,6 @@ export const SERVICES_UI: Record<string, string> = {
   সেবা: "Services",
   "সব সেবা": "All services",
   "আমাদের সেবা": "Our services",
-  "এক ছাদে সব সেবা": "Every service under one roof",
-  "জরুরি রক্ত থেকে দাতা নিবন্ধন, সামঞ্জস্যতা যাচাই, অনুরোধ ট্র্যাক ও SOS শেয়ার — যা লাগবে, এখানেই।":
-    "From emergency blood to donor registration, compatibility, request tracking and SOS sharing — everything you need is here.",
   "সেবা খুঁজুন…": "Search services…",
   "যেমন: দাতা, সামঞ্জস্যতা, ট্র্যাক, SOS": "e.g. donor, compatibility, track, SOS",
   "কোনো সেবা মেলেনি": "No matching service",
@@ -27,9 +24,7 @@ export const SERVICES_UI: Record<string, string> = {
   "২৪/৭": "24/7",
   "খুলুন →": "Open →",
   "কী লাগবে জানি না?": "Not sure what you need?",
-  "৩টি প্রশ্নে সঠিক সেবায় পৌঁছে যান।": "Reach the right service in 3 questions.",
   "দ্রুত সহায়তা শুরু করুন →": "Start quick help →",
-  "Ctrl+K দিয়ে যেকোনো সেবা খুঁজুন": "Find any service with Ctrl+K",
 
   // Compatibility
   "রক্ত সামঞ্জস্যতা": "Blood compatibility",
@@ -39,11 +34,7 @@ export const SERVICES_UI: Record<string, string> = {
   "আপনার / রোগীর গ্রুপ": "Your / the patient's group",
   "এই গ্রুপ যাদেরকে দিতে পারে": "This group can donate to",
   "এই গ্রুপ যাদের কাছ থেকে নিতে পারে": "This group can receive from",
-  "মিলিয়ে দাতা খুঁজুন": "Find matching donors",
   "এই গ্রুপের অনুরোধ করুন": "Request this group",
-  "পূর্ণ সামঞ্জস্যতা সারণি": "Full compatibility chart",
-  "সারি = দাতা, কলাম = গ্রহীতা। ✓ মানে দিতে পারে।":
-    "Rows = donor, columns = recipient. ✓ means they can give.",
   "দিতে পারেন": "Shown as compatible in this simplified red-cell chart",
   "দিতে পারেন না": "Not shown as compatible in this simplified red-cell chart",
   "প্লাজমার সামঞ্জস্যতা লোহিত রক্তকণিকার chart থেকে আলাদা":
@@ -83,13 +74,10 @@ export const SERVICES_UI: Record<string, string> = {
 
   // Track
   "অনুরোধ ট্র্যাক করুন": "Track a request",
-  "রক্ত পেয়েছেন কি না, অনুরোধ এখনো লাইভ কি না — দেখে নিন।":
-    "See whether blood has been received and whether the request is still live.",
   "রোগীর নাম, হাসপাতাল বা অনুরোধ আইডি": "Patient name, hospital or request ID",
   খুঁজুন: "Search",
   "খুঁছি…": "Searching…",
   "এই ডিভাইস থেকে করা অনুরোধ": "Requests made on this device",
-  "কোনো অনুরোধ পাওয়া যায়নি": "No request found",
   "নাম বা হাসপাতাল একটু অন্যভাবে লিখে দেখুন। ফোন নম্বর দিয়ে খোঁজা যায় না — গোপনীয়তার জন্য।":
     "Try a slightly different name or hospital. We cannot search by phone number — for privacy.",
   দেখুন: "View",
@@ -111,8 +99,6 @@ export const SERVICES_UI: Record<string, string> = {
   "অতিরিক্ত কথা (ঐচ্ছিক)": "Extra note (optional)",
   "যেমন: অপারেশনের আগে আজ রাতেই লাগবে": "e.g. needed tonight before surgery",
   "অনুরোধও পোস্ট করুন": "Also post a request",
-  "শেয়ারের পাশাপাশি ওয়েবসাইটে অনুরোধ রাখলে দাতারা খুঁজে পান।":
-    "Alongside sharing, posting on the site lets donors find you.",
 
   // Wizard
   "দ্রুত সহায়তা": "Quick help",
@@ -147,14 +133,12 @@ export const SERVICES_UI: Record<string, string> = {
   "প্যালেট বন্ধ করুন": "Close palette",
   "কমান্ড প্যালেট": "Command palette",
   "সেবা বা পেজ খুঁজুন": "Search services or pages",
-  "গ্রুপ শর্টকাট": "Group shortcuts",
   দাতা: "donors",
   "কোনো ফলাফল নেই": "No results",
   "নেভিগেট করতে ↑↓, খুলতে Enter, বন্ধ করতে Esc": "↑↓ to move, Enter to open, Esc to close",
 
   // Home preview
   "নতুন সেবা": "New services",
-  "যা জীবন বাঁচাতে সময় কমায়": "Built to save time when a life is on the line",
   "জরুরি প্রয়োজনে প্রাসঙ্গিক তথ্য ও পৃষ্ঠা খুঁজুন":
     "Find relevant information and pages for urgent needs",
   "সব সেবা দেখুন →": "See all services →",
