@@ -415,3 +415,31 @@ alter table public.site_settings
   drop column if exists emergency_verified_on,
   drop column if exists emergency_verified_by;
 ```
+
+## page_views — cookie-free traffic counters (2026-12-29)
+
+`supabase/traffic-counters.sql` (already applied) answers the two questions the
+society actually asks — "how many page opens this week?" and "how many opened
+the request form but did not post?" — without a third-party tracker and without
+a cookie:
+
+- `page_views(day, path, hits)` — one row per day and path. No IP, no user
+  agent, no session id, so nothing can identify a visitor.
+- `log_page_view(text)` — granted to `anon`; ignores anything that is not an
+  internal path. `POST /api/track` calls it, same-origin only, and always
+  answers `204`, so a counter failure is invisible to the visitor.
+- `traffic_summary()` — admins only; today / last 7 days / the 7 days before,
+  the eight busiest paths and the request-form funnel.
+
+`TrafficPing` (root layout) skips `/admin`, `/dashboard`, the auth pages and any
+browser sending Do-Not-Track, and stays silent outside production builds. The
+dashboard card **সাইটের ভিড় (কুকি ছাড়া)** shows the numbers; GA4 remains
+optional on top of this.
+
+Rollback:
+
+```sql
+drop function if exists public.traffic_summary();
+drop function if exists public.log_page_view(text);
+drop table if exists public.page_views;
+```

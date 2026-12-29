@@ -74,3 +74,31 @@ export function PageSkeleton() {
 }
 
 export default Skeleton;
+
+/**
+ * তালিকা/টেবিল পাতা লোড হওয়ার সময় আসল সারির আকৃতি দেখায়।
+ *
+ * আগে ২০টি অ্যাডমিন পাতা শুধু "লোড হচ্ছে…" লেখা দেখাত — পাতা ঝাঁপ দিত এবং
+ * কিছু আসছে কি না বোঝা যেত না। স্কেলেটন থাকলে লেআউট আগেই স্থির হয়ে যায়,
+ * আর স্ক্রিন-রিডার `aria-busy` পায়।
+ */
+export function ListSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div className="space-y-3 py-6" aria-busy="true" aria-live="polite">
+      <span className="sr-only">লোড হচ্ছে…</span>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div
+          key={i}
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4"
+        >
+          <Skeleton className="h-10 w-10 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-1/3" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+          <Skeleton className="h-8 w-16 rounded-xl" />
+        </div>
+      ))}
+    </div>
+  );
+}

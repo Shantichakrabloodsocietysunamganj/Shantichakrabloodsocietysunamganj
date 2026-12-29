@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { importDuplicateRows } from "@/lib/import-database-review";
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { downloadImportReview } from "@/lib/import-review-report";
@@ -126,7 +127,7 @@ export default function AdminImportPage() {
 
   if (!ready)
     return (
-      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+      <ListSkeleton />
     );
   if (!authed)
     return (

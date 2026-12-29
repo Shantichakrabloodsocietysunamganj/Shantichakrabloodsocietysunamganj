@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -82,7 +83,7 @@ export default function AdminTestimonialsPage() {
 
   if (!ready)
     return (
-      <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>
+      <ListSkeleton />
     );
   if (!authed)
     return (
