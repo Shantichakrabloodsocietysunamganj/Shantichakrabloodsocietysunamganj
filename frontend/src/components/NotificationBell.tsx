@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 
 // লগইন করা ইউজারের না-পঠিত নোটিফিকেশন সংখ্যা দেখায়
 export default function NotificationBell() {
   const { t: tx } = useTr();
-  const supabase = createClient();
   const [count, setCount] = useState(0);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let active = true;
     (async () => {
+      const supabase = await getBrowserClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -32,7 +32,7 @@ export default function NotificationBell() {
     return () => {
       active = false;
     };
-  }, [supabase]);
+  }, []);
 
   if (!ready) return null;
 

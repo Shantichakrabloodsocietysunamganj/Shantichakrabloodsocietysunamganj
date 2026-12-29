@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
@@ -12,7 +12,6 @@ import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-policy";
 
 export default function RegisterPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const router = useRouter();
   const searchParams = useSearchParams();
   // আমন্ত্রণ লিংক থেকে এলে নিবন্ধনের পরে সেখানেই ফিরবে (বাহ্যিক URL নয়)।
@@ -29,6 +28,7 @@ export default function RegisterPage() {
   const [info, setInfo] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     setError(null);
     setInfo(null);

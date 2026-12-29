@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ClipboardList, Plus, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { isStaffRole, roleHas } from "@/lib/roles";
 import { num, shortDate } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
@@ -53,7 +53,6 @@ const REQUEST_TYPES = [
 
 export default function ApprovalsPage() {
   const { lang, t } = useTr();
-  const supabase = createClient();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -68,6 +67,7 @@ export default function ApprovalsPage() {
   const [reviewNote, setReviewNote] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -107,7 +107,7 @@ export default function ApprovalsPage() {
       map[p.id] = p.full_name ?? "—";
     setNames(map);
     setLoading(false);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -119,6 +119,7 @@ export default function ApprovalsPage() {
   );
 
   const submit = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     if (!userId || saving) return;
     if (!form.note.trim()) {
@@ -142,6 +143,7 @@ export default function ApprovalsPage() {
   };
 
   const review = async (r: ApprovalRow, decision: "approved" | "rejected") => {
+    const supabase = await getBrowserClient();
     if (!userId) return;
     setSaving(true);
     setStatus(null);

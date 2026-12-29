@@ -9,7 +9,7 @@ import { reviewDonors } from "@/lib/donorImport";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Card, CardBody } from "@/components/ui/Card";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
@@ -18,7 +18,6 @@ import AdminGate from "@/components/admin/AdminGate";
 
 export default function AdminImportPage() {
   const { t: tx, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const submission = useSubmissionLock();
   const router = useRouter();
   // tr() অভিধানে না থাকা বাংলা লেখা ইংরেজি মোডেও বাংলাই ফেরত দেয়,
@@ -43,6 +42,7 @@ export default function AdminImportPage() {
 
   useEffect(() => {
     (async () => {
+      const supabase = await getBrowserClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -62,7 +62,7 @@ export default function AdminImportPage() {
       setAuthed(true);
       setReady(true);
     })();
-  }, [supabase, router]);
+  }, [router]);
 
   const confirm = useConfirm();
   const review = useMemo(() => reviewDonors(text, lang === "en"), [text, lang]);
@@ -75,6 +75,7 @@ export default function AdminImportPage() {
     setText(value);
   }
   const checkDatabase = async () => {
+    const supabase = await getBrowserClient();
     if (review.errors.length || !review.rows.length || review.rows.length > 500 || !reviewLock.acquire()) return;
     const attempt = generation.current;
     setChecking(true); setCheckedText(null); setReviewError(""); setDuplicateRows([]);
@@ -89,6 +90,7 @@ export default function AdminImportPage() {
     } finally { setChecking(false); reviewLock.release(); }
   };
   const doImport = async () => {
+    const supabase = await getBrowserClient();
     const { rows, errors } = review;
     if (importing || checking || errors.length || !rows.length || rows.length > 500 || checkedText !== text || duplicateRows.length || !submission.acquire()) return;
     setImporting(true);

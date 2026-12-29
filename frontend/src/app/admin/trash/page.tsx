@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
@@ -21,7 +21,6 @@ export default function AdminTrashPage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
   const confirmDialog = useConfirm();
-  const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -31,6 +30,7 @@ export default function AdminTrashPage() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -63,13 +63,14 @@ export default function AdminTrashPage() {
     setDonors(d.data ?? []);
     setRequests(r.data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function changeArchive(table: "donors" | "blood_requests", id: string, name: string, permanent: boolean) {
+    const supabase = await getBrowserClient();
     const en = lang === "en";
     const label = permanent ? tx("স্থায়ীভাবে মুছুন") : (en ? "Restore" : "ফিরিয়ে আনুন");
     if (!await confirmDialog({

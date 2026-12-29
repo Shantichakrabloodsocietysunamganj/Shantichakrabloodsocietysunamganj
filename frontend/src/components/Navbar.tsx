@@ -14,7 +14,7 @@ import {
   Shield,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import NotificationBell from "@/components/NotificationBell";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -52,7 +52,6 @@ export default function Navbar({
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
-  const supabase = createClient();
 
   /* মোবাইল মেনু / মেগা-মেনু — Escape, বাইরে ক্লিক ও scroll lock */
   useEffect(() => {
@@ -117,6 +116,7 @@ export default function Navbar({
     pathname === href || pathname.startsWith(`${href}/`);
 
   const logout = async () => {
+    const supabase = await getBrowserClient();
     await supabase.auth.signOut();
     setOpen(false);
     router.refresh();

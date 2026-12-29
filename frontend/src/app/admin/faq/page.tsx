@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
@@ -17,7 +17,6 @@ import { FormField } from "@/components/ui/FormField";
 export default function AdminFaqPage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -25,6 +24,7 @@ export default function AdminFaqPage() {
   const [form, setForm] = useState({ question: "", answer: "", order: 0 });
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -45,13 +45,14 @@ export default function AdminFaqPage() {
     const { data } = await supabase.from("faqs").select("*").order("order", { ascending: true });
     setItems(data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function add(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     const { error } = await supabase.from("faqs").insert(form);
     if (!error) {
@@ -64,6 +65,7 @@ export default function AdminFaqPage() {
   }
 
   async function remove(id: string, q: string) {
+    const supabase = await getBrowserClient();
     await supabase.from("faqs").delete().eq("id", id);
     logActivity(tx("FAQ মুছেছেন"), q);
     load();

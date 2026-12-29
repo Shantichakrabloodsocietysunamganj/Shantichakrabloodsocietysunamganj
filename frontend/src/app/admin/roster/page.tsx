@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
 import { Pencil, Phone, Plus, Search, Trash2, Upload, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { canManageRoster } from "@/lib/roles";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
@@ -53,7 +53,6 @@ type Form = typeof EMPTY;
 export default function AdminRosterPage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
 
   const [ready, setReady] = useState(false);
@@ -69,6 +68,7 @@ export default function AdminRosterPage() {
   const [showBulk, setShowBulk] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -105,7 +105,7 @@ export default function AdminRosterPage() {
     setRows((roster as RosterRow[]) ?? []);
     setCampaigns((camps as CampaignMini[]) ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -142,6 +142,7 @@ export default function AdminRosterPage() {
   }
 
   async function submit(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     if (form.full_name.trim().length < 2) {
       toast("error", tx("দাতার নাম লিখুন।"));
@@ -178,6 +179,7 @@ export default function AdminRosterPage() {
   }
 
   async function remove(r: RosterRow) {
+    const supabase = await getBrowserClient();
     if (!window.confirm(tx("এই নামটি তালিকা থেকে সরাবেন?"))) return;
     const { error } = await supabase
       .from("campaign_donors")
@@ -196,6 +198,7 @@ export default function AdminRosterPage() {
    * খাতার মতো করে একসাথে অনেক নাম — প্রতি লাইনে: নাম, নম্বর, গ্রুপ(ঐচ্ছিক), এলাকা(ঐচ্ছিক)
    */
   async function addBulk() {
+    const supabase = await getBrowserClient();
     const lines = bulk
       .split("\n")
       .map((l) => l.trim())

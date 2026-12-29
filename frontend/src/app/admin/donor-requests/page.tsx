@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, Clock3, LockKeyhole, Phone, RefreshCw, ShieldCheck, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useToast } from "@/components/Toast";
 import { Card, CardBody } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
@@ -12,7 +12,6 @@ type Reviewer = { user_id: string; full_name: string | null; role: string; is_ac
 
 export default function DonorRequestsPage() {
   const { t, en, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const toast = useToast();
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
@@ -22,6 +21,7 @@ export default function DonorRequestsPage() {
   const [busyId, setBusyId] = useState("");
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     setLoading(true);
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) { setAllowed(false); setLoading(false); return; }
@@ -42,11 +42,12 @@ export default function DonorRequestsPage() {
     setReviewers((people.data ?? []) as Reviewer[]);
     if (r.error) toast("error", t("অনুরোধ তালিকা আনা যায়নি।"));
     setLoading(false);
-  }, [supabase, toast, t]);
+  }, [toast, t]);
 
   useEffect(() => { void load(); }, [load]);
 
   const review = async (row: RequestRow, approve: boolean) => {
+    const supabase = await getBrowserClient();
     if (busyId) return;
     if (approve && !window.confirm(en ? "Have you called the requester offline and verified the need? Approving will reveal the donor's phone to their private link for 7 days." : "আপনি কি আবেদনকারীকে অফলাইনে ফোন করে প্রয়োজন যাচাই করেছেন? অনুমোদন দিলে তার ব্যক্তিগত লিংকে ৭ দিনের জন্য দাতার নম্বর দেখা যাবে?")) return;
     setBusyId(row.id);
@@ -57,6 +58,7 @@ export default function DonorRequestsPage() {
   };
 
   const toggleReviewer = async (reviewer: Reviewer) => {
+    const supabase = await getBrowserClient();
     if (busyId) return;
     setBusyId(reviewer.user_id);
     const { error } = await supabase.rpc("set_donor_request_reviewer", { p_user_id: reviewer.user_id, p_grant: !reviewer.has_grant, p_days: 90 });

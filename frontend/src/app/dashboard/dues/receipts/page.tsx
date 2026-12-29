@@ -18,7 +18,7 @@ import {
   Search,
   Info,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 import { fmtDate, num } from "@/lib/format";
 import { MONTH_NAMES } from "@/lib/dues";
@@ -51,7 +51,6 @@ type ReceiptRow = {
 
 export default function ReceiptsPage() {
   const { t: tx, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [loading, setLoading] = useState(true);
   const [officeScope, setOfficeScope] = useState(false);
   const [year, setYear] = useState(() => Number(todayDateOnly().slice(0,4)));
@@ -63,6 +62,7 @@ export default function ReceiptsPage() {
   const review = useMemo(() => reviewReceipts(rows), [rows]);
   const en = lang === "en";
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const attempt = ++generation.current;
     setLoading(true);
     setRows([]);
@@ -89,7 +89,7 @@ export default function ReceiptsPage() {
       setRows(((data ?? []) as ReceiptRow[]).filter(r => staff || r.member_id === user.id));
     }
     setLoading(false);
-  }, [supabase, year, lang]);
+  }, [year, lang]);
 
   useEffect(() => {
     load();

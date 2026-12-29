@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
@@ -27,7 +27,6 @@ type TotpFactor = {
 export default function SecuritySettingsPage() {
   const { t, lang } = useTr();
   const confirmDialog = useConfirm();
-  const supabase = createClient();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -47,6 +46,7 @@ export default function SecuritySettingsPage() {
   const [upgradeCode, setUpgradeCode] = useState("");
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -67,7 +67,7 @@ export default function SecuritySettingsPage() {
       setFactors((data.all ?? []) as TotpFactor[]);
     }
     setLoading(false);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -76,6 +76,7 @@ export default function SecuritySettingsPage() {
   const verified = factors.find((f) => f.status === "verified");
 
   const enroll = async () => {
+    const supabase = await getBrowserClient();
     if (busy) return;
     setBusy(true);
     setStatus(null);
@@ -99,6 +100,7 @@ export default function SecuritySettingsPage() {
   };
 
   const verify = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     if (!pendingId || busy) return;
     if (code.trim().length < 6) {
@@ -134,6 +136,7 @@ export default function SecuritySettingsPage() {
    * মিডলওয়্যারের গেট এই ধাপটাই চায় (চালু থাকা অ্যাকাউন্টে নতুন লগইন aal1 হয়)।
    */
   const upgradeSession = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     if (!verified || busy) return;
     if (upgradeCode.trim().length < 6) {
@@ -156,6 +159,7 @@ export default function SecuritySettingsPage() {
   };
 
   const unenroll = async () => {
+    const supabase = await getBrowserClient();
     if (!verified || busy) return;
     const ok = await confirmDialog({
       title: t("২FA বন্ধ করবেন?"),

@@ -1,21 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
 
 // জরুরি রক্তের অনুরোধ থাকলে উপরে পালসিং ব্যানার দেখায় — এখন রিয়েল-টাইম
 export default function EmergencyBanner() {
   const { t: tx, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [count, setCount] = useState(0);
   const [show, setShow] = useState(false);
   const [flash, setFlash] = useState(false);
 
   useEffect(() => {
     const load = async () => {
+      const supabase = await getBrowserClient();
       try {
         // Safe-view count only — the base-table realtime subscription was
         // removed because it delivered raw request rows to every client.
@@ -36,7 +36,7 @@ export default function EmergencyBanner() {
     return () => {
       clearInterval(id);
     };
-  }, [supabase]);
+  }, []);
 
   if (!show) return null;
 

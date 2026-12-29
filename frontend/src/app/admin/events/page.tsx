@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
@@ -18,7 +18,6 @@ import { FormField } from "@/components/ui/FormField";
 export default function AdminEventsPage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -32,6 +31,7 @@ export default function AdminEventsPage() {
   });
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -55,7 +55,7 @@ export default function AdminEventsPage() {
       .order("event_date", { ascending: false });
     setItems(data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -64,6 +64,7 @@ export default function AdminEventsPage() {
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   async function add(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     const { error } = await supabase.from("events").insert(form);
     if (!error) {
@@ -80,6 +81,7 @@ export default function AdminEventsPage() {
     }
   }
   async function remove(id: string) {
+    const supabase = await getBrowserClient();
     await supabase.from("events").delete().eq("id", id);
     load();
   }

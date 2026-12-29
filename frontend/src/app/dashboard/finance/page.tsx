@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import TxnList from "./TxnList";
 import type { Txn } from "./types";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import MonthlyChart, { type MonthlyPoint } from "@/components/dashboard/MonthlyChart";
 import { roleHas } from "@/lib/roles";
 import { num } from "@/lib/format";
@@ -50,7 +50,6 @@ const INCOME_CATEGORIES = ["চাঁদা", "দান", "সদস্য ফ�
 export default function FinancePage() {
   const { lang, t } = useTr();
   const askReason = usePrompt();
-  const supabase = createClient();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -85,6 +84,7 @@ export default function FinancePage() {
   });
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const request = ++generation.current;
     const current = () => generation.current === request;
     const {
@@ -209,7 +209,7 @@ export default function FinancePage() {
       }),
     );
     setLoading(false);
-  }, [supabase, router, year, t]);
+  }, [router, year, t]);
 
   useEffect(() => {
     load();
@@ -259,6 +259,7 @@ export default function FinancePage() {
   const printReport = () => window.print();
 
   const submit = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     if (!canEdit || saving) return;
     const amount = Number(form.amount);
@@ -337,6 +338,7 @@ export default function FinancePage() {
   };
 
   const voidTransaction = async (id: string, amount: number) => {
+    const supabase = await getBrowserClient();
     if (!canEdit) return;
     const reason = await askReason({
       title: t("লেনদেন বাতিল করবেন?"),

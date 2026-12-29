@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { roleHas } from "@/lib/roles";
 import { useTr } from "@/lib/useLang";
 import { useToast } from "@/components/Toast";
@@ -17,7 +17,6 @@ import { FormField } from "@/components/ui/FormField";
 export default function AdminDonationMethodsPage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -34,6 +33,7 @@ export default function AdminDonationMethodsPage() {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -57,13 +57,14 @@ export default function AdminDonationMethodsPage() {
       .order("order", { ascending: true });
     setItems(data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function add(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     setSaving(true);
     const { error } = await supabase.from("donation_methods").insert({
@@ -92,10 +93,12 @@ export default function AdminDonationMethodsPage() {
     }
   }
   async function remove(id: string) {
+    const supabase = await getBrowserClient();
     await supabase.from("donation_methods").delete().eq("id", id);
     load();
   }
   async function toggle(id: string, val: boolean) {
+    const supabase = await getBrowserClient();
     await supabase.from("donation_methods").update({ is_active: val }).eq("id", id);
     load();
   }

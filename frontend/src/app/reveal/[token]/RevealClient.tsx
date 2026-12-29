@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, Loader2, Phone, ShieldAlert, XCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { telHref } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -42,7 +42,6 @@ function mmss(total: number): string {
 
 export default function RevealClient({ token }: { token: string }) {
   const { t, en } = useTr();
-  const supabase = createClient();
 
   const [row, setRow] = useState<RevealRow | null>(null);
   const [view, setView] = useState<View>("loading");
@@ -50,6 +49,7 @@ export default function RevealClient({ token }: { token: string }) {
   const [tick, setTick] = useState(0);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const { data, error } = await supabase.rpc("get_contact_reveal", { p_token: token });
     if (error) {
       setView("missing");
@@ -66,7 +66,7 @@ export default function RevealClient({ token }: { token: string }) {
     else if (first.status === "rejected") setView("rejected");
     else if ((first.seconds_left ?? 0) > 0) setView("approved");
     else setView("expired");
-  }, [supabase, token]);
+  }, [token]);
 
   useEffect(() => {
     load();

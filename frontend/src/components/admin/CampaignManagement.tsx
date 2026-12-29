@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Card } from "@/components/ui/Card";
@@ -66,7 +66,6 @@ export default function AdminCampaignsPage() {
   const { t: tx, lang } = useTr();
   const confirmAction = useConfirm();
   const toast = useToast();
-  const supabase = createClient();
   const router = useRouter();
 
   const [ready, setReady] = useState(false);
@@ -79,6 +78,7 @@ export default function AdminCampaignsPage() {
   const [now, setNow] = useState(() => new Date());
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -113,7 +113,7 @@ export default function AdminCampaignsPage() {
     }
     setCounts(map);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();
@@ -148,6 +148,7 @@ export default function AdminCampaignsPage() {
   }
 
   async function submit(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
 
     const startsAt = toIso(form.starts_at);
@@ -191,6 +192,7 @@ export default function AdminCampaignsPage() {
   }
 
   async function remove(c: Campaign) {
+    const supabase = await getBrowserClient();
     if (!await confirmAction({
       title: tx("এই ক্যাম্পেইনটি সরিয়ে ফেলবেন? তালিকা ও অনুরোধ অটুট থাকবে।"),
       tone: "danger", confirmLabel: lang === "en" ? "Remove" : "সরান",

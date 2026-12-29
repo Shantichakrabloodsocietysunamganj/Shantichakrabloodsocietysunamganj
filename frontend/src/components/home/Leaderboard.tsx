@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import DonorCard from "@/components/DonorCard";
 import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
@@ -9,7 +9,6 @@ import { tr } from "@/lib/i18n";
 
 /** Optional preview from the public donor projection; deployed consent filters are unverified. */
 export default function PublicDonorPreview({ lang }: { lang: Lang }) {
-  const supabase = createClient();
   const [items, setItems] = useState<PublicDonor[]>([]);
   const [loading, setLoading] = useState(true);
   const en = lang === "en";
@@ -17,6 +16,7 @@ export default function PublicDonorPreview({ lang }: { lang: Lang }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const supabase = await getBrowserClient();
       try {
         const { data, error } = await supabase
           .from("public_donors")
@@ -34,7 +34,7 @@ export default function PublicDonorPreview({ lang }: { lang: Lang }) {
     return () => {
       cancelled = true;
     };
-  }, [supabase]);
+  }, []);
 
   if (loading) {
     return (

@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { bnDate } from "@/lib/format";
@@ -42,7 +42,6 @@ export default function InviteAccept({
   signedIn: boolean;
 }) {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
@@ -52,15 +51,17 @@ export default function InviteAccept({
     if (!signedIn) return;
     let cancelled = false;
     void (async () => {
+      const supabase = await getBrowserClient();
       const { data } = await supabase.auth.getUser();
       if (!cancelled) setEmail(data.user?.email ?? null);
     })();
     return () => {
       cancelled = true;
     };
-  }, [signedIn, supabase]);
+  }, [signedIn]);
 
   const accept = async () => {
+    const supabase = await getBrowserClient();
     if (busy) return;
     setBusy(true);
     setStatus(null);

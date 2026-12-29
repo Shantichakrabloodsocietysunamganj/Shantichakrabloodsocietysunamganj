@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Clock3, Phone, RefreshCw, XCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useTr } from "@/lib/useLang";
 import { Card } from "@/components/ui/Card";
 
@@ -10,7 +10,6 @@ type StatusRow = { request_status: string; donor_phone: string | null; donor_nam
 
 export default function DonorPhoneRequestStatus() {
   const { en } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const [token, setToken] = useState("");
   const [result, setResult] = useState<StatusRow | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +31,7 @@ export default function DonorPhoneRequestStatus() {
   }, []);
 
   const check = useCallback(async () => {
+    const supabase = await getBrowserClient();
     if (!token) { setLoading(false); return; }
     setLoading(true);
     setFailed(false);
@@ -44,7 +44,7 @@ export default function DonorPhoneRequestStatus() {
       setResult(row);
     }
     setLoading(false);
-  }, [supabase, token]);
+  }, [token]);
 
   useEffect(() => { if (token) void check(); else if (token === "") setLoading(false); }, [check, token]);
 

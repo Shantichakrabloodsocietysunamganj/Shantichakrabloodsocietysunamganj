@@ -2,10 +2,10 @@
 
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy, Phone, X } from "lucide-react";
 import type { PublicDonor } from "@/lib/types";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { isValidBdPhone, normalizeBdPhone } from "@/lib/phone";
 import { useTr } from "@/lib/useLang";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
@@ -14,7 +14,6 @@ type Props = { donor: PublicDonor; onClose: () => void };
 
 export default function DonorPhoneRequestDialog({ donor, onClose }: Props) {
   const { en } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const panelRef = useRef<HTMLElement | null>(null);
   useFocusTrap({ active: true, containerRef: panelRef, onEscape: onClose });
   const [name, setName] = useState("");
@@ -28,6 +27,7 @@ export default function DonorPhoneRequestDialog({ donor, onClose }: Props) {
   const [copied, setCopied] = useState(false);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    const supabase = await getBrowserClient();
     event.preventDefault();
     setError("");
     if (trap) return;

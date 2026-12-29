@@ -5,7 +5,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { todayDateOnly } from "@/lib/date";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { isStaffRole } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
@@ -22,7 +22,6 @@ export default function AdminDonationsPage() {
   const { t: tx, lang } = useTr();
   const confirmAction = useConfirm();
   const toast = useToast();
-  const supabase = createClient();
   const [pageSize, setPageSize] = useState(50);
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -37,6 +36,7 @@ export default function AdminDonationsPage() {
   });
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -71,13 +71,14 @@ export default function AdminDonationsPage() {
     setDonors(d.data ?? []);
     setItems(dons.data ?? []);
     setReady(true);
-  }, [supabase, router, pageSize]);
+  }, [router, pageSize]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function record(e: React.FormEvent) {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     if (!form.donated_at || form.donated_at > todayDateOnly()) {
       toast("error", lang === "en" ? "Choose today or an earlier date." : "আজ বা আগের কোনো তারিখ দিন।");
@@ -114,6 +115,7 @@ export default function AdminDonationsPage() {
     load();
   }
   async function remove(id: string) {
+    const supabase = await getBrowserClient();
     if (!await confirmAction({
       title: lang === "en" ? "Delete donation record?" : "রক্তদানের রেকর্ড মুছবেন?",
       description: lang === "en" ? "This changes certificate totals. Review the donor’s last donation date separately." : "সনদের হিসাব বদলে যাবে। দাতার শেষ রক্তদানের তারিখ আলাদাভাবে যাচাই করুন।",

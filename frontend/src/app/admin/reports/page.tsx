@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { getEligibility } from "@/lib/donation";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { donorReportRows, requestReportRows } from "@/lib/report-export";
 import { exportCSV } from "@/lib/csv";
 import type { BloodRequest, Donor } from "@/lib/types";
@@ -36,7 +36,6 @@ type ReportDonor = Pick<
 
 export default function AdminReportsPage() {
   const { t: tx, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [shown, setShown] = useState(10);
   const [failed, setFailed] = useState(false);
@@ -46,6 +45,7 @@ export default function AdminReportsPage() {
   const [requests, setRequests] = useState<BloodRequest[]>([]);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -84,7 +84,7 @@ export default function AdminReportsPage() {
     setDonors((d.data as ReportDonor[] | null) ?? []);
     setRequests((r.data as BloodRequest[]) ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [router]);
 
   useEffect(() => {
     load();

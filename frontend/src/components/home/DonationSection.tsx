@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import type { Lang } from "@/lib/i18n";
 import Reveal from "@/components/Reveal";
 import CountUp from "@/components/CountUp";
@@ -123,7 +123,6 @@ export default function DonationSection({
   donorCount?: number;
 }) {
   const en = lang === "en";
-  const supabase = createClient();
   const [methods, setMethods] = useState<Method[]>([]);
   const [hasMethods, setHasMethods] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -141,6 +140,7 @@ export default function DonationSection({
 
   useEffect(() => {
     (async () => {
+      const supabase = await getBrowserClient();
       try {
         const { data } = await supabase
           .from("donation_methods")
@@ -172,7 +172,7 @@ export default function DonationSection({
         }
       } catch {}
     })();
-  }, [supabase, donorCount]);
+  }, [donorCount]);
 
   const copy = (text: string) => {
     navigator.clipboard.writeText(text);

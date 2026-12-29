@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Siren, Users, type LucideIcon } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import type { Lang } from "@/lib/i18n";
 import Reveal from "@/components/Reveal";
 import { maskName } from "@/lib/sanitize";
@@ -22,12 +22,12 @@ function rel(ts: number, en: boolean, lang: Lang) {
 }
 
 export default function ActivityFeed({ lang }: { lang: Lang }) {
-  const supabase = createClient();
   const en = lang === "en";
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
+    const supabase = await getBrowserClient();
     try {
       const [reqs, vols] = await Promise.all([
         supabase

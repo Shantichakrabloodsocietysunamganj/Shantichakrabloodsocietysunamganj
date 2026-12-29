@@ -16,7 +16,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReceiptLookup from "@/components/dashboard/ReceiptLookup";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Printer, TriangleAlert } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 import { fmtDate, num } from "@/lib/format";
@@ -45,12 +45,12 @@ export type Receipt = {
 
 export default function ReceiptPrint({ id }: { id: string }) {
   const { t: tx, lang, en } = useTr();
-  const supabase = createClient();
   const [loading, setLoading] = useState(true);
   const [row, setRow] = useState<Receipt | null>(null);
   const [status, setStatus] = useState<{ kind: StatusKind; text: string } | null>(null);
 
   const load = useCallback(async () => {
+    const supabase = await getBrowserClient();
     setLoading(true);
     setStatus(null);
     const { data, error } = await supabase.rpc("get_dues_receipt", { p_id: id });
@@ -66,7 +66,7 @@ export default function ReceiptPrint({ id }: { id: string }) {
       );
     }
     setLoading(false);
-  }, [supabase, id, lang]);
+  }, [id, lang]);
 
   useEffect(() => {
     load();

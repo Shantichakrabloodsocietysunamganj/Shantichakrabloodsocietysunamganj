@@ -326,6 +326,37 @@ Lighthouse-এর বদলে রিপোজিটরির নিজের Ch
 **বাকি (পরের ঢেউ):** আরও ~৪৫টি অ্যাডমিন/ড্যাশবোর্ড পাতা এখনো স্ট্যাটিক `createClient` আমদানি করে (প্রতিটি ~২৮৩ kB)। একই কৌশলে নামালে গড় ~২৪০ → ~২০০ kB-এর নিচে আসবে।
 
 
+#### পঞ্চম ঢেউ — শেষ ৪১টি ফাইল, প্রতিটি রুট ~২১০ kB-তে
+
+চতুর্থ ঢেউয়ের পরে খোঁজ নিয়ে দেখা গেল বাকি সব ঝাঁঝালো জায়গা একটাই: **২৯টি পাতা ও ১২টি কম্পোনেন্ট** তখনো `import { createClient } from "@/lib/supabase/client"` স্ট্যাটিকভাবে করছিল। প্রতিটির রূপান্তর একই — কম্পোনেন্টে `getBrowserClient()`, পাতায় ফাংশনের ভেতরে `const supabase = await getBrowserClient()`, আর ডিপেন্ডেন্সি-অ্যারে থেকে `supabase` বাদ।
+
+| রুট | আগে | পরে |
+|---|---|---|
+| `/reset-password` | 277 kB | **211 kB** |
+| `/register` | 277 kB | **211 kB** |
+| `/notifications` | 275 kB | **209 kB** |
+| `/dashboard/settings` | 283 kB | **217 kB** |
+| `/dashboard/approvals` | 277 kB | **211 kB** |
+| `/admin/trash` | 282 kB | **216 kB** |
+| `/admin/broadcast` | 278 kB | **212 kB** |
+| `/track` | 282 kB | **217 kB** |
+| `/dashboard/finance` | 283 kB | **218 kB** |
+| `/dashboard/dues/receipts/[id]` | 286 kB | **221 kB** |
+| `/admin/media-coverage` | 285 kB | **220 kB** |
+| `/admin/donation-methods` | 285 kB | **220 kB** |
+| `/admin/committee` | 285 kB | **220 kB** |
+| `/admin/donations` | 284 kB | **219 kB** |
+
+মোট **৩৩টি রুটে −৬৫/-৬৬ kB**, একসাথে **−২,০৮৭ kB**। একটিও রুট ভারী হয়নি। ৯২টি রুটের গড় **২১২.১ → ১৮৯.৪ kB**; শেয়ার্ড চাঙ্ক অপরিবর্তিত (১০৩ kB)।
+
+**শেয়ার্ড কম্পোনেন্টও এখন ক্লায়েন্টহীন:** `Navbar`, `EmergencyBanner`, `NotificationBell`, `LiveRequestAlert`, `RequesterFollowUp`, `admin/AdminShell`, `admin/CampaignManagement`, `donors/DonorPhoneRequestDialog`, `donors/DonorPhoneRequestStatus`, `home/ActivityFeed`, `home/DonationSection`, `home/Leaderboard`। আগে `Navbar` প্রতিটি পাতা রেন্ডারে একটি Supabase ক্লায়েন্ট (ও auth-লিসেনার) তৈরি করত — এখন শুধু লগআউটে দরকার হয় তখনই।
+
+**দুটি এফেক্ট নতুন করে async IIFE-তে লেখা হলো** (`reset-password`, `track/TrackClient`) — ওখানে `.then()`-চেইন সরাসরি ছিল, তাই `await` আনার জন্য খোলস বদলাতে হয়েছে; সাথে `useMemo`-নির্ভরতা বাদ পড়ায় অপ্রয়োজনীয় পুনঃরেন্ডারও কমল।
+
+**যাচাই (সব সবুজ):** `tsc` পরিষ্কার, `eslint` পরিষ্কার, `next build` ঠিক, `check-release-suite` OK, vitest **৭৯০ পাস / ১ স্কিপ, ০ unhandled**, browser-smoke ২৭ দৃশ্য পাস, axe **৬৪ লোডে ০ ভায়োলেশন**, perf বাজেট পাস (২২ রুট, LCP গড় ৮৪৮ ms, সর্বোচ্চ ১,২২৮ ms, CLS সর্বোচ্চ ০.০৯৩৪)।
+
+**বাকি:** `/request-blood` (২৫৩), `/` (২৫০), `/contact` (২৪৮), `/become-donor` (২৪৭), `/volunteer` (২৪০) — এগুলো পাবলিক হিরো/ফর্ম পাতা, ওদের ভারী অংশ ফর্ম-উইজেট ও ছবি; পরের ঢেউয়ের বিষয়।
+
 **Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
 
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।

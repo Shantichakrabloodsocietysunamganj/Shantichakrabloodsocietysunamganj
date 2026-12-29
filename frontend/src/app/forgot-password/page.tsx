@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/lazy";
 import { AuthShell, AuthError, AuthSuccess } from "@/components/auth/AuthShell";
 import { FormField } from "@/components/ui/FormField";
 import { useTr } from "@/lib/useLang";
@@ -10,13 +10,13 @@ import { authErrorMessage } from "@/lib/authError";
 
 export default function ForgotPasswordPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
+    const supabase = await getBrowserClient();
     e.preventDefault();
     setError(null);
     setLoading(true);
