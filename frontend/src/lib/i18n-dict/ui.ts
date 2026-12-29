@@ -300,6 +300,10 @@ export const UI: Record<string, string> = {
   "দেওয়া হয়েছে": "paid",
   "বকেয়া": "unpaid",
 
+  // Accessible names for scrollable table regions — keyboard users need a name
+  // to know what they are arrow-keying through.
+  "সারণি — পাশে স্ক্রল করা যায়": "Table — scrolls sideways",
+
   // Alt text
   "শান্তিচক্র ব্লাড সোসাইটি লোগো, সুনামগঞ্জ": "Shantichakra Blood Society logo, Sunamganj",
   "শান্তিচক্র ব্লাড সোসাইটি লোগো - সুনামগঞ্জ স্বেচ্ছাসেবী রক্তদান সংগঠন":

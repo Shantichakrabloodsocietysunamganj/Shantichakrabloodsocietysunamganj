@@ -195,7 +195,12 @@ export default function AdminReportsPage() {
           </table>
         </div>
 
-        <div className="mt-6 overflow-x-auto">
+        <div
+          role="region"
+          aria-label={tx("সারণি — পাশে স্ক্রল করা যায়")}
+          tabIndex={0}
+          className="mt-6 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+        >
           <h3 className="mb-2 font-bold text-ink">
             {en ? "Recent requests" : "সাম্প্রতিক অনুরোধ"}
           </h3>
