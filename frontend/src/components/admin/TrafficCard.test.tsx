@@ -40,7 +40,7 @@ it("shows the counters, the trend and the form funnel", async () => {
   await screen.findByText("Site traffic (no cookies)");
   expect(screen.getByText("12")).toBeTruthy();
   expect(screen.getByText(/120/)).toBeTruthy();
-  expect(screen.getByText(/▲.*20%/)).toBeTruthy();
+  expect(screen.getByText(/↑.*20%/)).toBeTruthy();
   expect(screen.getByText("/donors")).toBeTruthy();
   // ৫/২০ = ২৫% রূপান্তর
   expect(screen.getByText(/25%/)).toBeTruthy();

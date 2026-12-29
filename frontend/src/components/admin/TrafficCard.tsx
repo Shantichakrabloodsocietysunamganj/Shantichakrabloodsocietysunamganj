@@ -108,7 +108,7 @@ export default function TrafficCard({ role }: { role: string | null }) {
                         change >= 0 ? "text-success" : "text-blood"
                       }`}
                     >
-                      {change >= 0 ? "▲" : "▼"} {num(Math.abs(change), lang)}%
+                      {change >= 0 ? "↑" : "↓"} {num(Math.abs(change), lang)}%
                     </span>
                   )}
                 </dd>
