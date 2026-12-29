@@ -28,7 +28,6 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { isPartnerRole, isStaffRole, roleHas } from "@/lib/roles";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
@@ -64,7 +63,14 @@ const PAGE = 200;
 export default function DonorConsentPage() {
   const { t, lang } = useTr();
   const askNote = usePrompt();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — পাতা আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -95,6 +101,7 @@ export default function DonorConsentPage() {
   const canSeeAudit = roleHas(role, "donor.contact.read");
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -130,7 +137,7 @@ export default function DonorConsentPage() {
       setRows((data as ConsentRow[]) ?? []);
     }
     setLoading(false);
-  }, [supabase, router, lang]);
+  }, [getClient, router, lang]);
 
   useEffect(() => {
     void load();
@@ -139,6 +146,7 @@ export default function DonorConsentPage() {
   const loadEvents = useCallback(async () => {
     setEventsLoading(true);
     setEventsError(null);
+    const supabase = await getClient();
     const { data, error } = await supabase.rpc("get_donor_contact_events", {
       p_limit: 100,
       p_offset: 0,
@@ -149,7 +157,7 @@ export default function DonorConsentPage() {
       return;
     }
     setEvents((data as ContactEvent[]) ?? []);
-  }, [supabase, lang]);
+  }, [getClient, lang]);
 
   useEffect(() => {
     if (tab === "audit" && canSeeAudit) void loadEvents();
@@ -217,6 +225,7 @@ export default function DonorConsentPage() {
 
     setBusy(true);
     setStatus(null);
+    const supabase = await getClient();
     const { data, error } = await supabase.rpc("apply_offline_consent_campaign", {
       p_donor_ids: ids,
       p_note: note,
@@ -254,6 +263,7 @@ export default function DonorConsentPage() {
     }
 
     setBusy(true);
+    const supabase = await getClient();
     const { data, error } = await supabase.rpc("revoke_public_consent_bulk", {
       p_donor_ids: ids,
       p_reason: reason || null,

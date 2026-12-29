@@ -2,8 +2,7 @@
 
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useMemo, useState } from "react";
 import { site } from "@/data/site";
 import { t, tr } from "@/lib/i18n";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -15,7 +14,14 @@ import { Callout } from "@/components/ui/Callout";
 import { FormField } from "@/components/ui/FormField";
 
 export default function ContactPage() {
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট শুধু সাবমিটের সময়ই লোড হয় — প্রথম পেইন্ট হালকা থাকে।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const lang = useLang();
   const en = lang === "en";
   const tx = (v: string) => tr(v, lang);
@@ -45,6 +51,7 @@ export default function ContactPage() {
     if (!submission.acquire()) return;
     setSubmitting(true);
     try {
+      const supabase = await getClient();
       const { error } = await supabase.from("contacts").insert({
         name: parsed.data.name,
         email: parsed.data.email || null,

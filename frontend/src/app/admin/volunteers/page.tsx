@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { isStaffRole } from "@/lib/roles";
 import StatusBadge from "@/components/StatusBadge";
 import { useTr } from "@/lib/useLang";
@@ -14,13 +13,21 @@ import { Card, CardBody } from "@/components/ui/Card";
 
 export default function AdminVolunteersPage() {
   const { t: tx } = useTr();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — তালিকা আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [items, setItems] = useState<any[]>([]);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -44,17 +51,19 @@ export default function AdminVolunteersPage() {
       .order("created_at", { ascending: false });
     setItems(data ?? []);
     setReady(true);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function setStatus(id: string, status: string) {
+    const supabase = await getClient();
     await supabase.from("volunteers").update({ status }).eq("id", id);
     load();
   }
   async function remove(id: string) {
+    const supabase = await getClient();
     await supabase.from("volunteers").delete().eq("id", id);
     load();
   }

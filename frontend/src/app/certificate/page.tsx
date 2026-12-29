@@ -6,7 +6,6 @@ import { certificateCheck } from "@/lib/certificateCheck";
 import { absoluteUrl } from "@/lib/site-url";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
 import Reveal from "@/components/Reveal";
@@ -15,7 +14,14 @@ import { fmtDate } from "@/lib/format";
 
 export default function CertificatePage() {
   const { t: tx, lang } = useTr();
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — সনদ পাতা আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -34,6 +40,7 @@ export default function CertificatePage() {
     setLoadError(false);
     (async () => {
       try {
+        const supabase = await getClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (!user && (!authError || authError.name === "AuthSessionMissingError")) {
           router.replace("/login?next=" + encodeURIComponent("/certificate" + (/^[a-f0-9]{64}$/.test(check) ? `?check=${check}` : "")));
@@ -72,7 +79,7 @@ export default function CertificatePage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [supabase, router, attempt]);
+  }, [getClient, router, attempt]);
 
   if (!ready)
     return (

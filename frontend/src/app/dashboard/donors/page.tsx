@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import DonorList, { type DonorRow } from "./DonorList";
 import DonorFormCard, { type DonorForm } from "./DonorFormCard";
-import { createClient } from "@/lib/supabase/client";
 import { canReadDonorDirectory, isPartnerRole, isStaffRole } from "@/lib/roles";
 import { BLOOD_GROUPS, DISTRICTS, GENDERS, upazilasOf } from "@/data/constants";
 import { num } from "@/lib/format";
@@ -58,7 +57,14 @@ const FIELDS =
 export default function DonorsManagePage() {
   const { lang, t } = useTr();
   const confirmDialog = useConfirm();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — প্রথম পেইন্ট হালকা থাকে।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -85,6 +91,7 @@ export default function DonorsManagePage() {
   const staff = isStaffRole(role);
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -130,7 +137,7 @@ export default function DonorsManagePage() {
       }
     }
     setLoading(false);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -159,6 +166,7 @@ export default function DonorsManagePage() {
       return;
     }
     setPhoneBusyId(donorId);
+    const supabase = await getClient();
     const { data, error } = await supabase.rpc("get_donor_phone", { p_donor_id: donorId });
     setPhoneBusyId(null);
     if (error || typeof data !== "string") {
@@ -220,6 +228,7 @@ export default function DonorsManagePage() {
     );
     setSaving(true);
     setStatus(null);
+    const supabase = await getClient();
     const payload = {
       full_name: form.full_name.trim(),
       blood_group: form.blood_group,
@@ -298,6 +307,7 @@ export default function DonorsManagePage() {
   };
 
   const toggleAvailable = async (d: DonorRow) => {
+    const supabase = await getClient();
     const { error } = await supabase
       .from("donors")
       .update({ is_available: !d.is_available })
@@ -314,6 +324,7 @@ export default function DonorsManagePage() {
       tone: "danger",
     });
     if (!ok) return;
+    const supabase = await getClient();
     const { error } = await supabase.from("donors").delete().eq("id", d.id);
     if (error) setStatus({ kind: "error", text: dbErrorMessage(error, lang) });
     else {
@@ -326,6 +337,7 @@ export default function DonorsManagePage() {
     e.preventDefault();
     if (!org || orgSaving) return;
     setOrgSaving(true);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("update_organization_profile", {
       p_org_id: org.id,
       p_name: orgDraft.name.trim(),
