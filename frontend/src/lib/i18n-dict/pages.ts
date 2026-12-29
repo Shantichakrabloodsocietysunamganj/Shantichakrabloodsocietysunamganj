@@ -387,4 +387,45 @@ export const PAGES: Record<string, string> = {
   "সক্রিয় অনুরোধ": "Active requests",
   "এখন যাঁদের রক্ত দরকার": "People who need blood right now",
   "সব অনুরোধ দেখুন": "See all requests",
+  "রোগীর তথ্য": "Patient details",
+  "নাম, হাসপাতাল, এলাকা": "Name, hospital, area",
+  "রক্তের তথ্য": "Blood details",
+  "গ্রুপ, ব্যাগ, তারিখ": "Group, units, date",
+  "যোগাযোগ": "Contact",
+  "স্বেচ্ছাসেবক দল আপনার তথ্য দেখছেন": "Our volunteers review your details",
+  "আপনি প্রকাশ্য তালিকায় থাকতে রাজি দিলে নাম, গ্রুপ ও এলাকা দেখা যাবে — ফোন নম্বর কখনো নয়।":
+    "If you agree to a public listing, your name, group and area are shown — never your phone number.",
+  "রক্তের প্রয়োজন হলে যোগাযোগ": "We reach out when blood is needed",
+  "কাছাকাছি কোনো অনুরোধ এলে আমাদের স্বেচ্ছাসেবকেরা ফোন বা মেসেজে জানতে পারেন। সাড়া দেওয়া আপনার সিদ্ধান্ত।":
+    "When a nearby request comes in, our volunteers may call or message you. Responding is always your choice.",
+  "রক্তদান শেষে সনদ": "A certificate after donating",
+  "রক্তদান সম্পন্ন হলে সাইট থেকে সনদ তৈরি করে রাখতে পারবেন।":
+    "Once a donation is completed, you can generate a certificate from this site.",
+
+  "নাম ও মোবাইল নম্বর": "Name and mobile number",
+  "সব তথ্য পূর্ণ — এখন অনুরোধ প্রকাশ করতে পারেন।":
+    "Everything is filled in — you can publish the request now.",
+  "বাকি আছে": "Still needed",
+  "অনুরোধ ফর্মের অগ্রগতি": "Request form progress",
+  "এরপর কী হবে": "What happens next",
+  "একটি বাছাই": "One choice",
+  "বিস্তারিত": "Details",
+  "পরবর্তী ধাপ": "Next step",
+  "সরাসরি লিংক": "Direct links",
+  "উইজার্ডের অগ্রগতি": "Wizard progress",
+  "বাছাই করা গ্রুপের সারি ও কলাম হাইলাইট করা আছে":
+    "The selected group's row and column are highlighted",
+  "শেয়ার করুন": "Share",
+  "চেকলিস্ট অগ্রগতি": "Checklist progress",
+  "পোস্টটি শেয়ার করুন": "Share this post",
+
+  "আপনার অনুরোধ তালিকায় উঠেছে": "Your request is listed",
+  "এটি প্রকাশ্য অনুরোধ-তালিকায় দেখা যাচ্ছে; ফোন নম্বর কখনো দেখানো হয় না।":
+    "It appears on the public request list; the phone number is never shown.",
+  "স্বেচ্ছাসেবকেরা দেখছেন": "Volunteers are checking",
+  "আমাদের স্বেচ্ছাসেবকেরা তালিকা দেখেন, তবে সাড়া মেলার নিশ্চয়তা নেই।":
+    "Our volunteers review the list, but a response is not guaranteed.",
+  "দাতা রাজি হলে আপনাকে জানানো হবে": "You are contacted if a donor agrees",
+  "যে নম্বর দিয়েছেন সেটি খোলা রাখুন। জরুরি প্রয়োজনে সরাসরি হাসপাতালে যোগাযোগ করুন।":
+    "Keep the number you gave reachable. For urgent care, contact the hospital directly.",
 };

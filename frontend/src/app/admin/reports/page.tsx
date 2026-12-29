@@ -9,6 +9,7 @@ import { exportCSV } from "@/lib/csv";
 import type { BloodRequest, Donor } from "@/lib/types";
 import { site } from "@/data/site";
 import { useTr } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 import { fmtDate } from "@/lib/format";
 import { roleHas } from "@/lib/roles";
 import AdminGate from "@/components/admin/AdminGate";
@@ -240,10 +241,11 @@ function Box({
   value: number;
   suffix?: string;
 }) {
+  const { lang } = useTr();
   return (
     <div className="rounded-xl border border-line bg-surface-2 p-4 text-center">
       <p className="text-2xl font-bold text-brand">
-        {value.toLocaleString("bn-BD")}
+        {value.toLocaleString(numLocaleOf(lang))}
         {suffix}
       </p>
       <p className="text-xs text-ink-2">{label}</p>

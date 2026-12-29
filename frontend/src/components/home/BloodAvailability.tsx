@@ -1,80 +1,35 @@
-"use client";
-
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, BLOOD_GROUP_COLORS } from "@/data/constants";
 import type { Lang } from "@/lib/i18n";
+import { numLocaleOf } from "@/lib/format";
 
 /**
  * Grouped counts of donor records whose availability flag is set.
  * This is not a real-time confirmation that an individual donor can respond.
+ *
+ * সংখ্যা সার্ভার থেকেই আসে (`get_donor_group_overview` → `available_count`),
+ * তাই এখানে কোনো ক্লায়েন্ট-ফেচ নেই: কম JS, এবং প্রথম রেন্ডারেই সংখ্যা।
  */
-export default function BloodAvailability({ lang }: { lang: Lang }) {
-  const supabase = useMemo(() => createClient(), []);
-  const [data, setData] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+export default function BloodAvailability({
+  lang,
+  counts,
+}: {
+  lang: Lang;
+  /** গ্রুপ → "প্রস্তুত" হিসেবে চিহ্নিত দাতা। `null` = লোড হয়নি। */
+  counts?: Record<string, number> | null;
+}) {
   const en = lang === "en";
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        // canonical aggregate: একই RPC থেকে "মোট" ও "প্রস্তুত" দুটোই আসে,
-        // তাই এই কার্ড আর অন্য কার্ড কখনো ভিন্ন সংখ্যা দেখাবে না।
-        const primary = await supabase.rpc("get_donor_group_overview");
-        let rows: Array<{ blood_group: string; donor_count: number | string }> | null = null;
-        if (!primary.error && Array.isArray(primary.data)) {
-          rows = (
-            primary.data as Array<{
-              blood_group: string;
-              available_count: number | string;
-            }>
-          ).map((r) => ({ blood_group: r.blood_group, donor_count: r.available_count }));
-        } else {
-          // পুরোনো ডেটাবেসে overview RPC না থাকলে আগের RPC-ই ব্যবহার হবে
-          const { data, error } = await supabase.rpc(
-            "get_available_blood_group_counts",
-          );
-          if (error) throw error;
-          rows = data as Array<{ blood_group: string; donor_count: number | string }>;
-        }
-        const map: Record<string, number> = {};
-        BLOOD_GROUPS.forEach((group) => {
-          map[group] = 0;
-        });
-        for (const row of rows ?? []) {
-          if (map[row.blood_group] !== undefined)
-            map[row.blood_group] = Number(row.donor_count) || 0;
-        }
-        if (!cancelled) {
-          setData(map);
-          setFailed(false);
-        }
-      } catch {
-        if (!cancelled) {
-          setData({});
-          setFailed(true);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [supabase]);
-
+  const numberFormat = numLocaleOf(lang);
+  const failed = counts == null;
+  const data = counts ?? {};
   const max = Math.max(...Object.values(data), 1);
+
 
   return (
     <div className="list-card row-divide">
       {BLOOD_GROUPS.map((group) => {
         const count = data[group] ?? 0;
-        const pct = loading || failed
-          ? 0
-          : Math.max((count / max) * 100, count > 0 ? 6 : 0);
+        const pct = failed ? 0 : Math.max((count / max) * 100, count > 0 ? 6 : 0);
         return (
           <Link
             key={group}
@@ -89,7 +44,7 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
               </span>
               <span className="min-w-0">
                 <span className="block font-display text-ui-base font-bold text-ink">
-                  {loading || failed ? "—" : count}
+                  {failed ? "—" : count.toLocaleString(numberFormat)}
                   <span className="ml-1 text-ui-xs font-medium text-ink-3">
                     {en ? "records marked available" : "রেকর্ডে উপলভ্য হিসেবে চিহ্নিত"}
                   </span>
@@ -103,7 +58,7 @@ export default function BloodAvailability({ lang }: { lang: Lang }) {
               </span>
             </span>
             <span className="shrink-0 text-ui-xs font-medium text-ink-3">
-              {loading ? "…" : failed ? "—" : en ? "record count" : "রেকর্ডের সংখ্যা"}
+              {failed ? "—" : en ? "record count" : "রেকর্ডের সংখ্যা"}
             </span>
           </Link>
         );

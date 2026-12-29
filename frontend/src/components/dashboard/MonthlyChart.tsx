@@ -2,6 +2,7 @@
 
 import { tr } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 
 // =============================================================
 // মাসিক আয়-ব্যয় বার-চার্ট — কোনো চার্ট লাইব্রেরি ছাড়া, বিশুদ্ধ SVG
@@ -26,6 +27,10 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
   const slot = plotW / 12;
   const barW = Math.min(14, slot / 2.6);
   const scale = (v: number) => (v / max) * plotH;
+  const monthNames =
+    lang === "en"
+      ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+      : null;
   const bnMonths = [
     "জানু",
     "ফেব্রু",
@@ -80,7 +85,11 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
           const hEx = scale(d.expense);
           return (
             <g key={d.month}>
-              <title>{`${bnMonths[i]} — আয়: ৳${d.income.toLocaleString("bn-BD")}, ব্যয়: ৳${d.expense.toLocaleString("bn-BD")}`}</title>
+              <title>{`${monthNames ? monthNames[i] : bnMonths[i]} — ${
+                lang === "en" ? "income" : "আয়"
+              }: ৳${d.income.toLocaleString(numLocaleOf(lang))}, ${
+                lang === "en" ? "expense" : "ব্যয়"
+              }: ৳${d.expense.toLocaleString(numLocaleOf(lang))}`}</title>
               <rect
                 x={x - barW - 1.5}
                 y={12 + plotH - hIn}
@@ -103,7 +112,7 @@ export default function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
                 textAnchor="middle"
                 className="fill-ink/50 text-xs"
               >
-                {bnMonths[i]}
+                {monthNames ? monthNames[i] : bnMonths[i]}
               </text>
             </g>
           );

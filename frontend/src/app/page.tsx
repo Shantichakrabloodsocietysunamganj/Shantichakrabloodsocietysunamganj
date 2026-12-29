@@ -72,6 +72,25 @@ async function getStats() {
       donorCounts.error,
       "total_count",
     );
+
+    // একই canonical RPC থেকেই গ্রুপভিত্তিক মোট ও "প্রস্তুত" সংখ্যা —
+    // তাই ক্লায়েন্টে আর আলাদা করে Supabase ডাকতে হয় না (JS bundle হালকা)।
+    const groupTotals: Record<string, number> | null = Array.isArray(donorCounts.data)
+      ? Object.fromEntries(
+          (donorCounts.data as Array<Record<string, unknown>>).map((row) => [
+            String(row.blood_group ?? ""),
+            Number(row.total_count ?? 0) || 0,
+          ]),
+        )
+      : null;
+    const groupAvailable: Record<string, number> | null = Array.isArray(donorCounts.data)
+      ? Object.fromEntries(
+          (donorCounts.data as Array<Record<string, unknown>>).map((row) => [
+            String(row.blood_group ?? ""),
+            Number(row.available_count ?? row.total_count ?? 0) || 0,
+          ]),
+        )
+      : null;
     const stats = (impact.data?.[0] ?? {}) as {
       completed?: number;
       units?: number;
@@ -82,9 +101,17 @@ async function getStats() {
       donorCount,
       openRequestCount: countOrUnknown(openReqs.count, openReqs.error),
       completedRequestCount: countOrUnknown(stats.completed, impact.error),
+      groupTotals,
+      groupAvailable,
     };
   } catch {
-    return { donorCount: null, openRequestCount: null, completedRequestCount: null };
+    return {
+      donorCount: null,
+      openRequestCount: null,
+      completedRequestCount: null,
+      groupTotals: null,
+      groupAvailable: null,
+    };
   }
 }
 
@@ -149,7 +176,13 @@ async function getSecondary() {
 }
 
 export default async function Home() {
-  const { donorCount, openRequestCount, completedRequestCount } = await getStats();
+  const {
+    donorCount,
+    openRequestCount,
+    completedRequestCount,
+    groupTotals,
+    groupAvailable,
+  } = await getStats();
   const lang = await getLang();
   const en = lang === "en";
   const tx = (text: string) => trFor("app/page", text, lang);
@@ -186,6 +219,7 @@ export default async function Home() {
         lang={lang}
         heroBadge={settings.hero_badge}
         heroDesc={settings.hero_desc}
+        groupCounts={groupTotals}
       />
 
 
@@ -337,7 +371,7 @@ export default async function Home() {
           action={{ href: "/donors", label: tx("All donors") }}
         />
         <div className="mt-5">
-          <BloodAvailability lang={lang} />
+          <BloodAvailability lang={lang} counts={groupAvailable} />
         </div>
       </section>
 

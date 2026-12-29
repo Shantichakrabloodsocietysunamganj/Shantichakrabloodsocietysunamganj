@@ -30,7 +30,9 @@ describe('volunteer submission recovery',()=>{
     let finish!:(v:{error:null})=>void;mock.insert.mockReturnValue(new Promise(resolve=>{finish=resolve;}));
     const form=fill();
     act(()=>{fireEvent.submit(form);fireEvent.submit(form);});
-    expect(mock.insert).toHaveBeenCalledOnce();
+    // Supabase ক্লায়েন্ট এখন সাবমিটের সময়ে লোড হয়, তাই প্রথম কলটি
+    // মাইক্রোটাস্ক শেষ হলে ঘটে — কিন্তু duplicate submit তখনও আটকানো থাকে।
+    await waitFor(()=>expect(mock.insert).toHaveBeenCalledOnce());
     await act(async()=>{finish({error:null});});
     await waitFor(()=>expect(screen.getByText('ধন্যবাদ')).toBeTruthy());
   });

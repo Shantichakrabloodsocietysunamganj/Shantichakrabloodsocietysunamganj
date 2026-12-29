@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
 import { SYLHET_DISTRICTS } from "@/data/constants";
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { useTr } from "@/lib/useLang";
@@ -17,7 +16,6 @@ const ALL_UPAZILAS = SYLHET_DISTRICTS.flatMap((d) => [...d.upazilas]);
 
 export default function VolunteerPage() {
   const { t: tx } = useTr();
-  const supabase = createClient();
   const submission = useSubmissionLock();
   const [serverError, setServerError] = useState("");
   const [form, setForm] = useState({ full_name: "", phone: "", email: "", upazila: "", role: "" });
@@ -39,6 +37,9 @@ export default function VolunteerPage() {
     if (!submission.acquire()) return;
     setSaving(true);
     try {
+      // Supabase ক্লায়েন্ট শুধু সাবমিটে — পেজের প্রাথমিক বান্ডলে থাকে না।
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
       const { error } = await supabase.from("volunteers").insert({
         full_name: parsed.data.full_name,
         phone: normalizeBdPhone(parsed.data.phone),

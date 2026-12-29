@@ -3,8 +3,11 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { getReviewedStaticBlogArticle } from "@/data/blog-articles";
+import { Clock3 } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { Card, CardBody } from "@/components/ui/Card";
+import { ReadingProgress } from "@/components/ui/ReadingProgress";
+import { ShareButtons } from "@/components/ui/ShareButtons";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { Callout } from "@/components/ui/Callout";
 import { tr } from "@/lib/i18n";
@@ -96,8 +99,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       ? p.content.split("\n").filter((para: string) => Boolean(para.trim()))
       : [];
 
+  // পড়ার সময়: বাংলা/ইংরেজি দুটোতেই শব্দ-গণনা (দৃশ্যমান টেক্সটের উপর)।
+  const articleText = contentParagraphs
+    .map((para, i) =>
+      lang === "en" && typeof p.content_en?.[i] === "string"
+        ? String(p.content_en[i])
+        : tx(para),
+    )
+    .join(" ");
+  const wordCount = articleText.split(/\s+/).filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(wordCount / 180));
+
   return (
     <div className="container-page py-10">
+      <ReadingProgress />
       <Breadcrumbs
         items={[
           { name: tx("হোম"), href: "/" },
@@ -135,6 +150,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink">
               {articleTitle}
             </h1>
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-ui-xs font-semibold text-ink-2">
+              <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+              {lang === "en"
+                ? `${readingMinutes} min read`
+                : `পড়তে ${readingMinutes} মিনিট`}
+            </p>
             {articleExcerpt && (
               <p className="mt-3 text-lg leading-relaxed text-ink-2">{articleExcerpt}</p>
             )}
@@ -154,6 +175,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 ))}
               </div>
             )}
+            <div className="mt-8 border-t border-line pt-5">
+              <p className="text-ui-sm font-semibold text-ink">{tx("পোস্টটি শেয়ার করুন")}</p>
+              <ShareButtons
+                text={articleTitle}
+                url={`${SITE_URL}/blog/${slug}`}
+                className="mt-2"
+              />
+            </div>
           </CardBody>
         </Card>
         </article>

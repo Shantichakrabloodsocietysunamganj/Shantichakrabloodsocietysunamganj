@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { ArrowRight } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { SmartImage } from "@/components/ui/SmartImage";
 import {
@@ -111,7 +112,7 @@ export default async function BlogPage() {
               as={Link}
               href={`/blog/${p.slug || p.id}`}
               variant="interactive"
-              className="block overflow-hidden"
+              className="group block overflow-hidden"
             >
               {p.cover_url && (
                 <div className="relative h-44 w-full overflow-hidden">
@@ -138,12 +139,19 @@ export default async function BlogPage() {
                   {lang === "en" ? p.title_en || tx(p.title) : tx(p.title)}
                 </h2>
                 {(lang === "en" ? p.excerpt_en || p.excerpt : p.excerpt) && (
-                  <p className="mt-2 text-sm text-ink-2">
+                  <p className="mt-2 line-clamp-3 text-sm text-ink-2">
                     {lang === "en"
                       ? p.excerpt_en || tx(p.excerpt)
                       : tx(p.excerpt)}
                   </p>
                 )}
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                  {tx("পড়ুন →")}
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
               </div>
             </Card>
             </Reveal>

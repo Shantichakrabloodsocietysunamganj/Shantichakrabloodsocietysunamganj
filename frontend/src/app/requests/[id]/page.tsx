@@ -1,6 +1,7 @@
 import RequestRecordTimeline from "@/components/RequestRecordTimeline";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Phone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { Card } from "@/components/ui/Card";
@@ -92,7 +93,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page pb-28 pt-10 lg:pb-10">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/requests"
@@ -182,6 +183,27 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
         </Card>
+      </div>
+
+      {/* মোবাইলে হাতের কাছে সবসময় — কল ও শেয়ার (ডেস্কটপে কার্ডের ভেতরেই আছে) */}
+      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-3 py-2.5 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-2xl items-center gap-2">
+          <a
+            href={`/api/requests/${id}/contact?channel=call`}
+            className="btn-primary min-h-11 flex-1 justify-center"
+          >
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            {tx("কল করুন")}
+          </a>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-outline min-h-11 flex-1 justify-center"
+          >
+            {tx("শেয়ার করুন")}
+          </a>
+        </div>
       </div>
     </div>
   );

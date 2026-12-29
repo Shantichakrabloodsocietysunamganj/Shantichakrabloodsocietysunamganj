@@ -9,9 +9,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     "",
     "/donors",
+    "/donors-roster",
     "/campaigns",
     "/request-blood",
-    "/requests",
     "/requests",
     "/become-donor",
     "/eligibility",

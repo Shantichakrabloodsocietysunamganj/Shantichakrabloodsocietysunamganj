@@ -321,37 +321,37 @@ export default function AdminPage() {
               icon="Droplet"
               label={tx("মোট রক্তদাতা")}
               value={stats.donors}
-              color="bg-tint text-brand"
+              tone="brand"
             />
             <StatCard
               icon="ClipboardList"
               label={tx("মোট অনুরোধ")}
               value={stats.requests}
-              color="bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+              tone="warning"
             />
             <StatCard
               icon="Clock"
               label={tx("চলমান অনুরোধ")}
               value={stats.pending}
-              color="bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300"
+              tone="blood"
             />
             <StatCard
               icon="CircleCheck"
               label={tx("সম্পন্ন")}
               value={stats.completed}
-              color="bg-success-50 dark:bg-success-950 text-success dark:text-success-300"
+              tone="success"
             />
             <StatCard
               icon="Mail"
               label={tx("যোগাযোগ বার্তা")}
               value={stats.contacts}
-              color="bg-tint text-brand"
+              tone="brand"
             />
             <StatCard
               icon="HeartHandshake"
               label={tx("স্বেচ্ছাসেবক")}
               value={stats.volunteers}
-              color="bg-tint text-brand"
+              tone="brand"
             />
           </div>
 

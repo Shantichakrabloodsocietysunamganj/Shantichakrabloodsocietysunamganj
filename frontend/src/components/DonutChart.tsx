@@ -1,6 +1,7 @@
 "use client";
 
 import { useTr } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 
 // হালকা SVG ডোনাট চার্ট — রক্তের গ্রুপ বিতরণ দেখাতে
 const COLORS = [
@@ -15,7 +16,7 @@ const COLORS = [
 ];
 
 export default function DonutChart({ data }: { data: { label: string; value: number }[] }) {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const total = data.reduce((s, d) => s + d.value, 0);
   const radius = 60;
   const circ = 2 * Math.PI * radius;
@@ -48,7 +49,7 @@ export default function DonutChart({ data }: { data: { label: string; value: num
             })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-bold text-ink">{total.toLocaleString("bn-BD")}</span>
+          <span className="text-3xl font-bold text-ink">{total.toLocaleString(numLocaleOf(lang))}</span>
           <span className="text-xs text-ink-3">{tx("মোট দাতা")}</span>
         </div>
       </div>
@@ -60,7 +61,7 @@ export default function DonutChart({ data }: { data: { label: string; value: num
               style={{ background: COLORS[i % COLORS.length] }}
             />
             <span className="font-medium text-ink">{d.label}</span>
-            <span className="text-ink-3">{d.value.toLocaleString("bn-BD")}</span>
+            <span className="text-ink-3">{d.value.toLocaleString(numLocaleOf(lang))}</span>
           </div>
         ))}
       </div>

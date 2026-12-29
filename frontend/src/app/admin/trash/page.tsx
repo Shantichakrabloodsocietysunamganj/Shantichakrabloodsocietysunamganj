@@ -8,6 +8,7 @@ import { roleHas } from "@/lib/roles";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
+import { localeOf } from "@/lib/format";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Trash2 } from "lucide-react";
 import AdminGate from "@/components/admin/AdminGate";
@@ -160,7 +161,7 @@ export default function AdminTrashPage() {
                     <p className="text-xs text-ink-3">
                       {tx("মুছেছেন:")}{" "}
                       {d.deleted_at
-                        ? new Date(d.deleted_at).toLocaleString("bn-BD")
+                        ? new Date(d.deleted_at).toLocaleString(localeOf(lang))
                         : ""}
                     </p>
                   </div>
@@ -195,7 +196,7 @@ export default function AdminTrashPage() {
                     <p className="text-xs text-ink-3">
                       {tx("মুছেছেন:")}{" "}
                       {r.deleted_at
-                        ? new Date(r.deleted_at).toLocaleString("bn-BD")
+                        ? new Date(r.deleted_at).toLocaleString(localeOf(lang))
                         : ""}
                     </p>
                   </div>

@@ -34,6 +34,7 @@ export default function Footer({
 
   /** সব লিংক এক লাইনে — বিষয় অনুযায়ী সাজানো, কোনো কলাম-শিরোনাম নেই। */
   const links: { href: string; label: string }[] = [
+    { href: "/services", label: ti("সব সেবা") },
     { href: "/request-blood", label: ti("Request blood") },
     { href: "/donors", label: ti("Find a donor") },
     { href: "/campaigns", label: ti("ক্যাম্পেইন") },

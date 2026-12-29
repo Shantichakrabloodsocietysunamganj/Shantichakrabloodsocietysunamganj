@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, ClipboardList, Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isStaffRole, roleHas } from "@/lib/roles";
-import { num } from "@/lib/format";
+import { num, shortDate } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
@@ -223,7 +223,17 @@ export default function ApprovalsPage() {
     }
   };
 
-  if (loading) return <div className="card h-80 animate-pulse" />;
+  if (loading) {
+    return (
+      <div className="container-page py-10" role="status" aria-label={t("লোড হচ্ছে…")}>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-surface-2" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (!userId) {
     return (
@@ -367,7 +377,7 @@ export default function ApprovalsPage() {
                 </p>
                 <p className="mt-1.5 text-xs text-ink-3">
                   {t("অনুরোধকারী")}: {names[r.requested_by] ?? "—"} ·{" "}
-                  {new Date(r.created_at).toLocaleDateString("bn-BD")}
+                  {shortDate(r.created_at, lang)}
                 </p>
               </div>
 
@@ -402,7 +412,7 @@ export default function ApprovalsPage() {
             {r.reviewed_at && (
               <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink-2 dark:bg-surface">
                 {t("পর্যালোচনা")}: {names[r.reviewed_by ?? ""] ?? "—"} ·{" "}
-                {new Date(r.reviewed_at).toLocaleDateString("bn-BD")}
+                {shortDate(r.reviewed_at, lang)}
                 {r.review_note ? ` — ${r.review_note}` : ""}
               </p>
             )}

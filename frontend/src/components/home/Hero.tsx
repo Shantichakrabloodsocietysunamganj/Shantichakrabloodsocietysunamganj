@@ -7,6 +7,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import BloodGroupFinder from "./BloodGroupFinder";
+import TrustStrip from "@/components/ui/TrustStrip";
 import { t, type Lang } from "@/lib/i18n";
 
 /**
@@ -17,13 +18,21 @@ export default function Hero({
   lang,
   heroBadge,
   heroDesc,
+  groupCounts,
 }: {
   lang: Lang;
   heroBadge?: string;
   heroDesc?: string;
+  /** সার্ভার থেকে আসা গ্রুপভিত্তিক দাতা-সংখ্যা — ক্লায়েন্টে আর ডাকতে হয় না। */
+  groupCounts?: Record<string, number> | null;
 }) {
   return (
     <section className="relative overflow-hidden border-b border-line bg-app-hero">
+      {/* ---- সাজসজ্জা: নরম আলোর বলয় (মোবাইলে বন্ধ — ব্যাটারি/পারফরম্যান্স) ---- */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden sm:block">
+        <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-blood-500/10 blur-3xl motion-safe:animate-aurora" />
+        <div className="absolute -left-28 top-24 h-72 w-72 rounded-full bg-brand-500/10 blur-3xl motion-safe:animate-aurora" />
+      </div>
       <div className="container-page pb-10 pt-8 sm:pb-14 sm:pt-12">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-ui-xs font-semibold text-ink-2 shadow-xs">
@@ -79,6 +88,8 @@ export default function Hero({
               {lang === "en" ? "Emergency contacts" : "জরুরি যোগাযোগ"}
             </Link>
           </div>
+
+          <TrustStrip lang={lang} className="mt-4" />
         </div>
 
         {/* গ্রুপ বাছাই — নিবন্ধিত দাতার সংখ্যা সহ */}
@@ -96,7 +107,7 @@ export default function Hero({
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
-            <BloodGroupFinder lang={lang} />
+            <BloodGroupFinder lang={lang} counts={groupCounts} />
             <p className="mt-3 px-1 text-xs leading-relaxed text-ink-2">
               {lang === "en" ? "Counts include registered donors outside the public directory. Select a group to search public listings." : "সংখ্যায় ব্যক্তিগত তালিকার দাতারাও অন্তর্ভুক্ত। প্রকাশ্য তালিকা দেখতে রক্তের গ্রুপ বেছে নিন।"}
             </p>

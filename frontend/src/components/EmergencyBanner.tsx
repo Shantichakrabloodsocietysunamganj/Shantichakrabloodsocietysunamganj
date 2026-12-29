@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 
 // জরুরি রক্তের অনুরোধ থাকলে উপরে পালসিং ব্যানার দেখায় — এখন রিয়েল-টাইম
 export default function EmergencyBanner() {
-  const { t: tx } = useTr();
+  const { t: tx, lang } = useTr();
   const supabase = useMemo(() => createClient(), []);
   const [count, setCount] = useState(0);
   const [show, setShow] = useState(false);
@@ -54,7 +55,7 @@ export default function EmergencyBanner() {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-75" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-surface" />
       </span>
-      {count.toLocaleString("bn-BD")} {tx("request records are marked active on this site — view →")}
+      {count.toLocaleString(numLocaleOf(lang))} {tx("request records are marked active on this site — view →")}
     </Link>
   );
 }

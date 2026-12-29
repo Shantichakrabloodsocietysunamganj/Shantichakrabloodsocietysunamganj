@@ -13,6 +13,9 @@ import { logActivity } from "@/lib/activity";
 import { useTr } from "@/lib/useLang";
 import { adminGroupsFor } from "@/lib/adminNav";
 import ServiceIcon from "@/components/ui/ServiceIcon";
+import StatTile from "@/components/ui/StatTile";
+import { useLang } from "@/lib/useLang";
+import { numLocaleOf } from "@/lib/format";
 import { Card, CardBody } from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -20,27 +23,28 @@ export function StatCard({
   icon,
   label,
   value,
-  color,
+  tone = "brand",
+  hint,
+  href,
 }: {
   icon: string;
   label: string;
   value: number;
-  color: string;
+  /** ভিউ-সিস্টেমের টোন — আগের `color` স্ট্রিংয়ের বদলে */
+  tone?: "brand" | "blood" | "success" | "warning" | "neutral";
+  hint?: string;
+  href?: string;
 }) {
+  const lang = useLang();
   return (
-    <Card className="p-5">
-      <CardBody>
-      <div
-        className={`flex h-11 w-11 items-center justify-center rounded-xl ${color}`}
-      >
-        <ServiceIcon name={icon} className="h-5 w-5" />
-      </div>
-      <p className="mt-3 text-3xl font-bold tracking-tight text-ink">
-        {value.toLocaleString("bn-BD")}
-      </p>
-      <p className="text-sm text-ink-2">{label}</p>
-      </CardBody>
-    </Card>
+    <StatTile
+      icon={<ServiceIcon name={icon} className="h-4 w-4" />}
+      label={label}
+      value={value.toLocaleString(numLocaleOf(lang))}
+      hint={hint}
+      tone={tone}
+      href={href}
+    />
   );
 }
 

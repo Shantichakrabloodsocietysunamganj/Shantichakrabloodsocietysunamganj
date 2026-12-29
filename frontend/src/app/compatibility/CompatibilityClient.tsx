@@ -144,6 +144,10 @@ export default function CompatibilityClient() {
         <p className="mt-1 text-sm text-ink-3">
           {tx("Rows are donor groups and columns are recipient groups; this simplified chart does not replace blood-bank testing.")}
         </p>
+        <p className="mt-2 inline-flex items-center gap-1.5 text-ui-xs text-ink-3">
+          <span className="inline-block h-3 w-3 rounded-sm bg-brand-600" aria-hidden="true" />
+          {tx("বাছাই করা গ্রুপের সারি ও কলাম হাইলাইট করা আছে")}
+        </p>
         <div className="relative mt-4 overflow-x-auto rounded-2xl ring-1 ring-line">
           <table className="min-w-full border-collapse text-center text-sm">
             <caption className="sr-only">
@@ -158,7 +162,15 @@ export default function CompatibilityClient() {
                   {tx("দাতা")}
                 </th>
                 {BLOOD_GROUPS.map((g) => (
-                  <th key={g} scope="col" abbr={g} className="px-2 py-2 font-bold text-ink">
+                  <th
+                    key={g}
+                    scope="col"
+                    abbr={g}
+                    aria-current={g === group ? "true" : undefined}
+                    className={`px-2 py-2 font-bold ${
+                      g === group ? "bg-brand-600 text-white" : "text-ink"
+                    }`}
+                  >
                     {g}
                   </th>
                 ))}
@@ -166,17 +178,32 @@ export default function CompatibilityClient() {
             </thead>
             <tbody>
               {matrix.map((row) => (
-                <tr key={row.donor} className="border-t border-line">
+                <tr
+                  key={row.donor}
+                  className={`border-t border-line ${
+                    row.donor === group ? "bg-tint/50" : ""
+                  }`}
+                >
                   <th
                     scope="row"
-                    className="sticky left-0 bg-surface px-3 py-2 text-left font-bold text-ink"
+                    className={`sticky left-0 px-3 py-2 text-left font-bold ${
+                      row.donor === group
+                        ? "bg-tint text-on-tint"
+                        : "bg-surface text-ink"
+                    }`}
                   >
                     {row.donor}
                   </th>
                   {row.cells.map((ok, i) => (
                     <td
                       key={BLOOD_GROUPS[i]}
-                      className={`px-2 py-2 ${ok ? "bg-success-50 dark:bg-success-950 text-success dark:text-success-300" : "text-ink-3"}`}
+                      className={`px-2 py-2 ${
+                        ok
+                          ? "bg-success-50 text-success dark:bg-success-950 dark:text-success-300"
+                          : "text-ink-3"
+                      } ${
+                        BLOOD_GROUPS[i] === group ? "border-x border-brand-300/60" : ""
+                      }`}
                     >
                       {/* ছবি-চিহ্ন একা অর্থহীন — স্ক্রিন-রিডারকে আসল কথা বলি */}
                       <span aria-hidden="true">{ok ? "✓" : "·"}</span>
