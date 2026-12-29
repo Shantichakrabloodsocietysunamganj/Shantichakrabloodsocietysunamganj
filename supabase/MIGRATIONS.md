@@ -364,7 +364,19 @@ Setup, in this order:
    a Vercel variable. Nothing is sent until both exist.
 3. Submit a test request, confirm the message arrives, then remove the request.
 
-To check delivery (contains no personal data):
+`phase17-alert-status.sql` (applied 2026-12-29) adds the admin-facing side:
+
+- `alert_delivery_status()` — admins only; returns whether the vault is
+  configured, the last send attempt, how many messages went out in 24 hours, how
+  many are waiting or failed, Telegram's last HTTP status and whether the retry
+  job is healthy. Counts and timestamps only — no request data.
+- `send_test_alert()` — admins only; posts one fixed test message through the
+  same vault secret and `pg_net` path as a real alert.
+
+Both are surfaced in the dashboard's **Telegram সতর্কতা** card, so nobody needs
+the SQL editor to answer "is the bot still working?".
+
+To check delivery from SQL (contains no personal data):
 `select created_at, attempts, sent_at, last_error from public.request_alerts order by created_at desc limit 20;`
 
 To stop alerts at once, delete the `telegram_bot_token` secret. Full rollback,
