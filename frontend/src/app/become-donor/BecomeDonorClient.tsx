@@ -17,7 +17,6 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import DonorFormFields, { type FormState } from "./DonorFormFields";
-import { createClient } from "@/lib/supabase/client";
 import Reveal from "@/components/Reveal";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
@@ -31,7 +30,14 @@ import { normalizeBdPhone } from "@/lib/phone";
 
 export default function BecomeDonorPage() {
   const { t: tx } = useTr();
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট শুধু সাবমিটের সময়ই লোড হয় — প্রথম পেইন্ট হালকা থাকে।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const lang = useLang();
   const en = lang === "en";
   const [form, setForm] = useState<FormState>({
@@ -92,6 +98,7 @@ export default function BecomeDonorPage() {
     if (!submission.acquire()) return;
     setSubmitting(true);
     try {
+      const supabase = await getClient();
       const { error } = await supabase.from("donors").insert({
         ...(userId ? { user_id: userId } : {}),
         full_name: parsed.data.full_name,

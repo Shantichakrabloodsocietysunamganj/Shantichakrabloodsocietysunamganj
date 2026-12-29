@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { StatusLine, type StatusKind } from "@/components/ui/StatusLine";
@@ -17,7 +16,14 @@ import { Users } from "lucide-react";
 
 export default function AdminUsersPage() {
   const { t: tx, lang } = useTr();
-  const supabase = createClient();
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয় — তালিকা আগে দেখা যায়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -34,6 +40,7 @@ export default function AdminUsersPage() {
   const [contactGrants, setContactGrants] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
+    const supabase = await getClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -68,7 +75,7 @@ export default function AdminUsersPage() {
     setContactGrants(map);
 
     setReady(true);
-  }, [supabase, router]);
+  }, [getClient, router]);
 
   useEffect(() => {
     load();
@@ -78,6 +85,7 @@ export default function AdminUsersPage() {
     if (busy || id === currentUserId) return;
     setBusy(true);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_member_role", {
       p_target: id,
       p_new_role: role,
@@ -94,6 +102,7 @@ export default function AdminUsersPage() {
     if (busy || id === currentUserId) return;
     setBusy(true);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_member_status", {
       p_target: id,
       p_is_active: isActive,
@@ -115,6 +124,7 @@ export default function AdminUsersPage() {
     if (busy) return;
     setBusy(true);
     setStatus(null);
+    const supabase = await getClient();
     const { error } = await supabase.rpc("set_donor_contact_permission", {
       p_user_id: id,
       p_enabled: val,
