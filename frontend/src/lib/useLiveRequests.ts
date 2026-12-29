@@ -3,7 +3,6 @@
 // Public-safe polling only: raw-table Realtime would expose private data.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import type { PublicBloodRequest } from "@/lib/types";
 import { newRequestIds } from "@/lib/request-feed";
 
@@ -44,7 +43,15 @@ const FRESH_MS = 25000; // ২৫ সেকেন্ড পর্যন্ত "�
 export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveRequestsState {
   const { limit = 60, group = "", upazila = "", includeClosed = false, pollMs = 45000 } = options;
 
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী লোড হয়: প্রথম পেইন্টে শুধু স্কেলিটন,
+  // তারপর ডেটা-লেয়ার। এতে তালিকা পেজের প্রাথমিক JS বান্ডল হালকা থাকে।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const [requests, setRequests] = useState<PublicBloodRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +98,7 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
     const startedAt = Date.now();
 
     try {
+      const supabase = await getClient();
       let query = supabase
         .from("public_blood_requests")
         .select(
@@ -128,7 +136,7 @@ export function useLiveRequests(options: UseLiveRequestsOptions = {}): LiveReque
     } finally {
       if (sequence === sequenceRef.current) setLoading(false);
     }
-  }, [supabase, markFresh]);
+  }, [getClient, markFresh]);
 
   // প্রথম লোড + ফিল্টার বদলালে রিলোড
   useEffect(() => {

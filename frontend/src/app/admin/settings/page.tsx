@@ -11,8 +11,15 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Card, CardBody } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Callout } from "@/components/ui/Callout";
+import { StatusLine } from "@/components/ui/StatusLine";
 import { SmartImage } from "@/components/ui/SmartImage";
 import AdminGate from "@/components/admin/AdminGate";
+import {
+  EMERGENCY_STALE_DAYS,
+  isValidVerifiedDate,
+  verifiedDaysAgo,
+} from "@/lib/emergencyVerified";
+import { shortDate } from "@/lib/format";
 import { Image as ImageIcon } from "lucide-react";
 
 export default function AdminSettingsPage() {
@@ -39,6 +46,15 @@ export default function AdminSettingsPage() {
   const [savedMsg, setSavedMsg] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  // /emergency তালিকার "সর্বশেষ যাচাই" — খালি রাখলে তারিখ দেখানো হয় না,
+  // বানানো তারিখ কখনো নয়।
+  const [emergencyOn, setEmergencyOn] = useState("");
+  const [emergencyBy, setEmergencyBy] = useState("");
+  const [savingEmergency, setSavingEmergency] = useState(false);
+  const [emergencyMsg, setEmergencyMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null,
+  );
 
   const [gallery, setGallery] = useState<any[]>([]);
   const [uploadingImg, setUploadingImg] = useState(false);
@@ -79,6 +95,8 @@ export default function AdminSettingsPage() {
         mission: s.data.mission ?? "",
         vision: s.data.vision ?? "",
       });
+      setEmergencyOn(s.data.emergency_verified_on ?? "");
+      setEmergencyBy(s.data.emergency_verified_by ?? "");
     }
     setGallery(g.data ?? []);
     setReady(true);
@@ -131,6 +149,31 @@ export default function AdminSettingsPage() {
     }
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 2500);
+  }
+
+  async function saveEmergencyVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setEmergencyMsg(null);
+    if (!isValidVerifiedDate(emergencyOn)) {
+      setEmergencyMsg({ kind: "error", text: tx("তারিখ ভবিষ্যতের হতে পারবে না।") });
+      return;
+    }
+    setSavingEmergency(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .update({
+        emergency_verified_on: emergencyOn || null,
+        emergency_verified_by: emergencyBy.trim() || null,
+      })
+      .eq("id", 1);
+    setSavingEmergency(false);
+    if (error) {
+      setEmergencyMsg({ kind: "error", text: dbErrorMessage(error, lang) });
+      return;
+    }
+    setEmergencyBy(emergencyBy.trim());
+    setEmergencyMsg({ kind: "ok", text: tx("✓ যাচাইয়ের তথ্য সংরক্ষিত হয়েছে") });
+    setTimeout(() => setEmergencyMsg(null), 3000);
   }
 
   async function uploadGallery(files: FileList) {
@@ -319,6 +362,98 @@ export default function AdminSettingsPage() {
         </form>
         </CardBody>
         </Card>
+
+      {/* জরুরি তালিকার যাচাই-তারিখ — /emergency পাতায় প্রকাশ্যে দেখায় */}
+      <Card className="mt-6">
+      <CardBody className="p-6">
+        <h2 className="font-semibold text-ink">{tx("জরুরি নম্বরের সর্বশেষ যাচাই")}</h2>
+        <p className="mt-1 text-sm text-ink-2">
+          {tx("এই তারিখ ও নাম /emergency পাতায় দেখাবে। ফোন নম্বর বদলাতে পারে, তাই কে কবে যাচাই করেছেন তা জানানো দরকার। খালি রাখলে কোনো তারিখ দেখানো হবে না।")}
+        </p>
+        <form onSubmit={saveEmergencyVerify} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <FormField label={tx("শেষ কবে যাচাই করেছেন")} htmlFor="emergency-on">
+            <input
+              id="emergency-on"
+              type="date"
+              className="input"
+              value={emergencyOn}
+              max={new Date().toISOString().slice(0, 10)}
+              onChange={(e) => setEmergencyOn(e.target.value)}
+              disabled={savingEmergency}
+            />
+          </FormField>
+          <FormField label={tx("কে যাচাই করেছেন (নাম বা পদ)")} htmlFor="emergency-by">
+            <input
+              id="emergency-by"
+              type="text"
+              className="input"
+              value={emergencyBy}
+              maxLength={60}
+              placeholder={tx("যেমন: সাধারণ সম্পাদক")}
+              onChange={(e) => setEmergencyBy(e.target.value)}
+              disabled={savingEmergency}
+            />
+          </FormField>
+          <div className="sm:col-span-2 space-y-2">
+            {emergencyOn && (
+              <p className="text-sm text-ink-2">
+                {(() => {
+                  const days = verifiedDaysAgo(emergencyOn);
+                  if (days === null) return null;
+                  const label =
+                    days === 0
+                      ? lang === "en"
+                        ? "verified today"
+                        : "আজ যাচাই করা হয়েছে"
+                      : lang === "en"
+                        ? `verified ${days} days ago`
+                        : `${days} দিন আগে যাচাই করা হয়েছে`;
+                  return (
+                    <span className={days > EMERGENCY_STALE_DAYS ? "font-semibold text-blood" : ""}>
+                      {shortDate(emergencyOn, lang)} — {label}
+                      {days > EMERGENCY_STALE_DAYS
+                        ? lang === "en"
+                          ? " · verify again"
+                          : " · আবার যাচাই করুন"
+                        : ""}
+                    </span>
+                  );
+                })()}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className="btn-primary min-h-[44px]" disabled={savingEmergency}>
+                {savingEmergency ? tx("সংরক্ষণ হচ্ছে…") : tx("সংরক্ষণ করুন")}
+              </button>
+              <button
+                type="button"
+                className="btn-outline min-h-[44px]"
+                disabled={savingEmergency}
+                onClick={() => setEmergencyOn(new Date().toISOString().slice(0, 10))}
+              >
+                {tx("আজকের তারিখ বসান")}
+              </button>
+              {emergencyOn && (
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm text-blood min-h-[44px]"
+                  disabled={savingEmergency}
+                  onClick={() => {
+                    setEmergencyOn("");
+                    setEmergencyMsg(null);
+                  }}
+                >
+                  {tx("তারিখ মুছুন")}
+                </button>
+              )}
+              {emergencyMsg && (
+                <StatusLine kind={emergencyMsg.kind}>{emergencyMsg.text}</StatusLine>
+              )}
+            </div>
+          </div>
+        </form>
+      </CardBody>
+      </Card>
 
       {/* Gallery */}
       <Card className="mt-6">

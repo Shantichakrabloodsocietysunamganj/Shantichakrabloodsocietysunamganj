@@ -759,4 +759,37 @@ export const ADMIN: Record<string, string> = {
   "পাসওয়ার্ড রিসেট করতে লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” ব্যবহার করুন। যেকোনো সমস্যায় সংগঠনের পদাধিকারীদের সাথে যোগাযোগ করুন।":
     "To reset your password, use “Forgot password?” on the login page. Contact your organization's officers if you need help.",
   লগআউট: "Log out",
+
+  // Telegram alert delivery card (admin dashboard)
+  "Telegram সতর্কতা (শুধু অ্যাডমিন)": "Telegram alerts (admin only)",
+  "বট চালু": "Bot configured",
+  "বট সেট করা হয়নি": "Bot not configured",
+  "রিট্রাই জব ঠিক আছে": "Retry job healthy",
+  "রিট্রাই জবে সমস্যা": "Retry job failing",
+  "শেষ পাঠানো": "Last sent",
+  "শেষ চেষ্টা": "Last attempt",
+  "২৪ ঘণ্টায় পাঠানো": "Sent in 24 hours",
+  "ব্যর্থ": "Failed",
+  "শেষ উত্তর": "Last reply",
+  "শেষ ত্রুটি": "Last error",
+  "এখনো কোনো অনুরোধের বার্তা পাঠানো হয়নি — নিচের বোতামে পরীক্ষা করুন।":
+    "No request alert has been sent yet — use the button below to test.",
+  "Telegram শেষ বার্তাটি গ্রহণ করেনি।": "Telegram did not accept the last message.",
+  "পরীক্ষা বার্তা পাঠান": "Send a test message",
+  "বার্তা পাঠানো হয়েছে — কয়েক সেকেন্ড পর টেলিগ্রাম দেখুন।":
+    "Message sent — check Telegram in a few seconds.",
+  "পরীক্ষা বার্তা পাঠানো যায়নি।": "The test message could not be sent.",
+  "সতর্কতার অবস্থা লোড করা যায়নি।": "Could not load the alert status.",
+  // Emergency directory verification (admin settings + /emergency)
+  "তারিখ ভবিষ্যতের হতে পারবে না।": "The date cannot be in the future.",
+  "✓ যাচাইয়ের তথ্য সংরক্ষিত হয়েছে": "✓ Verification details saved",
+  "জরুরি নম্বরের সর্বশেষ যাচাই": "Emergency directory — last verified",
+  "এই তারিখ ও নাম /emergency পাতায় দেখাবে। ফোন নম্বর বদলাতে পারে, তাই কে কবে যাচাই করেছেন তা জানানো দরকার। খালি রাখলে কোনো তারিখ দেখানো হবে না।":
+    "This date and name appear on /emergency. Phone numbers change, so showing who checked and when matters. Leave it empty to show no date at all.",
+  "শেষ কবে যাচাই করেছেন": "Last verified on",
+  "কে যাচাই করেছেন (নাম বা পদ)": "Verified by (name or role)",
+  "যেমন: সাধারণ সম্পাদক": "e.g. General Secretary",
+  "আজকের তারিখ বসান": "Use today's date",
+  "তারিখ মুছুন": "Clear the date",
+  "Google Analytics 4 — কীভাবে চালু করবেন": "Google Analytics 4 — how to switch it on",
 };

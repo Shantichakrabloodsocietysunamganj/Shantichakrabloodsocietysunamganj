@@ -247,7 +247,19 @@
 - `next.config`: `/login`, `/register`, `/forgot-password`, `/notifications` এখন `X-Robots-Tag: noindex, nofollow` + `private, no-store` (আগে শুধু reset/auth/reveal/track/certificate-এ ছিল)।
 - নতুন `loading.tsx`: `/media`, `/organizations`, `/transparency`, `/events` (PageSkeleton)।
 
-**বাকি (Phase 6):** ছবি/ছবি-সাইজ অডিট, Lighthouse রান (প্রিভিউতে), a11y স্ক্যান (axe), ধীরতম পেজের LCP যাচাই।
+**Phase 6 — দ্বিতীয় রাউন্ড (একই দিনে): আরও ৩ পেজ**
+
+| পেজ | আগে | পরে |
+|---|---|---|
+| `/donors` | 291 kB | **223 kB** |
+| `/requests` | 288 kB | **221 kB** |
+| `/donors-roster` | 279 kB | **214 kB** |
+
+পদ্ধতি: `useLiveRequests` ও `DonorsClient`/`RosterClient`-এ Supabase ক্লায়েন্ট `await import()`; `BloodGroupOverview` থেকে অব্যবহৃত `useDonorOverview` हुক সরানো (তিনিই Supabase টেনে আনছিলেন); ফোন-অনুরোধ ডায়ালগ `next/dynamic`।
+
+**মোট সাশ্রয় ≈ ৪০০ kB First Load JS** (৬টি পাবলিক পেজে)।
+
+**বাকি (Phase 6):** Lighthouse রান (ব্রাউজার দরকার), axe a11y স্ক্যান, LCP যাচাই।
 
 **Phase 4 বাকি:** `/donate`-এ অ্যামাউন্ট/খরচ-ভাগ ভিজ্যুয়ালাইজ, `/certificate` পলিশ, `/media` ও `/transparency`-র ডকুমেন্ট-ভিউয়ার।
 
@@ -304,7 +316,7 @@
 - A11y: `npm run a11y` (৬ রুট) + keyboard-walkthrough + screen-reader-test।
 - **Acceptance:** Lighthouse ≥ ৯৫ (Performance/SEO/A11y); `tsc` + `eslint` + `vitest` + `next build` সব পাস।
 
-### Phase 7 — লঞ্চ ও মনিটরিং (চলমান)
+### Phase 7 — লঞ্চ ও মনিটরিং (চলমান) 🟡 নথি তৈরি: `docs/LAUNCH-CHECKLIST-2026-12-28.md`
 - GA4 ইভেন্ট চালু (`tool_view`, `request_start/submit`, `donor_search`, `emergency_call`) — PII ছাড়া।
 - সাপ্তাহিক ১৫-মিনিট রিভিউ: কোন ধাপে মানুষ থামছে → পরের সপ্তাহের অগ্রাধিকার।
 - A/B (শুধু কপি/CTA, ডেটা-ভিত্তিক): হিরো-CTA, donate-amount, request-ফর্ম-ক্রম।

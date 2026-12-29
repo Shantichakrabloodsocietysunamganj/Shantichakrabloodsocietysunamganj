@@ -10,7 +10,6 @@ import {
   ChevronRight,
   SlidersHorizontal,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { BLOOD_COMPATIBILITY, BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import type { PublicDonor } from "@/lib/types";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
@@ -25,7 +24,13 @@ import { Badge } from "@/components/ui/Badge";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
-import DonorPhoneRequestDialog from "@/components/donors/DonorPhoneRequestDialog";
+import dynamic from "next/dynamic";
+
+// ফোন-অনুরোধ ডায়ালগ শুধু ক্লিকের পর দরকার — তাই আলাদা চাঙ্কে লোড হয়।
+const DonorPhoneRequestDialog = dynamic(
+  () => import("@/components/donors/DonorPhoneRequestDialog"),
+  { ssr: false },
+);
 
 import SavedDirectoryFilter from "@/components/donors/SavedDirectoryFilter";
 
@@ -56,7 +61,15 @@ export default function DonorsPage({ initial }: { initial: DonorDirectoryInitial
 
 function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
   const { t: tx } = useTr();
-  const supabase = useMemo(() => createClient(), []);
+  // Supabase ক্লায়েন্ট চাহিদা-অনুযায়ী: প্রথম পেইন্টে ডিরেক্টরি-শেল,
+  // তারপর ডেটা। এতে এই পেজের প্রাথমিক JS প্রায় ৬০ kB হালকা হয়।
+  const getClient = useMemo(
+    () => async () => {
+      const { createClient } = await import("@/lib/supabase/client");
+      return createClient();
+    },
+    [],
+  );
   const router = useRouter();
   const requestedDonorId = initial.requestId;
   const lang = useLang();
@@ -88,6 +101,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     let cancelled = false;
     const loadCounts = async () => {
       try {
+        const supabase = await getClient();
         const { data, error } = await supabase.rpc("get_donor_group_overview");
         if (cancelled) return;
         if (error) {
@@ -129,7 +143,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     return () => {
       cancelled = true;
     };
-  }, [supabase]);
+  }, [getClient]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -146,6 +160,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     setLoading(true);
     setError(false);
     try {
+      const supabase = await getClient();
       let query = supabase
         .from("public_donor_directory")
         .select(PUBLIC_DONOR_FIELDS, { count: "exact" })
@@ -179,12 +194,13 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     } finally {
       setLoading(false);
     }
-  }, [supabase, group, district, upazila, q, page]);
+  }, [getClient, group, district, upazila, q, page]);
 
   useEffect(() => {
     if (!requestedDonorId) return;
     let cancelled = false;
     const openRequest = async () => {
+      const supabase = await getClient();
       const { data, error: requestError } = await supabase
         .from("public_donor_directory")
         .select(PUBLIC_DONOR_FIELDS)
@@ -194,7 +210,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     };
     void openRequest();
     return () => { cancelled = true; };
-  }, [requestedDonorId, supabase]);
+  }, [requestedDonorId, getClient]);
 
   useEffect(() => {
     void fetchDonors();

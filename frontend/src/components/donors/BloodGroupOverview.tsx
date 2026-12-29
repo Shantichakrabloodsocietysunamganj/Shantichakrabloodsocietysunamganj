@@ -7,9 +7,7 @@
 // legacy RPC fallback supplies totals only; it does not supply availability.
 // =============================================================
 
-import { useEffect, useMemo, useState } from "react";
 import { Droplet, RefreshCw } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS } from "@/data/constants";
 import { useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
@@ -64,64 +62,6 @@ export function totalOf(map: OverviewMap) {
     }),
     { total: 0, available: 0, publicCount: 0 },
   );
-}
-
-/**
- * ডেটা লোডার হুক — পাবলিক পেজ ও ড্যাশবোর্ড দুটোতেই ব্যবহারযোগ্য।
- * ব্যর্থ হলে ফাঁকা ম্যাপ ফেরত দেয়; পেজ ভাঙে না।
- */
-export function useDonorOverview() {
-  const supabase = useMemo(() => createClient(), []);
-  const [overview, setOverview] = useState<OverviewMap>(emptyOverview);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [availabilityKnown, setAvailabilityKnown] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data, error } = await supabase.rpc("get_donor_group_overview");
-        if (cancelled) return;
-        if (error) {
-          // Legacy aggregate can provide totals, but not availability flags.
-          const { data: legacy, error: legacyError } = await supabase.rpc("get_blood_group_counts");
-          if (cancelled) return;
-          if (legacyError) {
-            setFailed(true);
-            setAvailabilityKnown(false);
-            return;
-          }
-          const map = emptyOverview();
-          for (const row of (legacy as { blood_group: string; donor_count: number }[] | null) ?? []) {
-            if (row.blood_group in map) {
-              const n = Number(row.donor_count) || 0;
-              map[row.blood_group] = { total: n, available: 0, publicCount: 0 };
-            }
-          }
-          setOverview(map);
-          setAvailabilityKnown(false);
-          setFailed(false);
-          return;
-        }
-        setOverview(toOverview(data as Parameters<typeof toOverview>[0]));
-        setAvailabilityKnown(true);
-        setFailed(false);
-      } catch {
-        if (!cancelled) {
-          setFailed(true);
-          setAvailabilityKnown(false);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [supabase]);
-
-  return { overview, loading, failed, availabilityKnown };
 }
 
 type Props = {
