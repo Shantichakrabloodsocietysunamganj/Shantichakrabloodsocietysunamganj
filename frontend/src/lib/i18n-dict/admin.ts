@@ -792,4 +792,18 @@ export const ADMIN: Record<string, string> = {
   "আজকের তারিখ বসান": "Use today's date",
   "তারিখ মুছুন": "Clear the date",
   "Google Analytics 4 — কীভাবে চালু করবেন": "Google Analytics 4 — how to switch it on",
+  // Cookie-free traffic card (admin overview)
+  "সাইটের ভিড় (কুকি ছাড়া)": "Site traffic (no cookies)",
+  "শুধু পেজ খোলার সংখ্যা — কাউকে শনাক্ত করা হয় না, কোনো কুকি নেই।":
+    "Page opens only — nobody is identified and no cookie is set.",
+  "ভিড়ের তথ্য আনা যায়নি।": "Could not load the traffic figures.",
+  "আজ": "Today",
+  "গত ৭ দিন": "Last 7 days",
+  "আগের ৭ দিন": "The 7 days before",
+  "এখনো কোনো তথ্য জমা হয়নি — বাইরে থেকে কেউ সাইট খুললেই এখানে গণনা শুরু হবে।":
+    "Nothing recorded yet — counting starts as soon as someone opens the site from outside.",
+  "সবচেয়ে বেশি খোলা পাতা (৭ দিন)": "Most opened pages (7 days)",
+  "অনুরোধ ফর্ম খোলা": "Request form opened",
+  "অনুরোধ জমা": "Requests posted",
+  "রূপান্তর": "Conversion",
 };

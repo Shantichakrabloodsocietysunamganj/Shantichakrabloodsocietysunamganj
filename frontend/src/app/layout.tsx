@@ -9,6 +9,7 @@ import FloatingActions from "@/components/FloatingActions";
 import BottomNav from "@/components/BottomNav";
 import CookieBanner from "@/components/CookieBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import TrafficPing from "@/components/TrafficPing";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import { ToastProvider } from "@/components/Toast";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
@@ -173,6 +174,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className="font-sans antialiased">
         <GoogleAnalytics measurementId={settings.ga_id} />
+        {/* কুকি-হীন পেজ-ভিউ গণনা — ব্যর্থ হলেও কিছুই দেখায় না */}
+        <TrafficPing />
         <LanguageProvider lang={lang}>
           <ToastProvider>
             <ConfirmProvider>

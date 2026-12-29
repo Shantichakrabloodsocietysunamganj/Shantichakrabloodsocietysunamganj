@@ -12,6 +12,7 @@
 // =============================================================
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
 import { Pencil, Phone, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -265,7 +266,7 @@ export default function AdminRosterPage() {
     });
   }, [rows, query, whichCampaign]);
 
-  if (!ready) return <div className="py-16 text-center text-ink-3">{tx("লোড হচ্ছে…")}</div>;
+  if (!ready) return <ListSkeleton />;
   if (!authed) return <AdminGate />;
 
   return (

@@ -33,6 +33,7 @@ import {
 } from "@/components/admin/OverviewParts";
 import ContactInbox from "@/components/admin/ContactInbox";
 import RequestsTable from "@/components/admin/RequestsTable";
+import TrafficCard from "@/components/admin/TrafficCard";
 
 type DonorListRow = Pick<
   Donor,
@@ -356,6 +357,8 @@ export default function AdminPage() {
           </div>
 
           <AdminModuleGrid role={role} />
+
+          <TrafficCard role={role} />
 
           <Card className="mt-6 p-6">
             <CardBody>
