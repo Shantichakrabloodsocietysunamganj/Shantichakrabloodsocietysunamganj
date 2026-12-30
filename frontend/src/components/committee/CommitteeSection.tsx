@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Users } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CommitteeStage from "./CommitteeStage";
-import TierGrid from "./TierGrid";
+import TierList from "./TierList";
 import CommitteeJsonLd from "@/components/seo/CommitteeJsonLd";
 import { getCommitteeMembers } from "@/lib/committee-data";
 import { groupByTier, orderedMembers } from "@/lib/committee";
@@ -12,12 +12,13 @@ import { num } from "@/lib/format";
 /**
  * CommitteeSection — হোমপেজের কমিটি অংশ (আলাদা `/committee` পেজ নেই)।
  *
- * গঠন: শিরোনাম → স্তর-ট্যাবসহ ৩ডি স্টেজ → নিচে স্তর-ধরে সবার তালিকা।
+ * গঠন: শিরোনাম → স্তর-ট্যাবসহ ৩ডি স্টেজ → নিচে স্তর-ধরে **নামের তালিকা**
+ * (ছবি ছাড়া) → CTA।
  *
  * কেন হোমপেজেই: প্রতিষ্ঠাতা-সদস্যদের নাম-ছবি সবচেয়ে বেশি দেখা জিনিস;
- * আলাদা পাতায় থাকলে কেউ সেখানে যায় না। নিচের তালিকাটা সার্ভার-রেন্ডারড,
- * তাই JS বন্ধ থাকলেও সব নাম-পদবি-লিংক পড়া যায়, আর স্টেজটা তার উপরে
- * প্রগ্রেসিভ এনহ্যান্সমেন্ট।
+ * আলাদা পাতায় থাকলে কেউ সেখানে যায় না। স্টেজে সবার ছবি থাকে, আর নিচের
+ * টেক্সট-তালিকা সার্ভার-রেন্ডারড — তাই JS বন্ধ থাকলেও সব নাম-পদবি পড়া যায়
+ * (স্ক্রিন-রিডার/সার্চ ইঞ্জিনের জন্যও এটাই ভরসা)।
  *
  * অ্যাডমিনের হাতে সব: `/admin/committee` থেকে সদস্য যোগ/সম্পাদনা/মুছে ফেলা,
  * পদ (স্তর) বদলানো, ক্রম ঠিক করা, ছবি বদলানো, আর `is_active` টগল দিয়ে
@@ -60,7 +61,7 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
 
       <CommitteeStage people={everyone} lang={lang} />
 
-      {/* ---- স্তর ধরে সবার তালিকা (ছবি → নাম → পদবি → যোগাযোগ) ---- */}
+      {/* ---- স্তর ধরে সবার তালিকা (ছবি ছাড়া — ছবি স্টেজেই আছে) ---- */}
       <div className="mt-14">
         <SectionHeading
           as="h3"
@@ -68,7 +69,7 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
           subtitle={tx("committee.allMembersSub")}
         />
         {groups.map((group) => (
-          <TierGrid
+          <TierList
             key={group.tier}
             tier={group.tier}
             people={group.people}

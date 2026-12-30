@@ -270,8 +270,8 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   },
   "committee.allMembers": { bn: "সবার তালিকা", en: "Everyone on the committee" },
   "committee.allMembersSub": {
-    bn: "স্টেজে না দেখলেও সবাই এখানে — নাম, পদবি ও পরিচিতি।",
-    en: "Everyone, whether or not they are on the stage — names, roles and short bios.",
+    bn: "স্টেজে না দেখলেও সবাই এখানে — নাম ও পদবি এক নজরে।",
+    en: "Everyone at a glance — names and roles, whether or not they are on the stage.",
   },
   "committee.ctaTitle": { bn: "কমিটিতে যোগ দিতে চান?", en: "Want to join the committee?" },
   "committee.ctaSub": {
