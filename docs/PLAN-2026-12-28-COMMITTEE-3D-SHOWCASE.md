@@ -1,6 +1,6 @@
 # পরিকল্পনা — কমিটি পোরশন + ৩ডি স্লাইডশো (প্রতিষ্ঠাতা → উপদেষ্টা → সভাপতি → সদস্য)
 
-**তারিখ:** ২০২৬-১২-২৮ · **অবস্থা:** প্রস্তাব (অনুমোদনের অপেক্ষায়) · **মালিক:** ওনার / কমিটি
+**তারিখ:** ২০২৬-১২-২৮ · **অবস্থা:** ✅ কার্যকর (ধাপ ১–৫ কোডে; মাইগ্রেশন লাইভে বাকি) · **মালিক:** ওনার / কমিটি
 **সংশ্লিষ্ট ডক:** `docs/PLAN-2026-12-28-SERVICES-PAGES-MASTERPIECE-UIUX.md` (§৫.০), `docs/LAUNCH-CHECKLIST-2026-12-28.md`
 
 ---
@@ -271,3 +271,47 @@ Supabase committee_members (is_active, tier, order)
 - **নতুন:** `/committee` (৩ডি কাভারফ্লো + পূর্ণ গ্রিড), `CommitteeStage`/`PersonCard`/`TierTabs`/`CommitteeStrip`, `src/lib/committee.ts`, migration `phase18`, vitest ৫+ কেস, চার গেটে নতুন রুট।
 - **বদল:** `/about` (গ্রিড → টিজার), `/` (টিজার স্ট্রিপ), `/admin/committee` (tier/bio/term/socials), `sitemap`, নেভ/ফুটার।
 - **নয়:** কোনো নতুন npm নির্ভরতা, কোনো stock ছবি, বানানো পরিচিতি/পদবি, হোমপেজে ভারী ৩ডি।
+
+---
+
+## ১৪. বাস্তবায়ন-লগ (যা কোডে গেছে) — ২০২৬-১২-২৮
+
+প্রস্তাবের সাথে **একটি ইচ্ছাকৃত পরিবর্তন**: স্টেজ এক স্তরে সীমাবদ্ধ নয় — **পুরো কমিটি** একসাথে
+ঘোরে, আর স্তর-ট্যাব সেই স্তরের প্রথম সদস্যে লাফ দেয়। কারণ: প্রতিষ্ঠাতা স্তরে ১ জন ছিলেন, ফলে
+স্তরভিত্তিক স্টেজ "১ / ১" দেখিয়ে স্লাইডশোর অর্থই হারাত। ট্যাবের `aria-pressed` তখন বর্তমান
+সদস্যের স্তর দেখায়।
+
+| যা | ফাইল |
+| --- | --- |
+| মাইগ্রেশন | `supabase/phase18-committee-tier.sql` (তালিকায় #২১) |
+| নিয়ম (এক জায়গায়) | `src/lib/committee.ts` — `tierOf`, `groupByTier`, `orderedMembers`, `tierLabel`, `bioFor`, `initials`, `cardImageUrl` |
+| ৩ডি স্টেজ | `src/components/committee/CommitteeStage.tsx` (ক্লায়েন্ট) + `PersonCard.tsx` + `globals.css`-এ `.committee-stage` |
+| পাঠযোগ্য তালিকা | `src/components/committee/TierGrid.tsx` (স্তরপ্রতি `h3` + গ্রিড, সামাজিক লিংক) |
+| পেজ | `src/app/committee/page.tsx` (metadata bn/en, `Organization`+`Person` JSON-LD, CTA) |
+| হোম টিজার | `src/components/committee/CommitteeStrip.tsx` (৫ জন, ক্লায়েন্ট JS নেই) |
+| অ্যাডমিন | `src/app/admin/committee/page.tsx` — **সম্পাদনা/ছবি বদল/ছবি সরান**, tier · মেয়াদ · পরিচিতি (bn/en) · ফেসবুক · ইমেইল · `is_active` |
+| সংযোগ | ফুটার লিংক, `sitemap.ts`, `/about`-এর তিন গ্রিড → গণনা-চিপ + লিংক |
+| টেস্ট | `src/lib/committee.test.ts` (১২), `src/components/committee/CommitteeStage.test.tsx` (৬) |
+| গেট | `a11y-sweep` ও `perf-budget`-এ `/committee`; Lighthouse ডিফল্ট রুটে `/committee`; `a11y-sweep` এখন আর্গুমেন্ট নেয় (`node scripts/a11y-sweep.mjs /committee`) |
+
+**মাপা ফল (লোকাল Chromium, এই মেশিনে):**
+
+| গেট | ফল |
+| --- | --- |
+| `vitest` | ৮০৮ পাস / ১ স্কিপ (১১৫ ফাইল) |
+| `test:a11y` (৩৩ রুট × en/bn × ৩৯০px = ৬৬ লোড) | **০ ভায়োলেশন** |
+| `test:perf` (২৩ রুট) | LCP গড় ৮৮৪ ms · `/committee` ১,২২০ ms · CLS সর্বোচ্চ ০.০৯৪ → সব বাজেটে |
+| `test:lighthouse` (৬ রুট) | perf ৯৬–৯৯ · a11y ১০০ · bp ১০০ · SEO ১০০ |
+| বান্ডল | `/committee` ৪.৮ kB পেজ · ২০৩ kB ফার্স্ট-লোড (বাকি পাবলিক পেজের সমান) |
+
+**Lighthouse-এ নতুন পরিবেশ-শব্দ:** গেট নিজের `next start`-এ স্টাব URL বসালেও `NEXT_PUBLIC_*`
+**বিল্ডে** ইনলাইন হয়ে যায়, তাই ক্লায়েন্ট-ফেচ পুরোনো `placeholder.supabase.co`-তে গিয়ে DNS-এ
+ব্যর্থ হয় → console error → bp কমত। ওই হোস্টটিও `LH_IGNORE_ERRORS`-এর ডিফল্ট তালিকায়
+(`/_next/image,res.cloudinary.com,placeholder.supabase.co`) — রিপোর্টে `environmentNoise`
+হিসেবে নাম ধরে দেখা যায়।
+
+**পর্দার ছবি (লোকাল বিল্ড, স্যান্ডবক্সে Cloudinary বন্ধ থাকায় ছবির জায়গায় নামের আদ্যক্ষর দেখাচ্ছে — লাইভে আসল ছবি বসবে):**
+`docs/screenshots/committee-stage-desktop.png` · `docs/screenshots/committee-stage-mobile.png` · `docs/screenshots/committee-grid-desktop.png`
+
+**বাকি (ওনার-নির্ভর, কোডে ব্লক নেই):** `phase18` চালানো; ২৩ জনের ছবি ও পরিচিতি আপলোড
+(অ্যাডমিন → কমিটি → সম্পাদনা); উপদেষ্টা নাম নথিভুক্ত করা; সাবেক কমিটি দেখানোর সিদ্ধান্ত (D5)।

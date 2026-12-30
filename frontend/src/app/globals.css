@@ -522,3 +522,161 @@ h4 {
     padding: 0 !important;
   }
 }
+
+/* =====================================================================
+   কমিটি ৩ডি স্টেজ (CommitteeStage)
+   ---------------------------------------------------------------------
+   ৩ডি-টা পুরোটাই CSS-এ: JS শুধু `--d` (কেন্দ্র থেকে দূরত্ব), `--ad`
+   (নিরপেক্ষ দূরত্ব) আর `--z` বসায়। transform/opacity ছাড়া কিছুই
+   অ্যানিমেট হয় না, তাই কাজটা কম্পোজিটরে চলে আর স্ক্রলিং আটকায় না।
+
+   `prefers-reduced-motion` — ব্যবহারকারী কম অ্যানিমেশন চাইলে স্টেজ
+   *নিজে থেকেই* সাধারণ গ্রিড হয়ে যায় (JS ছাড়াও, কারণ নিয়মটা CSS-এ)।
+   ===================================================================== */
+@layer components {
+  .committee-stage {
+    position: relative;
+    /* দেখার বিন্দু — ১৪০০px: কার্ড ৩২০px হলে ঘূর্ণন বোঝা যায়, কিন্তু
+       প্রান্তের কার্ড বিকৃত হয় না। */
+    perspective: 1400px;
+    /* কার্ডের উচ্চতা = ১.২৫ × প্রস্থ + লেখা; স্টেজ একটু উঁচু রাখা হয় যাতে
+       নাম-পদবি নিচের কন্ট্রোলে ঢুকে না পড়ে। */
+    height: 26rem;
+  }
+
+  .committee-track {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+  }
+
+  .committee-card {
+    --shift: 42%; /* পাশের কার্ড কেন্দ্রের কত % গলে দেখা যায় */
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: min(64vw, 16.5rem);
+    /* কেন্দ্র থেকে দূরত্ব → পাশে সরণ, পেছনে যাওয়া, ঘূর্ণন, সামান্য ছোট */
+    transform:
+      translateX(-50%)
+      translateX(calc(var(--d, 0) * var(--shift)))
+      translateZ(calc(var(--ad, 0) * -150px))
+      rotateY(calc(var(--d, 0) * -32deg))
+      scale(calc(1 - var(--ad, 0) * 0.04));
+    opacity: calc(1 - var(--ad, 0) * 0.18);
+    z-index: var(--z, 1);
+    transition:
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+
+  /* কেন্দ্রের কার্ড ছাড়া বাকিগুলোর নাম-পদবি লুকানো: পাশের কার্ডের লেখা
+     কেন্দ্রের কার্ডের গায়ে পড়ে দৃশ্যটা জট পাকায়। কার্ডের ছবিটাই যথেষ্ট। */
+  .committee-card__text {
+    transition: opacity 320ms ease, transform 320ms ease;
+  }
+  .committee-card:not(.is-active) .committee-card__text {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  /* স্টেজের বাইরের কার্ড — DOM-এ থাকে (ক্রলার/স্ক্রিন-রিডার/নো-JS পড়তে পারে) */
+  .committee-card.is-far {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .committee-arrow {
+    position: absolute;
+    top: 45%;
+    display: inline-flex;
+    height: 2.75rem; /* ৪৪px — স্পর্শের ন্যূনতম মাপ */
+    width: 2.75rem;
+    transform: translateY(-50%);
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid rgb(var(--line));
+    background: rgb(var(--surface) / 0.92);
+    color: rgb(var(--ink-2));
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(6px);
+    transition: color 200ms, border-color 200ms, transform 200ms;
+  }
+  .committee-arrow:hover {
+    color: rgb(var(--brand-text));
+    border-color: rgb(var(--brand));
+  }
+  .committee-arrow--prev {
+    left: 0;
+  }
+  .committee-arrow--next {
+    right: 0;
+  }
+  /* ছোট পর্দায় কার্ডের গায়ে তীর বসালে ছবি ঢেকে যায় — ওখানে তীর নিচের
+     কন্ট্রোল-সারিতে চলে যায় (`CommitteeStage`-এর `.committee-arrow--inline`)। */
+  @media (max-width: 639px) {
+    .committee-arrow {
+      display: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .committee-stage {
+      height: 31rem;
+    }
+    .committee-card {
+      width: 19rem;
+      --shift: 46%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .committee-arrow--prev {
+      left: 4%;
+    }
+    .committee-arrow--next {
+      right: 4%;
+    }
+  }
+
+  /* ---- কম-অ্যানিমেশন: স্টেজ → সমান গ্রিড ---- */
+  @media (prefers-reduced-motion: reduce) {
+    .committee-stage {
+      perspective: none;
+      height: auto;
+    }
+    .committee-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+      gap: 1.25rem;
+      height: auto;
+      transform: none;
+    }
+    .committee-card {
+      position: static;
+      width: auto;
+      transform: none;
+      opacity: 1;
+      z-index: auto;
+      transition: none;
+      will-change: auto;
+    }
+    .committee-card.is-far {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    /* গ্রিড দৃশ্যে প্রতিটি কার্ডের নাম-পদবি দেখা যায় */
+    .committee-card:not(.is-active) .committee-card__text {
+      opacity: 1;
+      transform: none;
+    }
+    .committee-controls,
+    .committee-arrow {
+      display: none;
+    }
+  }
+}

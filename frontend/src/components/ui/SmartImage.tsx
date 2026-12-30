@@ -29,6 +29,7 @@ export function SmartImage({
   sizes = "100vw",
   priority = false,
   style,
+  onError,
 }: {
   src: string;
   alt: string;
@@ -36,6 +37,8 @@ export function SmartImage({
   sizes?: string;
   priority?: boolean;
   style?: CSSProperties;
+  /** ছবি লোড না হলে (নেটওয়ার্ক/সিডিএন বন্ধ) — কলার ফলব্যাক দেখাতে পারে। */
+  onError?: () => void;
 }) {
   return (
     <Image
@@ -48,6 +51,7 @@ export function SmartImage({
       blurDataURL={BLUR_PLACEHOLDER}
       className={className}
       style={style}
+      onError={onError}
     />
   );
 }

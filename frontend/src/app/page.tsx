@@ -21,6 +21,7 @@ import RequestCard from "@/components/RequestCard";
 import ServicesPreview from "@/components/home/ServicesPreview";
 import EventCard from "@/components/home/EventCard";
 import HomeClosing from "@/components/home/HomeClosing";
+import CommitteeStrip from "@/components/committee/CommitteeStrip";
 import { createClient } from "@/lib/supabase/server";
 import { site } from "@/data/site";
 import { t, tr, type Lang, trFor } from "@/lib/i18n";
@@ -502,6 +503,8 @@ async function HomeSecondary({
           </div>
         </section>
       )}
+      {/* ---- কমিটি — কারা আছেন, আলাদা পাতায় পুরোটা ---- */}
+      <CommitteeStrip lang={lang} />
       <HomeClosing
         lang={lang}
         testimonials={testimonials}
