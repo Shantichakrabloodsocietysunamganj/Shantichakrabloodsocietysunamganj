@@ -5,8 +5,6 @@ import {
   bioFor,
   cardImageUrl,
   socialLinksFor,
-  tierLabel,
-  tierOf,
   type CommitteeMember,
 } from "@/lib/committee";
 import type { Lang } from "@/lib/i18n";
@@ -71,9 +69,6 @@ export default function PersonCard({
             {person.term}
           </span>
         ) : null}
-        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink/45 px-2.5 py-1 text-[10.5px] font-semibold text-white ring-1 ring-white/25 backdrop-blur">
-          {tierLabel(tierOf(person), lang)}
-        </span>
       </div>
 
       {/* ছবির নিচে: নাম → পদবি → সংক্ষিপ্ত পরিচিতি */}
