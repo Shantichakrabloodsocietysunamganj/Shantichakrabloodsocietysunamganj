@@ -36,18 +36,25 @@ export default function TierGrid({
           {num(people.length, lang)}
         </span>
       </h3>
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {people.map((person) => {
           const bio = bioFor(person, lang);
           const photo = cardImageUrl(person.photo_url, 240);
           const facebook = person.socials?.facebook;
           const email = person.socials?.email;
           return (
-            <li key={person.id} className="card p-4">
-              <div className="relative mx-auto aspect-[4/5] w-28 overflow-hidden rounded-2xl border border-line bg-surface-2">
-                <PersonPhoto src={photo} name={person.name} sizes="112px" rounded="rounded-2xl" />
+            <li key={person.id} className="card overflow-hidden">
+              {/* ছবি কার্ডের পুরো প্রস্থে — ছোট থাম্বনেইলে কার্ড ফাঁকা লাগে */}
+              <div className="relative aspect-[4/5] w-full bg-surface-2">
+                <PersonPhoto
+                  src={photo}
+                  name={person.name}
+                  sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                  rounded="rounded-none"
+                  size="lg"
+                />
               </div>
-              <div className="mt-3 text-center">
+              <div className="p-4 text-center">
                 <p className="font-display text-base font-bold text-ink">{person.name}</p>
                 <p className="text-sm font-semibold text-brand-text">{person.role}</p>
                 {person.term ? <p className="mt-0.5 text-xs text-ink-3">{person.term}</p> : null}

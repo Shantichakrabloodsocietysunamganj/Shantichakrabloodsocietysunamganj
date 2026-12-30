@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { ExternalLink, Mail } from "lucide-react";
 import PersonPhoto from "./PersonPhoto";
 import { bioFor, cardImageUrl, type CommitteeMember } from "@/lib/committee";
 import type { Lang } from "@/lib/i18n";
@@ -32,6 +33,24 @@ export default function PersonCard({
 }) {
   const photo = cardImageUrl(person.photo_url);
   const bio = bioFor(person, lang);
+  const socials = [
+    person.socials?.facebook
+      ? {
+          href: person.socials.facebook,
+          label: lang === "en" ? "Facebook" : "ফেসবুক",
+          external: true,
+          icon: <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />,
+        }
+      : null,
+    person.socials?.email
+      ? {
+          href: `mailto:${person.socials.email}`,
+          label: lang === "en" ? "Email" : "ইমেইল",
+          external: false,
+          icon: <Mail className="h-3.5 w-3.5" aria-hidden="true" />,
+        }
+      : null,
+  ].filter((link): link is { href: string; label: string; external: boolean; icon: JSX.Element } => link !== null);
 
   return (
     <article
@@ -50,13 +69,29 @@ export default function PersonCard({
         ) : null}
       </div>
 
+      {/* ছবির নিচে: নাম → পদবি → মেয়াদ → যোগাযোগ → সংক্ষিপ্ত পরিচিতি */}
       <div className="committee-card__text mt-3 text-center">
         <p className="font-display text-base font-bold leading-snug text-ink">
           {person.name}
         </p>
         <p className="mt-0.5 text-sm font-semibold text-brand-text">{person.role}</p>
+        {socials.length > 0 && (
+          <p className="mt-1.5 flex items-center justify-center gap-3">
+            {socials.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                {...(link.external ? { target: "_blank", rel: "noopener noreferrer me" } : {})}
+                aria-label={`${link.label} — ${person.name}`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink-3 transition-colors hover:border-brand hover:text-brand-text"
+              >
+                {link.icon}
+              </a>
+            ))}
+          </p>
+        )}
         {bio ? (
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2">{bio}</p>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-2">{bio}</p>
         ) : null}
       </div>
     </article>

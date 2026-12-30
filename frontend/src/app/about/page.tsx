@@ -85,8 +85,8 @@ export default async function AboutPage() {
   const members = ok
     ? list.filter((m) => m.category === "member")
     : site.volunteers.map((v) => ({ ...v, id: v.name, photo_url: null }));
-  // `/about` আর কাউকে তালিকায় দেখায় না — কেবল স্তরভিত্তিক গণনা ও `/committee`
-  // লিংক। তাই ক্রম/স্তরের নিয়ম একটাই জায়গা থেকে: `@/lib/committee`।
+  // `/about` আর কাউকে তালিকায় দেখায় না — কেবল স্তরভিত্তিক গণনা ও হোমপেজের
+  // `#committee` সেকশনের লিংক। ক্রম/স্তরের নিয়ম এক জায়গা থেকেই: `@/lib/committee`।
   const committeeGroups = groupByTier([...founders, ...advisors, ...members]);
 
   return (
@@ -182,7 +182,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* ---- কমিটি: এখানে শুধু পরিচয় ও লিংক; নাম-ছবি-স্তর `/committee`-তে ---- */}
+      {/* ---- কমিটি: এখানে শুধু পরিচয় ও লিংক; নাম-ছবি-স্তর হোমপেজের `#committee`-তে ---- */}
       <section className="container-page py-16">
         <Reveal>
           <SectionHeading
@@ -210,7 +210,7 @@ export default async function AboutPage() {
                 </li>
               ))}
             </ul>
-            <Link href="/committee" className="btn-primary mt-6">
+            <Link href="/#committee" className="btn-primary mt-6">
               {t("committee.aboutCta", lang)}
             </Link>
           </Card>

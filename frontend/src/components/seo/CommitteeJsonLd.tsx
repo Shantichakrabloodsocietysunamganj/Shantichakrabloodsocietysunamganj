@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 
 /**
- * CommitteeJsonLd — `/committee`-র `Organization` + `member: Person[]`।
+ * CommitteeJsonLd — কমিটি সেকশনের `Organization` + `member: Person[]` (হোমপেজের `#committee`)।
  *
  * কেন: কমিটির নাম-পদবি এখন ছবির ভেতরে/স্টেজে থাকে, যেখানে ক্রলার ঢোকে না।
  * এই JSON-LD সার্চ ইঞ্জিনকে বলে দেয় কে কোন পদে — Google অনুসন্ধানে
@@ -35,7 +35,7 @@ export default function CommitteeJsonLd({
     "@type": "Organization",
     name: "Shantichakra Blood Society Sunamganj",
     alternateName: "শান্তিচক্র ব্লাড সোসাইটি সুনামগঞ্জ",
-    url: absoluteUrl("/committee"),
+    url: absoluteUrl("/#committee"),
     member: members,
   };
 

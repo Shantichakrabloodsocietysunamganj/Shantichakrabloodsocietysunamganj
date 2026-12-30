@@ -1,6 +1,6 @@
 # পরিকল্পনা — কমিটি পোরশন + ৩ডি স্লাইডশো (প্রতিষ্ঠাতা → উপদেষ্টা → সভাপতি → সদস্য)
 
-**তারিখ:** ২০২৬-১২-২৮ · **অবস্থা:** ✅ কার্যকর (ধাপ ১–৫ কোডে; মাইগ্রেশন লাইভে বাকি) · **মালিক:** ওনার / কমিটি
+**তারিখ:** ২০২৬-১২-২৮ · হালনাগাদ ২০২৬-১২-৩০ · **অবস্থা:** ✅ কার্যকর — **হোমপেজের সেকশন** (`#committee`), আলাদা পাতা নয় · **মালিক:** ওনার / কমিটি
 **সংশ্লিষ্ট ডক:** `docs/PLAN-2026-12-28-SERVICES-PAGES-MASTERPIECE-UIUX.md` (§৫.০), `docs/LAUNCH-CHECKLIST-2026-12-28.md`
 
 ---
@@ -24,9 +24,9 @@
 
 ## ২. সিদ্ধান্তের সারসংক্ষেপ (সুপারিশ)
 
-1. **নতুন পেজ `/committee`** — কমিটির canonical জায়গা (SEO, শেয়ারযোগ্য লিংক, পুরো স্তরক্রম)।
-2. **হোমপেজে ছোট টিজার স্ট্রিপ** (৫ জন নেতৃত্ব, ফ্ল্যাট ছবি-সারি) → `/committee`-তে লিংক। হোমপেজে পুরো ৩ডি স্টেজ নয় (LCP/TBT বাজেট রক্ষার জন্য)।
-3. `/about`-এর তিনটি গ্রিড **সরিয়ে** সেখানে এক-লাইনের টিজার + লিংক — একই কনটেন্ট দুই জায়গায় নয়।
+1. ~~নতুন পেজ `/committee`~~ → **সিদ্ধান্ত বদল (২০২৬-১২-৩০, প্রতিষ্ঠাতা):** কমিটি **হোমপেজের নিচের অংশ** `#committee`। `/committee` ঠিকানা ৩০৮ রিডাইরেক্ট হিসেবে থাকে, যাতে পুরোনো লিংক না ভাঙে।
+2. হোমপেজেই **পুরো স্টেজ + স্তরভিত্তিক তালিকা** (ছবি → নাম → পদবি → ফেসবুক/ইমেইল → সংক্ষিপ্ত পরিচিতি)।
+3. `/about`-এর তিনটি গ্রিড সরিয়ে সেখানে গণনা-চিপ + `/#committee` লিংক — একই কনটেন্ট দুই জায়গায় নয়।
 4. **৫ স্তর:** `founder` · `advisor` · `president` · `secretary` · `executive` (সহ-পদগুলো একই স্তরে, পার্থক্য `role` লেখায়: "সিনিয়র সহ-সভাপতি")।
 5. **৩ডি = CSS coverflow**: কেন্দ্রে সক্রিয় কার্ড, দুই পাশে বাঁকানো (§৫)।
 6. **অটো-প্লে ডিফল্টে বন্ধ**; চাইলে ৬ সেকেন্ডের স্লাইড + স্পষ্ট pause বাটন (WCAG 2.2.2)।
@@ -287,8 +287,9 @@ Supabase committee_members (is_active, tier, order)
 | নিয়ম (এক জায়গায়) | `src/lib/committee.ts` — `tierOf`, `groupByTier`, `orderedMembers`, `tierLabel`, `bioFor`, `initials`, `cardImageUrl` |
 | ৩ডি স্টেজ | `src/components/committee/CommitteeStage.tsx` (ক্লায়েন্ট) + `PersonCard.tsx` + `globals.css`-এ `.committee-stage` |
 | পাঠযোগ্য তালিকা | `src/components/committee/TierGrid.tsx` (স্তরপ্রতি `h3` + গ্রিড, সামাজিক লিংক) |
-| পেজ | `src/app/committee/page.tsx` (metadata bn/en, `Organization`+`Person` JSON-LD, CTA) |
-| হোম টিজার | `src/components/committee/CommitteeStrip.tsx` (৫ জন, ক্লায়েন্ট JS নেই) |
+| হোম সেকশন | `src/components/committee/CommitteeSection.tsx` — শিরোনাম + স্টেজ + স্তরভিত্তিক তালিকা + CTA |
+| পুরোনো ঠিকানা | `src/app/committee/page.tsx` → `permanentRedirect("/#committee")` (৩০৮) |
+| ডেটা (সার্ভার) | `src/lib/committee-data.ts` — নতুন/পুরোনো স্কিমা + স্ট্যাটিক ফলব্যাক |
 | অ্যাডমিন | `src/app/admin/committee/page.tsx` — **সম্পাদনা/ছবি বদল/ছবি সরান**, tier · মেয়াদ · পরিচিতি (bn/en) · ফেসবুক · ইমেইল · `is_active` |
 | সংযোগ | ফুটার লিংক, `sitemap.ts`, `/about`-এর তিন গ্রিড → গণনা-চিপ + লিংক |
 | টেস্ট | `src/lib/committee.test.ts` (১২), `src/components/committee/CommitteeStage.test.tsx` (৬) |
@@ -311,7 +312,9 @@ Supabase committee_members (is_active, tier, order)
 হিসেবে নাম ধরে দেখা যায়।
 
 **পর্দার ছবি (লোকাল বিল্ড, স্যান্ডবক্সে Cloudinary বন্ধ থাকায় ছবির জায়গায় নামের আদ্যক্ষর দেখাচ্ছে — লাইভে আসল ছবি বসবে):**
-`docs/screenshots/committee-stage-desktop.png` · `docs/screenshots/committee-stage-mobile.png` · `docs/screenshots/committee-grid-desktop.png`
+`docs/screenshots/home-committee-stage.png` · `docs/screenshots/home-committee-mobile.png` · `docs/screenshots/home-committee-grid.png`
+
+**কার্ডের ক্রম (প্রতিষ্ঠাতার নির্দেশ):** ছবি (৪:৫) → নাম → পদবি → ফেসবুক/ইমেইল আইকন → সংক্ষিপ্ত পরিচিতি। স্টেজে শুধু কেন্দ্রের কার্ডের লেখা দেখা যায় (পাশের কার্ডের লেখা কেন্দ্রের কার্ডের গায়ে পড়ে দৃশ্য জট পাকাত); নিচের তালিকায় সবার।
 
 **বাকি (ওনার-নির্ভর, কোডে ব্লক নেই):** `phase18` চালানো; ২৩ জনের ছবি ও পরিচিতি আপলোড
 (অ্যাডমিন → কমিটি → সম্পাদনা); উপদেষ্টা নাম নথিভুক্ত করা; সাবেক কমিটি দেখানোর সিদ্ধান্ত (D5)।

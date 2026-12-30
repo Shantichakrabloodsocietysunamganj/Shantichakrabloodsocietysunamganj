@@ -27,7 +27,7 @@ import { chromium as playwright } from "playwright-core";
 import chromium from "@sparticuz/chromium";
 import lighthouse from "lighthouse";
 
-const ROUTES = (process.env.LH_ROUTES ?? "/,/request-blood,/donors,/blog,/contact,/committee")
+const ROUTES = (process.env.LH_ROUTES ?? "/,/request-blood,/donors,/blog,/contact")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
 // ডিফল্ট ডেস্কটপ প্রোফাইল — লোকাল সার্ভারে মোবাইল-সিমুলেশন খুব অস্থির,

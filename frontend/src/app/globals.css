@@ -579,6 +579,9 @@ h4 {
     transition: opacity 320ms ease, transform 320ms ease;
   }
   .committee-card:not(.is-active) .committee-card__text {
+    /* visibility:hidden — ভেতরের লিংকগুলোও ফোকাস-অর্ডার থেকে বাদ যায়,
+       ফলে aria-hidden কার্ডে ফোকাসযোগ্য উপাদান থাকে না (axe: aria-hidden-focus)। */
+    visibility: hidden;
     opacity: 0;
     transform: translateY(6px);
   }
@@ -671,6 +674,7 @@ h4 {
     }
     /* গ্রিড দৃশ্যে প্রতিটি কার্ডের নাম-পদবি দেখা যায় */
     .committee-card:not(.is-active) .committee-card__text {
+      visibility: visible;
       opacity: 1;
       transform: none;
     }

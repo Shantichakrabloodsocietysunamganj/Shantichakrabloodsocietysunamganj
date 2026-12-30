@@ -41,7 +41,6 @@ const DEFAULT_ROUTES = [
   "/", "/services", "/request-blood", "/donors", "/become-donor",
   "/emergency", "/faq", "/contact", "/compatibility", "/match",
   "/track", "/sos", "/guide", "/eligibility", "/requests", "/about",
-  "/committee",
   "/impact", "/donate", "/volunteer", "/blog", "/gallery", "/transparency"
 ];
 

@@ -48,7 +48,7 @@ export default function Footer({
     { href: "/certificate", label: ti("Certificate") },
     { href: "/volunteer", label: ti("Volunteer") },
     { href: "/about", label: ti("About us") },
-    { href: "/committee", label: t("nav.committee", lang) },
+    { href: "/#committee", label: t("nav.committee", lang) },
     { href: "/impact", label: ti("Impact") },
     { href: "/transparency", label: ti("Transparency") },
     { href: "/events", label: ti("Events") },

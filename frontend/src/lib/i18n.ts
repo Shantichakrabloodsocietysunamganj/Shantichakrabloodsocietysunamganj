@@ -279,6 +279,7 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     en: "Join as a volunteer and stand with us in blood service.",
   },
   "committee.ctaJoin": { bn: "স্বেচ্ছাসেবক হোন", en: "Become a volunteer" },
+  "committee.ctaContact": { bn: "যোগাযোগ করুন", en: "Contact us" },
   "committee.facebook": { bn: "ফেসবুক", en: "Facebook" },
   "committee.email": { bn: "ইমেইল", en: "Email" },
 };
