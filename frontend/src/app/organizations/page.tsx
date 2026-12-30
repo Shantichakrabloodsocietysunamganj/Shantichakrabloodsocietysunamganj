@@ -83,7 +83,7 @@ export default async function OrganizationsPage() {
           </h2>
           <Card className="flex items-center gap-4 p-5">
             {own.logo_url ? (
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
                 <SmartImage src={own.logo_url} alt="" sizes="56px" className="object-contain" />
               </div>
             ) : (
@@ -130,7 +130,7 @@ export default async function OrganizationsPage() {
                 >
                 <Card variant="interactive" className="flex w-full items-center gap-3 p-4">
                   {org.logo_url ? (
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
                       <SmartImage src={org.logo_url} alt="" sizes="44px" className="object-contain" />
                     </div>
                   ) : (

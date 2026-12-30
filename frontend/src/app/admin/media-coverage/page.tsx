@@ -181,7 +181,7 @@ export default function AdminMediaCoveragePage() {
         </FormField>
         <div className="flex flex-wrap items-center gap-3">
           {form.thumbnail && (
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
               <SmartImage src={form.thumbnail} alt="" sizes="48px" className="object-cover" />
             </div>
           )}
@@ -224,7 +224,7 @@ export default function AdminMediaCoveragePage() {
           <Card key={m.id} className="flex items-center gap-4 p-4">
           <CardBody>
             {m.thumbnail ? (
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg">
                 <SmartImage src={m.thumbnail} alt="" sizes="56px" className="object-cover" />
               </div>
             ) : (

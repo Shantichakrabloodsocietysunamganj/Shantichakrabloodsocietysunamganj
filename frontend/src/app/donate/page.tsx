@@ -155,7 +155,7 @@ export default async function DonatePage() {
                   <CardBody>
                   <div className="flex items-center gap-3">
                     {m.logo_url ? (
-                      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
+                      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
                         <SmartImage src={m.logo_url} alt={m.method_name} sizes="44px" className="object-cover" />
                       </div>
                     ) : (
@@ -190,7 +190,7 @@ export default async function DonatePage() {
 
                   {m.qr_url && (
                     <div className="mt-4 flex justify-center">
-                      <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
+                      <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
                         <SmartImage src={m.qr_url} alt={`${m.method_name} QR`} sizes="144px" className="object-contain" />
                       </div>
                     </div>

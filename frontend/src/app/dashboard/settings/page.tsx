@@ -287,7 +287,7 @@ export default function SecuritySettingsPage() {
 
             <div className="flex flex-wrap items-center gap-5">
               {qrCode && (
-                <div className="h-40 w-40 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface p-2">
+                <div className="relative h-40 w-40 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface p-2">
                   <SmartImage src={qrCode} alt="২FA QR কোড" sizes="160px" className="object-contain" />
                 </div>
               )}

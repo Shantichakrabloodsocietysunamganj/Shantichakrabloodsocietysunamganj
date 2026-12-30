@@ -417,7 +417,7 @@ export default function AdminCommitteePage() {
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {photoUrl && (
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
                   <SmartImage src={photoUrl} alt="preview" sizes="48px" className="object-cover" />
                 </div>
               )}
@@ -466,7 +466,7 @@ export default function AdminCommitteePage() {
                 <CardBody className="flex h-full flex-col gap-3 !p-0">
                   <div className="flex items-start gap-3">
                     {member.photo_url ? (
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
                         <SmartImage
                           src={member.photo_url}
                           alt={member.name}
