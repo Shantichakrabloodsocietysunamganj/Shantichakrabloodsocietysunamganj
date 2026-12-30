@@ -43,7 +43,7 @@ export default function TierGrid({
           return (
             <li key={person.id} className="card overflow-hidden">
               {/* ছবি কার্ডের পুরো প্রস্থে — ছোট থাম্বনেইলে কার্ড ফাঁকা লাগে */}
-              <div className="relative aspect-[4/5] w-full bg-surface-2">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-2">
                 <PersonPhoto
                   src={photo}
                   name={person.name}
@@ -54,8 +54,8 @@ export default function TierGrid({
                 <SocialRail links={socials} name={person.name} lang={lang} />
               </div>
               <div className="p-4 text-center">
-                <p className="font-display text-base font-bold text-ink">{person.name}</p>
-                <p className="text-sm font-semibold text-brand-text">{person.role}</p>
+                <p className="font-display text-[15px] font-bold leading-snug tracking-tight text-ink">{person.name}</p>
+                <p className="mt-0.5 text-[13px] font-semibold leading-snug text-brand-text">{person.role}</p>
                 {person.term ? <p className="mt-0.5 text-xs text-ink-3">{person.term}</p> : null}
                 {bio ? <p className="mt-2 text-xs leading-relaxed text-ink-2">{bio}</p> : null}
               </div>

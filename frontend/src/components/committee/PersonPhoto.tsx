@@ -42,11 +42,20 @@ export default function PersonPhoto({
       ) : (
         <span
           aria-hidden="true"
-          className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100 font-display font-bold tracking-tight text-brand-text dark:from-slate-800 dark:to-slate-900 ${rounded} ${
-            size === "lg" ? "text-6xl" : "text-2xl"
+          className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 font-display font-bold tracking-tight text-white/95 ${rounded} ${
+            size === "lg" ? "text-5xl" : "text-xl"
           }`}
         >
-          {initials(name)}
+          {/* ভেতরের আলো — সমতল রঙের বদলে গভীরতা দেখা যায় */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(255,255,255,0.28),transparent_60%)]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/20"
+          />
+          <span className="relative">{initials(name)}</span>
         </span>
       )}
     </>

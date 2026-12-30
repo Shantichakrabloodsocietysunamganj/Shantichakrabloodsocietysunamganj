@@ -544,6 +544,25 @@ h4 {
     height: 26rem;
   }
 
+  /* স্টেজের "মেঝে" — কার্ডগুলো ভাসছে না, দাঁড়িয়ে আছে মনে হয়। Purely
+     আলংকারিক (aria-hidden নয়, pseudo-element), তাই স্ক্রিন-রিডার কিছু শোনে না। */
+  .committee-stage::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4.4rem;
+    width: min(58vw, 15rem);
+    height: 1.75rem;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      rgba(11, 36, 71, 0.18),
+      rgba(11, 36, 71, 0) 70%
+    );
+    pointer-events: none;
+  }
+
   .committee-track {
     position: relative;
     height: 100%;
@@ -584,6 +603,17 @@ h4 {
     visibility: hidden;
     opacity: 0;
     transform: translateY(6px);
+  }
+
+  /* পাশের কার্ডে সোশ্যাল আইকন দেখানো হয় না — কেন্দ্রের কার্ডের পাশে ৫টি
+     আইকন ভাসতে থাকলে দৃশ্য জট পাকায় (ওগুলো ট্যাব-ক্রমেও নেই)। কম-অ্যানিমেশন
+     মোডে স্টেজ গ্রিড হয়ে যায়, তখন সব কার্ডেই আইকন থাকে। */
+  .committee-card .committee-socials {
+    transition: opacity 320ms ease;
+  }
+  .committee-card:not(.is-active) .committee-socials {
+    opacity: 0;
+    visibility: hidden;
   }
 
   /* স্টেজের বাইরের কার্ড — DOM-এ থাকে (ক্রলার/স্ক্রিন-রিডার/নো-JS পড়তে পারে) */
@@ -648,6 +678,14 @@ h4 {
 
   /* ---- কম-অ্যানিমেশন: স্টেজ → সমান গ্রিড ---- */
   @media (prefers-reduced-motion: reduce) {
+    .committee-stage::before {
+      display: none;
+    }
+    /* গ্রিডে সব কার্ডই স্বাধীন — পাশের কার্ডের আইকনও দেখানো হয় */
+    .committee-card:not(.is-active) .committee-socials {
+      opacity: 1;
+      visibility: visible;
+    }
     .committee-stage {
       perspective: none;
       height: auto;

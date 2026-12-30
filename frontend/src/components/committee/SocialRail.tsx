@@ -97,18 +97,18 @@ export default function SocialRail({
               {...(external ? { target: "_blank", rel: "noopener noreferrer me" } : {})}
               aria-label={`${label} — ${name}`}
               tabIndex={interactive ? undefined : -1}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface/90 text-ink-2 shadow-sm backdrop-blur transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 ${
+              className={`inline-flex h-[30px] w-[30px] items-center justify-center rounded-full border border-line/80 bg-surface/85 text-ink-2 shadow-[0_1px_3px_rgba(11,36,71,0.12)] backdrop-blur transition-[background-color,border-color,color,transform] duration-150 hover:-translate-y-px hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 ${
                 link.kind === "email" ? "hover:bg-brand hover:border-brand" : BRAND[link.kind].hover
               }`}
             >
               {link.kind === "email" ? (
-                <Mail className="h-4 w-4" aria-hidden="true" />
+                <Mail className="h-[15px] w-[15px]" aria-hidden="true" />
               ) : (
                 <svg
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                   focusable="false"
-                  className="h-[15px] w-[15px]"
+                  className="h-[14px] w-[14px]"
                   fill="currentColor"
                 >
                   <path d={BRAND[link.kind].path} />
