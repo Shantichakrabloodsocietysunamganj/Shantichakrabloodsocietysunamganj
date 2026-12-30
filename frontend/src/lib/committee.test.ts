@@ -5,7 +5,9 @@ import {
   groupByTier,
   initials,
   isActive,
+  normalizeSocialUrl,
   orderedMembers,
+  socialLinksFor,
   TIERS,
   tierOf,
   tierLabelKey,
@@ -116,5 +118,46 @@ describe("তথ্য-সহায়ক", () => {
     const other = "https://example.com/a.jpg";
     expect(cardImageUrl(other)).toBe(other);
     expect(cardImageUrl(null)).toBe("");
+  });
+});
+
+describe("socialLinksFor / normalizeSocialUrl", () => {
+  it("যে লিংক আছে শুধু সেগুলোই আসে, নির্দিষ্ট ক্রমে", () => {
+    const list = socialLinksFor(
+      member({
+        socials: {
+          youtube: "https://youtube.com/@scbs",
+          facebook: "https://facebook.com/scbs",
+          email: "info@example.com",
+        },
+      }),
+    );
+    expect(list.map((l) => l.kind)).toEqual(["facebook", "youtube", "email"]);
+    expect(list[2].href).toBe("mailto:info@example.com");
+  });
+
+  it("কিছু না থাকলে খালি তালিকা (কার্ডে কোনো আইকন বসবে না)", () => {
+    expect(socialLinksFor(member({ socials: {} }))).toEqual([]);
+    expect(socialLinksFor(member({ socials: null }))).toEqual([]);
+  });
+
+  it("হ্যান্ডেল বা ডোমেইন লিখলেও ঠিকানা ঠিক হয়", () => {
+    // শুধু হ্যান্ডেল — প্ল্যাটফর্মের নিজের ফরম্যাটে বসে
+    expect(normalizeSocialUrl("facebook", "@scbs")).toBe("https://www.facebook.com/scbs");
+    expect(normalizeSocialUrl("instagram", "scbs")).toBe("https://www.instagram.com/scbs");
+    expect(normalizeSocialUrl("youtube", "@scbs")).toBe("https://www.youtube.com/@scbs");
+    // স্কিম ছাড়া ডোমেইন
+    expect(normalizeSocialUrl("facebook", "facebook.com/scbs")).toBe("https://facebook.com/scbs");
+    // আগে থেকে ঠিকানা থাকলে হাত দিই না
+    expect(normalizeSocialUrl("instagram", "https://www.instagram.com/scbs/")).toBe(
+      "https://www.instagram.com/scbs/",
+    );
+  });
+
+  it("খারাপ ইনপুট বাদ পড়ে — ডেটাবেস থেকে আসা লিংকে স্ক্রিপ্ট চলবে না", () => {
+    expect(normalizeSocialUrl("facebook", "javascript:alert(1)")).toBeNull();
+    expect(normalizeSocialUrl("facebook", "  ")).toBeNull();
+    expect(normalizeSocialUrl("email", "not-an-email")).toBeNull();
+    expect(normalizeSocialUrl("email", "mailto:ok@example.com")).toBe("mailto:ok@example.com");
   });
 });

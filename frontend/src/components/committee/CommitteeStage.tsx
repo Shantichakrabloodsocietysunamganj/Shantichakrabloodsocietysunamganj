@@ -201,6 +201,10 @@ export default function CommitteeStage({
                 lang={lang}
                 ariaHidden={!reduced && far}
                 active={offset === 0}
+                // ট্যাব-ক্রমে কেবল কেন্দ্রের কার্ডের সোশ্যাল লিংক — নইলে
+                // ২২ কার্ডের লিংক পেরোতে কীবোর্ড ব্যবহারকারী হয়রান হতেন।
+                // কম-অ্যানিমেশনে স্টেজ গ্রিড হয়ে যায়, তখন সবই দৃশ্যমান।
+                interactive={reduced || offset === 0}
                 className={far ? "is-far" : ""}
                 style={
                   {

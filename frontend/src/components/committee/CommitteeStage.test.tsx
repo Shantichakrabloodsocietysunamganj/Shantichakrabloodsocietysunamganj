@@ -13,13 +13,20 @@ import type { CommitteeMember } from "@/lib/committee";
  */
 
 const people: CommitteeMember[] = [
-  { id: "f1", name: "সালমান আহমেদ", role: "প্রতিষ্ঠাতা সদস্য", tier: "founder" },
+  {
+    id: "f1",
+    name: "সালমান আহমেদ",
+    role: "প্রতিষ্ঠাতা সদস্য",
+    tier: "founder",
+    socials: { facebook: "https://facebook.com/scbs" },
+  },
   {
     id: "p1",
     name: "আবু সালেহ",
     role: "সভাপতি",
     tier: "president",
     photo_url: "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
+    socials: { instagram: "@abu", youtube: "https://youtube.com/@abu" },
   },
   { id: "s1", name: "রাহাত আহমদ", role: "সাধারণ সম্পাদক", tier: "secretary" },
   { id: "e1", name: "হাসান আহমদ", role: "কার্যকরী সদস্য", tier: "executive" },
@@ -112,5 +119,37 @@ describe("CommitteeStage", () => {
   it("সদস্য না থাকলে খালি-বার্তা দেখায়", () => {
     render(<CommitteeStage people={[]} lang="bn" />);
     expect(screen.getByText("কমিটির তথ্য এখনো যোগ করা হয়নি।")).toBeTruthy();
+  });
+
+  it("সোশ্যাল আইকন কার্ডের পাশে বসে — কেন্দ্রের কার্ডেই কেবল ট্যাব-ক্রমে", () => {
+    const { container } = render(<CommitteeStage people={people} lang="bn" />);
+    const cards = container.querySelectorAll(".committee-card");
+
+    const center = cards[0].querySelector<HTMLAnchorElement>(".committee-socials a");
+    expect(center?.getAttribute("href")).toBe("https://facebook.com/scbs");
+    expect(center?.getAttribute("tabIndex")).toBeNull();
+    expect(center?.getAttribute("aria-label")).toBe("ফেসবুক — সালমান আহমেদ");
+
+    // পাশের কার্ড: আইকন দেখা যায়, কিন্তু ট্যাবে ঢোকে না
+    const neighbour = cards[1].querySelector<HTMLAnchorElement>(".committee-socials a");
+    expect(neighbour).toBeTruthy();
+    expect(neighbour?.getAttribute("tabIndex")).toBe("-1");
+
+    // পর্দার বাইরের (aria-hidden) কার্ডেও ফোকাসযোগ্য লিংক নেই
+    const far = cards[4].querySelectorAll(".committee-socials a");
+    far.forEach((a) => expect(a.getAttribute("tabIndex")).toBe("-1"));
+
+    // যে লিংক দেওয়া নেই, সেই আইকনই নেই
+    expect(cards[0].querySelectorAll(".committee-socials a").length).toBe(1);
+    expect(cards[1].querySelectorAll(".committee-socials a").length).toBe(2);
+  });
+
+  it("কম-অ্যানিমেশনে (গ্রিড) সবার সোশ্যাল আইকনই ট্যাব-ক্রমে", () => {
+    stubMotion(true);
+    const { container } = render(<CommitteeStage people={people} lang="bn" />);
+    const cards = container.querySelectorAll(".committee-card");
+    const links = cards[1].querySelectorAll(".committee-socials a");
+    expect(links.length).toBe(2);
+    links.forEach((a) => expect(a.getAttribute("tabIndex")).toBeNull());
   });
 });

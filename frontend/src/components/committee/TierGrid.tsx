@@ -1,9 +1,10 @@
-import { ExternalLink, Mail } from "lucide-react";
 import PersonPhoto from "./PersonPhoto";
-import { t, type Lang } from "@/lib/i18n";
+import SocialRail from "./SocialRail";
+import type { Lang } from "@/lib/i18n";
 import {
   bioFor,
   cardImageUrl,
+  socialLinksFor,
   tierLabel,
   type CommitteeMember,
   type Tier,
@@ -26,8 +27,6 @@ export default function TierGrid({
   people: CommitteeMember[];
   lang: Lang;
 }) {
-  const tx = (key: string) => t(key, lang);
-
   return (
     <section className="mt-10" aria-label={tierLabel(tier, lang)}>
       <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-ink">
@@ -40,8 +39,7 @@ export default function TierGrid({
         {people.map((person) => {
           const bio = bioFor(person, lang);
           const photo = cardImageUrl(person.photo_url, 240);
-          const facebook = person.socials?.facebook;
-          const email = person.socials?.email;
+          const socials = socialLinksFor(person);
           return (
             <li key={person.id} className="card overflow-hidden">
               {/* ছবি কার্ডের পুরো প্রস্থে — ছোট থাম্বনেইলে কার্ড ফাঁকা লাগে */}
@@ -53,36 +51,13 @@ export default function TierGrid({
                   rounded="rounded-none"
                   size="lg"
                 />
+                <SocialRail links={socials} name={person.name} lang={lang} />
               </div>
               <div className="p-4 text-center">
                 <p className="font-display text-base font-bold text-ink">{person.name}</p>
                 <p className="text-sm font-semibold text-brand-text">{person.role}</p>
                 {person.term ? <p className="mt-0.5 text-xs text-ink-3">{person.term}</p> : null}
                 {bio ? <p className="mt-2 text-xs leading-relaxed text-ink-2">{bio}</p> : null}
-                {(facebook || email) && (
-                  <div className="mt-2 flex items-center justify-center gap-2">
-                    {facebook ? (
-                      <a
-                        href={facebook}
-                        target="_blank"
-                        rel="noopener noreferrer me"
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line px-2.5 text-xs font-semibold text-ink-2 hover:border-brand hover:text-brand-text"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        {tx("committee.facebook")}
-                      </a>
-                    ) : null}
-                    {email ? (
-                      <a
-                        href={`mailto:${email}`}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line px-2.5 text-xs font-semibold text-ink-2 hover:border-brand hover:text-brand-text"
-                      >
-                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                        {tx("committee.email")}
-                      </a>
-                    ) : null}
-                  </div>
-                )}
               </div>
             </li>
           );

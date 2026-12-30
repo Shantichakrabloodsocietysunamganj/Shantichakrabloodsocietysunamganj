@@ -31,6 +31,8 @@ type Form = {
   bio: string;
   bio_en: string;
   facebook: string;
+  instagram: string;
+  youtube: string;
   email: string;
   order: number;
   is_active: boolean;
@@ -44,6 +46,8 @@ const EMPTY: Form = {
   bio: "",
   bio_en: "",
   facebook: "",
+  instagram: "",
+  youtube: "",
   email: "",
   order: 0,
   is_active: true,
@@ -127,6 +131,8 @@ export default function AdminCommitteePage() {
       bio: member.bio ?? "",
       bio_en: member.bio_en ?? "",
       facebook: member.socials?.facebook ?? "",
+      instagram: member.socials?.instagram ?? "",
+      youtube: member.socials?.youtube ?? "",
       email: member.socials?.email ?? "",
       order: member.order ?? 0,
       is_active: isActive(member),
@@ -156,6 +162,8 @@ export default function AdminCommitteePage() {
     const supabase = await getBrowserClient();
     const socials: Record<string, string> = {};
     if (form.facebook.trim()) socials.facebook = form.facebook.trim();
+    if (form.instagram.trim()) socials.instagram = form.instagram.trim();
+    if (form.youtube.trim()) socials.youtube = form.youtube.trim();
     if (form.email.trim()) socials.email = form.email.trim();
 
     const full = {
@@ -365,6 +373,24 @@ export default function AdminCommitteePage() {
                   placeholder="https://facebook.com/…"
                   value={form.facebook}
                   onChange={(e) => set("facebook", e.target.value)}
+                />
+              </FormField>
+              <FormField label={tx("ইনস্টাগ্রাম লিংক")} htmlFor="cm-ig">
+                <input
+                  id="cm-ig"
+                  className="input"
+                  placeholder="https://instagram.com/…  (বা @handle)"
+                  value={form.instagram}
+                  onChange={(e) => set("instagram", e.target.value)}
+                />
+              </FormField>
+              <FormField label={tx("ইউটিউব লিংক")} htmlFor="cm-yt">
+                <input
+                  id="cm-yt"
+                  className="input"
+                  placeholder="https://youtube.com/@…  (বা @handle)"
+                  value={form.youtube}
+                  onChange={(e) => set("youtube", e.target.value)}
                 />
               </FormField>
               <FormField label={tx("ইমেইল")} htmlFor="cm-email">

@@ -171,3 +171,54 @@ export function cardImageUrl(url: string | null | undefined, width = 480): strin
   if (/^[a-z]+_[^/]+\//.test(tail)) return url;
   return `${head}/upload/f_auto,q_auto,w_${width},c_fill,ar_4:5/${tail}`;
 }
+
+/**
+ * সোশ্যাল লিংকের ধরন — ক্রমও এটাই: ফেসবুক → ইনস্টাগ্রাম → ইউটিউব → ইমেইল।
+ * অ্যাডমিন যে ফিল্ড খালি রাখে, সেই আইকনই কার্ডে বসে না।
+ */
+export type SocialKind = "facebook" | "instagram" | "youtube" | "email";
+
+export type SocialLink = { kind: SocialKind; href: string };
+
+const SOCIAL_ORDER: SocialKind[] = ["facebook", "instagram", "youtube", "email"];
+
+/** প্ল্যাটফর্মের মূল ঠিকানা — অ্যাডমিন শুধু হ্যান্ডেল লিখলে এটার সাথে জোড়া লাগে। */
+const SOCIAL_BASE: Record<Exclude<SocialKind, "email">, string> = {
+  facebook: "https://www.facebook.com/",
+  instagram: "https://www.instagram.com/",
+  youtube: "https://www.youtube.com/@",
+};
+
+/**
+ * অ্যাডমিন যেভাবেই লিখুক (`facebook.com/x`, `https://…`, `@handle`, `x`),
+ * ঠিকানা একরকম হয়ে যাবে। `javascript:`/`data:` জাতীয় স্কিম বাদ পড়ে —
+ * এই লিংক ডেটাবেস থেকে আসে, তাই খারাপ ইনপুটে ক্লিকে স্ক্রিপ্ট চলা চলবে না।
+ */
+export function normalizeSocialUrl(kind: SocialKind, raw: string): string | null {
+  const value = (raw ?? "").trim();
+  if (!value) return null;
+
+  if (kind === "email") {
+    const address = value.replace(/^mailto:/i, "").trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) ? `mailto:${address}` : null;
+  }
+
+  if (/^(javascript|data|vbscript):/i.test(value)) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+
+  const handle = value.replace(/^@/, "");
+  if (!handle) return null;
+  // ডোমেইন লেখা থাকলে (example.com/x) সোজা https জুড়ে দিই।
+  if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(handle)) return `https://${handle}`;
+  // শুধু হ্যান্ডেল — প্ল্যাটফর্মের নিজের ফরম্যাটে বসাই।
+  return `${SOCIAL_BASE[kind]}${encodeURI(handle)}`;
+}
+
+/** কার্ডে দেখানোর মতো সব সোশ্যাল লিংক, নির্দিষ্ট ক্রমে। */
+export function socialLinksFor(member: CommitteeMember): SocialLink[] {
+  const socials = member.socials ?? {};
+  return SOCIAL_ORDER.flatMap((kind) => {
+    const href = normalizeSocialUrl(kind, socials[kind] ?? "");
+    return href ? [{ kind, href }] : [];
+  });
+}

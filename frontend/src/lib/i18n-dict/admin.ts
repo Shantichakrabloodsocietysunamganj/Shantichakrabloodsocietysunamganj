@@ -733,6 +733,8 @@ export const ADMIN: Record<string, string> = {
   "পরিচিতি (English)": "Bio (English)",
   "দুই-তিন বাক্যে পরিচিতি (ইংরেজি)": "A two-or-three sentence bio (English)",
   "ফেসবুক লিংক": "Facebook link",
+  "ইনস্টাগ্রাম লিংক": "Instagram link",
+  "ইউটিউব লিংক": "YouTube link",
   "ছবি বদলান": "Change photo",
   "ছবি যোগ করুন": "Add photo",
   "ছবি সরান": "Remove photo",
