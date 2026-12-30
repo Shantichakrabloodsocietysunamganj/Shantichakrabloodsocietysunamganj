@@ -14,6 +14,7 @@ import AdminGate from "@/components/admin/AdminGate";
 import { Card, CardBody } from "@/components/ui/Card";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { FormField } from "@/components/ui/FormField";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   TIERS,
   isActive,
@@ -71,6 +72,7 @@ const isMissingColumn = (error: unknown): boolean => {
 export default function AdminCommitteePage() {
   const { t: tx, lang } = useTr();
   const toast = useToast();
+  const confirm = useConfirm();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
@@ -219,6 +221,14 @@ export default function AdminCommitteePage() {
   }
 
   async function remove(id: string) {
+    const ok = await confirm({
+      title: tx("সদস্যটি মুছবেন?"),
+      description: tx("এটি আর ফেরত আনা যাবে না।"),
+      confirmLabel: tx("মুছে ফেলুন"),
+      cancelLabel: tx("বাতিল"),
+      tone: "danger",
+    });
+    if (!ok) return;
     const supabase = await getBrowserClient();
     const { error } = await supabase.from("committee_members").delete().eq("id", id);
     if (error) {
@@ -253,7 +263,7 @@ export default function AdminCommitteePage() {
   if (!authed) return <AdminGate />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-10">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
           {tx("কমিটি ব্যবস্থাপনা")}
@@ -446,49 +456,58 @@ export default function AdminCommitteePage() {
               {group.people.length}
             </span>
           </h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* নাম কখনো কাটা যায় না (`truncate` তুলে দেওয়া হয়েছে): কে কোন
+              কার্ড, সেটা আন্দাজে বুঝতে হলে ভুল ব্যক্তিকে সম্পাদনা/মোছার ঝুঁকি
+              থাকে। তাই নাম-পদবি পুরো দেখানো হয়, আর কাজের বাটনগুলো আলাদা
+              সারিতে ডানে — কার্ডের উচ্চতাও সব সমান থাকে। */}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {group.people.map((member) => (
               <Card key={member.id} className="p-4">
-                <CardBody className="flex items-center gap-3">
-                  {member.photo_url ? (
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
-                      <SmartImage
-                        src={member.photo_url}
-                        alt={member.name}
-                        sizes="48px"
-                        className="object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tint font-bold text-brand">
-                      {(member.name ?? "?").charAt(0)}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-ink">{member.name}</p>
-                    <p className="truncate text-xs text-brand-text">{member.role}</p>
-                    {!isActive(member) && (
-                      <p className="text-[11px] font-semibold text-ink-3">
-                        {tx("লুকানো (পাবলিকে দেখাবে না)")}
-                      </p>
+                <CardBody className="flex h-full flex-col gap-3 !p-0">
+                  <div className="flex items-start gap-3">
+                    {member.photo_url ? (
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
+                        <SmartImage
+                          src={member.photo_url}
+                          alt={member.name}
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-tint font-bold text-brand">
+                        {(member.name ?? "?").charAt(0)}
+                      </span>
                     )}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold leading-snug text-ink">{member.name}</p>
+                      <p className="mt-0.5 text-xs leading-snug text-brand-text">{member.role}</p>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => startEdit(member)}
-                    aria-label={`${tx("সম্পাদনা")} — ${member.name}`}
-                    className="btn-ghost btn-sm"
-                  >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(member.id)}
-                    aria-label={`${tx("মুছে ফেলুন")} — ${member.name}`}
-                    className="btn-ghost btn-sm text-blood"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
+                    <span className="text-[11px] font-semibold text-ink-3">
+                      {tx("ক্রম")} {member.order ?? 0}
+                      {isActive(member) ? null : ` · ${tx("লুকানো (পাবলিকে দেখাবে না)")}`}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(member)}
+                        aria-label={`${tx("সম্পাদনা")} — ${member.name}`}
+                        className="btn-ghost btn-sm"
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => remove(member.id)}
+                        aria-label={`${tx("মুছে ফেলুন")} — ${member.name}`}
+                        className="btn-ghost btn-sm text-blood"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </span>
+                  </div>
                 </CardBody>
               </Card>
             ))}

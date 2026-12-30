@@ -7,6 +7,7 @@ import BackToTop from "@/components/BackToTop";
 import ScrollProgress from "@/components/ScrollProgress";
 import FloatingActions from "@/components/FloatingActions";
 import BottomNav from "@/components/BottomNav";
+import PublicChrome, { MainRegion } from "@/components/PublicChrome";
 import CookieBanner from "@/components/CookieBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import TrafficPing from "@/components/TrafficPing";
@@ -186,21 +187,23 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 {tr("মূল বিষয়বস্তুতে যান", lang)}
               </a>
               <ScrollProgress />
-              <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
-              <EmergencyBanner />
+              {/* /admin/*-এ পাবলিক নেভবার/ফুটার/ফ্লোটিং বাটন/মোবাইল ট্যাব
+                  বসে না — অ্যাডমিনের নিজের শেল আছে (`PublicChrome`)। */}
+              <PublicChrome>
+                <Navbar profile={profile} logoUrl={settings.logo_url} lang={lang} />
+                <EmergencyBanner />
+              </PublicChrome>
               {/* মোবাইলে BottomNav ৬৮px উঁচু, স্থির — ফুটারের শেষ লিংক ও কপিরাইট
                   তার নিচে ঢুকে যেত। তাই ওই উচ্চতা সমান ফাঁকা জায়গা রাখা হয়
-                  (safe-area ছাড়া, ওটা nav নিজেই যোগ করে)। */}
-              <main
-                id="main"
-                className="min-h-[60vh] min-w-0 overflow-x-clip pb-[4.25rem] lg:pb-0"
-              >
-                {children}
-              </main>
-              <Footer settings={settings} lang={lang} className="pb-[4.25rem] lg:pb-0" />
-              <BackToTop />
-              <FloatingActions />
-              <BottomNav profile={profile} />
+                  (safe-area ছাড়া, ওটা nav নিজেই যোগ করে; অ্যাডমিনে ট্যাব নেই,
+                  তাই ফাঁকাও নেই)। */}
+              <MainRegion>{children}</MainRegion>
+              <PublicChrome>
+                <Footer settings={settings} lang={lang} className="pb-[4.25rem] lg:pb-0" />
+                <BackToTop />
+                <FloatingActions />
+                <BottomNav profile={profile} />
+              </PublicChrome>
               <DeferredGlobalTools />
               <CookieBanner />
             </ConfirmProvider>

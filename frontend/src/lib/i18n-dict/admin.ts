@@ -743,5 +743,7 @@ export const ADMIN: Record<string, string> = {
   "মেয়াদ": "Term",
   "ক্রম (কম = আগে)": "Order (lower comes first)",
   "মুছে ফেলুন": "Delete",
+  "সদস্যটি মুছবেন?": "Delete this member?",
+  "ক্রম": "Order",
   "বাতিল": "Cancel",
 };
