@@ -34,6 +34,8 @@ type Form = {
   facebook: string;
   instagram: string;
   youtube: string;
+  tiktok: string;
+  github: string;
   email: string;
   order: number;
   is_active: boolean;
@@ -49,6 +51,8 @@ const EMPTY: Form = {
   facebook: "",
   instagram: "",
   youtube: "",
+  tiktok: "",
+  github: "",
   email: "",
   order: 0,
   is_active: true,
@@ -135,6 +139,8 @@ export default function AdminCommitteePage() {
       facebook: member.socials?.facebook ?? "",
       instagram: member.socials?.instagram ?? "",
       youtube: member.socials?.youtube ?? "",
+      tiktok: member.socials?.tiktok ?? "",
+      github: member.socials?.github ?? "",
       email: member.socials?.email ?? "",
       order: member.order ?? 0,
       is_active: isActive(member),
@@ -166,6 +172,8 @@ export default function AdminCommitteePage() {
     if (form.facebook.trim()) socials.facebook = form.facebook.trim();
     if (form.instagram.trim()) socials.instagram = form.instagram.trim();
     if (form.youtube.trim()) socials.youtube = form.youtube.trim();
+    if (form.tiktok.trim()) socials.tiktok = form.tiktok.trim();
+    if (form.github.trim()) socials.github = form.github.trim();
     if (form.email.trim()) socials.email = form.email.trim();
 
     const full = {
@@ -401,6 +409,24 @@ export default function AdminCommitteePage() {
                   placeholder="https://youtube.com/@…  (বা @handle)"
                   value={form.youtube}
                   onChange={(e) => set("youtube", e.target.value)}
+                />
+              </FormField>
+              <FormField label={tx("টিকটক লিংক")} htmlFor="cm-tt">
+                <input
+                  id="cm-tt"
+                  className="input"
+                  placeholder="https://tiktok.com/@…  (বা @handle)"
+                  value={form.tiktok}
+                  onChange={(e) => set("tiktok", e.target.value)}
+                />
+              </FormField>
+              <FormField label={tx("গিটহাব লিংক")} htmlFor="cm-gh">
+                <input
+                  id="cm-gh"
+                  className="input"
+                  placeholder="https://github.com/…  (বা username)"
+                  value={form.github}
+                  onChange={(e) => set("github", e.target.value)}
                 />
               </FormField>
               <FormField label={tx("ইমেইল")} htmlFor="cm-email">

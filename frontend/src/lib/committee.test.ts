@@ -161,3 +161,39 @@ describe("socialLinksFor / normalizeSocialUrl", () => {
     expect(normalizeSocialUrl("email", "mailto:ok@example.com")).toBe("mailto:ok@example.com");
   });
 });
+
+describe("tiktok / github", () => {
+  it("ছয়টি লিংকই আসে ঠিক ক্রমে (ফেসবুক → … → ইমেইল)", () => {
+    const list = socialLinksFor(
+      member({
+        socials: {
+          github: "rahatahmedbd",
+          tiktok: "@rahatvives",
+          email: "info@example.com",
+          facebook: "facebook.com/x",
+          instagram: "@x",
+          youtube: "@x",
+        },
+      }),
+    );
+    expect(list.map((l) => l.kind)).toEqual([
+      "facebook",
+      "instagram",
+      "youtube",
+      "tiktok",
+      "github",
+      "email",
+    ]);
+    expect(list[3].href).toBe("https://www.tiktok.com/@rahatvives");
+    expect(list[4].href).toBe("https://github.com/rahatahmedbd");
+  });
+
+  it("পুরো ঠিকানা দিলে অপরিবর্তিত থাকে", () => {
+    expect(normalizeSocialUrl("tiktok", "https://www.tiktok.com/@rahatvives")).toBe(
+      "https://www.tiktok.com/@rahatvives",
+    );
+    expect(normalizeSocialUrl("github", "https://github.com/rahatahmedbd")).toBe(
+      "https://github.com/rahatahmedbd",
+    );
+  });
+});

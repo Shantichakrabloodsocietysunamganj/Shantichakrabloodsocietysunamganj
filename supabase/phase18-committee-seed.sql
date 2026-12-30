@@ -50,7 +50,8 @@ where not exists (select 1 from public.committee_members);
 --  সাধারণ সম্পাদকের সোশ্যাল লিংক
 --
 --  প্রতিষ্ঠাতা (রাহাত আহমদ) নিজের সাইট rahatahmed.site-এর JSON-LD
---  `sameAs` থেকে ঠিকানাগুলো দিয়েছেন — বানানো কিছু নয়। লাইভেও বসানো
+--  `sameAs` থেকে ঠিকানাগুলো দিয়েছেন — বানানো কিছু নয় (ফেসবুক,
+--  ইনস্টাগ্রাম, ইউটিউব, টিকটক, গিটহাব)। লাইভেও বসানো
 --  হয়েছে; এখানে রাখা হলো যাতে নতুন এনভায়রনমেন্টেও একই ফল আসে।
 --  (অ্যাডমিন → কমিটি → সম্পাদনা থেকেও বদলানো যাবে।)
 -- ---------------------------------------------------------------------
@@ -58,6 +59,8 @@ update public.committee_members
 set socials = coalesce(socials, '{}'::jsonb) || jsonb_build_object(
   'facebook', 'https://www.facebook.com/rahat.ahmed.948943',
   'instagram', 'https://www.instagram.com/rahatahm6d/',
-  'youtube', 'https://www.youtube.com/@RahatAhmedOfficial0'
+  'youtube', 'https://www.youtube.com/@RahatAhmedOfficial0',
+  'tiktok', 'https://www.tiktok.com/@rahatvives',
+  'github', 'https://github.com/rahatahmedbd'
 )
 where name = 'রাহাত আহমদ' and tier = 'secretary' and deleted_at is null;

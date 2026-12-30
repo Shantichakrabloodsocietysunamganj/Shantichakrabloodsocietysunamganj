@@ -735,6 +735,8 @@ export const ADMIN: Record<string, string> = {
   "ফেসবুক লিংক": "Facebook link",
   "ইনস্টাগ্রাম লিংক": "Instagram link",
   "ইউটিউব লিংক": "YouTube link",
+  "টিকটক লিংক": "TikTok link",
+  "গিটহাব লিংক": "GitHub link",
   "ছবি বদলান": "Change photo",
   "ছবি যোগ করুন": "Add photo",
   "ছবি সরান": "Remove photo",

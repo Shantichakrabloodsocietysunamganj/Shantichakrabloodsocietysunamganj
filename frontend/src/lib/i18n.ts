@@ -284,6 +284,8 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "committee.email": { bn: "ইমেইল", en: "Email" },
   "committee.instagram": { bn: "ইনস্টাগ্রাম", en: "Instagram" },
   "committee.youtube": { bn: "ইউটিউব", en: "YouTube" },
+  "committee.tiktok": { bn: "টিকটক", en: "TikTok" },
+  "committee.github": { bn: "গিটহাব", en: "GitHub" },
 };
 
 export function t(key: string, lang: Lang): string {
