@@ -389,6 +389,29 @@ Lighthouse-এর বদলে রিপোজিটরির নিজের Ch
 **Phase 2 বাকি (owner-নির্ভর):** `/emergency` "শেষ যাচাই" তারিখ (সিদ্ধান্ত D2), `/donors`-এ map/list টগল।
 
 
+#### সপ্তম ঢেউ — Lighthouse গেট (Performance + A11y + Best-Practices + SEO, একসাথে)
+
+এতদিনের তিনটি গেট আলাদা আলাদা প্রশ্নের উত্তর দিত: `test:perf` শুধু LCP/CLS/TTFB, `test:a11y` শুধু axe, আর **SEO-র দিকটা কোনো গেটেই ধরাছোঁয়ার বাইরে ছিল** (meta description, crawlable anchor, robots, image alt)। Lighthouse চারটি ক্যাটাগরি একসাথে মাপে — তাই এটি যোগ হলো ষষ্ঠ (এবং শেষ) স্বয়ংক্রিয় গেট হিসেবে: `npm run test:lighthouse`।
+
+| রুট | Performance | Accessibility | Best-Practices | SEO |
+|---|---|---|---|---|
+| `/` | 99 | 100 | 100 | 100 |
+| `/request-blood` | 98 | 100 | 100 | 100 |
+| `/donors` | 99 | 100 | 100 | 100 |
+| `/blog` | 97 | 100 | 100 | 100 |
+| `/contact` | 99 | 100 | 100 | 100 |
+
+থ্রেশহোল্ড: perf ≥ ৯০, a11y ≥ ৯৫, best-practices ≥ ৯৫, SEO ≥ ৯৫ (`LH_MIN_PERF`, `LH_MIN_A11Y`, `LH_MIN_BP`, `LH_MIN_SEO` দিয়ে বদলানো যায়)। স্ক্রিপ্ট নিজেই `next start` তোলে, Supabase-এর জায়গায় লোকাল স্টাব বসায়, আর `@sparticuz/chromium` + CDP-তে Lighthouse চালায় — তাই হোস্টেড ডেটা বা বাইরের নেটওয়ার্ক ছোঁয় না।
+
+**প্রথম চালানোর ফল ছিল ৬১/৭১।** কারণ অ্যাপ নয় — হারনেসের দুটি ত্রুটি, দুটোই ঠিক করা হয়েছে:
+
+1. **`chromium.args`-এ `--single-process`।** `@sparticuz/chromium`-এর ডিফল্ট ফ্ল্যাগ সেট ল্যাম্বডা-স্টাইলের (ব্রাউজার আর রেন্ডারার একই প্রসেসে)। তাতে Lighthouse-এর ট্রেসে **৭০০–৮০০ ms "Unattributable" long task** ওঠে — অথচ FCP/LCP ০.৬ সেকেন্ড। TBT-ই একমাত্র আসল ফেলার ছিল (৩,২০০ ms)। মাল্টি-প্রসেস ফ্ল্যাগে (`--no-sandbox --disable-gpu --disable-dev-shm-usage --disable-extensions`) TBT **০ ms**, perf ৬১ → ৯৯। পাঠ: **স্কোর যখন অ্যাপের মাপা সময়ের সঙ্গে মেলে না, ট্রেসে দেখুন কোন টাস্ক কারও নামে না।**
+2. **স্টাবে CORS preflight-এর উত্তর ছিল না।** Supabase ক্লায়েন্ট `apikey`/`authorization` হেডার পাঠায় → ব্রাউজার OPTIONS preflight করে → স্টাব শুধু `allow-origin` দিত, `allow-headers` দিত না → কনসোলে error → best-practices ৯৬। এখন OPTIONS আলাদা সামলানো হয় (`allow-headers` রিকোয়েস্ট-হেডার ইকো করে) → ১০০।
+
+**একটি সচেতন ব্যতিক্রম:** স্যান্ডবক্স থেকে `res.cloudinary.com`-এ রুট নেই, তাই `/blog`-এর `next/image` অপটিমাইজার ছবি আনতে না পেরে ৫০০ দেয় আর Lighthouse সেটাকে console error ধরে। ওই নির্দিষ্ট এরর (URL-এ `/_next/image`) বাদ দিয়ে ক্যাটাগরি স্কোর আবার হিসাব হয় — রিপোর্টে `environmentNoise` ও `scoreBeforeNoiseFilter` হিসেবে দেখা যায়, অর্থাৎ ফিল্টারটা লুকানো নয়। `LH_IGNORE_ERRORS` দিয়ে প্যাটার্ন বদলানো যায়।
+
+**নোট:** Lighthouse-এর স্কোর `test:perf`-এর বিকল্প নয় — `test:perf` আসল মোবাইল-শর্তে (১.৬ Mbps, ৪× CPU) ২২টি রুট মাপে, Lighthouse ডেস্কটপ প্রোফাইলে ৫টি মূল রুটের SEO/a11y/bp যাচাই করে। `LH_FORM_FACTOR=mobile` দিলে মোবাইল-সিমুলেশনও চালানো যায় (লোকাল সার্ভারে অস্থির, তাই ডিফল্ট নয়)।
+
 ### Phase 0 — ডিজাইন সিস্টেম v3 (১ সপ্তাহ) — ভিত্তি ✅ সম্পন্ন (2026-12-28)
 - **নতুন টোকেন:** `--shadow-glow`, `--radius-xl`, `--space-*` স্কেল, `text-display` clamp (hero ২.২৫→৩rem fluid)।
 - **নতুন atomics:** `HeroImage` (Cloudinary + blur), `ProgressSteps` (ফর্ম stepper), `Countdown` (লাইভ refresh), `Avatar` (initials + photo), `Timeline` (track/request), `ShareButtons` (WhatsApp/FB/copy)।
@@ -439,7 +462,7 @@ Lighthouse-এর বদলে রিপোজিটরির নিজের Ch
 - A11y: `npm run a11y` (৬ রুট) + keyboard-walkthrough + screen-reader-test।
 - **Acceptance:** Lighthouse ≥ ৯৫ (Performance/SEO/A11y); `tsc` + `eslint` + `vitest` + `next build` সব পাস।
 
-### Phase 7 — লঞ্চ ও মনিটরিং (চলমান) 🟡 নথি তৈরি: `docs/LAUNCH-CHECKLIST-2026-12-28.md`
+### Phase 7 — লঞ্চ ও মনিটরিং (চলমান) 🟢 কোয়ালিটি-গেট সম্পূর্ণ: `test:browser` + `test:a11y` + `test:perf` + `test:lighthouse`; নথি `docs/LAUNCH-CHECKLIST-2026-12-28.md`
 - GA4 ইভেন্ট চালু (`tool_view`, `request_start/submit`, `donor_search`, `emergency_call`) — PII ছাড়া।
 - সাপ্তাহিক ১৫-মিনিট রিভিউ: কোন ধাপে মানুষ থামছে → পরের সপ্তাহের অগ্রাধিকার।
 - A/B (শুধু কপি/CTA, ডেটা-ভিত্তিক): হিরো-CTA, donate-amount, request-ফর্ম-ক্রম।

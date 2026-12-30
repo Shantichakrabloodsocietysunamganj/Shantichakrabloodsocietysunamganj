@@ -35,6 +35,7 @@ cd frontend
 npm run test:browser   # আসল Chromium: কী-বোর্ড যাত্রা, ফর্ম-ভ্যালিডেশন, AI chunk দেরি, /services-এ axe
 npm run test:a11y      # ৩২টি পাবলিক রুট × en/bn × ৩৯০px = ৬৪টি পেজে axe (WCAG A/AA/21AA)
 npm run test:perf      # ২২টি রুটে LCP/CLS/TTFB — মোবাইল নেটওয়ার্ক (১.৬ Mbps, ১৫০ms RTT) + ৪× CPU
+npm run test:lighthouse # ৫টি মূল রুটে Lighthouse: Performance + Accessibility + Best-Practices + SEO
 ```
 
 | গেট | যা ধরে | ব্যর্থ হলে |
@@ -42,8 +43,10 @@ npm run test:perf      # ২২টি রুটে LCP/CLS/TTFB — মোবা
 | `test:browser` | অ্যাক্সেসিবিলিটি, কীবোর্ড-ক্রম, হাইড্রেশন-ত্রুটি, ব্যক্তিগত পাতার `noindex`/`no-store` হেডার | exit 1 |
 | `test:a11y` | লেবেলহীন কন্ট্রোল, কনট্রাস্ট, স্ক্রল-অঞ্চলের কীবোর্ড-প্রবেশ, হেডিং-ক্রম | exit 1, `.browser-results/a11y-sweep.json` |
 | `test:perf` | LCP > ২.৫s, CLS > ০.১, TTFB > ৮০০ms, লেজি-লোডেড LCP ছবি | exit 1, `.browser-results/perf.json` |
+| `test:lighthouse` | Performance < ৯০, Accessibility/Best-Practices/SEO < ৯৫ (৫টি রুট) | exit 1, `.browser-results/lighthouse.json` |
 
 `A11Y_WIDTHS=390,1280 A11Y_LANGS=bn npm run test:a11y` দিয়ে সুইপের পরিধি বদলানো যায়।
+`LH_ROUTES=/,/donors LH_MIN_PERF=95 npm run test:lighthouse` দিয়ে Lighthouse-এর রুট/থ্রেশহোল্ড বদলানো যায়; `LH_FORM_FACTOR=mobile` দিলে মোবাইল-সিমুলেশন (লোকাল সার্ভারে অস্থির, তাই ডিফল্ট ডেস্কটপ)। স্যান্ডবক্সে `res.cloudinary.com`-এ রুট না থাকায় `/blog`-এর `next/image` ৫০০ দেয় — ওই এররগুলো `environmentNoise` হিসেবে বাদ যায় ও রিপোর্টে নাম ধরে দেখা যায় (`LH_IGNORE_ERRORS`)।
 দুটোই Supabase-এর জায়গায় একটি লোকাল স্টাব বসায় — কোনো হোস্টেড ডেটা বা বাইরের নেটওয়ার্ক ছোঁয় না।
 
 ## ২. প্রয়োজনীয় environment variable (Vercel → Project → Settings → Environment Variables)
