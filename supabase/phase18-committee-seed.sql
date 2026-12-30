@@ -45,3 +45,19 @@ from (values
   ('মুহিবুর রহমান', 'কার্যকরী সদস্য', 'member', 'executive', 15, null, '২০২৬–২০২৭', true)
 ) as v(name, role, category, tier, ord, photo_url, term, is_active)
 where not exists (select 1 from public.committee_members);
+
+-- ---------------------------------------------------------------------
+--  সাধারণ সম্পাদকের সোশ্যাল লিংক
+--
+--  প্রতিষ্ঠাতা (রাহাত আহমদ) নিজের সাইট rahatahmed.site-এর JSON-LD
+--  `sameAs` থেকে ঠিকানাগুলো দিয়েছেন — বানানো কিছু নয়। লাইভেও বসানো
+--  হয়েছে; এখানে রাখা হলো যাতে নতুন এনভায়রনমেন্টেও একই ফল আসে।
+--  (অ্যাডমিন → কমিটি → সম্পাদনা থেকেও বদলানো যাবে।)
+-- ---------------------------------------------------------------------
+update public.committee_members
+set socials = coalesce(socials, '{}'::jsonb) || jsonb_build_object(
+  'facebook', 'https://www.facebook.com/rahat.ahmed.948943',
+  'instagram', 'https://www.instagram.com/rahatahm6d/',
+  'youtube', 'https://www.youtube.com/@RahatAhmedOfficial0'
+)
+where name = 'রাহাত আহমদ' and tier = 'secretary' and deleted_at is null;
