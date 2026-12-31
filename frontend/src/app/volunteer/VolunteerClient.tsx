@@ -157,7 +157,7 @@ export default function VolunteerPage() {
               placeholder={tx("যেমন: রক্তদাতা সমন্বয়, প্রচার, ইভেন্ট ব্যবস্থাপনা")}
             />
           </FormField>
-          <button type="submit" disabled={saving} className="btn-primary w-full">
+          <button type="submit" disabled={saving} className="btn-primary min-h-12 w-full">
             {saving ? tx("পাঠানো হচ্ছে…") : tx("আবেদন জমা দিন")}
           </button>
         </form>

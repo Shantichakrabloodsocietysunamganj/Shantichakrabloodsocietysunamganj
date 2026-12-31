@@ -247,7 +247,9 @@ h4 {
   }
   .btn-sm {
     @apply btn;
-    min-height: 2.25rem;
+    /* Phase 3 (PLAN-2026-12-31): ছোট বোতামও কমপক্ষে 44px — বয়স্ক/কম-অভ্যস্ত
+       হাতে ভুল ট্যাপ কমাতে। আগে 36px ছিল। */
+    min-height: 2.75rem;
     padding: 0.3125rem 0.75rem;
     font-size: 0.8125rem;
   }

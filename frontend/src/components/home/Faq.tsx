@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useTr } from "@/lib/useLang";
+import { SearchField } from "@/components/ui/SearchField";
 
 const DEFAULT_FAQS = [
   {
@@ -63,11 +64,47 @@ export default function Faq({
   const all = items && items.length > 0 ? items : DEFAULT_FAQS;
   const faqs = limit ? all.slice(0, limit) : all;
   const hidden = all.length - faqs.length;
+  // Phase 3 (PLAN-2026-12-31 §৫.৯): পূর্ণ FAQ পেজে সার্চ — হোমের সংক্ষিপ্ত
+  // তালিকায় (limit) নয়। মিল খোঁজা হয় দেখানো লেখা (অনুবাদসহ) দুটোতেই।
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const visible = normalizedQuery
+    ? faqs.filter(
+        (item) =>
+          `${tx(item.question)} ${tx(item.answer)}`
+            .toLowerCase()
+            .includes(normalizedQuery) ||
+          `${item.question} ${item.answer}`
+            .toLowerCase()
+            .includes(normalizedQuery),
+      )
+    : faqs;
 
   return (
     <div className="mx-auto max-w-3xl">
+      {!limit && (
+        <SearchField
+          id="faq-search"
+          className="mb-4"
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            setOpen(0);
+          }}
+          placeholder={tx("প্রশ্ন খুঁজুন")}
+          ariaLabel={tx("প্রশ্ন খুঁজুন")}
+        />
+      )}
+      {!limit && normalizedQuery && visible.length === 0 ? (
+        <p
+          role="status"
+          className="rounded-2xl border border-line bg-surface px-4 py-6 text-center text-ui-base font-semibold text-ink"
+        >
+          {tx("কোনো প্রশ্ন মিলল না — অন্য শব্দে চেষ্টা করুন")}
+        </p>
+      ) : (
       <div className="list-card row-divide">
-        {faqs.map((item, i) => {
+        {visible.map((item, i) => {
           const expanded = open === i;
           const panelId = `faq-panel-${i}`;
           const buttonId = `faq-button-${i}`;
@@ -108,6 +145,7 @@ export default function Faq({
           );
         })}
       </div>
+      )}
       {limit && hidden > 0 && moreHref && (
         <Link
           href={moreHref}
