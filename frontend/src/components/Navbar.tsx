@@ -326,6 +326,15 @@ export default function Navbar({
 
         {/* Mobile utilities */}
         <div className="flex items-center gap-1 lg:hidden">
+          {/* মোবাইলে সার্চ সবসময় হাতের কাছে — ফেসবুকের মতো উপরের বারে */}
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label={tx("সেবা খুঁজুন…")}
+            className="btn-icon h-11 w-11 min-h-11 border border-line bg-surface text-ink"
+          >
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
           <ThemeToggle />
           <button
             ref={menuButtonRef}
