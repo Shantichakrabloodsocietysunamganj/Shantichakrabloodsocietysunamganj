@@ -67,7 +67,7 @@ export default function PersonCard({
         <SocialRail links={socials} name={person.name} lang={lang} interactive={interactive} />
 
         {person.term ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wide text-ink shadow-sm backdrop-blur">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-md backdrop-blur">
             {person.term}
           </span>
         ) : null}
