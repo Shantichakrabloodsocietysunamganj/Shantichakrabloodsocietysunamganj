@@ -8,7 +8,13 @@ import { absoluteUrl } from "@/lib/site-url";
 
 // WhatsApp-এ রক্তের অনুরোধ শেয়ার করার বাটন।
 // Share text contains only public-safe fields — never contact_phone or medical data.
-export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
+export default function WhatsAppShare({
+  req,
+  surface = "list",
+}: {
+  req: PublicBloodRequest;
+  surface?: "success" | "detail" | "list";
+}) {
   const { t: tx, en } = useTr();
   const text =
     `*${tx("রক্তের অনুরোধ")}*` +
@@ -27,6 +33,7 @@ export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
 
   return (
     <a
+      data-surface={surface}
       href={url}
       target="_blank"
       rel="noreferrer"

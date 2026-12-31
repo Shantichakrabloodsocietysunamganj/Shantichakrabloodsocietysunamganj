@@ -242,7 +242,7 @@ export default async function EmergencyPage() {
             {lang === "en" ? "You may post a request and contact the organization. A response cannot be guaranteed." : "আপনি অনুরোধ পোস্ট ও সংগঠনের সঙ্গে যোগাযোগ করতে পারেন। সাড়া পাওয়া নিশ্চিত নয়।"}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href="/request-blood" className="btn-primary bg-surface text-brand">
+            <Link data-track="emergency_request_start" href="/request-blood" className="btn-primary bg-surface text-brand">
               {tx("রক্তের অনুরোধ করুন")}
             </Link>
             <Link

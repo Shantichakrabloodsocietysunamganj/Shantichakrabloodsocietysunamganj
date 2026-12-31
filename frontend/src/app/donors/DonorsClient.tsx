@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/Badge";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import { trackEvent } from "@/lib/analytics";
 import dynamic from "next/dynamic";
 
 // ফোন-অনুরোধ ডায়ালগ শুধু ক্লিকের পর দরকার — তাই আলাদা চাঙ্কে লোড হয়।
@@ -186,6 +187,15 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
       const list = (data as PublicDonor[] | null) ?? [];
       setDonors(list);
       setResultCount(count ?? list.length);
+      // Phase 5 funnel: সার্চ করা হয়েছে কি না, ফল মিলল কি না —
+      // নাম/সার্চ-লেখা কখনো পাঠানো হয় না, শুধু গ্রুপ/জেলা/সংখ্যা।
+      if (group || district || upazila || q) {
+        trackEvent("donor_search", {
+          blood_group: group || "all",
+          district: district || "all",
+          results: count ?? list.length,
+        });
+      }
     } catch {
       // Never expose backend error details in the public UI.
       setError(true);

@@ -33,6 +33,7 @@ export type AnalyticsEventMap = {
   donor_search: { blood_group: string; district: string; results: number };
   donor_contact_request: { outcome: "ok" | "rate_limited" | "error" };
   emergency_call: { facility_type: string; district: string };
+  call_tap: { via: "tel" | "request_api" };
   track_open: { source: "page" | "sms" | "whatsapp" };
   sos_share: { channel: ShareChannel };
   staff_claim: { context: "dashboard" | "detail" };
@@ -119,4 +120,40 @@ export function trackEvent<K extends keyof AnalyticsEventMap>(
   } catch {
     // Network/ad-block failures must stay invisible to the visitor.
   }
+}
+
+export type ClickAnalyticsEvent =
+  | { name: "call_tap"; params: AnalyticsEventMap["call_tap"] }
+  | { name: "request_share"; params: AnalyticsEventMap["request_share"] }
+  | { name: "request_start"; params: AnalyticsEventMap["request_start"] };
+
+/**
+ * ক্লিক থেকে funnel ইভেন্ট বাছাই (Phase 5) — বিশুদ্ধ ফাংশন, টেস্টযোগ্য।
+ * নীতি: শুধু ঘটনার ধরন ও জায়গা যায়; সার্চের লেখা, নাম, ফোন কখনো নয়।
+ * `data-track` দিয়েছেন এমন সার্ভার-লিংক (Composer ইত্যাদি) এখানেই ধরা পড়ে —
+ * সার্ভার কম্পোনেন্টে onClick লাগানো যায় না বলে এই delegation পদ্ধতি।
+ */
+export function clickAnalyticsEvent(
+  href: string,
+  opts: { surface?: string; track?: string } = {},
+): ClickAnalyticsEvent | null {
+  if (opts.track === "composer_request_start")
+    return { name: "request_start", params: { entry: "home" } };
+  if (opts.track === "emergency_request_start")
+    return { name: "request_start", params: { entry: "emergency" } };
+  if (href.startsWith("tel:"))
+    return { name: "call_tap", params: { via: "tel" } };
+  if (href.includes("/api/requests/") && href.includes("channel=call"))
+    return { name: "call_tap", params: { via: "request_api" } };
+  if (href.startsWith("https://wa.me/")) {
+    const surface =
+      opts.surface === "success" || opts.surface === "detail"
+        ? opts.surface
+        : "list";
+    return {
+      name: "request_share",
+      params: { channel: "whatsapp", surface },
+    };
+  }
+  return null;
 }

@@ -37,6 +37,7 @@ export default function HomeComposer({
             <Droplet className="h-5 w-5" aria-hidden="true" />
           </span>
           <Link
+            data-track="composer_request_start"
             href="/request-blood"
             className="inline-flex min-h-12 flex-1 items-center rounded-full bg-surface-2 px-4 text-ui-base font-medium text-ink-2 ring-1 ring-line transition hover:ring-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
@@ -45,7 +46,7 @@ export default function HomeComposer({
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-1 border-t border-line pt-3 sm:gap-2">
-          <Link href="/request-blood" className={`${actionClass} text-blood hover:bg-blood-50 dark:hover:bg-blood-950/60`}>
+          <Link data-track="composer_request_start" href="/request-blood" className={`${actionClass} text-blood hover:bg-blood-50 dark:hover:bg-blood-950/60`}>
             <Siren className="h-5 w-5" aria-hidden="true" />
             {ti("I need blood")}
           </Link>

@@ -17,6 +17,7 @@ import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 import LanguageProvider from "@/components/LanguageProvider";
 import DeferredGlobalTools from "@/components/DeferredGlobalTools";
 import OfflineBanner from "@/components/OfflineBanner";
+import ClickAnalytics from "@/components/ClickAnalytics";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { getLang } from "@/lib/i18n-server";
@@ -207,6 +208,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </PublicChrome>
               <DeferredGlobalTools />
               <OfflineBanner />
+              <ClickAnalytics />
               <CookieBanner />
             </ConfirmProvider>
           </ToastProvider>

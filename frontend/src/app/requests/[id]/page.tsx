@@ -173,7 +173,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 {tx("WhatsApp-এ যোগাযোগ করুন")}
               </a>
               <a
-                href={waUrl}
+                href={waUrl} data-surface="detail"
                 target="_blank"
                 rel="noreferrer"
                 className="btn-outline min-h-11"
@@ -196,7 +196,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             {tx("কল করুন")}
           </a>
           <a
-            href={waUrl}
+            href={waUrl} data-surface="detail"
             target="_blank"
             rel="noreferrer"
             className="btn-outline min-h-11 flex-1 justify-center"
