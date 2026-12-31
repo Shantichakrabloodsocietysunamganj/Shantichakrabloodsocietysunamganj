@@ -38,7 +38,7 @@ export default function BloodAvailability({
           >
             <span className="flex min-w-0 items-center gap-3">
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ui-sm font-bold ring-1 ${BLOOD_GROUP_COLORS[group]}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ui-sm font-bold ring-1 ${BLOOD_GROUP_COLORS[group]}`}
               >
                 {group}
               </span>

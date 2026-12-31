@@ -37,7 +37,7 @@ export default function BloodGroupFinder({
             className="group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface text-center transition-all duration-200 hover:border-brand-300 hover:bg-surface-2 hover:shadow-xs active:scale-[0.98]"
           >
             <span
-              className={`flex h-9 w-9 items-center justify-center rounded-xl text-ui-sm font-bold ring-1 transition-transform duration-200 group-hover:scale-105 ${BLOOD_GROUP_COLORS[group]}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-full text-ui-sm font-bold ring-1 transition-transform duration-200 group-hover:scale-105 ${BLOOD_GROUP_COLORS[group]}`}
             >
               {group}
             </span>
