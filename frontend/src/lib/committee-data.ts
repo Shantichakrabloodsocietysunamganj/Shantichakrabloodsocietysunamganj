@@ -19,6 +19,12 @@ const COLUMNS =
   'id, name, role, photo_url, category, tier, "order", term, bio, bio_en, socials, is_active';
 const LEGACY_COLUMNS = 'id, name, role, photo_url, category, "order"';
 
+/**
+ * ফলব্যাকের মেয়াদ — ডেটাবেসের সব সদস্যের `term` একই ("২০২৬–২০২৭")।
+ * ডেটাবেস না পৌঁছালে কার্ডের উপরে বছরটা যেন না হারায়, তাই এখানেও রাখা হলো।
+ */
+const FALLBACK_TERM = "২০২৬–২০২৭";
+
 /** সাইটের স্ট্যাটিক ফলব্যাক — ৫ প্রতিষ্ঠাতা + ১৮ কার্যকরী সদস্য। */
 export function fallbackMembers(): CommitteeMember[] {
   const founders: CommitteeMember[] = site.founders.map((f, i) => ({
@@ -28,6 +34,7 @@ export function fallbackMembers(): CommitteeMember[] {
     photo_url: ("photo_url" in f ? f.photo_url : null) as string | null,
     category: "founder",
     order: i,
+    term: FALLBACK_TERM,
   }));
   const executive: CommitteeMember[] = site.volunteers.map((v, i) => ({
     id: `static-member-${i}`,
@@ -36,6 +43,7 @@ export function fallbackMembers(): CommitteeMember[] {
     photo_url: null,
     category: "member",
     order: i,
+    term: FALLBACK_TERM,
   }));
   return [...founders, ...executive];
 }
