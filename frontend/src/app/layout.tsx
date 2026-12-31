@@ -153,14 +153,22 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <head>
         {/* Bengali + Latin typefaces are self-hosted (see src/app/fonts.css),
-            so no request goes out to fonts.googleapis.com. */}
-        <link
-          rel="preload"
-          href="/fonts/hind-siliguri-bengali-400-normal.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
+            so no request goes out to fonts.googleapis.com.
+            বাংলা পেজে Hind Siliguri-র সব ওয়েট preload: ফন্ট `font-display:
+            optional` হওয়ায় দেরিতে এলে প্রথম পেইন্টের লেখা সিস্টেম ফলব্যাকে
+            আটকে যায় (বাংলা-ফলব্যাকহীন ডিভাইসে tofu)। আগেই এলে সঙ্গে সঙ্গে
+            ব্যবহৃত হয়, CLS-ও ০ থাকে। ইংরেজি পেজে বাংলা সাবসেট লাগে না। */}
+        {lang === "bn" &&
+          ["400", "500", "600", "700"].map((w) => (
+            <link
+              key={w}
+              rel="preload"
+              href={`/fonts/hind-siliguri-bengali-${w}-normal.woff2`}
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
+          ))}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}`,
