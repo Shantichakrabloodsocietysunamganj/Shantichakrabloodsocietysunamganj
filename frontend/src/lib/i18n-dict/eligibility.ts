@@ -7,7 +7,7 @@ export const ELIGIBILITY: Record<string, string> = {
   "এই মুহূর্তে কি জ্বর, সর্দি-কাশি বা কোনো সংক্রমণ আছে?":
     "Do you currently have a fever, a cold/cough or any infection?",
   "এই উত্তরটি রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর সঙ্গে যাচাই করুন; এই পরীক্ষা চিকিৎসা নির্দেশনা দেয় না।":
-    "Check this answer with a blood service or health professional; this পরীক্ষা does not provide medical advice.",
+    "Check this answer with a blood service or health professional; this test does not provide medical advice.",
   "ডেন্টাল চিকিৎসার পর কবে রক্তদান করা যাবে তা রক্তকেন্দ্র বা স্বাস্থ্যকর্মীর কাছে যাচাই করুন।":
     "Check with a blood service or health professional when you may donate after dental treatment.",
   "শল্যচিকিৎসা বা রক্ত গ্রহণের পরের যোগ্যতা এই পরীক্ষা নির্ধারণ করতে পারে না; রক্তকেন্দ্র বা চিকিৎসকের সঙ্গে যাচাই করুন।":
@@ -95,4 +95,7 @@ export const ELIGIBILITY: Record<string, string> = {
   "🔍 ফলাফল দেখুন": "🔍 See the result",
   "👆 সবগুলো প্রশ্নের উত্তর দিন": "👆 Please answer every question",
   "এই পরীক্ষাটি শুধু আপনার ব্রাউজারেই চলে — কোনো তথ্য সার্ভারে পাঠানো হয় না। নাম বা ফোন নম্বর দেওয়ার দরকার নেই।":
-    "This check runs only in your browser — nothing is sent to a server. You do not need to give your name or phone number.",};
+    "This check runs only in your browser — nothing is sent to a server. You do not need to give your name or phone number.",  // রক্তদাতা নিবন্ধন পেজের উপরের যোগ্যতা-লিংক
+  "আগে যাচাই করুন: আমি কি এখন রক্ত দিতে পারব?":
+    "Check first: can I donate blood right now?",
+};

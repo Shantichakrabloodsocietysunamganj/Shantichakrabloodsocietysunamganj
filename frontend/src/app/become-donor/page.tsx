@@ -5,6 +5,8 @@ import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { absoluteUrl } from "@/lib/site-url";
 import ToolView from "@/components/ToolView";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -37,6 +39,16 @@ export default async function BecomeDonorPage() {
           { name: tx("রক্তদাতা নিবন্ধন"), href: "/become-donor" },
         ]}
       />
+      {/* নিবন্ধনের আগে এক নজরে যোগ্যতা — ভুল ফর্ম জমার আগে সাহায্য */}
+      <div className="container-page mt-4">
+        <Link
+          href="/eligibility"
+          className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink shadow-xs hover:border-brand"
+        >
+          <span>{tx("আগে যাচাই করুন: আমি কি এখন রক্ত দিতে পারব?")}</span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+        </Link>
+      </div>
       <BecomeDonorClient />
     </>
   );
