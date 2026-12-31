@@ -95,7 +95,13 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
   return (
     <>
       <section aria-labelledby="request-patient-title">
-        <h2 id="request-patient-title" className="font-display text-xl font-bold text-ink">
+        <h2 id="request-patient-title" className="flex items-center gap-2.5 font-display text-xl font-bold text-ink">
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint font-display text-sm font-extrabold text-brand"
+          >
+            1
+          </span>
           {tx("Patient and hospital:")}
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
@@ -185,7 +191,13 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
       </section>
 
       <section aria-labelledby="request-blood-title" className="mt-8 border-t border-line pt-6">
-        <h2 id="request-blood-title" className="font-display text-xl font-bold text-ink">
+        <h2 id="request-blood-title" className="flex items-center gap-2.5 font-display text-xl font-bold text-ink">
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint font-display text-sm font-extrabold text-brand"
+          >
+            2
+          </span>
           {tx("Blood and date")}
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
@@ -383,7 +395,13 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
       </section>
 
       <section aria-labelledby="request-contact-title" className="mt-8 border-t border-line pt-6">
-        <h2 id="request-contact-title" className="font-display text-xl font-bold text-ink">
+        <h2 id="request-contact-title" className="flex items-center gap-2.5 font-display text-xl font-bold text-ink">
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint font-display text-sm font-extrabold text-brand"
+          >
+            3
+          </span>
           {tx("Contact details")}
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">

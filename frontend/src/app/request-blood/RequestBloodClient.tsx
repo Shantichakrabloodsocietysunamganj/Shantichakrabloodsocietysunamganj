@@ -41,13 +41,15 @@ import Reveal from "@/components/Reveal";
 
 // Page order: the first invalid field in this list receives focus.
 const OPTIONAL_FIELDS = ["patient_age", "patient_gender", "disease", "message"];
+// Phase 2 (PLAN-2026-12-31): ফোকাসের ক্রম পেজের দৃশ্য-ক্রমের সঙ্গে মেলানো —
+// আগে রক্তের গ্রুপ সবার আগে ছিল, ফলে রোগীর তথ্যে ভুল থাকলেও ফোকাস মাঝপথে যেত।
 const FIELD_ORDER = [
-  "blood_group",
-  "units_needed",
   "patient_name",
   "hospital",
   "district",
   "upazila",
+  "blood_group",
+  "units_needed",
   "needed_date",
   "hemoglobin",
   "blood_component",

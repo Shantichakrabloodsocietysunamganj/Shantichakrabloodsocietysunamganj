@@ -155,9 +155,40 @@ export default function DonorFormFields({
               errors.blood_group ? tx("Choose a blood group.") : undefined
             }
           >
+            <div
+              role="group"
+              aria-label={tx("Blood group *")}
+              aria-describedby={
+                errors.blood_group ? "donor-blood-group-error" : undefined
+              }
+              className="grid grid-cols-4 gap-2"
+            >
+              {BLOOD_GROUPS.map((bloodGroup) => {
+                const active = form.blood_group === bloodGroup;
+                return (
+                  <button
+                    key={bloodGroup}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => set("blood_group", bloodGroup)}
+                    className={`min-h-12 rounded-xl border text-base font-extrabold transition-colors ${
+                      active
+                        ? "border-blood-600 bg-blood-600 text-white"
+                        : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2"
+                    }`}
+                  >
+                    {bloodGroup}
+                  </button>
+                );
+              })}
+            </div>
+            {/* request-blood ফর্মের একই পদ্ধতি: id-সহ select পর্দার পেছনে থাকে,
+                যাতে ভুল-ফোকাস ও পরীক্ষার fireEvent.change আগের মতোই কাজ করে। */}
             <select
               id="donor-blood-group"
-              className="input min-h-12"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
               value={form.blood_group}
               onChange={(event) => set("blood_group", event.target.value)}
               aria-invalid={Boolean(errors.blood_group)}
