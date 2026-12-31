@@ -34,3 +34,25 @@ it('renders a record QR entirely locally without a third-party image request',()
   expect(html).toContain('<svg');expect(html).toContain('aria-label="Public record QR"');
   expect(html).not.toContain('<img');expect(html).not.toContain('qrserver');
 });
+
+it('renders the donor profile with a Facebook-style circular identity header',async()=>{
+  mock.data={id:'10000000-0000-4000-8000-000000000001',full_name:'Public Donor',blood_group:'A+',district:'Sunamganj',upazila:'Sunamganj Sadar'};
+  const html=renderToStaticMarkup(await DonorPage(args));
+  expect(html).toContain('<h1');
+  expect(html).toContain('Public Donor');
+  expect(html).toContain('rounded-full');
+  expect(html).toContain('A+');
+  expect(mock.select).toHaveBeenCalledWith('id, full_name, blood_group, district, upazila');
+  expect(html).not.toContain('contact_phone');
+});
+
+it('uses the shared post header on a public request detail without private fields',async()=>{
+  mock.data={id:'10000000-0000-4000-8000-000000000001',patient_name:'Patient Example',blood_group:'O+',units_needed:2,hospital:'Test Hospital',district:'Sunamganj',upazila:'Sunamganj Sadar',needed_date:'2099-01-01',contact_name:'Contact Example',message:'',blood_component:'whole_blood',status:'approved',created_at:'2026-12-31T10:00:00Z'};
+  const html=renderToStaticMarkup(await RequestPage(args));
+  expect(html).toContain('<h1');
+  expect(html).toContain('Test Hospital');
+  expect(html).toContain('Scheduled request');
+  expect(html).toContain('rounded-full');
+  expect(mock.select).toHaveBeenCalledWith('id, patient_name, blood_group, units_needed, hospital, district, upazila, needed_date, contact_name, message, blood_component, status, created_at');
+  expect(html).not.toContain('contact_phone');
+});

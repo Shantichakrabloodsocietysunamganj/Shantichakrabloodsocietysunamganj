@@ -4,8 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
   RotateCw,
   Search,
   Siren,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
 import RequestCard from "@/components/RequestCard";
+import RequestGroupTabs from "./RequestGroupTabs";
 import LiveBadge from "@/components/LiveBadge";
 import Reveal from "@/components/Reveal";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -87,10 +87,10 @@ export default function RequestsPage({
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
-  const pageRequests = filtered.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
+  // Facebook feed-এর মতো "আরও দেখুন" চাপলে আগের কার্ডগুলো হারায় না;
+  // প্রতি চাপে পরবর্তী PAGE_SIZE রেকর্ড cumulative list-এ যোগ হয়।
+  const visibleRequests = filtered.slice(0, currentPage * PAGE_SIZE);
+  const hasMore = visibleRequests.length < filtered.length;
   const hasFilter = Boolean(
     group || district || upazila || query.trim() || urgentOnly || includeClosed,
   );
@@ -166,6 +166,10 @@ export default function RequestsPage({
           {t("requests.new", lang)}
         </Link>
       </header>
+
+      <div className="mt-5">
+        <RequestGroupTabs lang={lang} value={group} onChange={setGroup} />
+      </div>
 
       <Reveal className="mt-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -298,7 +302,7 @@ export default function RequestsPage({
             >
               {loading
                 ? tx("Loading requests…")
-                : `${filtered.length.toLocaleString(locale)} ${tx("requests")}`}
+                : `${filtered.length.toLocaleString(locale)} ${t("requests.countLabel", lang)}`}
             </p>
             {hasFilter && (
               <button
@@ -323,7 +327,22 @@ export default function RequestsPage({
         </CardBody>
       </Card>
 
-      <section className="mt-7" aria-label={tx("Blood request results")}>
+      <section
+        id="request-feed-results"
+        className="mt-7"
+        aria-labelledby="request-feed-title"
+      >
+        <div className="mx-auto mb-4 flex max-w-2xl flex-wrap items-end justify-between gap-2 px-1">
+          <h2
+            id="request-feed-title"
+            className="font-display text-xl font-bold text-ink"
+          >
+            {t("requests.feedTitle", lang)}
+          </h2>
+          <p className="text-sm font-medium text-ink-2" aria-live="polite">
+            {filtered.length.toLocaleString(locale)} {t("requests.countLabel", lang)}
+          </p>
+        </div>
         {error ? (
           <Card className="p-8 text-center sm:p-12">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blood-50 dark:bg-blood-950 text-blood dark:text-blood-300">
@@ -346,7 +365,7 @@ export default function RequestsPage({
           </Card>
         ) : loading ? (
           <div
-            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            className="mx-auto grid max-w-2xl gap-4"
             role="status"
             aria-label={tx("Loading requests")}
           >
@@ -387,8 +406,8 @@ export default function RequestsPage({
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {pageRequests.map((request, index) => (
+          <div className="mx-auto grid max-w-2xl gap-4">
+            {visibleRequests.map((request, index) => (
               <Reveal key={request.id} delay={(index % 3) * 50}>
                 <div
                   className={
@@ -405,37 +424,22 @@ export default function RequestsPage({
         )}
       </section>
 
-      {!loading && !error && filtered.length > PAGE_SIZE && (
-        <nav
-          className="mt-8 flex flex-wrap items-center justify-between gap-3"
-          aria-label={tx("Request result pages")}
-        >
-          <button
-            type="button"
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
-            disabled={currentPage <= 1}
-            className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            {tx("Previous")}
-          </button>
-          <p className="text-sm font-medium text-ink-2" aria-live="polite">
-            {en
-              ? `Page ${currentPage} of ${pageCount}`
-              : `পৃষ্ঠা ${currentPage.toLocaleString(locale)} / ${pageCount.toLocaleString(locale)}`}
-          </p>
+      {!loading && !error && hasMore && (
+        <div className="mx-auto mt-6 max-w-2xl text-center">
           <button
             type="button"
             onClick={() =>
               setPage((current) => Math.min(pageCount, current + 1))
             }
-            disabled={currentPage >= pageCount}
-            className="btn-outline min-h-11 disabled:pointer-events-none disabled:opacity-50"
+            className="btn-outline min-h-12 w-full sm:w-auto"
           >
-            {tx("Next")}
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            {t("requests.loadMore", lang)}
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </button>
-        </nav>
+          <p className="mt-2 text-sm font-medium text-ink-2" aria-live="polite">
+            {visibleRequests.length.toLocaleString(locale)} / {filtered.length.toLocaleString(locale)} {t("requests.countLabel", lang)}
+          </p>
+        </div>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useTr } from "@/lib/useLang";
 import { floatingSlot, useCookieBannerVisible } from "@/components/ui/useCookieBanner";
+import { shouldHideFloatingTools } from "@/lib/floating-routes";
 import { useEffect, useState } from "react";
 
 // Background alerts/follow-up wait for idle; the heavier AI/voice module
@@ -18,8 +19,9 @@ const RequesterFollowUp = dynamic(() => import("@/components/RequesterFollowUp")
 const CommandPalette = dynamic(() => import("@/components/CommandPalette"), { ssr: false });
 
 /**
- * ফর্মের পাতায় AI লঞ্চার দেখানো হয় না — নিচের sticky সাবমিট বোতাম বা
- * ফর্মের ঘরের সঙ্গে লেগে যাওয়ার ঝুঁকি এড়াতে। চ্যাট অন্য পাতায় আগের মতোই।
+ * ফর্মের পাতায় এবং ঘন পাবলিক ফিড/বিস্তারিত পাতায় AI লঞ্চার দেখানো হয় না —
+ * sticky action বা পোস্টের কার্ডের সঙ্গে লেগে যাওয়ার ঝুঁকি এড়াতে। চ্যাট অন্য
+ * পাতায় আগের মতোই।
  */
 const HIDDEN_LAUNCHER_PATHS = ["/request-blood", "/become-donor", "/sos"];
 
@@ -41,7 +43,8 @@ export default function DeferredGlobalTools() {
   const { en } = useTr();
   const cookieBanner = useCookieBannerVisible();
   const pathname = usePathname();
-  const launcherHidden = hidesLauncher(pathname);
+  const launcherHidden =
+    hidesLauncher(pathname) || shouldHideFloatingTools(pathname);
 
   useEffect(() => {
     const load = () => setReady(true);

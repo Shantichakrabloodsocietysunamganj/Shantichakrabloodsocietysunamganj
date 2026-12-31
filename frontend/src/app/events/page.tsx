@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
+import EventCard from "@/components/home/EventCard";
 import { getLang } from "@/lib/i18n-server";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import { tr, type Lang } from "@/lib/i18n";
-import { fmtDate } from "@/lib/format";
+import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,14 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function fmt(d: string, lang: Lang) {
-  return fmtDate(d, lang);
-}
-
 export default async function EventsPage() {
   const lang = await getLang();
   const tx = (s: string) => tr(s, lang);
-  const en = lang === "en";
   const supabase = await createClient();
   let events: any[] = [];
   try {
@@ -88,7 +82,7 @@ export default async function EventsPage() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((e, i) => (
               <Reveal key={e.id} delay={i * 80}>
-                <EventCard e={e} lang={lang} />
+                <EventCard event={e} lang={lang} />
               </Reveal>
             ))}
           </div>
@@ -104,7 +98,7 @@ export default async function EventsPage() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {past.map((e, i) => (
               <Reveal key={e.id} delay={i * 60}>
-                <EventCard e={e} lang={lang} past />
+                <EventCard event={e} lang={lang} past />
               </Reveal>
             ))}
           </div>
@@ -121,31 +115,5 @@ export default async function EventsPage() {
         />
       )}
     </div>
-  );
-}
-
-function EventCard({ e, lang, past }: { e: any; lang: Lang; past?: boolean }) {
-  const en = lang === "en";
-  return (
-    <Card variant="interactive" className={`overflow-hidden ${past ? "opacity-75" : ""}`}>
-      <CardBody className="p-5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-brand">
-          <CalendarDays className="h-3.5 w-3.5" /> {fmt(e.event_date, lang)}
-        </span>
-        <h3 className="mt-3 font-display text-lg font-bold text-ink">
-          {e.title}
-        </h3>
-        {e.location && (
-          <p className="mt-1 flex items-center gap-1 text-sm text-ink-3">
-            <MapPin className="h-3.5 w-3.5" /> {e.location}
-          </p>
-        )}
-        {e.description && (
-          <p className="mt-2 line-clamp-2 text-sm text-ink-2">
-            {e.description}
-          </p>
-        )}
-      </CardBody>
-    </Card>
   );
 }

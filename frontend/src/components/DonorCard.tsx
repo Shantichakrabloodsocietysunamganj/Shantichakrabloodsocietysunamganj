@@ -41,30 +41,30 @@ export default function DonorCard({
         <BloodGroupBadge group={donor.blood_group} />
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
-        <span className="inline-flex items-center gap-1 text-ui-xs font-medium text-ink-3">
-          <UsersRound
-            className="h-3.5 w-3.5 text-ink-3"
-            aria-hidden="true"
-          />
-          {tr("Public donor listing", lang)}
-        </span>
-        <div className="flex items-center gap-1.5">
-          <Link href={`/donor/${donor.id}`} className="btn-ghost btn-sm">
+      <div className="mt-4 border-t border-line pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-ui-xs font-medium text-ink-3">
+            <UsersRound
+              className="h-3.5 w-3.5 shrink-0 text-ink-3"
+              aria-hidden="true"
+            />
+            {tr("Public donor listing", lang)}
+          </span>
+          <Link href={`/donor/${donor.id}`} className="btn-ghost btn-sm min-h-11 shrink-0 px-3">
             {tr("View", lang)}
           </Link>
-          {onContactRequest ? (
-            <button type="button" onClick={onContactRequest} className="btn-primary btn-sm min-h-11" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              {en ? "Request number" : "নম্বরের অনুরোধ"}
-            </button>
-          ) : (
-            <Link href={`/donors?request=${encodeURIComponent(donor.id)}`} className="btn-primary btn-sm min-h-11" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              {en ? "Request number" : "নম্বরের অনুরোধ"}
-            </Link>
-          )}
         </div>
+        {onContactRequest ? (
+          <button type="button" onClick={onContactRequest} className="btn-primary mt-3 min-h-12 w-full" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            {en ? "Request number" : "নম্বরের অনুরোধ"}
+          </button>
+        ) : (
+          <Link href={`/donors?request=${encodeURIComponent(donor.id)}`} className="btn-primary mt-3 min-h-12 w-full" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            {en ? "Request number" : "নম্বরের অনুরোধ"}
+          </Link>
+        )}
       </div>
     </article>
   );

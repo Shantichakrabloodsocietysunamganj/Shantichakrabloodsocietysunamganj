@@ -5,10 +5,18 @@ import { numLocaleOf, shortDate } from "@/lib/format";
 import { tr, type Lang } from "@/lib/i18n";
 import { SmartImage } from "@/components/ui/SmartImage";
 
-export default function EventCard({ event, lang }: { event: any; lang: string }) {
+export default function EventCard({
+  event,
+  lang,
+  past = false,
+}: {
+  event: any;
+  lang: string;
+  past?: boolean;
+}) {
   const tx = (v: string) => tr(v, lang as Lang);
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card">
+    <article className={`overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:shadow-card ${past ? "opacity-75" : ""}`}>
       {event.cover_url && (
         <div className="relative h-36 w-full overflow-hidden">
           <SmartImage
@@ -41,13 +49,15 @@ export default function EventCard({ event, lang }: { event: any; lang: string })
             {event.description}
           </p>
         )}
-        <a
-          href={`tel:${site.phone}`}
-          className="btn-outline mt-4 min-h-11 w-full justify-center"
-        >
-          <PhoneCall className="h-4 w-4" aria-hidden="true" />
-          {tx("কল করুন")}
-        </a>
+        {!past && (
+          <a
+            href={`tel:${site.phone}`}
+            className="btn-outline mt-4 min-h-11 w-full justify-center"
+          >
+            <PhoneCall className="h-4 w-4" aria-hidden="true" />
+            {tx("কল করুন")}
+          </a>
+        )}
       </div>
     </article>
   );

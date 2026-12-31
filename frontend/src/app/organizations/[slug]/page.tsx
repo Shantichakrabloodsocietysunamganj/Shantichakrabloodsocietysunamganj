@@ -97,11 +97,11 @@ export default async function OrganizationPage({
 
       <header className="flex flex-wrap items-center gap-4">
         {org.logo_url ? (
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-surface-2 p-1">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-surface-2 p-1">
             <SmartImage src={org.logo_url} alt="" sizes="64px" className="object-contain" />
           </div>
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 font-display text-2xl font-extrabold text-white">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 font-display text-2xl font-extrabold text-white">
             {org.name.charAt(0)}
           </span>
         )}
@@ -174,7 +174,7 @@ export default async function OrganizationPage({
               {tx("এই সংগঠনের জন্য এখনো কোনো যোগাযোগের তথ্য দেওয়া হয়নি।")}
             </p>
           )}
-          <Link href="/organizations" className="btn-outline btn-sm mt-2 min-h-11 w-full">
+          <Link href="/organizations" className="btn-outline mt-2 min-h-12 w-full">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {tx("সব সংগঠন")}
           </Link>

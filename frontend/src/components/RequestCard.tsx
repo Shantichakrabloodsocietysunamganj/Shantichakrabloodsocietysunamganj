@@ -4,9 +4,9 @@ import type { PublicBloodRequest } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { formatDate, getRequestStatus, relativeTime } from "@/lib/request";
 import { maskName } from "@/lib/sanitize";
-import BloodGroupBadge from "./BloodGroupBadge";
+import RequestPostHeader from "./RequestPostHeader";
 import WhatsAppShare from "./WhatsAppShare";
-import { tr, trFor } from "@/lib/i18n";
+import { trFor } from "@/lib/i18n";
 
 export default function RequestCard({
   req,
@@ -36,17 +36,16 @@ export default function RequestCard({
       className={`border border-line bg-surface shadow-xs flex h-full flex-col overflow-hidden rounded-2xl ${urgent ? "border-l-4 border-l-blood-500" : ""}`}
     >
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        {/* FB পোস্ট-হেডার (Phase 6): বৃত্ত গ্রুপ-ব্যাজ + নাম + সময়/ইউনিট/হাসপাতাল
-            মেটা + স্ট্যাটাস পিল — আগের রঙিন ব্যান্ডের বদলে পরিচিত পোস্টের রূপ। */}
-        <div className="flex items-start gap-3">
-          <BloodGroupBadge group={req.blood_group} size="lg" />
-          <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 break-words font-display text-base font-bold leading-snug text-ink">
-              {en
-                ? `Blood request listed for ${patientName}`
-                : `${patientName}-এর জন্য রক্তের অনুরোধ তালিকাভুক্ত`}
-            </h2>
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-5 text-ink-2">
+        {/* FB পোস্ট-হেডার (Phase 6): shared component দিয়ে card ও detail একই রূপ। */}
+        <RequestPostHeader
+          bloodGroup={req.blood_group}
+          title={
+            en
+              ? `Blood request listed for ${patientName}`
+              : `${patientName}-এর জন্য রক্তের অনুরোধ তালিকাভুক্ত`
+          }
+          meta={
+            <>
               <span className="inline-flex items-center gap-1 font-medium text-ink-3">
                 <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                 {relativeTime(req.created_at, en)}
@@ -57,20 +56,12 @@ export default function RequestCard({
               </span>
               <span aria-hidden="true">·</span>
               <span className="break-words">{req.hospital}</span>
-              {/* স্ট্যাটাস পিল মেটার শেষে ফ্লোতে: লম্বা লেবেলেও শিরোনাম চাপে না,
-                  সরু স্ক্রিনে নিজে নিচের লাইনে নেমে যায় */}
-              <span
-                className={`inline-flex min-h-8 items-center gap-2 rounded-full bg-surface px-3 text-xs font-bold ${status.color}`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${status.dot}`}
-                  aria-hidden="true"
-                />
-                {status.label}
-              </span>
-            </p>
-          </div>
-        </div>
+            </>
+          }
+          statusLabel={status.label}
+          statusColor={status.color}
+          statusDot={status.dot}
+        />
 
         <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
           <div>

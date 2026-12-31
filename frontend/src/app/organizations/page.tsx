@@ -83,11 +83,11 @@ export default async function OrganizationsPage() {
           </h2>
           <Card className="flex items-center gap-4 p-5">
             {own.logo_url ? (
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
                 <SmartImage src={own.logo_url} alt="" sizes="56px" className="object-contain" />
               </div>
             ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-600 font-display text-xl font-extrabold text-white">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 font-display text-xl font-extrabold text-white">
                 {own.name.charAt(0)}
               </span>
             )}
@@ -130,11 +130,11 @@ export default async function OrganizationsPage() {
                 >
                 <Card variant="interactive" className="flex w-full items-center gap-3 p-4">
                   {org.logo_url ? (
-                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-surface-2 p-1">
                       <SmartImage src={org.logo_url} alt="" sizes="44px" className="object-contain" />
                     </div>
                   ) : (
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint font-display font-bold text-on-tint">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint font-display font-bold text-on-tint">
                       {org.name.charAt(0)}
                     </span>
                   )}
