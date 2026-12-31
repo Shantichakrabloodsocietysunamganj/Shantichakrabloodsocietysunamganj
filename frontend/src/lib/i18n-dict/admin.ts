@@ -44,6 +44,7 @@ export const ADMIN: Record<string, string> = {
   "পদবি (যেমন: সভাপতি)": "Designation (e.g. President)",
   "কোনো সদস্য যোগ করা হয়নি।": "No members have been added.",
   "অসম্পূর্ণ তথ্য": "Missing information",
+  "মেয়াদ নেই": "No term set",
   "ছবি নেই": "No photo",
   "পরিচিতি নেই": "No bio",
   "সোশ্যাল লিংক নেই": "No social links",
