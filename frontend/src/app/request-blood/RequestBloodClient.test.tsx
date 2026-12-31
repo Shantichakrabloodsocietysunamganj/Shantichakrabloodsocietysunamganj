@@ -31,6 +31,19 @@ const field = (name: string) => {
 const type = (name: string, value: string) =>
   fireEvent.change(field(name), { target: { value } });
 
+/** পরের ধাপে যায় (যাচাই অ্যাসিঙ্ক, তাই প্রতিবার অপেক্ষা করা হয়)। */
+const advanceTo = async (index: number, lang: "bn" | "en") => {
+  const nextLabel = lang === "en" ? "Next" : "পরবর্তী";
+  for (let i = 0; i < index; i++) {
+    fireEvent.click(screen.getByRole("button", { name: nextLabel }));
+    await waitFor(() =>
+      expect(document.querySelectorAll('form button[type="submit"]')).toHaveLength(
+        i + 1 === 2 ? 1 : 0,
+      ),
+    );
+  }
+};
+
 describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
   beforeEach(() => {
     rpc.mockReset().mockResolvedValue({ data: "id", error: null });
@@ -57,24 +70,38 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     type("contact_phone", "01712345678");
   };
   const submit = () => fireEvent.submit(document.querySelector("form")!);
+  const advance = (index: number) => advanceTo(index, lang);
 
-  it("shows every field on one page with a single button that sends it", () => {
-    for (const name of [
-      "patient_name", "blood_group", "units_needed", "hospital", "district",
-      "upazila", "needed_date", "hemoglobin", "blood_component",
-      "contact_name", "contact_phone",
-    ]) {
-      expect(field(name).closest("details")).toBeNull();
-    }
-    for (const name of ["patient_age", "patient_gender", "disease", "message"]) {
-      expect(field(name).closest("details")!.open).toBe(false);
-    }
+  it("shows one step at a time; publish appears only on the last step", async () => {
+    const visible = () =>
+      Array.from(document.querySelectorAll("form section")).filter(
+        (section) => !section.hasAttribute("hidden"),
+      ).length;
+    expect(visible()).toBe(1);
+    expect(field("patient_name").closest("section")!.hasAttribute("hidden")).toBe(false);
+    expect(field("contact_phone").closest("section")!.hasAttribute("hidden")).toBe(true);
+    expect(document.querySelectorAll('form button[type="submit"]')).toHaveLength(0);
+    // ঐচ্ছিক ঘর শুধু শেষ ধাপে আসে।
+    expect(document.getElementById("request-patient_age")).toBeNull();
+
+    fillRequired();
+    await advance(2);
+    expect(field("contact_phone").closest("section")!.hasAttribute("hidden")).toBe(false);
     expect(document.querySelectorAll('form button[type="submit"]')).toHaveLength(1);
+    expect(field("patient_age").closest("details")!.open).toBe(false);
     expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  it("blocks the next step until the current step is valid", async () => {
+    fireEvent.click(screen.getByRole("button", { name: lang === "en" ? "Next" : "পরবর্তী" }));
+    await waitFor(() => expect(field("patient_name").getAttribute("aria-invalid")).toBe("true"));
+    expect(document.querySelectorAll('[aria-invalid="true"]').length).toBeGreaterThan(0);
+    expect(field("contact_phone").closest("section")!.hasAttribute("hidden")).toBe(true);
   });
 
   it.each(["", "   "])("requires hemoglobin (%j)", async (value) => {
     fillRequired();
+    await advance(2);
     type("hemoglobin", value);
     submit();
     // যাচাইয়ের স্কিমা এখন সাবমিটে লেজি লোড হয় — ফলাফলের জন্য অপেক্ষা করি।
@@ -88,6 +115,7 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
 
   it("opens the optional section when the problem is inside it", async () => {
     fillRequired();
+    await advance(2);
     type("patient_age", "150");
     submit();
     await waitFor(() => expect(document.activeElement).toBe(field("patient_age")));
@@ -101,6 +129,7 @@ describe.each(["bn", "en"] as const)("blood request form (%s)", (lang) => {
     expect((field("upazila") as HTMLSelectElement).options.length).toBeGreaterThan(5);
 
     fillRequired();
+    await advance(2);
     submit();
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
@@ -174,17 +203,18 @@ describe("blood request field helpers", () => {
     const Provider = LanguageProvider as ComponentType<{ lang: string; children?: ReactNode }>;
     render(createElement(Provider, { lang: "bn" }, createElement(RequestBloodPage)));
 
-    fireEvent.click(screen.getByRole("button", { name: "O+" }));
+    // তৃতীয় ধাপের বাইরে থাকা বিভাগের বাটনও এখানে পরীক্ষা করা হয়।
+    fireEvent.click(screen.getByRole("button", { name: "O+", hidden: true }));
     expect((document.getElementById("request-blood_group") as HTMLSelectElement).value).toBe("O+");
 
     const units = document.getElementById("request-units_needed") as HTMLInputElement;
     expect(units.value).toBe("1");
-    fireEvent.click(screen.getByRole("button", { name: "বাড়ান" }));
+    fireEvent.click(screen.getByRole("button", { name: "বাড়ান", hidden: true }));
     expect(units.value).toBe("2");
-    fireEvent.click(screen.getByRole("button", { name: "কমান" }));
+    fireEvent.click(screen.getByRole("button", { name: "কমান", hidden: true }));
     expect(units.value).toBe("1");
 
-    fireEvent.click(screen.getByRole("button", { name: "আজ" }));
+    fireEvent.click(screen.getByRole("button", { name: "আজ", hidden: true }));
     expect((document.getElementById("request-needed_date") as HTMLInputElement).value).toBe(
       todayDateOnly(),
     );
@@ -254,6 +284,7 @@ describe("blood request progress and next-step guidance", () => {
       target: { value: "01712345678" },
     });
 
+    await advanceTo(2, "bn");
     fireEvent.submit(document.querySelector("form")!);
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     expect(await screen.findByText("এরপর কী হবে")).toBeTruthy();

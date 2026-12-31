@@ -40,6 +40,12 @@ import { Callout } from "@/components/ui/Callout";
 import Reveal from "@/components/Reveal";
 
 // Page order: the first invalid field in this list receives focus.
+/* প্রতি ধাপের ঘর — পরের ধাপে যাওয়ার আগে এগুলো যাচাই হয়। */
+const STEP_FIELDS: string[][] = [
+  ["patient_name", "hospital", "district", "upazila"],
+  ["blood_group", "units_needed", "needed_date", "hemoglobin", "blood_component"],
+  ["contact_name", "contact_phone"],
+];
 const OPTIONAL_FIELDS = ["patient_age", "patient_gender", "disease", "message"];
 const FIELD_ORDER = [
   "blood_group",
@@ -96,6 +102,8 @@ export default function RequestBloodPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [draftRestored, setDraftRestored] = useState(false);
+  // ধাপ: ০ রোগী · ১ রক্ত · ২ যোগাযোগ ও পর্যালোচনা (শেষ ধাপেই প্রকাশ)
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,8 +181,33 @@ export default function RequestBloodPage() {
     return tx("Enter at least 2 characters.");
   };
 
+  /* পরের ধাপে যাওয়ার আগে শুধু বর্তমান ধাপের ঘর যাচাই হয়। */
+  const goNext = async () => {
+    setServerError(null);
+    const { bloodRequestSchema, zodErrors } = await import("@/lib/validation");
+    const parsed = bloodRequestSchema.safeParse(form);
+    const all: Record<string, string> = parsed.success ? {} : zodErrors(parsed.error);
+    const current = STEP_FIELDS[step] ?? [];
+    const stepErrors = Object.fromEntries(
+      Object.entries(all).filter(([field]) => current.includes(field)),
+    );
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      const firstInvalid = FIELD_ORDER.find((field) => stepErrors[field]);
+      if (firstInvalid) window.setTimeout(() => focusField(firstInvalid), 0);
+      return;
+    }
+    setErrors({});
+    setStep((index) => Math.min(index + 1, STEP_FIELDS.length - 1));
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // শেষ ধাপের আগে Enter চাপলে প্রকাশ না করে পরের ধাপে যায়।
+    if (step < STEP_FIELDS.length - 1) {
+      await goNext();
+      return;
+    }
     setServerError(null);
     setErrors({});
     // যাচাইয়ের স্কিমা ও zod শুধু সাবমিটের সময় লোড হয় — প্রথম বান্ডলে থাকে না।
@@ -404,6 +437,9 @@ export default function RequestBloodPage() {
               )}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
+              <a className="btn-blood min-h-11" href={`tel:+880${site.phone.replace(/^0/, "")}`}>
+                {en ? `Urgent? Call now: ${site.phone}` : `জরুরি হলে এখনই ফোন করুন: ${site.phone}`}
+              </a>
               <Link className="btn-outline min-h-11" href="/emergency">{en ? "Emergency contacts" : "জরুরি যোগাযোগ"}</Link>
               <Link className="btn-ghost min-h-11" href="/track">{en ? "Track an existing request →" : "আগের আবেদন খুঁজুন →"}</Link>
             </div>
@@ -455,16 +491,19 @@ export default function RequestBloodPage() {
                 </button>
               </div>
             )}
-            <RequiredFields form={form} set={set} tx={tx} errorMessage={errorMessage} />
-            <OptionalFields
-              form={form}
-              set={set}
-              tx={tx}
-              errorMessage={errorMessage}
-              open={optionalOpen}
-              onToggle={setOptionalOpen}
-            />
+            <RequiredFields form={form} set={set} tx={tx} errorMessage={errorMessage} step={step} />
+            {step === STEP_FIELDS.length - 1 && (
+              <OptionalFields
+                form={form}
+                set={set}
+                tx={tx}
+                errorMessage={errorMessage}
+                open={optionalOpen}
+                onToggle={setOptionalOpen}
+              />
+            )}
 
+            {step === STEP_FIELDS.length - 1 && (
             <Reveal className="mt-6">
               <Callout tone="warning" title={tx("Treat as public")}>
                 {tx(
@@ -472,6 +511,7 @@ export default function RequestBloodPage() {
                 )}
               </Callout>
             </Reveal>
+            )}
 
             {hasErrors && (
               <Callout tone="blood" title={tx("Please fix")}>
@@ -481,20 +521,43 @@ export default function RequestBloodPage() {
 
             {/* মোবাইলে সাবমিট বোতাম সবসময় হাতের কাছে — স্ক্রল করতে হয় না। */}
             <div className="sticky bottom-3 z-10 mt-6 flex flex-col-reverse gap-3 rounded-2xl border border-line bg-surface/95 p-3 shadow-card backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pt-5 sm:shadow-none">
-              <Link
-                href="/"
-                className="btn-ghost min-h-11 justify-center sm:justify-start"
-              >
-                {tx("Cancel")}
-              </Link>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-blood min-h-12 w-full sm:w-auto"
-              >
-                <Droplet className="h-4 w-4" aria-hidden="true" />
-                {submitting ? tx("Posting…") : tx("Publish request")}
-              </button>
+              {step > 0 ? (
+                <button
+                  type="button"
+                  className="btn-ghost min-h-11 justify-center sm:justify-start"
+                  onClick={() => {
+                    setErrors({});
+                    setStep((index) => Math.max(index - 1, 0));
+                  }}
+                >
+                  {en ? "Back" : "আগে"}
+                </button>
+              ) : (
+                <Link
+                  href="/"
+                  className="btn-ghost min-h-11 justify-center sm:justify-start"
+                >
+                  {tx("Cancel")}
+                </Link>
+              )}
+              {step < STEP_FIELDS.length - 1 ? (
+                <button
+                  type="button"
+                  className="btn-blood min-h-12 w-full sm:w-auto"
+                  onClick={() => void goNext()}
+                >
+                  {en ? "Next" : "পরবর্তী"}
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-blood min-h-12 w-full sm:w-auto"
+                >
+                  <Droplet className="h-4 w-4" aria-hidden="true" />
+                  {submitting ? tx("Posting…") : tx("Publish request")}
+                </button>
+              )}
             </div>
           </Card>
         </div>

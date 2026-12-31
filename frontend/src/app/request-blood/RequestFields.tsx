@@ -81,7 +81,18 @@ function Field({
   );
 }
 
-export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsProps) {
+/**
+ * `step` দিলে শুধু সেই ধাপের বিভাগ দেখায় (বাকিগুলো `hidden`, তবে DOM-এ থাকে)।
+ * `step` না দিলে সব বিভাগ একসাথে — আগের আচরণ।
+ */
+export function RequiredFields({
+  form,
+  set,
+  tx,
+  errorMessage,
+  step,
+}: RequestFieldsProps & { step?: number }) {
+  const hiddenStep = (index: number) => step !== undefined && step !== index;
   const today = todayDateOnly();
   const dateChips = [
     { label: tx("আজ"), value: today },
@@ -94,7 +105,7 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
 
   return (
     <>
-      <section aria-labelledby="request-patient-title">
+      <section hidden={hiddenStep(0)} aria-labelledby="request-patient-title">
         <h2 id="request-patient-title" className="font-display text-xl font-bold text-ink">
           {tx("Patient and hospital:")}
         </h2>
@@ -184,7 +195,7 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
         </div>
       </section>
 
-      <section aria-labelledby="request-blood-title" className="mt-8 border-t border-line pt-6">
+      <section hidden={hiddenStep(1)} aria-labelledby="request-blood-title" className="mt-8 border-t border-line pt-6">
         <h2 id="request-blood-title" className="font-display text-xl font-bold text-ink">
           {tx("Blood and date")}
         </h2>
@@ -382,7 +393,7 @@ export function RequiredFields({ form, set, tx, errorMessage }: RequestFieldsPro
         </div>
       </section>
 
-      <section aria-labelledby="request-contact-title" className="mt-8 border-t border-line pt-6">
+      <section hidden={hiddenStep(2)} aria-labelledby="request-contact-title" className="mt-8 border-t border-line pt-6">
         <h2 id="request-contact-title" className="font-display text-xl font-bold text-ink">
           {tx("Contact details")}
         </h2>
