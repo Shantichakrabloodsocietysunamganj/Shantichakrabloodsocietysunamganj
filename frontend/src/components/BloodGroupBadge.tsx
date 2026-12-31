@@ -17,7 +17,7 @@ export default function BloodGroupBadge({
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-2xl font-bold ring-1 ${color} ${sizing}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-1 ${color} ${sizing}`}
     >
       {group}
     </span>

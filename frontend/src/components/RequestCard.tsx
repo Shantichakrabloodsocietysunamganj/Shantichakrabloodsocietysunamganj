@@ -35,25 +35,9 @@ export default function RequestCard({
     <article
       className={`border border-line bg-surface shadow-xs flex h-full flex-col overflow-hidden rounded-2xl ${urgent ? "border-l-4 border-l-blood-500" : ""}`}
     >
-      <div
-        className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${urgent ? "border-blood-100 bg-blood-50 dark:bg-blood-950/80 dark:border-blood-900/50 " : "border-line bg-surface-2 "}`}
-      >
-        <span
-          className={`inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-xs font-bold ${status.color} ${urgent ? "bg-surface " : "bg-surface "}`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${status.dot}`}
-            aria-hidden="true"
-          />
-          {status.label}
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-3">
-          <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-          {relativeTime(req.created_at, en)}
-        </span>
-      </div>
-
       <div className="flex flex-1 flex-col p-4 sm:p-5">
+        {/* FB পোস্ট-হেডার (Phase 6): বৃত্ত গ্রুপ-ব্যাজ + নাম + সময়/ইউনিট/হাসপাতাল
+            মেটা + স্ট্যাটাস পিল — আগের রঙিন ব্যান্ডের বদলে পরিচিত পোস্টের রূপ। */}
         <div className="flex items-start gap-3">
           <BloodGroupBadge group={req.blood_group} size="lg" />
           <div className="min-w-0 flex-1">
@@ -62,8 +46,28 @@ export default function RequestCard({
                 ? `Blood request listed for ${patientName}`
                 : `${patientName}-এর জন্য রক্তের অনুরোধ তালিকাভুক্ত`}
             </h2>
-            <p className="mt-1.5 break-words text-sm leading-5 text-ink-2">
-              {req.units_needed} {ti("units")} · {req.hospital}
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-5 text-ink-2">
+              <span className="inline-flex items-center gap-1 font-medium text-ink-3">
+                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                {relativeTime(req.created_at, en)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {req.units_needed} {ti("units")}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="break-words">{req.hospital}</span>
+              {/* স্ট্যাটাস পিল মেটার শেষে ফ্লোতে: লম্বা লেবেলেও শিরোনাম চাপে না,
+                  সরু স্ক্রিনে নিজে নিচের লাইনে নেমে যায় */}
+              <span
+                className={`inline-flex min-h-8 items-center gap-2 rounded-full bg-surface px-3 text-xs font-bold ${status.color}`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${status.dot}`}
+                  aria-hidden="true"
+                />
+                {status.label}
+              </span>
             </p>
           </div>
         </div>
