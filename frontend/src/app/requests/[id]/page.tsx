@@ -1,9 +1,9 @@
 import RequestRecordTimeline from "@/components/RequestRecordTimeline";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { Clock3, Phone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import BloodGroupBadge from "@/components/BloodGroupBadge";
+import RequestPostHeader from "@/components/RequestPostHeader";
 import { Card } from "@/components/ui/Card";
 import { notFound } from "next/navigation";
 import { site } from "@/data/site";
@@ -11,6 +11,7 @@ import { tr, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { fmtDate } from "@/lib/format";
 import { maskName } from "@/lib/sanitize";
+import { getRequestStatus, relativeTime } from "@/lib/request";
 import type { PublicBloodRequest } from "@/lib/types";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -27,7 +28,9 @@ export async function generateMetadata({
   const supabase = await createClient();
   const { data: req, error } = await supabase
     .from("public_blood_requests")
-    .select("patient_name, blood_group, hospital, district")
+    // Metadata only needs to know whether the safe public record exists.
+    // Do not fetch patient or location fields for a tag that never uses them.
+    .select("id")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Public record unavailable");
@@ -80,6 +83,8 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
   const r = req as PublicBloodRequest;
   const status = r.status ?? "pending";
+  const en = lang === "en";
+  const statusInfo = getRequestStatus(r, en);
   const diffH = (new Date(`${r.needed_date}T00:00:00+06:00`).getTime() - Date.now()) / 3600000;
   const urgent = diffH < 24 && diffH > -24;
 
@@ -103,32 +108,33 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
         </Link>
 
         <Card className="overflow-hidden">
-          {/* header */}
-          <div className="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 text-white">
-            <span className="inline-flex items-center gap-2 text-sm font-bold">
-              {urgent && (
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-surface opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-surface" />
-                </span>
-              )}
-              {urgent ? tx("জরুরি") : tx("রক্তের অনুরোধ")}
-            </span>
-            <StatusPill status={status} lang={lang} />
-          </div>
-
-          <div className="p-6">
-            <div className="flex items-start gap-4">
-              <BloodGroupBadge group={r.blood_group} size="lg" />
-              <div>
-                <h1 className="font-display text-2xl font-extrabold text-ink">
-                  {maskName(r.patient_name)}
-                </h1>
-                <p className="mt-1 text-sm text-ink-3">
-                  {r.units_needed} {tx("ইউনিট •")} {r.hospital}
-                </p>
-              </div>
-            </div>
+          <div className="p-4 sm:p-6">
+            {/* The detail uses the same post header as the feed. The record
+                timeline below retains the stored site marker; statusInfo only
+                supplies the public urgency presentation. */}
+            <RequestPostHeader
+              bloodGroup={r.blood_group}
+              title={maskName(r.patient_name)}
+              titleAs="h1"
+              detail
+              meta={
+                <>
+                  <span className="inline-flex items-center gap-1 font-medium text-ink-3">
+                    <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {relativeTime(r.created_at, en)}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {r.units_needed} {tx("ইউনিট")}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="break-words">{r.hospital}</span>
+                </>
+              }
+              statusLabel={statusInfo.label}
+              statusColor={statusInfo.color}
+              statusDot={statusInfo.dot}
+            />
 
             {/* details grid — public-safe fields only */}
             <div className="mt-6 grid grid-cols-2 gap-4 text-sm">
@@ -208,30 +214,6 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
       {/* মোবাইলের স্থির কল-বারের জন্য জায়গা — ফুটারের শেষ লিংক যেন ঢেকে না যায় */}
       <div className="h-16 lg:hidden" aria-hidden="true" />
     </div>
-  );
-}
-
-function StatusPill({ status, lang }: { status: string; lang: Lang }) {
-  const tx = (v: string) => tr(v, lang);
-  const map: Record<string, string> = {
-    pending: "bg-amber-500",
-    approved: "bg-brand-500",
-    completed: "bg-success-500",
-    cancelled: "bg-surface-20",
-  };
-  const labels: Record<string, string> = {
-    pending: tx("সক্রিয় হিসেবে চিহ্নিত"),
-    approved: tx("সক্রিয় হিসেবে চিহ্নিত"),
-    completed: tx("সম্পন্ন হিসেবে চিহ্নিত"),
-    cancelled: tx("বাতিল"),
-  };
-  const label = labels[status];
-  return (
-    <span
-      className={`rounded-full px-3 py-1 text-xs font-bold text-white ${map[status] ?? "bg-surface-20"}`}
-    >
-      {label ? tx(label) : status}
-    </span>
   );
 }
 

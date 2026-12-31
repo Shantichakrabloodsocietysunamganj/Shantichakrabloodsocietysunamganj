@@ -236,6 +236,7 @@ export default async function Home() {
         heroBadge={settings.hero_badge}
         heroDesc={settings.hero_desc}
         groupCounts={groupTotals}
+        logoUrl={settings.logo_url}
       />
 
 

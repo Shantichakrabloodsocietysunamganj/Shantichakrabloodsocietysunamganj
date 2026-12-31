@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { scrollToPageTop } from "@/lib/motion";
+import { shouldHideFloatingTools } from "@/lib/floating-routes";
 import { useTr } from "@/lib/useLang";
 import { AI_LAUNCHER_SLOT, floatingSlot, useCookieBannerVisible } from "@/components/ui/useCookieBanner";
 
 // নিচের দিকে স্ক্রল করলে উপরে ওঠার বোতাম
 export default function BackToTop() {
   const { t: tx } = useTr();
+  const pathname = usePathname();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -33,6 +36,10 @@ export default function BackToTop() {
   // আগে `bottom-36` আর `lg:bottom-24` একই জায়গায় পড়ে বাটনটা ঢেকে দিত।
   const cookieBanner = useCookieBannerVisible();
   const launcherOffset = floatingSlot(AI_LAUNCHER_SLOT, cookieBanner);
+
+  // Feeds/details have their own actions; do not cover them with a second
+  // floating column on narrow screens.
+  if (shouldHideFloatingTools(pathname)) return null;
 
   return (
     <button

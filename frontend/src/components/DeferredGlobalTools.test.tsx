@@ -28,3 +28,8 @@ it('hides the launcher on nested form routes too',()=>{
   render(<DeferredGlobalTools/>);
   expect(screen.queryByRole('button',{name:'Shanti'})).toBeNull();
 });
+it('keeps the AI launcher off dense public request feeds',()=>{
+  nav.pathname='/requests';
+  render(<DeferredGlobalTools/>);
+  expect(screen.queryByRole('button',{name:'Shanti'})).toBeNull();
+});

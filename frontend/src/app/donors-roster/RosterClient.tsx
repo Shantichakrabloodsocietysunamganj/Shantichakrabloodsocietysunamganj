@@ -24,8 +24,9 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { FormField, Select } from "@/components/ui/FormField";
 import { SearchField } from "@/components/ui/SearchField";
 import { Callout } from "@/components/ui/Callout";
-import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import BloodGroupBadge from "@/components/BloodGroupBadge";
 
 type Row = {
   id: string;
@@ -237,13 +238,7 @@ export default function RosterClient({
 
       <div className="mt-5">
         {loading ? (
-          <p
-            className="inline-flex items-center gap-2 text-ui text-ink-2"
-            role="status"
-          >
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            {t("তালিকা আসছে…")}
-          </p>
+          <RosterSkeleton />
         ) : failed ? (
           <Callout tone="warning" title={t("তালিকা এখন দেখা যাচ্ছে না")}>
             {t("একটু পরে আবার চেষ্টা করুন।")}
@@ -258,20 +253,18 @@ export default function RosterClient({
             {pageRows.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs"
+                className="flex min-h-[8.25rem] flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-bold text-ink">{r.full_name}</p>
+                  <div className="min-w-0">
+                    <p className="break-words font-bold text-ink">{r.full_name}</p>
                     <p className="mt-0.5 text-caption text-ink-2">
                       {[r.upazila].filter(Boolean).join(" · ") ||
                         t("এলাকা লেখা নেই")}
                     </p>
                   </div>
                   {r.blood_group && (
-                    <Badge tone="blood" className="shrink-0">
-                      {r.blood_group}
-                    </Badge>
+                    <BloodGroupBadge group={r.blood_group} />
                   )}
                 </div>
 
@@ -283,7 +276,7 @@ export default function RosterClient({
                   <button
                     type="button"
                     onClick={() => setAsk(r)}
-                    className="rounded-lg bg-brand px-3 py-1.5 text-ui-sm font-bold text-white hover:bg-brand-600"
+                    className="btn-primary min-h-12 shrink-0 px-4 text-sm"
                   >
                     {t("নম্বর চাই")}
                   </button>
@@ -303,7 +296,7 @@ export default function RosterClient({
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="rounded-lg border border-line px-3 py-1.5 text-ui-sm font-semibold text-ink disabled:opacity-40"
+            className="btn-outline min-h-12 px-4 text-sm disabled:opacity-40"
           >
             {t("আগের")}
           </button>
@@ -314,7 +307,7 @@ export default function RosterClient({
             type="button"
             onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
             disabled={page === pageCount}
-            className="rounded-lg border border-line px-3 py-1.5 text-ui-sm font-semibold text-ink disabled:opacity-40"
+            className="btn-outline min-h-12 px-4 text-sm disabled:opacity-40"
           >
             {t("পরের")}
           </button>
@@ -332,6 +325,38 @@ export default function RosterClient({
       {ask && (
         <AskDialog row={ask} onClose={() => setAsk(null)} onSent={onSent} />
       )}
+    </div>
+  );
+}
+
+function RosterSkeleton() {
+  const { t } = useTr();
+  return (
+    <div
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      role="status"
+      aria-label={t("তালিকা আসছে…")}
+    >
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className="flex h-[8.25rem] flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs"
+          aria-hidden="true"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+            <Skeleton className="h-11 w-11 rounded-full" />
+          </div>
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-12 w-24 rounded-xl" />
+          </div>
+        </div>
+      ))}
+      <span className="sr-only">{t("তালিকা আসছে…")}</span>
     </div>
   );
 }
@@ -418,7 +443,7 @@ function AskDialog({
             type="button"
             onClick={onClose}
             aria-label={t("বন্ধ করুন")}
-            className="rounded-lg p-2.5 text-ink-3 hover:text-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-3 hover:text-ink"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -443,7 +468,7 @@ function AskDialog({
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-brand px-4 py-2.5 text-ui font-bold text-white hover:bg-brand-600"
+              className="btn-primary min-h-12 w-full"
             >
               {t("বুঝেছি")}
             </button>
@@ -464,7 +489,7 @@ function AskDialog({
                 required
                 minLength={2}
                 maxLength={80}
-                className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ui text-ink outline-none focus:border-brand"
+                className="mt-1 min-h-12 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink outline-none focus:border-brand"
               />
             </label>
 
@@ -479,7 +504,7 @@ function AskDialog({
                 inputMode="tel"
                 placeholder="01XXXXXXXXX"
                 dir="ltr"
-                className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ui text-ink outline-none focus:border-brand"
+                className="mt-1 min-h-12 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink outline-none focus:border-brand"
               />
             </label>
 
@@ -492,7 +517,7 @@ function AskDialog({
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={300}
                 rows={2}
-                className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ui text-ink outline-none focus:border-brand"
+                className="mt-1 min-h-12 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink outline-none focus:border-brand"
               />
             </label>
 
@@ -514,7 +539,7 @@ function AskDialog({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-ui font-bold text-white hover:bg-brand-600 disabled:opacity-60"
+              className="btn-primary min-h-12 w-full justify-center gap-2 disabled:opacity-60"
             >
               {busy && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -87,6 +87,16 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     en: "Choose a group to open filtered donor records.",
   },
   "home.hero.directoryLink": { bn: "সব রক্তদাতা দেখুন", en: "View all donors" },
+  "home.hero.findDonorsShort": { bn: "দাতা খুঁজুন", en: "Find Donors" },
+  "home.hero.location": { bn: "সুনামগঞ্জ, বাংলাদেশ", en: "Sunamganj, Bangladesh" },
+  "home.hero.communityTag": {
+    bn: "রক্তদান · সংহতি · সেবা",
+    en: "Donation · Solidarity · Service",
+  },
+  "home.hero.searchPrivacyNote": {
+    bn: "সংখ্যায় ব্যক্তিগত তালিকার দাতারাও অন্তর্ভুক্ত। প্রকাশ্য তালিকা দেখতে রক্তের গ্রুপ বেছে নিন।",
+    en: "Counts include registered donors outside the public directory. Select a group to search public listings.",
+  },
   "home.stats.donors": { bn: "নিবন্ধিত রক্তদাতা", en: "Registered Donors" },
   "home.stats.requests": { bn: "সক্রিয় হিসেবে চিহ্নিত অনুরোধ", en: "Requests marked active" },
   "home.stats.lives": { bn: "সম্পন্ন হিসেবে চিহ্নিত অনুরোধ", en: "Requests marked completed" },
@@ -199,6 +209,13 @@ export const DICT: Record<string, { bn: string; en: string }> = {
     en: "Blood requests open right now — check the group and area and help if you can.",
   },
   "requests.new": { bn: "+ নতুন অনুরোধ", en: "+ New Request" },
+  "requests.groupTabs": {
+    bn: "রক্তের গ্রুপ অনুযায়ী দেখুন",
+    en: "View by blood group",
+  },
+  "requests.feedTitle": { bn: "এখন যাঁদের রক্ত দরকার", en: "Who needs blood now" },
+  "requests.loadMore": { bn: "আরও দেখুন", en: "Load more" },
+  "requests.countLabel": { bn: "অনুরোধ", en: "requests" },
 
   // Blood-seeker routes show request records and may refresh by polling.
   "nav.seekers": { bn: "রক্তের অনুরোধ তালিকা", en: "Blood request listings" },

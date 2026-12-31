@@ -155,9 +155,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Bengali + Latin typefaces are self-hosted (see src/app/fonts.css),
             so no request goes out to fonts.googleapis.com.
             বাংলা পেজে Hind Siliguri-র সব ওয়েট preload: ফন্ট `font-display:
-            optional` হওয়ায় দেরিতে এলে প্রথম পেইন্টের লেখা সিস্টেম ফলব্যাকে
-            আটকে যায় (বাংলা-ফলব্যাকহীন ডিভাইসে tofu)। আগেই এলে সঙ্গে সঙ্গে
-            ব্যবহৃত হয়, CLS-ও ০ থাকে। ইংরেজি পেজে বাংলা সাবসেট লাগে না। */}
+            swap` হওয়ায় প্রস্তুত হলে লেখায় সঙ্গে সঙ্গে সঠিক ফন্ট ব্যবহৃত হয়;
+            প্রথম লোডে fallback-হীন ডিভাইসে tofu থাকার ঝুঁকি কমে। আগেই এলে
+            লেআউট-শিফটও কম থাকে। ইংরেজি পেজে বাংলা সাবসেট লাগে না। */}
         {lang === "bn" &&
           ["400", "500", "600", "700"].map((w) => (
             <link
