@@ -18,11 +18,23 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   TIERS,
   isActive,
+  socialLinksFor,
   tierLabel,
   tierOf,
   type CommitteeMember,
   type Tier,
 } from "@/lib/committee";
+
+/** কার্ডে কোন তথ্য বাকি — ছবি, পরিচিতি (বাংলা বা ইংরেজি), অন্তত একটি সোশ্যাল লিংক। */
+function missingInfo(member: CommitteeMember): string[] {
+  const missing: string[] = [];
+  if (!member.photo_url) missing.push("ছবি নেই");
+  if (!(member.bio ?? "").trim() && !(member.bio_en ?? "").trim()) {
+    missing.push("পরিচিতি নেই");
+  }
+  if (socialLinksFor(member).length === 0) missing.push("সোশ্যাল লিংক নেই");
+  return missing;
+}
 
 type Form = {
   name: string;
@@ -510,6 +522,20 @@ export default function AdminCommitteePage() {
                       <p className="mt-0.5 text-xs leading-snug text-brand-text">{member.role}</p>
                     </div>
                   </div>
+                  {/* অসম্পূর্ণ তথ্য — শুধু অ্যাডমিনকে দেখায়, পাবলিক কার্ডে নয়।
+                      কোন কার্ডে কী বাকি, এক নজরে বোঝার জন্য। */}
+                  {missingInfo(member).length > 0 && (
+                    <ul className="flex flex-wrap gap-1.5" aria-label={tx("অসম্পূর্ণ তথ্য")}>
+                      {missingInfo(member).map((label) => (
+                        <li
+                          key={label}
+                          className="rounded-full border border-blood/25 bg-blood/5 px-2 py-0.5 text-[11px] font-semibold text-blood"
+                        >
+                          {tx(label)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
                     <span className="text-[11px] font-semibold text-ink-3">
                       {tx("ক্রম")} {member.order ?? 0}
