@@ -5,6 +5,7 @@ import {
   bioFor,
   cardImageUrl,
   socialLinksFor,
+  tierOf,
   type CommitteeMember,
 } from "@/lib/committee";
 import type { Lang } from "@/lib/i18n";
@@ -51,8 +52,9 @@ export default function PersonCard({
       className={`committee-card ${active ? "is-active" : ""} ${className}`}
       aria-hidden={ariaHidden || undefined}
       data-person-id={person.id}
+      data-tier={tierOf(person)}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.25rem] bg-surface-2 shadow-[0_18px_40px_-24px_rgba(11,36,71,0.45)] ring-1 ring-black/[0.06]">
+      <div className="committee-card__photo relative aspect-[4/5] w-full overflow-hidden rounded-[1.25rem] bg-surface-2 shadow-[0_18px_40px_-24px_rgba(11,36,71,0.45)] ring-1 ring-[rgb(var(--tier)_/_0.35)]">
         {/* ছবি না এলে (বা CDN বন্ধ) নামের আদ্যক্ষর — `PersonPhoto` সামলায়। */}
         <PersonPhoto src={photo} name={person.name} sizes="(min-width: 768px) 320px, 78vw" size="lg" />
 

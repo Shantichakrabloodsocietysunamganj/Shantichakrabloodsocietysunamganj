@@ -21,7 +21,7 @@ export default function TierList({
   lang: Lang;
 }) {
   return (
-    <section className="mt-8" aria-label={tierLabel(tier, lang)}>
+    <section aria-label={tierLabel(tier, lang)}>
       <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-ink">
         {tierLabel(tier, lang)}
         <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-3">

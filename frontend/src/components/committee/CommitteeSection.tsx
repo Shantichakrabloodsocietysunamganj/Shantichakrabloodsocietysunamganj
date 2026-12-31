@@ -36,13 +36,14 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
     <section
       id="committee"
       aria-labelledby="committee-heading"
-      className="container-page scroll-mt-24 py-12 sm:py-16"
+      className="scroll-mt-24 bg-surface-2/60 py-12 sm:py-16"
     >
+      <div className="container-page">
       {/* সার্চ ইঞ্জিনের জন্য কাঠামোবদ্ধ তথ্য — স্টেজ/গ্রিডের ভেতর থেকে
           ক্রলার নাম-পদবি আলাদা করে বুঝতে পারে না। */}
       <CommitteeJsonLd people={everyone} lang={lang} />
 
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="committee-reveal mx-auto max-w-3xl text-center">
         <span className="eyebrow">{tx("committee.eyebrow")}</span>
         <SectionHeading
           as="h2"
@@ -62,20 +63,22 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
       <CommitteeStage people={everyone} lang={lang} />
 
       {/* ---- স্তর ধরে সবার তালিকা (ছবি ছাড়া — ছবি স্টেজেই আছে) ---- */}
-      <div className="mt-14">
+      <div className="committee-reveal mt-14">
         <SectionHeading
           as="h3"
           title={tx("committee.allMembers")}
           subtitle={tx("committee.allMembersSub")}
         />
-        {groups.map((group) => (
-          <TierList
-            key={group.tier}
-            tier={group.tier}
-            people={group.people}
-            lang={lang}
-          />
-        ))}
+        <div className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-2">
+          {groups.map((group) => (
+            <TierList
+              key={group.tier}
+              tier={group.tier}
+              people={group.people}
+              lang={lang}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -92,6 +95,7 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
           {tx("committee.ctaContact")}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
+      </div>
       </div>
     </section>
   );

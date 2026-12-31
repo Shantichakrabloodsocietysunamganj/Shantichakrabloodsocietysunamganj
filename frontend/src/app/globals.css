@@ -572,6 +572,7 @@ h4 {
 
   .committee-card {
     --shift: 42%; /* পাশের কার্ড কেন্দ্রের কত % গলে দেখা যায় */
+    --tier: 11 79 156; /* স্তরের রঙ (RGB) — নিচে স্তর-ভেদে বদলায় */
     position: absolute;
     left: 50%;
     top: 0;
@@ -585,9 +586,12 @@ h4 {
       scale(calc(1 - var(--ad, 0) * 0.04));
     opacity: calc(1 - var(--ad, 0) * 0.18);
     z-index: var(--z, 1);
+    /* দূরের কার্ড একটু ম্লান — গভীরতা বাড়ে, কেন্দ্র আলাদা হয়ে ওঠে */
+    filter: saturate(calc(1 - var(--ad, 0) * 0.3));
     transition:
       transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
     backface-visibility: hidden;
   }
@@ -676,6 +680,60 @@ h4 {
     }
   }
 
+  /* ---- স্তরের আভা: প্রতিটি স্তরের নিজের রঙ ---- */
+  .committee-card[data-tier="founder"] {
+    --tier: 196 138 36; /* উষ্ণ সোনালি */
+  }
+  .committee-card[data-tier="advisor"] {
+    --tier: 91 70 170; /* বেগুনি */
+  }
+  .committee-card[data-tier="president"] {
+    --tier: 191 32 32; /* রক্ত-লাল — ব্র্যান্ডের সাথে মিল */
+  }
+  .committee-card[data-tier="secretary"] {
+    --tier: 11 79 156; /* ব্র্যান্ড নীল */
+  }
+  .committee-card[data-tier="executive"] {
+    --tier: 15 118 110; /* টিল */
+  }
+
+  /* ছবি না থাকলে আদ্যক্ষরের পট — স্তরের রঙ থেকে, গাঢ় প্রান্তসহ */
+  .committee-placeholder {
+    background: linear-gradient(
+      160deg,
+      rgb(var(--tier)) 0%,
+      color-mix(in srgb, rgb(var(--tier)) 84%, #0b244a) 100%
+    );
+  }
+
+  /* কেন্দ্রের কার্ডে ছবির উপর হোভারে হালকা উঁচু হয় — ক্লিকযোগ্য মনে হয় */
+  .committee-card__photo {
+    transition:
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 360ms ease;
+  }
+  .committee-card.is-active:hover .committee-card__photo {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 48px -22px rgb(var(--tier) / 0.55);
+  }
+
+  /* তীরের কীবোর্ড ফোকাস — স্পষ্ট রিং */
+  .committee-arrow:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* স্ক্রল করলে সেকশন আস্তে ওঠে — CSS scroll-driven, JS নেই। কম-অ্যানিমেশনে বন্ধ। */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .committee-reveal {
+        animation: committee-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+
   /* ---- কম-অ্যানিমেশন: স্টেজ → সমান গ্রিড ---- */
   @media (prefers-reduced-motion: reduce) {
     .committee-stage::before {
@@ -720,5 +778,16 @@ h4 {
     .committee-arrow {
       display: none;
     }
+  }
+}
+
+@keyframes committee-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

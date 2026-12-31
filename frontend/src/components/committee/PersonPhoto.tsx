@@ -42,7 +42,7 @@ export default function PersonPhoto({
       ) : (
         <span
           aria-hidden="true"
-          className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 font-display font-bold tracking-tight text-white/95 ${rounded} ${
+          className={`relative flex h-full w-full items-center justify-center overflow-hidden committee-placeholder font-display font-bold tracking-tight text-white/95 ${rounded} ${
             size === "lg" ? "text-5xl" : "text-xl"
           }`}
         >
