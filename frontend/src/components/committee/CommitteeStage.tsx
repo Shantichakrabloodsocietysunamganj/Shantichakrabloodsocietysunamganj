@@ -29,8 +29,9 @@ const MAX_OFFSET = 3;
  * - **নিষ্ক্রিয় কার্ড `aria-hidden`**: ২৩টি কার্ডের মধ্যে যেগুলো পর্দায় নেই,
  *   স্ক্রিন-রিডার সেগুলো পড়বে না। (reduced-motion-এ সব কার্ড দৃশ্যমান, তাই
  *   তখন `aria-hidden` বসানো হয় না — নইলে উল্টো সমস্যা হতো।)
- * - **অটোপ্লে ডিফল্টে বন্ধ**; চালু করলে hover/ফোকাস/ট্যাব-লুকানোতে থামে
- *   (WCAG 2.2.2)।
+ * - **অটোপ্লে ডিফল্টে চালু** — স্লাইডশো নিজে নিজে চলবে; কম-অ্যানিমেশন
+ *   পছন্দ থাকলে শুরু থেকেই বন্ধ। hover/ফোকাস/ট্যাব-লুকানোতে বিরতি দেয়,
+ *   আর থামানোর বাটন সবসময় আছে (WCAG 2.2.2)।
  */
 export default function CommitteeStage({
   people,
@@ -67,6 +68,9 @@ export default function CommitteeStage({
       if (mq.matches) setPlaying(false);
     };
     sync();
+    // অটোপ্লে ডিফল্টে চালু — স্লাইডশো নিজে নিজে চলবে; ব্যবহারকারী চাইলে
+    // থামানোর বাটন দিয়ে থামাতে পারেন।
+    if (!mq.matches) setPlaying(true);
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
@@ -86,7 +90,7 @@ export default function CommitteeStage({
 
   const step = useCallback((delta: number) => goTo(safeIndex + delta), [goTo, safeIndex]);
 
-  /* অটোপ্লে — কেবল তখনই, যখন ব্যবহারকারী নিজে চালু করেছেন। */
+  /* অটোপ্লে — ডিফল্টে চালু; hover/ফোকাস/ট্যাব-লুকানোতে বিরতি। */
   useEffect(() => {
     if (!playing || reduced || paused || total < 2) return;
     const timer = window.setInterval(() => goTo(safeIndex + 1), 6000);
