@@ -232,6 +232,60 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   },
   "seekers.postRequest": { bn: "রক্তের অনুরোধ করুন", en: "Post Blood Request" },
   "seekers.gotIt": { bn: "দেখলাম ✓", en: "Got it ✓" },
+
+  // কমিটি — প্রতিষ্ঠাতা থেকে কার্যকরী সদস্য (/committee)
+  "nav.committee": { bn: "কমিটি", en: "Committee" },
+  "committee.eyebrow": { bn: "নেতৃত্ব", en: "Leadership" },
+  "committee.title": { bn: "আমাদের কমিটি", en: "Our Committee" },
+  "committee.subtitle": {
+    bn: "প্রতিষ্ঠাতা থেকে কার্যকরী সদস্য — যাঁরা সুনামগঞ্জে রক্তের প্রয়োজনে মানুষকে জুড়ে দেন।",
+    en: "From the founders to the executive members who connect people in Sunamganj when blood is needed.",
+  },
+  "committee.aboutTitle": { bn: "কমিটি ও নেতৃত্ব", en: "Committee & Leadership" },
+  "committee.aboutSub": {
+    bn: "প্রতিষ্ঠাতা, উপদেষ্টা, সভাপতি, সাধারণ সম্পাদক ও কার্যকরী সদস্যদের নাম ও ছবি — আলাদা পাতায়।",
+    en: "Founders, advisors, president, general secretary and executive members — names and photos on their own page.",
+  },
+  "committee.aboutCta": { bn: "কমিটি দেখুন", en: "See the committee" },
+  "committee.homeTitle": { bn: "যাঁরা সামনে থেকে নেতৃত্ব দেন", en: "The people leading the way" },
+  "committee.homeSub": {
+    bn: "আমাদের সভাপতি, সাধারণ সম্পাদক ও প্রতিষ্ঠাতাদের নিয়ে কার্যনির্বাহী কমিটি।",
+    en: "Our executive committee, led by the president, the general secretary and the founders.",
+  },
+  "committee.viewAll": { bn: "পুরো কমিটি দেখুন", en: "View the full committee" },
+  "committee.tiers": { bn: "স্তর", en: "Tiers" },
+  "committee.tier.founder": { bn: "প্রতিষ্ঠাতা", en: "Founders" },
+  "committee.tier.advisor": { bn: "উপদেষ্টা", en: "Advisors" },
+  "committee.tier.president": { bn: "সভাপতি", en: "President" },
+  "committee.tier.secretary": { bn: "সাধারণ সম্পাদক", en: "General Secretary" },
+  "committee.tier.executive": { bn: "কার্যকরী সদস্য", en: "Executive Members" },
+  "committee.prev": { bn: "আগের সদস্য", en: "Previous member" },
+  "committee.next": { bn: "পরের সদস্য", en: "Next member" },
+  "committee.play": { bn: "স্লাইড চালান", en: "Play slideshow" },
+  "committee.pause": { bn: "স্লাইড থামান", en: "Pause slideshow" },
+  "committee.ariaLabel": { bn: "কমিটির সদস্য", en: "Committee members" },
+  "committee.empty": {
+    bn: "কমিটির তথ্য এখনো যোগ করা হয়নি।",
+    en: "Committee details have not been added yet.",
+  },
+  "committee.allMembers": { bn: "সবার তালিকা", en: "Everyone on the committee" },
+  "committee.allMembersSub": {
+    bn: "স্টেজে না দেখলেও সবাই এখানে — নাম ও পদবি এক নজরে।",
+    en: "Everyone at a glance — names and roles, whether or not they are on the stage.",
+  },
+  "committee.ctaTitle": { bn: "কমিটিতে যোগ দিতে চান?", en: "Want to join the committee?" },
+  "committee.ctaSub": {
+    bn: "স্বেচ্ছাসেবক হিসেবে যুক্ত হয়ে রক্তসেবায় পাশে দাঁড়ান।",
+    en: "Join as a volunteer and stand with us in blood service.",
+  },
+  "committee.ctaJoin": { bn: "স্বেচ্ছাসেবক হোন", en: "Become a volunteer" },
+  "committee.ctaContact": { bn: "যোগাযোগ করুন", en: "Contact us" },
+  "committee.facebook": { bn: "ফেসবুক", en: "Facebook" },
+  "committee.email": { bn: "ইমেইল", en: "Email" },
+  "committee.instagram": { bn: "ইনস্টাগ্রাম", en: "Instagram" },
+  "committee.youtube": { bn: "ইউটিউব", en: "YouTube" },
+  "committee.tiktok": { bn: "টিকটক", en: "TikTok" },
+  "committee.github": { bn: "গিটহাব", en: "GitHub" },
 };
 
 export function t(key: string, lang: Lang): string {

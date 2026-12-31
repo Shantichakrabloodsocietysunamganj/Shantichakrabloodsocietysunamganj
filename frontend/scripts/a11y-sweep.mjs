@@ -31,7 +31,8 @@ import { chromium as playwright } from "playwright-core";
 import chromium from "@sparticuz/chromium";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = [
+// আর্গুমেন্ট দিলে শুধু সেই রুটগুলো (যেমন: node scripts/a11y-sweep.mjs /committee)
+const ROUTES = process.argv.length > 2 ? process.argv.slice(2) : [
   "/", "/services", "/request-blood", "/donors", "/become-donor",
   "/emergency", "/contact", "/faq", "/guide", "/compatibility",
   "/track", "/sos", "/eligibility", "/match", "/requests",

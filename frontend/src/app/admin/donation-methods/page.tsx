@@ -170,7 +170,7 @@ export default function AdminDonationMethodsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {form.logo_url && (
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
               <SmartImage src={form.logo_url} alt="" sizes="40px" className="object-cover" />
             </div>
           )}
@@ -184,7 +184,7 @@ export default function AdminDonationMethodsPage() {
             />
           </label>
           {form.qr_url && (
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded">
               <SmartImage src={form.qr_url} alt="" sizes="48px" className="object-contain" />
             </div>
           )}

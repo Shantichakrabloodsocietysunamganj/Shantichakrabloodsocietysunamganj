@@ -248,7 +248,7 @@ export default function AdminSettingsPage() {
           <h2 className="font-semibold text-ink">{tx("লোগো")}</h2>
           <p className="mt-1 text-sm text-ink-2">{tx("সাইটের সব জায়গায় দেখাবে।")}</p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
+            <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
               {logoUrl ? (
                 <SmartImage src={logoUrl} alt="logo" sizes="32px" className="h-full w-full object-contain p-1" />
               ) : (
@@ -499,7 +499,7 @@ export default function AdminSettingsPage() {
                 key={img.id}
                 className="group relative overflow-hidden rounded-xl ring-1 ring-line"
               >
-                <div className="aspect-square w-full overflow-hidden">
+                <div className="relative aspect-square w-full overflow-hidden">
                   <SmartImage src={img.image_url} alt={img.title ?? ""} sizes="(max-width: 640px) 100vw, 25vw" className="h-full w-full object-cover" />
                 </div>
                 <button

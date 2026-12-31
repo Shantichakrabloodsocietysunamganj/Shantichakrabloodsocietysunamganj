@@ -47,7 +47,8 @@ const MIN = {
 // ছবি আনতে না পেরে ৫০০ দেয় আর Lighthouse সেটাকে "console error" ধরে
 // best-practices কাটে। ওই নির্দিষ্ট এররগুলো পরিবেশের সীমা, অ্যাপের বাগ নয় —
 // তাই ডিফল্টে ওগুলো বাদ দিয়ে স্কোর আবার হিসাব করা হয় (রিপোর্টে নোট থাকে)।
-const IGNORE_ERROR_PATTERNS = (process.env.LH_IGNORE_ERRORS ?? "/_next/image")
+const IGNORE_ERROR_PATTERNS = (process.env.LH_IGNORE_ERRORS ??
+  "/_next/image,res.cloudinary.com,placeholder.supabase.co")
   .split(",").map((x) => x.trim()).filter(Boolean);
 
 const isEnvironmentNoise = (item) => {
@@ -187,7 +188,10 @@ try {
           // কনসোল-এরর হলে বার্তাটাই রাখা হয় — নইলে "কেন bp কম" বোঝা যায় না।
           const items = audit.details?.items ?? [];
           if (ref.id === "errors-in-console" && items.length) {
-            entry.errors = items.slice(0, 3).map((item) => String(item.description ?? "").slice(0, 240));
+            entry.errors = items.slice(0, 3).map((item) => ({
+              message: String(item.description ?? "").slice(0, 200),
+              url: String(item.sourceLocation?.url ?? "").slice(0, 200),
+            }));
           }
           details.push(entry);
         }

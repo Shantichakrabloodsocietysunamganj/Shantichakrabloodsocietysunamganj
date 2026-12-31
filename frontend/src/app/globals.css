@@ -522,3 +522,272 @@ h4 {
     padding: 0 !important;
   }
 }
+
+/* =====================================================================
+   কমিটি ৩ডি স্টেজ (CommitteeStage)
+   ---------------------------------------------------------------------
+   ৩ডি-টা পুরোটাই CSS-এ: JS শুধু `--d` (কেন্দ্র থেকে দূরত্ব), `--ad`
+   (নিরপেক্ষ দূরত্ব) আর `--z` বসায়। transform/opacity ছাড়া কিছুই
+   অ্যানিমেট হয় না, তাই কাজটা কম্পোজিটরে চলে আর স্ক্রলিং আটকায় না।
+
+   `prefers-reduced-motion` — ব্যবহারকারী কম অ্যানিমেশন চাইলে স্টেজ
+   *নিজে থেকেই* সাধারণ গ্রিড হয়ে যায় (JS ছাড়াও, কারণ নিয়মটা CSS-এ)।
+   ===================================================================== */
+@layer components {
+  .committee-stage {
+    position: relative;
+    /* দেখার বিন্দু — ১৪০০px: কার্ড ৩২০px হলে ঘূর্ণন বোঝা যায়, কিন্তু
+       প্রান্তের কার্ড বিকৃত হয় না। */
+    perspective: 1400px;
+    /* কার্ডের উচ্চতা = ১.২৫ × প্রস্থ + লেখা; স্টেজ একটু উঁচু রাখা হয় যাতে
+       নাম-পদবি নিচের কন্ট্রোলে ঢুকে না পড়ে। */
+    height: 26rem;
+  }
+
+  /* স্টেজের "মেঝে" — কার্ডগুলো ভাসছে না, দাঁড়িয়ে আছে মনে হয়। Purely
+     আলংকারিক (aria-hidden নয়, pseudo-element), তাই স্ক্রিন-রিডার কিছু শোনে না। */
+  .committee-stage::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4.4rem;
+    width: min(58vw, 15rem);
+    height: 1.75rem;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      rgba(11, 36, 71, 0.18),
+      rgba(11, 36, 71, 0) 70%
+    );
+    pointer-events: none;
+  }
+
+  .committee-track {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+  }
+
+  .committee-card {
+    --shift: 42%; /* পাশের কার্ড কেন্দ্রের কত % গলে দেখা যায় */
+    --tier: 11 79 156; /* স্তরের রঙ (RGB) — নিচে স্তর-ভেদে বদলায় */
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: min(64vw, 16.5rem);
+    /* কেন্দ্র থেকে দূরত্ব → পাশে সরণ, পেছনে যাওয়া, ঘূর্ণন, সামান্য ছোট */
+    transform:
+      translateX(-50%)
+      translateX(calc(var(--d, 0) * var(--shift)))
+      translateZ(calc(var(--ad, 0) * -150px))
+      rotateY(calc(var(--d, 0) * -32deg))
+      scale(calc(1 - var(--ad, 0) * 0.04));
+    opacity: calc(1 - var(--ad, 0) * 0.18);
+    z-index: var(--z, 1);
+    /* দূরের কার্ড একটু ম্লান — গভীরতা বাড়ে, কেন্দ্র আলাদা হয়ে ওঠে */
+    filter: saturate(calc(1 - var(--ad, 0) * 0.3));
+    transition:
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+
+  /* কেন্দ্রের কার্ড ছাড়া বাকিগুলোর নাম-পদবি লুকানো: পাশের কার্ডের লেখা
+     কেন্দ্রের কার্ডের গায়ে পড়ে দৃশ্যটা জট পাকায়। কার্ডের ছবিটাই যথেষ্ট। */
+  .committee-card__text {
+    transition: opacity 320ms ease, transform 320ms ease;
+  }
+  .committee-card:not(.is-active) .committee-card__text {
+    /* visibility:hidden — ভেতরের লিংকগুলোও ফোকাস-অর্ডার থেকে বাদ যায়,
+       ফলে aria-hidden কার্ডে ফোকাসযোগ্য উপাদান থাকে না (axe: aria-hidden-focus)। */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  /* পাশের কার্ডে সোশ্যাল আইকন দেখানো হয় না — কেন্দ্রের কার্ডের পাশে ৫টি
+     আইকন ভাসতে থাকলে দৃশ্য জট পাকায় (ওগুলো ট্যাব-ক্রমেও নেই)। কম-অ্যানিমেশন
+     মোডে স্টেজ গ্রিড হয়ে যায়, তখন সব কার্ডেই আইকন থাকে। */
+  .committee-card .committee-socials {
+    transition: opacity 320ms ease;
+  }
+  .committee-card:not(.is-active) .committee-socials {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* স্টেজের বাইরের কার্ড — DOM-এ থাকে (ক্রলার/স্ক্রিন-রিডার/নো-JS পড়তে পারে) */
+  .committee-card.is-far {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .committee-arrow {
+    position: absolute;
+    top: 45%;
+    display: inline-flex;
+    height: 2.75rem; /* ৪৪px — স্পর্শের ন্যূনতম মাপ */
+    width: 2.75rem;
+    transform: translateY(-50%);
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid rgb(var(--line));
+    background: rgb(var(--surface) / 0.92);
+    color: rgb(var(--ink-2));
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(6px);
+    transition: color 200ms, border-color 200ms, transform 200ms;
+  }
+  .committee-arrow:hover {
+    color: rgb(var(--brand-text));
+    border-color: rgb(var(--brand));
+  }
+  .committee-arrow--prev {
+    left: 0;
+  }
+  .committee-arrow--next {
+    right: 0;
+  }
+  /* ছোট পর্দায় কার্ডের গায়ে তীর বসালে ছবি ঢেকে যায় — ওখানে তীর নিচের
+     কন্ট্রোল-সারিতে চলে যায় (`CommitteeStage`-এর `.committee-arrow--inline`)। */
+  @media (max-width: 639px) {
+    .committee-arrow {
+      display: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .committee-stage {
+      height: 31rem;
+    }
+    .committee-card {
+      width: 19rem;
+      --shift: 46%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .committee-arrow--prev {
+      left: 4%;
+    }
+    .committee-arrow--next {
+      right: 4%;
+    }
+  }
+
+  /* ---- স্তরের আভা: প্রতিটি স্তরের নিজের রঙ ---- */
+  .committee-card[data-tier="founder"] {
+    --tier: 196 138 36; /* উষ্ণ সোনালি */
+  }
+  .committee-card[data-tier="advisor"] {
+    --tier: 91 70 170; /* বেগুনি */
+  }
+  .committee-card[data-tier="president"] {
+    --tier: 191 32 32; /* রক্ত-লাল — ব্র্যান্ডের সাথে মিল */
+  }
+  .committee-card[data-tier="secretary"] {
+    --tier: 11 79 156; /* ব্র্যান্ড নীল */
+  }
+  .committee-card[data-tier="executive"] {
+    --tier: 15 118 110; /* টিল */
+  }
+
+  /* ছবি না থাকলে আদ্যক্ষরের পট — স্তরের রঙ থেকে, গাঢ় প্রান্তসহ */
+  .committee-placeholder {
+    background: linear-gradient(
+      160deg,
+      rgb(var(--tier)) 0%,
+      color-mix(in srgb, rgb(var(--tier)) 84%, #0b244a) 100%
+    );
+  }
+
+  /* কেন্দ্রের কার্ডে ছবির উপর হোভারে হালকা উঁচু হয় — ক্লিকযোগ্য মনে হয় */
+  .committee-card__photo {
+    transition:
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 360ms ease;
+  }
+  .committee-card.is-active:hover .committee-card__photo {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 48px -22px rgb(var(--tier) / 0.55);
+  }
+
+  /* তীরের কীবোর্ড ফোকাস — স্পষ্ট রিং */
+  .committee-arrow:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* স্ক্রল করলে সেকশন আস্তে ওঠে — CSS scroll-driven, JS নেই। কম-অ্যানিমেশনে বন্ধ। */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .committee-reveal {
+        animation: committee-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+
+  /* ---- কম-অ্যানিমেশন: স্টেজ → সমান গ্রিড ---- */
+  @media (prefers-reduced-motion: reduce) {
+    .committee-stage::before {
+      display: none;
+    }
+    /* গ্রিডে সব কার্ডই স্বাধীন — পাশের কার্ডের আইকনও দেখানো হয় */
+    .committee-card:not(.is-active) .committee-socials {
+      opacity: 1;
+      visibility: visible;
+    }
+    .committee-stage {
+      perspective: none;
+      height: auto;
+    }
+    .committee-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+      gap: 1.25rem;
+      height: auto;
+      transform: none;
+    }
+    .committee-card {
+      position: static;
+      width: auto;
+      transform: none;
+      opacity: 1;
+      z-index: auto;
+      transition: none;
+      will-change: auto;
+    }
+    .committee-card.is-far {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    /* গ্রিড দৃশ্যে প্রতিটি কার্ডের নাম-পদবি দেখা যায় */
+    .committee-card:not(.is-active) .committee-card__text {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+    .committee-controls,
+    .committee-arrow {
+      display: none;
+    }
+  }
+}
+
+@keyframes committee-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

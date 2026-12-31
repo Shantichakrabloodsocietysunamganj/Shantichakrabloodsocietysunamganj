@@ -34,7 +34,7 @@ export default async function PartnerStrip({ lang }: { lang: Lang }) {
               className="inline-flex items-center gap-2 text-ui-sm font-semibold text-ink-2 hover:text-brand"
             >
               {p.logo_url ? (
-                <div className="h-7 w-7 shrink-0 overflow-hidden rounded">
+                <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded">
                   <SmartImage src={p.logo_url} alt="" sizes="28px" className="object-contain opacity-80" />
                 </div>
               ) : (

@@ -97,7 +97,7 @@ export default async function OrganizationPage({
 
       <header className="flex flex-wrap items-center gap-4">
         {org.logo_url ? (
-          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-surface-2 p-1">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-surface-2 p-1">
             <SmartImage src={org.logo_url} alt="" sizes="64px" className="object-contain" />
           </div>
         ) : (

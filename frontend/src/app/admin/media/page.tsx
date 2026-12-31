@@ -213,7 +213,7 @@ export default function AdminMediaPage() {
               key={it.source + it.id}
               className="group relative overflow-hidden rounded-xl ring-1 ring-line"
             >
-              <div className="aspect-square w-full cursor-pointer" onClick={() => setPreview(it)}>
+              <div className="relative aspect-square w-full cursor-pointer" onClick={() => setPreview(it)}>
                 <SmartImage src={it.url} alt={it.label} sizes="(max-width: 640px) 100vw, 25vw" className="h-full w-full object-cover" />
               </div>
               <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium text-white">

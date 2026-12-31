@@ -293,7 +293,7 @@ export default function AdminPartnerOrgsPage() {
           <FormField label={tx("লোগো")} htmlFor="org-logo">
             <div className="flex items-center gap-2">
               {form.logo_url && (
-                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
                   <SmartImage src={form.logo_url} alt="" sizes="40px" className="object-contain" />
                 </div>
               )}
@@ -391,7 +391,7 @@ export default function AdminPartnerOrgsPage() {
             <CardBody>
               <div className="flex items-start gap-3">
                 {row.org_logo_url ? (
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-surface-2 p-1">
                     <SmartImage src={row.org_logo_url} alt="" sizes="48px" className="object-contain" />
                   </div>
                 ) : (

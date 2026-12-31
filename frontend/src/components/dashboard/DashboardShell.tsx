@@ -145,7 +145,7 @@ export default function DashboardShell({
           <Card className="p-5">
             <div className="flex items-center gap-3">
               {profile.avatar_url ? (
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl ring-2 ring-white">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl ring-2 ring-white">
                   <SmartImage src={profile.avatar_url} alt={profile.full_name ?? ""} sizes="48px" className="object-cover" />
                 </div>
               ) : (

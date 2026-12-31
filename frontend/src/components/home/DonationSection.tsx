@@ -330,7 +330,7 @@ export default function DonationSection({
                   )}
                   {m.qr_url && (
                     <div className="mt-3 flex justify-center">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg ring-1 ring-line">
+                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg ring-1 ring-line">
                         <SmartImage src={m.qr_url} alt={`${m.method_name} QR`} sizes="96px" className="object-contain" />
                       </div>
                     </div>

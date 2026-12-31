@@ -16,7 +16,6 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import TrustStrip from "@/components/ui/TrustStrip";
 import Icon from "@/components/ui/Icon";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { SmartImage } from "@/components/ui/SmartImage";
 import { Badge } from "@/components/ui/Badge";
 import Reveal from "@/components/Reveal";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +24,8 @@ import { getLang } from "@/lib/i18n-server";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd";
 import { t, tr, type Lang } from "@/lib/i18n";
+import { groupByTier, tierLabel } from "@/lib/committee";
+import { num } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 import DeveloperSection from "@/components/about/DeveloperSection";
 
@@ -84,6 +85,9 @@ export default async function AboutPage() {
   const members = ok
     ? list.filter((m) => m.category === "member")
     : site.volunteers.map((v) => ({ ...v, id: v.name, photo_url: null }));
+  // `/about` আর কাউকে তালিকায় দেখায় না — কেবল স্তরভিত্তিক গণনা ও হোমপেজের
+  // `#committee` সেকশনের লিংক। ক্রম/স্তরের নিয়ম এক জায়গা থেকেই: `@/lib/committee`।
+  const committeeGroups = groupByTier([...founders, ...advisors, ...members]);
 
   return (
     <div>
@@ -178,6 +182,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      {/* ---- কমিটি: এখানে শুধু পরিচয় ও লিংক; নাম-ছবি-স্তর হোমপেজের `#committee`-তে ---- */}
       <section className="container-page py-16">
         <Reveal>
           <SectionHeading
@@ -186,27 +191,30 @@ export default async function AboutPage() {
             subtitle={t("about.team.sub", lang)}
           />
         </Reveal>
-        {founders.length > 0 && (
-          <PeopleGroup
-            lang={lang}
-            title={t("about.founders", lang)}
-            people={founders}
-          />
-        )}
-        {advisors.length > 0 && (
-          <PeopleGroup
-            lang={lang}
-            title={t("about.advisors", lang)}
-            people={advisors}
-          />
-        )}
-        {members.length > 0 && (
-          <PeopleGroup
-            lang={lang}
-            title={t("about.committee", lang)}
-            people={members}
-          />
-        )}
+        <Reveal delay={80}>
+          <Card className="mx-auto mt-8 max-w-3xl p-6 text-center sm:p-8">
+            <h3 className="font-display text-lg font-bold text-ink">
+              {t("committee.aboutTitle", lang)}
+            </h3>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-2">
+              {t("committee.aboutSub", lang)}
+            </p>
+            <ul className="mt-4 flex flex-wrap justify-center gap-2">
+              {committeeGroups.map((group) => (
+                <li
+                  key={group.tier}
+                  className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs font-semibold text-ink-2"
+                >
+                  {tierLabel(group.tier, lang as Lang)}{" "}
+                  <span className="text-brand-text">{num(group.people.length, lang)}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/#committee" className="btn-primary mt-6">
+              {t("committee.aboutCta", lang)}
+            </Link>
+          </Card>
+        </Reveal>
       </section>
 
       {/* খবরে আমরা / In the News */}
@@ -272,49 +280,6 @@ export default async function AboutPage() {
           </Link>
         </div>
       </section>
-    </div>
-  );
-}
-
-function PeopleGroup({
-  title,
-  people,
-  lang,
-}: {
-  title: string;
-  people: {
-    id: string;
-    name: string;
-    role: string;
-    photo_url: string | null;
-  }[];
-  lang: Lang;
-}) {
-  const tx = (v: string) => tr(v, lang);
-  return (
-    <div className="mt-12">
-      <h3 className="mb-5 text-center text-lg font-bold text-ink">{title}</h3>
-      <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {people.map((p, i) => (
-          <Reveal key={p.id} delay={i * 80}>
-            <Card variant="interactive" className="p-5">
-              {p.photo_url ? (
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl">
-                  <SmartImage src={p.photo_url} alt={tx(p.name)} sizes="56px" className="object-cover" />
-                </div>
-              ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-xl font-bold text-brand">
-                  {tx(p.name ?? "?").charAt(0)}
-                </span>
-              )}
-              <div>
-                <h4 className="font-semibold text-ink">{tx(p.name)}</h4>
-                <p className="text-sm text-brand">{tx(p.role)}</p>
-              </div>
-            </Card>
-          </Reveal>
-        ))}
-      </div>
     </div>
   );
 }
