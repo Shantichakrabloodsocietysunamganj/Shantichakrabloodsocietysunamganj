@@ -54,12 +54,12 @@ export default function DonorCard({
             {tr("View", lang)}
           </Link>
           {onContactRequest ? (
-            <button type="button" onClick={onContactRequest} className="btn-outline btn-sm" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
+            <button type="button" onClick={onContactRequest} className="btn-primary btn-sm min-h-11" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
               <Phone className="h-4 w-4" aria-hidden="true" />
               {en ? "Request number" : "নম্বরের অনুরোধ"}
             </button>
           ) : (
-            <Link href={`/donors?request=${encodeURIComponent(donor.id)}`} className="btn-outline btn-sm" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
+            <Link href={`/donors?request=${encodeURIComponent(donor.id)}`} className="btn-primary btn-sm min-h-11" aria-label={en ? `Request ${donor.full_name}'s phone number` : `${donor.full_name}-এর ফোন নম্বরের অনুরোধ`}>
               <Phone className="h-4 w-4" aria-hidden="true" />
               {en ? "Request number" : "নম্বরের অনুরোধ"}
             </Link>

@@ -249,14 +249,14 @@ export default function GuideClient() {
             <div className="mt-4 flex flex-wrap gap-2 print:hidden">
               <button
                 type="button"
-                className="btn-outline btn-sm text-xs"
+                className="btn-outline btn-sm text-sm"
                 onClick={() => window.print()}
               >
                 {tx("চেকলিস্ট প্রিন্ট করুন")}
               </button>
               <button
                 type="button"
-                className="btn-ghost btn-sm text-xs"
+                className="btn-ghost btn-sm text-sm"
                 onClick={() => setDone({})}
               >
                 {tx("মুছে ফেলুন")}

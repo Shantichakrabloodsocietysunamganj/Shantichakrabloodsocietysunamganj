@@ -558,7 +558,7 @@ export default function AIAssistant({ initiallyOpen = false }: { initiallyOpen?:
                 onChange={(e) => setInput(e.target.value)}
                 aria-label={tr("Type or / shortcuts…", lang)}
                 placeholder={tr("Type or / shortcuts…", lang)}
-                className="input py-2 text-sm"
+                className="input py-2 text-base"
               />
               <button
                 type="submit"

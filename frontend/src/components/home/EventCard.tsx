@@ -1,5 +1,6 @@
 // হোম পেজের কর্মসূচি কার্ড। app/page.tsx থেকে আলাদা করা।
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, MapPin, PhoneCall } from "lucide-react";
+import { site } from "@/data/site";
 import { numLocaleOf, shortDate } from "@/lib/format";
 import { tr, type Lang } from "@/lib/i18n";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -40,6 +41,13 @@ export default function EventCard({ event, lang }: { event: any; lang: string })
             {event.description}
           </p>
         )}
+        <a
+          href={`tel:${site.phone}`}
+          className="btn-outline mt-4 min-h-11 w-full justify-center"
+        >
+          <PhoneCall className="h-4 w-4" aria-hidden="true" />
+          {tx("কল করুন")}
+        </a>
       </div>
     </article>
   );

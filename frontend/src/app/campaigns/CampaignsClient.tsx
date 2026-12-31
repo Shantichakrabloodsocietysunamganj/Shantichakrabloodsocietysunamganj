@@ -7,7 +7,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { CalendarDays, Clock, MapPin, PhoneCall } from "lucide-react";
+import { site } from "@/data/site";
 import {
   CAMPAIGN_KIND_BN,
   stateOf,
@@ -80,12 +81,18 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
         <p className="mt-2 text-xs text-ink-3">{en ? "Public schedule only; confirm arrangements with the organizer. This is not registration, a booking or eligibility clearance." : "শুধু প্রকাশ্য সময়সূচি; আয়োজকের সঙ্গে ব্যবস্থা নিশ্চিত করুন। এটি নিবন্ধন, বুকিং বা যোগ্যতার ছাড়পত্র নয়।"}</p>
       </div>}
       {state !== "ended" && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <a href={`tel:${site.phone}`} className="btn-outline min-h-11">
+          <PhoneCall className="h-4 w-4" aria-hidden="true" />
+          {en ? "Call to join" : "কল করে যোগ দিন"}
+        </a>
         <Link
           href={`/donors-roster?campaign=${c.id}`}
-          className="mt-4 inline-flex font-bold text-brand underline underline-offset-2"
+          className="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-2"
         >
           {en ? "Campaign donor list" : "ক্যাম্পেইনের দাতা-তালিকা"}
         </Link>
+        </div>
       )}
     </Card>
   );

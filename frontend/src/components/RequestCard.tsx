@@ -108,15 +108,15 @@ export default function RequestCard({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href={`/requests/${req.id}`}
-              className="btn-outline btn-sm min-h-11 text-xs"
+              className="btn-outline min-h-12 px-3.5 text-sm"
             >
               {ti("Request details")}
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-1 items-center gap-2">
               <WhatsAppShare req={req} />
               <a
                 href={`/api/requests/${req.id}/contact?channel=call`}
-                className="btn-primary btn-sm min-h-11 text-xs"
+                className="btn-primary min-h-12 flex-1 px-4 text-sm"
                 aria-label={
                   en
                     ? `Call about ${patientName}'s request`

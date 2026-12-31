@@ -247,7 +247,9 @@ h4 {
   }
   .btn-sm {
     @apply btn;
-    min-height: 2.25rem;
+    /* Phase 3 (PLAN-2026-12-31): ছোট বোতামও কমপক্ষে 44px — বয়স্ক/কম-অভ্যস্ত
+       হাতে ভুল ট্যাপ কমাতে। আগে 36px ছিল। */
+    min-height: 2.75rem;
     padding: 0.3125rem 0.75rem;
     font-size: 0.8125rem;
   }
@@ -322,6 +324,9 @@ h4 {
   textarea.input {
     @apply w-full rounded-xl border border-line bg-surface px-3.5 text-ui-base text-ink
       placeholder:text-ink-3 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15;
+    /* Phase 4 (PLAN-2026-12-31): 16px-এর নিচের ইনপুটে iOS ফোকাসে জুম করে —
+       কম-অভ্যস্ত মানুষের জন্য বিরক্তিকর। তাই text-ui-base-এর পরেও 1rem। */
+    font-size: 1rem;
     min-height: 2.875rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
@@ -335,6 +340,7 @@ h4 {
   :where(select).input {
     @apply w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 text-ui-base text-ink
       focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15;
+    font-size: 1rem;
     min-height: 2.875rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;

@@ -105,7 +105,7 @@ export default function MatchClient() {
                     key={g}
                     type="button"
                     onClick={() => setGroup(g)}
-                    className={`h-11 min-w-11 rounded-xl px-3 text-sm font-bold ${
+                    className={`min-h-12 min-w-12 rounded-xl px-3.5 text-base font-bold ${
                       group === g
                         ? "bg-brand-600 text-white"
                         : "bg-surface-2 text-ink "

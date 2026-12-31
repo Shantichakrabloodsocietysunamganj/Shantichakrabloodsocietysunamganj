@@ -241,7 +241,7 @@ export default function ServicesClient() {
               key={s.id}
               href={s.href}
               onClick={() => remember(s.id)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-ui-sm font-medium text-ink-2 transition-colors hover:border-brand-300 hover:text-brand"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-ui-sm font-medium text-ink-2 transition-colors hover:border-brand-300 hover:text-brand"
             >
               <ServiceIcon name={s.icon} className="h-3.5 w-3.5 text-brand" />
               {serviceTitle(s, lang)}
@@ -258,7 +258,7 @@ export default function ServicesClient() {
               <a
                 key={c.id}
                 href={`#cat-${c.id}`}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-ui-sm font-semibold text-ink-2 transition-colors hover:border-brand-300 hover:text-brand"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-ui-sm font-semibold text-ink-2 transition-colors hover:border-brand-300 hover:text-brand"
               >
                 {en ? c.titleEn : c.titleBn}
                 <span className="rounded-full bg-surface-3 px-1.5 text-ui-xs font-bold text-ink-2">
@@ -318,7 +318,7 @@ export default function ServicesClient() {
                   </div>
                   <a
                     href={`#service-search`}
-                    className="inline-flex min-h-9 items-center gap-1 text-ui-xs font-semibold text-brand hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1 text-ui-sm font-semibold text-brand hover:underline"
                   >
                     {en ? "Back to search" : "সার্চে ফিরুন"}
                   </a>

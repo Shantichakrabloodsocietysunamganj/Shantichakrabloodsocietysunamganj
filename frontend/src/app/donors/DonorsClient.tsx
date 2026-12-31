@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/Badge";
 import { t } from "@/lib/i18n";
 import { useLang, useTr } from "@/lib/useLang";
 import { numLocaleOf } from "@/lib/format";
+import { trackEvent } from "@/lib/analytics";
 import dynamic from "next/dynamic";
 
 // ফোন-অনুরোধ ডায়ালগ শুধু ক্লিকের পর দরকার — তাই আলাদা চাঙ্কে লোড হয়।
@@ -186,6 +187,15 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
       const list = (data as PublicDonor[] | null) ?? [];
       setDonors(list);
       setResultCount(count ?? list.length);
+      // Phase 5 funnel: সার্চ করা হয়েছে কি না, ফল মিলল কি না —
+      // নাম/সার্চ-লেখা কখনো পাঠানো হয় না, শুধু গ্রুপ/জেলা/সংখ্যা।
+      if (group || district || upazila || q) {
+        trackEvent("donor_search", {
+          blood_group: group || "all",
+          district: district || "all",
+          results: count ?? list.length,
+        });
+      }
     } catch {
       // Never expose backend error details in the public UI.
       setError(true);
@@ -283,6 +293,54 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
         aria-label={tx("রক্তদাতা ফিল্টার")}
       >
         <Card>
+        {/* Phase 2 (PLAN-2026-12-31): গ্রুপ চিপ ও সার্চ সবার আগে —
+            মোবাইলেও, ভাঁজ-করা ফিল্টারের ভেতরে নয়। */}
+        <div
+          role="group"
+          aria-label={t("donors.group", lang)}
+          className="flex gap-2 overflow-x-auto pb-1"
+        >
+          {[
+            { value: "", label: t("donors.allGroups", lang) },
+            ...BLOOD_GROUPS.map((bloodGroup) => ({
+              value: bloodGroup,
+              label: bloodGroup,
+            })),
+          ].map((chip) => {
+            const active = group === chip.value;
+            return (
+              <button
+                key={chip.value || "all"}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setGroup(chip.value);
+                  setPage(1);
+                }}
+                className={`min-h-12 shrink-0 rounded-full border px-4 text-base font-extrabold transition-colors ${
+                  active
+                    ? "border-blood-600 bg-blood-600 text-white"
+                    : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2"
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4">
+            <FormField label={t("donors.search", lang)} htmlFor="donor-search">
+              <SearchField
+                id="donor-search"
+                maxLength={80}
+                className="min-h-12"
+                placeholder={tx("নাম বা এলাকা লিখুন")}
+                ariaLabel={t("donors.search", lang)}
+                value={searchInput}
+                onChange={(value) => setSearchInput(value)}
+              />
+            </FormField>
+        </div>
         <button
           type="button"
           id="directory-filters-toggle"
@@ -311,7 +369,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
           title={tx("খোঁজ আরও নির্দিষ্ট করুন")}
           className="hidden sm:flex"
         />
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <FormField label={t("donors.group", lang)} htmlFor="donor-group-filter">
             <Select
               id="donor-group-filter"
@@ -366,17 +424,6 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
                 </option>
               ))}
             </Select>
-          </FormField>
-          <FormField label={t("donors.search", lang)} htmlFor="donor-search">
-            <SearchField
-              id="donor-search"
-              maxLength={80}
-              className="min-h-12"
-              placeholder={tx("নাম বা এলাকা লিখুন")}
-              ariaLabel={t("donors.search", lang)}
-              value={searchInput}
-              onChange={(value) => setSearchInput(value)}
-            />
           </FormField>
         </div>
 

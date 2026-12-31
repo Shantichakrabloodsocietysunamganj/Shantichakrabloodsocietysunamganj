@@ -8,7 +8,13 @@ import { absoluteUrl } from "@/lib/site-url";
 
 // WhatsApp-এ রক্তের অনুরোধ শেয়ার করার বাটন।
 // Share text contains only public-safe fields — never contact_phone or medical data.
-export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
+export default function WhatsAppShare({
+  req,
+  surface = "list",
+}: {
+  req: PublicBloodRequest;
+  surface?: "success" | "detail" | "list";
+}) {
   const { t: tx, en } = useTr();
   const text =
     `*${tx("রক্তের অনুরোধ")}*` +
@@ -27,10 +33,11 @@ export default function WhatsAppShare({ req }: { req: PublicBloodRequest }) {
 
   return (
     <a
+      data-surface={surface}
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#087749] px-3 py-2 text-xs font-semibold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128C7E]"
+      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-[#087749] px-3.5 py-2 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128C7E]"
       aria-label={tx("WhatsApp-এ শেয়ার করুন")}
     >
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

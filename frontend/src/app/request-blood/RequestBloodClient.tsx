@@ -31,6 +31,7 @@ import {
 } from "@/lib/requestDraft";
 
 import { trFor } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 import { OptionalFields, RequiredFields } from "./RequestFields";
 import RequestPreview from "./RequestPreview";
 import { Card } from "@/components/ui/Card";
@@ -41,13 +42,15 @@ import Reveal from "@/components/Reveal";
 
 // Page order: the first invalid field in this list receives focus.
 const OPTIONAL_FIELDS = ["patient_age", "patient_gender", "disease", "message"];
+// Phase 2 (PLAN-2026-12-31): ফোকাসের ক্রম পেজের দৃশ্য-ক্রমের সঙ্গে মেলানো —
+// আগে রক্তের গ্রুপ সবার আগে ছিল, ফলে রোগীর তথ্যে ভুল থাকলেও ফোকাস মাঝপথে যেত।
 const FIELD_ORDER = [
-  "blood_group",
-  "units_needed",
   "patient_name",
   "hospital",
   "district",
   "upazila",
+  "blood_group",
+  "units_needed",
   "needed_date",
   "hemoglobin",
   "blood_component",
@@ -111,6 +114,11 @@ export default function RequestBloodPage() {
       cancelled = true;
     };
   }, [getSupabase]);
+
+  // Phase 5 funnel: ফর্ম পেজে পৌঁছানো (হোম কম্পোজার ট্যাপ আলাদা ইভেন্টে)।
+  useEffect(() => {
+    trackEvent("request_start", { entry: "page" });
+  }, []);
   // শুধু গ্রুপ/এলাকা/তারিখ ফেরে — নাম বা ফোন কখনো সংরক্ষিত হয় না।
   useEffect(() => {
     const draft = readRequestDraft(window.sessionStorage);
@@ -253,6 +261,12 @@ export default function RequestBloodPage() {
       clearRequestDraft(window.sessionStorage);
       setDraftRestored(false);
       setPosted(toPublicRequest(request));
+      // Phase 5 funnel সম্পন্ন: শুধু গ্রুপ/জেলা যায়, ব্যক্তিগত তথ্য নয়।
+      trackEvent("request_submit", {
+        blood_group: parsed.data.blood_group,
+        district: parsed.data.district,
+        urgency: "normal",
+      });
       scrollToPageTop();
     } catch {
       setServerError(tx("We couldn't post the request. Please try again."));
@@ -313,7 +327,7 @@ export default function RequestBloodPage() {
                 : "পরিবার ও এলাকার গ্রুপে পাঠান। বার্তায় আপনার ফোন নম্বর থাকে না; অনুরোধের লিংক থেকেই যোগাযোগ করা যায়।"}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <WhatsAppShare req={posted} />
+              <WhatsAppShare req={posted} surface="success" />
               <CopyButton
                 text={absoluteUrl(`/requests/${posted.id}`)}
                 label={en ? "Copy request link" : "অনুরোধের লিংক কপি"}

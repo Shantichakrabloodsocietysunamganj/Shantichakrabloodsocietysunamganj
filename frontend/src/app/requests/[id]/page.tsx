@@ -173,10 +173,10 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 {tx("WhatsApp-এ যোগাযোগ করুন")}
               </a>
               <a
-                href={waUrl}
+                href={waUrl} data-surface="detail"
                 target="_blank"
                 rel="noreferrer"
-                className="btn bg-[#087749] text-white hover:opacity-90"
+                className="btn-outline min-h-11"
               >
                 {tx("WhatsApp-এ শেয়ার করুন")}
               </a>
@@ -196,7 +196,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             {tx("কল করুন")}
           </a>
           <a
-            href={waUrl}
+            href={waUrl} data-surface="detail"
             target="_blank"
             rel="noreferrer"
             className="btn-outline min-h-11 flex-1 justify-center"
@@ -205,6 +205,8 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
           </a>
         </div>
       </div>
+      {/* মোবাইলের স্থির কল-বারের জন্য জায়গা — ফুটারের শেষ লিংক যেন ঢেকে না যায় */}
+      <div className="h-16 lg:hidden" aria-hidden="true" />
     </div>
   );
 }

@@ -91,6 +91,11 @@ const RETIRED = [
   "src/app/blood-seekers/BloodSeekersClient.tsx: Seeker result pages",
   // ২০২৬-১২-২৬: RequestsTabs তে "Blood request views" লেখাটি আর নেই — ট্যাব লেখা সরিয়ে নেওয়া হয়েছে।
   "src/components/RequestsTabs.tsx: Blood request views",
+  // ২০২৬-১২-৩১: হোমপেজের দুটি বর্ণনা-কার্ডের বদলে Facebook-স্টাইল Composer
+  // (HomeComposer, PLAN-2026-12-31 Phase 1)। একই দুটি কাজ এখন কম্পোজারের
+  // বড় অ্যাকশনে আছে; কার্ডের শিরোনাম-লেখা দুটি আর ব্যবহার হয় না।
+  "src/app/page.tsx: Need blood now?",
+  "src/app/page.tsx: Register now",
 ];
 
 function releaseCallSites(): Set<string> {

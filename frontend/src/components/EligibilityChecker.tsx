@@ -361,7 +361,7 @@ export default function EligibilityChecker() {
           <div className="mt-4 space-y-4">
             {healthQuestions.map((q) => (
               <div key={q.id} className="rounded-xl bg-surface-2 p-4">
-                <p className="text-sm font-medium leading-relaxed text-ink">
+                <p className="text-base font-medium leading-relaxed text-ink">
                   {q.q}
                 </p>
                 <div className="mt-2.5 flex gap-2">
@@ -388,7 +388,7 @@ export default function EligibilityChecker() {
         <button
           onClick={evaluate}
           disabled={!formComplete}
-          className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn-primary min-h-12 w-full disabled:cursor-not-allowed disabled:opacity-40"
         >
           {formComplete
             ? tx("🔍 ফলাফল দেখুন")
@@ -437,7 +437,7 @@ function ChoiceBtn({
       type="button"
       onClick={onClick}
       className={`rounded-xl font-medium transition ${
-        small ? "px-4 py-1.5 text-sm" : "px-5 py-2.5 text-sm"
+        small ? "min-h-12 px-5 text-base" : "min-h-12 px-6 text-base"
       } ${
         active
           ? "bg-brand-600 text-white shadow-md ring-2 ring-brand-600 ring-offset-1"

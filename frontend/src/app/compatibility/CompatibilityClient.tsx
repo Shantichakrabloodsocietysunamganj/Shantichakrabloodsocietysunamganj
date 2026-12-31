@@ -92,7 +92,7 @@ export default function CompatibilityClient() {
                 <Link
                   key={g}
                   href={`/donors?group=${encodeURIComponent(g)}`}
-                  className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-success ring-1 ring-success-100 hover:bg-success-100"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-surface px-3.5 text-base font-bold text-success ring-1 ring-success-100 hover:bg-success-100"
                 >
                   {g}
                 </Link>
@@ -108,7 +108,7 @@ export default function CompatibilityClient() {
                 <Link
                   key={g}
                   href={`/donors?group=${encodeURIComponent(g)}`}
-                  className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-brand ring-1 ring-brand-100 hover:bg-brand-100"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-surface px-3.5 text-base font-bold text-brand ring-1 ring-brand-100 hover:bg-brand-100"
                 >
                   {g}
                 </Link>
