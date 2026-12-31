@@ -7,11 +7,11 @@ import {
   Search,
   ShieldCheck,
   Siren,
-  UserPlus,
   Users,
 } from "lucide-react";
 import { Suspense } from "react";
 import Hero from "@/components/home/Hero";
+import HomeComposer from "@/components/home/HomeComposer";
 import BloodAvailability from "@/components/home/BloodAvailability";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StatTile from "@/components/ui/StatTile";
@@ -116,12 +116,13 @@ async function getStats() {
   }
 }
 
-// Secondary data — নিচের অংশ (অনুরোধ, ক্যাম্পেইন, দাতা, কর্মসূচি, FAQ) জন্য।
-// Suspense দিয়ে streaming করা হয় যাতে hero/stats প্রথম রেন্ডার হয়।
-async function getSecondary() {
+// Feed data — উপরের অংশের লাইভ ফিডের জন্য (সাম্প্রতিক অনুরোধ + চলমান ক্যাম্পেইন)।
+// Composer-এর ঠিক নিচে Suspense দিয়ে streaming: hero/composer প্রথম রেন্ডার হয়,
+// ফিড পরে আসে। (PLAN-2026-12-31 Phase 1: Feed-first)
+async function getHomeFeed() {
   const supabase = await createClient();
   try {
-    const [recentRequests, featured, events, faqItems, activeCampaigns] = await Promise.all([
+    const [recentRequests, activeCampaigns] = await Promise.all([
       supabase
         .from("public_blood_requests")
         .select(
@@ -130,6 +131,30 @@ async function getSecondary() {
         .in("status", ["pending", "approved"])
         .order("created_at", { ascending: false })
         .limit(3),
+      supabase
+        .from("public_blood_campaigns")
+        .select("id,title,venue,starts_at,ends_at")
+        .eq("is_live", true)
+        .order("starts_at", { ascending: true })
+        .limit(2),
+    ]);
+
+    return {
+      recentRequests: (recentRequests.data as PublicBloodRequest[] | null) ?? [],
+      activeCampaigns:
+        (activeCampaigns.data as Array<{ id: string; title: string; venue: string | null; starts_at: string; ends_at: string }> | null) ?? [],
+    };
+  } catch {
+    return { recentRequests: [], activeCampaigns: [] };
+  }
+}
+
+// Secondary data — নিচের অংশ (দাতা, কর্মসূচি, FAQ) জন্য।
+// Suspense দিয়ে streaming করা হয় যাতে hero/stats প্রথম রেন্ডার হয়।
+async function getSecondary() {
+  const supabase = await createClient();
+  try {
+    const [featured, events, faqItems] = await Promise.all([
       supabase
         .from("public_donors")
         .select("id, full_name, blood_group, district, upazila")
@@ -145,19 +170,11 @@ async function getSecondary() {
         .from("faqs")
         .select("question, answer")
         .order("order", { ascending: true }),
-      supabase
-        .from("public_blood_campaigns")
-        .select("id,title,venue,starts_at,ends_at")
-        .eq("is_live", true)
-        .order("starts_at", { ascending: true })
-        .limit(2),
     ]);
 
     return {
-      recentRequests: (recentRequests.data as PublicBloodRequest[] | null) ?? [],
       featuredDonors: (featured.data as PublicDonor[] | null) ?? [],
       events: (events.data as any[] | null) ?? [],
-      activeCampaigns: (activeCampaigns.data as Array<{ id: string; title: string; venue: string | null; starts_at: string; ends_at: string }> | null) ?? [],
       // Approval alone is not evidence of source consent or provenance; suppress testimonials until that is verifiable.
       testimonials: [] as any[],
       faqs: (faqItems.data as any[] | null) ?? [],
@@ -165,10 +182,8 @@ async function getSecondary() {
     };
   } catch {
     return {
-      recentRequests: [],
       featuredDonors: [],
       events: [],
-      activeCampaigns: [],
       testimonials: [] as any[],
       faqs: [],
       featuredOk: false,
@@ -225,58 +240,13 @@ export default async function Home() {
 
 
 
-      {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
-      <section className="container-page pb-2 pt-6 sm:pt-8">
-        <div className="grid gap-3 lg:grid-cols-2">
-          <Link
-            href="/request-blood"
-            className="group relative overflow-hidden rounded-2xl bg-blood-gradient p-5 text-white shadow-card transition-transform duration-200 hover:shadow-card-hover"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-              <Siren className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h2 className="mt-3 font-display text-title font-extrabold">
-              {tx("Need blood now?")}
-            </h2>
-            <p className="mt-1 max-w-sm text-ui-sm text-white/85">
-              {en
-                ? "Tell us the patient's blood group and hospital — volunteers nearby will see the request."
-                : "রোগীর রক্তের গ্রুপ ও হাসপাতাল জানান — কাছের স্বেচ্ছাসেবকেরা অনুরোধটি দেখতে পাবেন।"}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold">
-              {tx("Request blood")}
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
+      {/* ---- কম্পোজার: Facebook-এর বক্সের মতো — "রক্ত লাগবে? এখানে জানান" ---- */}
+      <HomeComposer lang={lang} phone={settings.phone} />
 
-          <Link
-            href="/become-donor"
-            className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
-              <UserPlus className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h2 className="mt-3 font-display text-title font-extrabold text-ink">
-              {tx("Become a donor")}
-            </h2>
-            <p className="mt-1 max-w-sm text-ui-sm text-ink-2">
-              {tx(
-                "রক্তের গ্রুপ ও এলাকা জানিয়ে নাম লিখুন — প্রয়োজনে আমরা আপনার সঙ্গে যোগাযোগ করব। কে দেখবেন, তা আপনি নিজেই ঠিক করেন।",
-              )}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand">
-              {tx("Register now")}
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-        </div>
-      </section>
+      {/* ---- লাইভ ফিড: এখন যাঁদের রক্ত দরকার (Feed-first — PLAN-2026-12-31 Phase 1) ---- */}
+      <Suspense fallback={<HomeFeedFallback />}>
+        <HomeRequestsFeed lang={lang} tx={tx} en={en} />
+      </Suspense>
 
       {/* ---- এক নজরে পরিসংখ্যান ---- */}
       <section className="container-page pb-2">
@@ -387,9 +357,11 @@ export default async function Home() {
   );
 }
 
-// নিচের অংশের ডেটা — Suspense streaming: hero/stats প্রথম রেন্ডার হয়,
-// এই অংশ পরে আসে। LCP/FID উন্নত করে।
-async function HomeSecondary({
+// লাইভ ফিড — Composer-এর ঠিক নিচে (PLAN-2026-12-31 Phase 1: Feed-first)।
+// আগে এই অংশ পেজের একেবারে নিচে ছিল; ভয়ে থাকা মানুষকে পরিসংখ্যান ও ধাপের
+// বর্ণনা পেরিয়ে স্ক্রল করতে হতো। এখন Facebook Feed-এর মতো প্রথমেই
+// "এখন যাঁদের রক্ত দরকার" কার্ড।
+async function HomeRequestsFeed({
   lang,
   tx,
   en,
@@ -398,15 +370,7 @@ async function HomeSecondary({
   tx: (text: string) => string;
   en: boolean;
 }) {
-  const {
-    recentRequests,
-    activeCampaigns,
-    featuredDonors,
-    events,
-    testimonials,
-    faqs,
-    featuredOk,
-  } = await getSecondary();
+  const { recentRequests, activeCampaigns } = await getHomeFeed();
 
   return (
     <>
@@ -441,6 +405,39 @@ async function HomeSecondary({
           </div>
         </section>
       )}
+    </>
+  );
+}
+
+function HomeFeedFallback() {
+  return (
+    <div className="container-page pt-6" aria-hidden="true">
+      <div className="h-5 w-40 animate-pulse rounded-lg bg-surface-2" />
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="h-44 animate-pulse rounded-2xl bg-surface-2" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// নিচের অংশের ডেটা — Suspense streaming: hero/stats প্রথম রেন্ডার হয়,
+// এই অংশ পরে আসে। LCP/FID উন্নত করে।
+async function HomeSecondary({
+  lang,
+  tx,
+  en,
+}: {
+  lang: Lang;
+  tx: (text: string) => string;
+  en: boolean;
+}) {
+  const { featuredDonors, events, testimonials, faqs, featuredOk } =
+    await getSecondary();
+
+  return (
+    <>
       {/* ---- তালিকা থেকে কয়েকজন (সামঞ্জস্যতার চার্ট ও লাইভ তালিকা আলাদা পৃষ্ঠায়) ---- */}
       <section className="container-page py-10 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -517,14 +514,6 @@ async function HomeSecondary({
 function HomeSecondaryFallback() {
   return (
     <>
-      <div className="container-page pt-6" aria-hidden="true">
-        <div className="h-5 w-40 animate-pulse rounded-lg bg-surface-2" />
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-44 animate-pulse rounded-2xl bg-surface-2" />
-          ))}
-        </div>
-      </div>
       <div className="container-page py-10 sm:py-14" aria-hidden="true">
         <div className="h-5 w-56 animate-pulse rounded-lg bg-surface-2" />
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
