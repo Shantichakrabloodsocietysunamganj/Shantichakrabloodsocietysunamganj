@@ -7,7 +7,6 @@ import {
   Search,
   ShieldCheck,
   Siren,
-  UserPlus,
   Users,
 } from "lucide-react";
 import { Suspense } from "react";
@@ -224,59 +223,6 @@ export default async function Home() {
       />
 
 
-
-      {/* ---- প্রধান দুই কাজ: রক্ত লাগবে? / রক্ত দিতে চাই? ---- */}
-      <section className="container-page pb-2 pt-6 sm:pt-8">
-        <div className="grid gap-3 lg:grid-cols-2">
-          <Link
-            href="/request-blood"
-            className="group relative overflow-hidden rounded-2xl bg-blood-gradient p-5 text-white shadow-card transition-transform duration-200 hover:shadow-card-hover"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-              <Siren className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h2 className="mt-3 font-display text-title font-extrabold">
-              {tx("Need blood now?")}
-            </h2>
-            <p className="mt-1 max-w-sm text-ui-sm text-white/85">
-              {en
-                ? "Tell us the patient's blood group and hospital — volunteers nearby will see the request."
-                : "রোগীর রক্তের গ্রুপ ও হাসপাতাল জানান — কাছের স্বেচ্ছাসেবকেরা অনুরোধটি দেখতে পাবেন।"}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold">
-              {tx("Request blood")}
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-
-          <Link
-            href="/become-donor"
-            className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
-              <UserPlus className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h2 className="mt-3 font-display text-title font-extrabold text-ink">
-              {tx("Become a donor")}
-            </h2>
-            <p className="mt-1 max-w-sm text-ui-sm text-ink-2">
-              {tx(
-                "রক্তের গ্রুপ ও এলাকা জানিয়ে নাম লিখুন — প্রয়োজনে আমরা আপনার সঙ্গে যোগাযোগ করব। কে দেখবেন, তা আপনি নিজেই ঠিক করেন।",
-              )}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-ui-sm font-bold text-brand">
-              {tx("Register now")}
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-        </div>
-      </section>
 
       {/* ---- এক নজরে পরিসংখ্যান ---- */}
       <section className="container-page pb-2">
