@@ -791,3 +791,175 @@ h4 {
     transform: none;
   }
 }
+
+/* =====================================================================
+   কমিটি সেকশনের নিজস্ব থিম — গাঢ় নেভি + নিয়ন-লাল, কাচের মতো (glass) কার্ড।
+   শুধু `.committee-theme`-এর ভেতরে: টোকেনগুলো এখানে বদলায়, তাই সেকশনের
+   ভেতরের সব টেক্সট/বোতাম নিজে থেকেই নতুন রঙে যায়। বাকি সাইট অপরিবর্তিত।
+   ===================================================================== */
+.committee-theme {
+  --surface: 19 33 62;
+  --surface-2: 11 23 46;
+  --surface-3: 27 44 78;
+  --line: 52 74 112;
+  --line-strong: 80 104 146;
+  --ink: 244 247 255;
+  --ink-2: 200 210 230;
+  --ink-3: 150 168 200;
+  --brand: 214 31 44;
+  --brand-text: 255 120 120;
+  --tint: 48 22 36;
+  --on-tint: 255 200 200;
+  --focus-ring: #ff6b6b;
+  color: rgb(var(--ink));
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgb(214 31 44 / 0.22), transparent 70%),
+    linear-gradient(180deg, #08142b 0%, #0b1d3d 60%, #08142b 100%);
+}
+
+.committee-theme .committee-stage::before {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 40 60 / 0.32), transparent 70%);
+}
+
+/* কাচের মতো উপাদান — ঝাপসা পটভূমি, হালকা সাদা কিনারা */
+.committee-glass {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.committee-theme .committee-arrow {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.2);
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+.committee-theme .committee-arrow:hover {
+  border-color: rgb(255 72 72 / 0.8);
+  color: #fff;
+  box-shadow: 0 0 22px -4px rgb(255 40 60 / 0.6);
+}
+
+/* কেন্দ্রের কার্ডে নিয়ন-লাল আলো */
+.committee-theme .committee-card.is-active .committee-card__photo {
+  box-shadow:
+    0 0 0 1px rgb(255 72 72 / 0.5),
+    0 0 46px -8px rgb(255 40 60 / 0.6);
+}
+
+/* "সবাইকে দেখুন" বোতাম */
+.committee-viewall {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 72 72 / 0.6);
+  background: rgb(255 72 72 / 0.1);
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 0 22px -8px rgb(255 40 60 / 0.7);
+  transition: background-color 200ms, transform 200ms;
+}
+.committee-viewall:hover {
+  background: rgb(255 72 72 / 0.22);
+  transform: translateY(-1px);
+}
+.committee-viewall:focus-visible {
+  outline: 2px solid #ff6b6b;
+  outline-offset: 3px;
+}
+
+/* রক্তের ফোঁটা — পটভূমিতে ধীরে ঝরে */
+.committee-drops {
+  color: rgb(214 31 44 / 0.55);
+}
+.committee-drop {
+  top: -24px;
+  opacity: 0;
+  animation: committee-drop 5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes committee-drop {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(560px);
+    opacity: 0;
+  }
+}
+
+/* ECG — হৃদস্পন্দনের রেখা একবার আঁকা হয়ে বারবার চলে */
+.committee-ecg {
+  color: #ff4848;
+  filter: drop-shadow(0 0 6px rgb(255 40 60 / 0.75));
+  overflow: visible;
+}
+.committee-ecg__path {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  animation: committee-ecg 3.2s linear infinite;
+}
+@keyframes committee-ecg {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  60% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .committee-drop {
+    display: none;
+  }
+  .committee-ecg__path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .committee-viewall {
+    transition: none;
+  }
+}
+
+
+/* থিমের সাথে মেলাতে কার্ডের স্তর-রঙও লাল-নেভি পরিবারে (শুধু এই সেকশনে) */
+.committee-theme .committee-card[data-tier="founder"] {
+  --tier: 214 31 44;
+}
+.committee-theme .committee-card[data-tier="president"] {
+  --tier: 255 72 72;
+}
+.committee-theme .committee-card[data-tier="secretary"] {
+  --tier: 84 128 200;
+}
+.committee-theme .committee-card[data-tier="executive"] {
+  --tier: 60 140 150;
+}
+.committee-theme .committee-card[data-tier="advisor"] {
+  --tier: 150 110 210;
+}
+
+/* সক্রিয় স্তর-ট্যাব: সাদা লেখা পড়ার মতো গাঢ় লাল (AA) */
+.committee-theme .committee-tab[aria-pressed="true"] {
+  background-color: rgb(190 24 36);
+  border-color: rgb(190 24 36);
+  color: #fff;
+}

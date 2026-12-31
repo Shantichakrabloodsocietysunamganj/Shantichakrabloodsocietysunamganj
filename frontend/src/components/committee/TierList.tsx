@@ -32,7 +32,7 @@ export default function TierList({
         {people.map((person) => (
           <li
             key={person.id}
-            className="inline-flex max-w-full items-baseline gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5"
+            className="committee-glass inline-flex max-w-full items-baseline gap-1.5 rounded-full border px-3.5 py-1.5"
           >
             <span className="text-sm font-semibold text-ink">{person.name}</span>
             <span aria-hidden="true" className="text-xs text-ink-3">

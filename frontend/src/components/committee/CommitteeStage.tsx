@@ -162,7 +162,7 @@ export default function CommitteeStage({
                   const target = list.findIndex((p) => tierOf(p) === g.tier);
                   goTo(target < 0 ? 0 : target);
                 }}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-px active:scale-95 ${
+                className={`committee-tab shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-px active:scale-95 ${
                   isCurrent
                     ? "border-brand bg-brand text-white"
                     : "border-line bg-surface text-ink-2 hover:border-brand hover:text-brand-text"

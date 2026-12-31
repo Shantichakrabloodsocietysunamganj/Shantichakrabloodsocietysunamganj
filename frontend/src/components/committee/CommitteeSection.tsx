@@ -3,6 +3,7 @@ import { ArrowRight, Users } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CommitteeStage from "./CommitteeStage";
 import TierList from "./TierList";
+import { BloodDrops, EcgLine } from "./CommitteeFx";
 import CommitteeJsonLd from "@/components/seo/CommitteeJsonLd";
 import { getCommitteeMembers } from "@/lib/committee-data";
 import { groupByTier, orderedMembers } from "@/lib/committee";
@@ -36,9 +37,10 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
     <section
       id="committee"
       aria-labelledby="committee-heading"
-      className="scroll-mt-24 bg-surface-2/60 py-12 sm:py-16"
+      className="committee-theme relative scroll-mt-24 overflow-hidden py-12 sm:py-16"
     >
-      <div className="container-page">
+      <BloodDrops />
+      <div className="container-page relative">
       {/* সার্চ ইঞ্জিনের জন্য কাঠামোবদ্ধ তথ্য — স্টেজ/গ্রিডের ভেতর থেকে
           ক্রলার নাম-পদবি আলাদা করে বুঝতে পারে না। */}
       <CommitteeJsonLd people={everyone} lang={lang} />
@@ -62,8 +64,12 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
 
       <CommitteeStage people={everyone} lang={lang} />
 
+      <div className="mt-6">
+        <EcgLine />
+      </div>
+
       {/* ---- স্তর ধরে সবার তালিকা (ছবি ছাড়া — ছবি স্টেজেই আছে) ---- */}
-      <div className="committee-reveal mt-14">
+      <div id="all-members" className="committee-reveal mt-14 scroll-mt-28">
         <SectionHeading
           as="h3"
           title={tx("committee.allMembers")}
@@ -82,6 +88,10 @@ export default async function CommitteeSection({ lang }: { lang: Lang }) {
       </div>
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <a href="#all-members" className="committee-viewall">
+          {tx("committee.viewAll")}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
         <Link href="/volunteer" className="btn-primary">
           {tx("committee.ctaJoin")}
         </Link>
