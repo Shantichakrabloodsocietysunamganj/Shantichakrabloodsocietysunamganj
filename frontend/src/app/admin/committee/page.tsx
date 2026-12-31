@@ -520,6 +520,19 @@ export default function AdminCommitteePage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold leading-snug text-ink">{member.name}</p>
                       <p className="mt-0.5 text-xs leading-snug text-brand-text">{member.role}</p>
+                      {/* মেয়াদ/সাল — পাবলিক কার্ডেও দেখায়, তাই অ্যাডমিনেও এক নজরে দেখা দরকার */}
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-ink-3">
+                        <span className="rounded-full bg-surface-2 px-2 py-0.5 text-ink-2">
+                          {tierLabel(tierOf(member), lang)}
+                        </span>
+                        {member.term ? (
+                          <span>
+                            {tx("মেয়াদ")}: {member.term}
+                          </span>
+                        ) : (
+                          <span className="text-ink-3">{tx("মেয়াদ নেই")}</span>
+                        )}
+                      </p>
                     </div>
                   </div>
                   {/* অসম্পূর্ণ তথ্য — শুধু অ্যাডমিনকে দেখায়, পাবলিক কার্ডে নয়।
