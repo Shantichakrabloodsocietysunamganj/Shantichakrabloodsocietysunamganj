@@ -53,36 +53,32 @@ export default function Hero({
             {heroDesc || t("hero.desc", lang)}
           </p>
 
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+          {/* তিনটি মূল কাজ — রক্ত দরকার · রক্তদাতা খুঁজুন · রক্ত দিতে চাই */}
+          <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <Link
               href="/request-blood"
-              className="btn-blood btn-lg w-full sm:w-auto"
+              className="btn-blood btn-lg w-full"
             >
               <Droplet className="h-4 w-4" aria-hidden="true" />
               {t("hero.needBlood", lang)}
             </Link>
             <Link
               href="/donors"
-              className="btn-outline btn-lg w-full sm:w-auto"
+              className="btn-outline btn-lg w-full"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               {t("hero.findDonors", lang)}
             </Link>
+            <Link
+              href="/become-donor"
+              className="btn-outline btn-lg w-full"
+            >
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              {t("nav.becomeDonor", lang)}
+            </Link>
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ui-sm text-ink-3">
-            <span className="inline-flex items-center gap-1.5">
-              <UserPlus
-                className="h-3.5 w-3.5 text-brand"
-                aria-hidden="true"
-              />
-              <Link
-                href="/become-donor"
-                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
-              >
-                {t("nav.becomeDonor", lang)}
-              </Link>
-            </span>
             <Link href="/emergency" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink hover:underline">
               <PhoneCall className="h-4 w-4 text-brand" aria-hidden="true" />
               {lang === "en" ? "Emergency contacts" : "জরুরি যোগাযোগ"}
