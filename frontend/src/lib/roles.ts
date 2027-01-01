@@ -3,6 +3,9 @@
 //  Database roles (Phase 3 RBAC):
 //    founder | president | general_secretary | cashier |
 //    moderator | partner_org | member
+//  Phase 27 adds two appointable login roles (officers assign them via
+//  set_member_role_scoped; no seat limits):
+//    team_leader (teams.manage + attendance.manage), volunteer (none)
 //  Legacy roles still present: 'admin' (= founder-level) and
 //  'user'/'donor' (migrated to 'member').
 //  ("staff" is NOT a database role — it is the staff tier below.)
@@ -19,6 +22,8 @@ export const CASHIER_ROLE = "cashier" as const;
 export const MODERATOR_ROLE = "moderator" as const;
 export const PARTNER_ROLE = "partner_org" as const;
 export const MEMBER_ROLE = "member" as const;
+export const TEAM_LEADER_ROLE = "team_leader" as const;
+export const VOLUNTEER_ROLE = "volunteer" as const;
 
 export type Role =
   | typeof ADMIN_ROLE
@@ -29,6 +34,8 @@ export type Role =
   | typeof MODERATOR_ROLE
   | typeof PARTNER_ROLE
   | typeof MEMBER_ROLE
+  | typeof TEAM_LEADER_ROLE
+  | typeof VOLUNTEER_ROLE
   | "user" // legacy
   | "donor"; // legacy
 
@@ -144,6 +151,11 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.manage",
     "dues.manage",
     "donor.contact.requests.manage",
+    "volunteers.manage",
+    "teams.manage",
+    "attendance.manage",
+    "meetings.manage",
+    "areas.manage",
   ],
   [FOUNDER_ROLE]: [
     "staff.access",
@@ -160,6 +172,11 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.manage",
     "dues.manage",
     "donor.contact.requests.manage",
+    "volunteers.manage",
+    "teams.manage",
+    "attendance.manage",
+    "meetings.manage",
+    "areas.manage",
   ],
   [PRESIDENT_ROLE]: [
     "staff.access",
@@ -176,6 +193,11 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.manage",
     "dues.manage",
     "donor.contact.requests.manage",
+    "volunteers.manage",
+    "teams.manage",
+    "attendance.manage",
+    "meetings.manage",
+    "areas.manage",
   ],
   [GENERAL_SECRETARY_ROLE]: [
     "staff.access",
@@ -190,6 +212,11 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "finance.manage",
     "dues.manage",
     "donor.contact.requests.manage",
+    "volunteers.manage",
+    "teams.manage",
+    "attendance.manage",
+    "meetings.manage",
+    "areas.manage",
   ],
   [CASHIER_ROLE]: [
     "staff.access",
@@ -206,6 +233,8 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   ],
   [MODERATOR_ROLE]: ["staff.access", "donors.manage", "donor.contact.read"],
   [PARTNER_ROLE]: ["donors.manage", "organizations.manage", "donor.contact.read"],
+  [TEAM_LEADER_ROLE]: ["teams.manage", "attendance.manage"],
+  [VOLUNTEER_ROLE]: [],
   [MEMBER_ROLE]: [],
 };
 
@@ -229,7 +258,13 @@ export type Permission =
   | "site.identity.manage"
   | "finance.read"
   | "finance.manage"
-  | "dues.manage";
+  | "dues.manage"
+  // Phase 27 org management (officers; team_leader gets teams+attendance)
+  | "volunteers.manage"
+  | "teams.manage"
+  | "attendance.manage"
+  | "meetings.manage"
+  | "areas.manage";
 
 /** ওই পদটির এই অনুমতি আছে কি? (নতুন/অজানা পদ = কিছুই নেই) */
 export function roleHas(role: string | null | undefined, permission: Permission): boolean {
@@ -492,6 +527,10 @@ export function roleLabelBn(role: string | null | undefined): string {
       return "ক্যাশিয়ার";
     case MODERATOR_ROLE:
       return "মডারেটর";
+    case TEAM_LEADER_ROLE:
+      return "দলনেতা";
+    case VOLUNTEER_ROLE:
+      return "স্বেচ্ছাসেবক";
     case PARTNER_ROLE:
       return "সহযোগী সংগঠন";
     case MEMBER_ROLE:

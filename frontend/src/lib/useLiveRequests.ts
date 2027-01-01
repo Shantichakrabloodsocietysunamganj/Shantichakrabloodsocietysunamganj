@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PublicBloodRequest } from "@/lib/types";
 import { newRequestIds } from "@/lib/request-feed";
 
-export const LIVE_STATUSES = ["pending", "approved"] as const;
+export const LIVE_STATUSES = ["pending", "approved", "responding"] as const;
 
 export type UseLiveRequestsOptions = {
   /** কত গুলো অনুরোধ দেখানো হবে */

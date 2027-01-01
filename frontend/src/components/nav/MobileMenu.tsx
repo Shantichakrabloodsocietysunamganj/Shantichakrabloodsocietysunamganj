@@ -3,7 +3,7 @@
 // মোবাইল মেনু প্যানেল — নিচ থেকে ওঠা স্ক্রলযোগ্য শিট, বিভাগভিত্তিক সেবা ও
 // অ্যাকাউন্ট অ্যাকশন। components/Navbar.tsx থেকে আলাদা করা (ডেস্কটপ নেভ পেজেই)।
 import Link from "next/link";
-import { ChevronDown, Droplet, LayoutDashboard, LogOut, Menu, Search, Shield, X } from "lucide-react";
+import { ChevronDown, Droplet, LayoutDashboard, LogOut, Menu, MessageCircle, Search, Shield, X } from "lucide-react";
 import { SERVICES, serviceTitle } from "@/data/services";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -31,6 +31,7 @@ const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
     titleEn: "Blood support",
     hrefs: [
       "/request-blood",
+      "/community",
       "/donors",
       "/campaigns",
       "/donors-roster",
@@ -45,6 +46,7 @@ const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
     titleEn: "For donors",
     hrefs: [
       "/become-donor",
+      "/awareness",
       "/eligibility",
       "/guide",
       "/compatibility",
@@ -145,6 +147,14 @@ export default function MobileMenu({ open, onClose, lang, tx, profile, logoUrl, 
         <div className="space-y-2">
           {profile ? (
             <>
+              <Link
+                href="/messages"
+                className="btn-outline w-full min-h-12"
+                onClick={() => onClose()}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {tx("Messages")}
+              </Link>
               <Link
                 href="/dashboard"
                 className="btn-outline w-full min-h-12"

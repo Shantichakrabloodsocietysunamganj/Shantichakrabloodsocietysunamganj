@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Compass, Droplets, Home, Plus, User } from "lucide-react";
+import { Bell, Droplets, Home, Plus, User } from "lucide-react";
 import { useTr } from "@/lib/useLang";
 
 import { tr } from "@/lib/i18n";
@@ -10,23 +11,25 @@ type Profile = { full_name: string | null; role: string } | null;
 
 /**
  * BottomNav — মোবাইলে app-এর মতো ৫টি গন্তব্য।
- * হোম · দাতা · (কেন্দ্রীয়) রক্ত লাগবে? · সেবা · অ্যাকাউন্ট
+ * হোম · দাতা খুঁজুন · (কেন্দ্রীয়, জরুরি) রক্ত লাগবে? · বিজ্ঞপ্তি · প্রোফাইল
+ * The raised red centre button is the prominent emergency action;
+ * it opens the blood-request form.
  */
 const items = [
-  { href: "/", key: "হোম", en: "Home", Icon: Home, exact: true },
-  { href: "/donors", key: "দাতা", en: "Donors", Icon: Droplets },
+  { href: "/", bn: "হোম", en: "Home", Icon: Home, exact: true },
+  { href: "/donors", bn: "দাতা খুঁজুন", en: "Donors", Icon: Droplets },
   {
     href: "/request-blood",
-    key: "রক্ত লাগবে?",
+    bn: "রক্ত লাগবে?",
     en: "Need blood",
     Icon: Plus,
     primary: true,
   },
-  { href: "/services", key: "সেবা", en: "Services", Icon: Compass },
+  { href: "/notifications", bn: "বিজ্ঞপ্তি", en: "Alerts", Icon: Bell, notifications: true },
   {
-    href: "/dashboard",
-    key: "অ্যাকাউন্ট",
-    en: "Account",
+    href: "/profile",
+    bn: "প্রোফাইল",
+    en: "Profile",
     Icon: User,
     account: true,
   },
@@ -35,6 +38,39 @@ const items = [
 export default function BottomNav({ profile }: { profile: Profile }) {
   const pathname = usePathname();
   const { lang, en } = useTr();
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!profile) {
+      setUnread(0);
+      return;
+    }
+    let alive = true;
+    const load = async () => {
+      try {
+        const { getBrowserClient } = await import("@/lib/supabase/lazy");
+        const supabase = await getBrowserClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!alive || !user) return;
+        const { count } = await supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("is_read", false);
+        if (alive) setUnread(count ?? 0);
+      } catch {
+        /* badge is a convenience only */
+      }
+    };
+    void load();
+    const timer = window.setInterval(() => void load(), 60000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [profile, pathname]);
 
   return (
     <nav
@@ -43,17 +79,17 @@ export default function BottomNav({ profile }: { profile: Profile }) {
     >
       <ul className="mx-auto flex h-[4.25rem] max-w-md items-stretch px-1">
         {items.map(
-          ({ href, key, en: enLabel, Icon, exact, primary, account }) => {
-            const target = account ? (profile ? "/dashboard" : "/login") : href;
+          ({ href, bn, en: enLabel, Icon, exact, primary, account, notifications }) => {
+            const target = account ? (profile ? "/profile" : "/login") : href;
             const active =
-              pathname === target ||
-              (target !== "/" && pathname.startsWith(`${target}/`)) ||
+              (exact ? pathname === target : pathname === target || pathname.startsWith(`${target}/`)) ||
               (account &&
-                (pathname.startsWith("/login") ||
+                (pathname.startsWith("/dashboard") ||
+                  pathname.startsWith("/login") ||
                   pathname.startsWith("/register")));
 
             return (
-              <li key={key} className="min-w-0 flex-1">
+              <li key={bn} className="min-w-0 flex-1">
                 <Link
                   href={target}
                   aria-current={active ? "page" : undefined}
@@ -70,14 +106,24 @@ export default function BottomNav({ profile }: { profile: Profile }) {
                       />
                     </span>
                   ) : (
-                    <Icon
-                      className={`h-5 w-5 transition-transform ${active ? "scale-105" : ""}`}
-                      strokeWidth={active ? 2.4 : 2}
-                      aria-hidden="true"
-                    />
+                    <span className="relative">
+                      <Icon
+                        className={`h-5 w-5 transition-transform ${active ? "scale-105" : ""}`}
+                        strokeWidth={active ? 2.4 : 2}
+                        aria-hidden="true"
+                      />
+                      {notifications && unread > 0 && (
+                        <span
+                          className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blood-600 px-1 text-[10px] font-bold text-white"
+                          aria-label={`${unread} ${en ? "unread notifications" : "অপঠিত বিজ্ঞপ্তি"}`}
+                        >
+                          {unread > 99 ? "99+" : unread.toLocaleString(en ? "en-US" : "bn-BD")}
+                        </span>
+                      )}
+                    </span>
                   )}
                   <span className={`truncate ${primary ? "-mt-0.5" : ""}`}>
-                    {en ? enLabel : key}
+                    {en ? enLabel : bn}
                   </span>
                   {active && !primary && (
                     <span

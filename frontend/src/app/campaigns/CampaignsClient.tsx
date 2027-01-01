@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, PhoneCall } from "lucide-react";
+import { CalendarDays, Clock, MapPin, PhoneCall, Users } from "lucide-react";
 import { site } from "@/data/site";
 import {
   CAMPAIGN_KIND_BN,
@@ -20,6 +20,8 @@ import { campaignCalendar, downloadCampaignCalendar } from "@/lib/campaign-calen
 import { shortDate } from "@/lib/format";
 import { useTr } from "@/lib/useLang";
 import { Card, CardBody } from "@/components/ui/Card";
+import { SmartImage } from "@/components/ui/SmartImage";
+import CampaignRegisterButton from "@/components/community/CampaignRegisterButton";
 import { Callout } from "@/components/ui/Callout";
 import { Badge } from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
@@ -37,7 +39,13 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
   const place = [c.venue, c.upazila, c.district].filter(Boolean).join(", ");
 
   return (
-    <Card className="flex h-full flex-col p-5">
+    <Card className="flex h-full flex-col overflow-hidden p-0">
+      {c.cover_url && (
+        <div className="relative aspect-[16/8] w-full bg-surface-2">
+          <SmartImage src={c.cover_url} alt={en ? "Campaign photo" : "ক্যাম্পেইনের ছবি"} sizes="(max-width: 768px) 100vw, 400px" className="object-cover" />
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge
           tone={state === "running" ? "blood" : state === "upcoming" ? "brand" : "neutral"}
@@ -51,6 +59,18 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
 
       {c.details && (
         <p className="mt-2 line-clamp-3 text-ui-sm leading-6 text-ink-2">{t(c.details)}</p>
+      )}
+
+      {c.report_text && (
+        <div className="mt-3 rounded-xl bg-surface-2 p-3 text-ui-sm leading-6 text-ink-2">
+          <p className="font-bold text-ink">{en ? "Campaign report" : "ক্যাম্পেইনের প্রতিবেদন"}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words">{c.report_text}</p>
+          {c.report_url && (
+            <a href={c.report_url} target="_blank" rel="noreferrer" className="mt-1 inline-block font-semibold text-brand underline underline-offset-2">
+              {en ? "Read the full report" : "পুরো প্রতিবেদন পড়ুন"}
+            </a>
+          )}
+        </div>
       )}
 
       <dl className="mt-4 space-y-1.5 text-ui-sm text-ink-2">
@@ -74,6 +94,14 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
             <dd>{place}</dd>
           </div>
         )}
+        {(c.participant_count ?? 0) > 0 && (
+          <div className="flex items-start gap-2">
+            <Users className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+            <dd>
+              {(c.participant_count ?? 0).toLocaleString(en ? "en-US" : "bn-BD")} {t("registered participants")}
+            </dd>
+          </div>
+        )}
       </dl>
 
       {state !== "ended" && campaignCalendar(c, now) && <div className="mt-4">
@@ -82,6 +110,11 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
       </div>}
       {state !== "ended" && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
+        <CampaignRegisterButton campaignId={c.id} />
+        </div>
+      )}
+      {state !== "ended" && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
         <a href={`tel:${site.phone}`} className="btn-outline min-h-11">
           <PhoneCall className="h-4 w-4" aria-hidden="true" />
           {en ? "Call to join" : "কল করে যোগ দিন"}
@@ -94,6 +127,7 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
         </Link>
         </div>
       )}
+      </div>
     </Card>
   );
 }

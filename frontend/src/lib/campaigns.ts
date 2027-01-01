@@ -25,6 +25,11 @@ export type Campaign = {
   upazila: string | null;
   details: string | null;
   is_public: boolean;
+  cover_url?: string | null;
+  report_text?: string | null;
+  report_url?: string | null;
+  /** Aggregate registrations (phase21); absent pre-migration. */
+  participant_count?: number;
 };
 
 export type CampaignState = "upcoming" | "running" | "ended";

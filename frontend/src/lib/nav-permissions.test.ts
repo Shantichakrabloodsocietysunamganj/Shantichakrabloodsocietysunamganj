@@ -40,8 +40,12 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
     roleHas(role, "organizations.manage") ||
     roleHas(role, "site.identity.manage"),
   "/admin/activity": (role) => isStaffRole(role),
+  "/admin/analytics": (role) => isStaffRole(role),
+  "/admin/control-center": (role) => isStaffRole(role),
+  "/admin/trust": (role) => isStaffRole(role),
   "/admin/reports": (role) => roleHas(role, "finance.read"),
   "/admin/donations": (role) => isStaffRole(role),
+  "/admin/community": (role) => isStaffRole(role),
   "/admin/broadcast": (role) => roleHas(role, "site.identity.manage"),
   "/admin/blog": (role) => roleHas(role, "content.manage"),
   "/admin/events": (role) => roleHas(role, "content.manage"),
@@ -50,7 +54,7 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   "/admin/testimonials": (role) => roleHas(role, "content.manage"),
   "/admin/faq": (role) => roleHas(role, "content.manage"),
   "/admin/committee": (role) => roleHas(role, "content.manage"),
-  "/admin/volunteers": (role) => isStaffRole(role),
+  "/admin/volunteers": (role) => roleHas(role, "volunteers.manage"),
   "/admin/users": (role) => roleHas(role, "members.manage"),
   "/admin/partners": (role) => roleHas(role, "organizations.manage"),
   "/admin/donation-methods": (role) => roleHas(role, "finance.read"),
@@ -63,6 +67,12 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   "/admin/roster": (role) => roleHas(role, "roster.manage"),
   "/admin/contact-requests": (role) => roleHas(role, "contact.request.review"),
   "/admin/donor-requests": (role) => roleHas(role, "donor.contact.requests.manage"),
+  // phase27 — সংগঠন ব্যবস্থাপনার পাতাগুলো নিজের অনুমতি দিয়েই দরজা খোলে
+  "/admin/organization": (role) => isStaffRole(role),
+  "/admin/teams": (role) => roleHas(role, "teams.manage"),
+  "/admin/attendance": (role) => roleHas(role, "attendance.manage"),
+  "/admin/meetings": (role) => roleHas(role, "meetings.manage"),
+  "/admin/areas": (role) => roleHas(role, "areas.manage"),
 };
 
 const ROLES = [
@@ -74,6 +84,8 @@ const ROLES = [
   "moderator",
   "partner_org",
   "member",
+  "team_leader",
+  "volunteer",
   "user",
   "donor",
   "",
@@ -117,7 +129,7 @@ describe("each menu matches the permission its page enforces", () => {
   it("nobody sees an empty admin menu, and members see no admin door", () => {
     for (const role of ROLES) {
       const visible = adminGroupsFor(role).flatMap((g) => g.items);
-      if (role === "member" || role === "user" || role === "donor" || role === "") {
+      if (role === "member" || role === "volunteer" || role === "user" || role === "donor" || role === "") {
         expect(visible, `${role} should see nothing in /admin`).toEqual([]);
       } else {
         expect(visible.length, `${role} should see at least one module`).toBeGreaterThan(0);

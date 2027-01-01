@@ -78,6 +78,32 @@ export const SERVICES: ServiceItem[] = [
     featured: true,
   },
   {
+    id: "community",
+    href: "/community",
+    icon: "Users",
+    titleBn: "রক্ত সম্প্রদায় ফিড",
+    titleEn: "Blood community feed",
+    descBn:
+      "রক্তের প্রয়োজন, দানের খবর, দাতার প্রস্তুতি ও ক্যাম্পেইনের খবর — শুধু রক্তদান বিষয়ক পোস্ট, মন্তব্য ও প্রতিক্রিয়া। ফিডে ফোন নম্বর দেখানো হয় না।",
+    descEn:
+      "Blood needs, donation stories, donor availability and campaign news — posts, comments and reactions about blood donation only. Phone numbers are never shown in the feed.",
+    category: "org",
+    keywords: ["সম্প্রদায়", "community", "ফিড", "feed", "পোস্ট", "post", "খবর"],
+  },
+  {
+    id: "awareness",
+    href: "/awareness",
+    icon: "BookOpen",
+    titleBn: "রক্ত সচেতনতা কেন্দ্র",
+    titleEn: "Blood awareness center",
+    descBn:
+      "রক্তের গ্রুপ, যোগ্যতা, প্রস্তুতি, পরবর্তী যত্ন ও ভুল ধারণা সম্পর্কে সাধারণ তথ্য — চিকিৎসা পরামর্শ নয়।",
+    descEn:
+      "General information on blood groups, eligibility, preparation, aftercare and misconceptions — not medical advice.",
+    category: "tools",
+    keywords: ["সচেতনতা", "awareness", "তথ্য", "myth", "ভুল ধারণা", "aftercare"],
+  },
+  {
     id: "donors-roster",
     href: "/donors-roster",
     icon: "ClipboardList",

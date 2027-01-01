@@ -31,6 +31,14 @@ import type { PublicDonor, PublicBloodRequest } from "@/lib/types";
 import { shortDate, numLocaleOf } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site-url";
 import { countOrUnknown, groupCountOrUnknown } from "@/lib/home-stats";
+import CommunityFeed from "@/components/community/CommunityFeed";
+import {
+  fetchCommunityComments,
+  fetchCommunityPosts,
+  fetchOwnReactions,
+  fetchOwnSavedPosts,
+  getCommunityViewer,
+} from "@/lib/community-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -249,6 +257,11 @@ export default async function Home() {
         <HomeRequestsFeed lang={lang} tx={tx} en={en} />
       </Suspense>
 
+      {/* ---- রক্ত সম্প্রদায় ফিডের সর্বশেষ পোস্ট (phase19) ---- */}
+      <Suspense fallback={null}>
+        <HomeCommunity lang={lang} en={en} />
+      </Suspense>
+
       {/* ---- এক নজরে পরিসংখ্যান ---- */}
       <section className="container-page pb-2">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -407,6 +420,72 @@ async function HomeRequestsFeed({
         </section>
       )}
     </>
+  );
+}
+
+async function HomeCommunity({ lang, en }: { lang: Lang; en: boolean }) {
+  const viewer = await getCommunityViewer();
+  const { posts, error } = await fetchCommunityPosts({ limit: 3 });
+
+  if (error || posts.length === 0) {
+    return (
+      <section className="container-page pt-6" aria-labelledby="home-community">
+        <div className="rounded-3xl border border-line bg-app-hero p-5 sm:p-7">
+          <span className="eyebrow">{en ? "Blood community" : "রক্ত সম্প্রদায়"}</span>
+          <h2 id="home-community" className="mt-2 font-display text-xl font-bold text-ink">
+            {en ? "Blood needs and donation stories, together" : "রক্তের প্রয়োজন ও দানের গল্প, একসাথে"}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-2">
+            {en
+              ? "Members share blood needs, donation news and campaign updates in the community feed. Phone numbers are never shown there."
+              : "সদস্যরা সম্প্রদায় ফিডে রক্তের প্রয়োজন, দানের খবর ও ক্যাম্পেইনের হালনাগাদ জানান। সেখানে ফোন নম্বর কখনো দেখানো হয় না।"}
+          </p>
+          <Link href="/community" className="btn-primary mt-4 min-h-11">
+            {en ? "Open the blood community" : "রক্ত সম্প্রদায় খুলুন"}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  const postIds = posts.map((post) => post.id);
+  const [comments, reactions, savedIds] = await Promise.all([
+    fetchCommunityComments(postIds),
+    fetchOwnReactions(postIds, viewer.userId),
+    fetchOwnSavedPosts(postIds, viewer.userId),
+  ]);
+
+  return (
+    <section className="container-page pt-8" aria-labelledby="home-community-posts">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span className="eyebrow">{en ? "Blood community" : "রক্ত সম্প্রদায়"}</span>
+          <h2 id="home-community-posts" className="mt-2 font-display text-xl font-bold text-ink">
+            {en ? "Latest from the blood community" : "রক্ত সম্প্রদায়ের সর্বশেষ খবর"}
+          </h2>
+        </div>
+        <Link href="/community" className="btn-outline min-h-11">
+          {en ? "See all posts" : "সব পোস্ট দেখুন"}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="mx-auto mt-5 max-w-2xl">
+        <CommunityFeed
+          initialPosts={posts}
+          initialComments={comments}
+          currentUserId={viewer.userId}
+          currentUserName={viewer.name}
+          currentUserAvatarUrl={viewer.avatarUrl}
+          currentUserBloodGroup={viewer.bloodGroup}
+          currentUserIsVerifiedDonor={viewer.isVerifiedDonor}
+          reactions={reactions}
+          savedIds={savedIds}
+          isStaff={viewer.isStaff}
+          showComposer={false}
+        />
+      </div>
+    </section>
   );
 }
 

@@ -13,21 +13,29 @@
 
 import {
   Activity,
+  Building2,
+  CalendarCheck2,
+  MapPin,
+  NotebookText,
+  UsersRound,
   BarChart3,
   Bell,
   CalendarDays,
   ClipboardList,
   Droplets,
   FileText,
+  Gauge,
   Handshake,
   HelpCircle,
   Image as ImageIcon,
   LayoutDashboard,
   Newspaper,
+  ScrollText,
   Search,
   Settings,
   ShieldCheck,
   Trash2,
+  TrendingUp,
   Upload,
   Users,
   Wallet,
@@ -86,7 +94,10 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleBn: "রক্ত সেবা",
     titleEn: "Blood operations",
     items: [
+      { href: "/admin/control-center", labelBn: "কন্ট্রোল সেন্টার", labelEn: "Control center", Icon: Gauge, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/trust", labelBn: "আস্থা ও রিপোর্ট", labelEn: "Trust & reports", Icon: ScrollText, permissions: STAFF_VIEW_PERMISSION },
       { href: "/admin/donations", labelBn: "রক্তদান রেকর্ড", labelEn: "Donation records", Icon: Droplets, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/community", labelBn: "সম্প্রদায় পরিচালনা", labelEn: "Community moderation", Icon: Users, permissions: STAFF_VIEW_PERMISSION },
       { href: "/admin/donor-requests", labelBn: "দাতার ফোন অনুরোধ", labelEn: "Donor phone requests", Icon: Bell, permissions: ["donor.contact.requests.manage"] },
       // নোটিফিকেশন পাঠানো অর্থ ও সদস্য-তথ্য ছুঁতে পারে — অ্যাডমিন-স্তরের কাজ
       { href: "/admin/broadcast", labelBn: "নোটিফিকেশন প্রেরণ", labelEn: "Broadcast", Icon: Bell, permissions: ["site.identity.manage"] },
@@ -100,6 +111,18 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/admin/campaigns", labelBn: "ক্যাম্পেইন", labelEn: "Campaigns", Icon: CalendarDays, permissions: ["campaigns.manage"] },
       { href: "/admin/roster", labelBn: "দাতা-তালিকা (খাতার বদলে)", labelEn: "Donor roster", Icon: ClipboardList, permissions: ["roster.manage"] },
       { href: "/admin/contact-requests", labelBn: "নম্বরের অনুরোধ", labelEn: "Number requests", Icon: Bell, permissions: ["contact.request.review"] },
+    ],
+  },
+  {
+    id: "organization",
+    titleBn: "সংগঠন",
+    titleEn: "Organization",
+    items: [
+      { href: "/admin/organization", labelBn: "সংগঠন ড্যাশবোর্ড", labelEn: "Organization dashboard", Icon: Building2, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/teams", labelBn: "দল ব্যবস্থাপনা", labelEn: "Teams", Icon: UsersRound, permissions: ["teams.manage"] },
+      { href: "/admin/attendance", labelBn: "উপস্থিতি", labelEn: "Attendance", Icon: CalendarCheck2, permissions: ["attendance.manage"] },
+      { href: "/admin/meetings", labelBn: "সভা", labelEn: "Meetings", Icon: NotebookText, permissions: ["meetings.manage"] },
+      { href: "/admin/areas", labelBn: "এলাকা ও শাখা", labelEn: "Areas & branches", Icon: MapPin, permissions: ["areas.manage"] },
     ],
   },
   {
@@ -121,7 +144,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleEn: "People",
     items: [
       { href: "/admin/committee", labelBn: "কমিটি", labelEn: "Committee", Icon: Users, permissions: CONTENT_PERMISSION },
-      { href: "/admin/volunteers", labelBn: "স্বেচ্ছাসেবক", labelEn: "Volunteers", Icon: Users, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/volunteers", labelBn: "স্বেচ্ছাসেবক", labelEn: "Volunteers", Icon: Users, permissions: ["volunteers.manage"] },
       // ব্যবহারকারী ও রোল — পদ দেওয়া/কাড়া; স্পষ্টভাবে members.manage
       { href: "/admin/users", labelBn: "ব্যবহারকারী ও রোল", labelEn: "Users & roles", Icon: ShieldCheck, permissions: ["members.manage"] },
       { href: "/admin/partners", labelBn: "সহযোগী সংগঠন", labelEn: "Partners", Icon: Handshake, permissions: ["organizations.manage"] },

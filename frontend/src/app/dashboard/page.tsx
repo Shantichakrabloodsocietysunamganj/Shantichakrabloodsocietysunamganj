@@ -27,6 +27,7 @@ import {
   MyDonations,
   MyRequests,
 } from "@/components/dashboard/DonorPanels";
+import DonorDigest from "@/components/dashboard/DonorDigest";
 
 export default function DashboardPage() {
   const { t: tx, lang } = useTr();
@@ -130,6 +131,12 @@ export default function DashboardPage() {
               {tx("সার্টিফিকেট")}
             </Link>
           )}
+          <Link href="/profile" className="btn-outline btn-sm min-h-11 text-sm">
+            {tx("My community profile")}
+          </Link>
+          <Link href="/community" className="btn-outline btn-sm min-h-11 text-sm">
+            {tx("Blood community")}
+          </Link>
           <Link href="/" className="btn-outline btn-sm text-sm">
             {tx("হোমে যান")}
           </Link>
@@ -154,6 +161,7 @@ export default function DashboardPage() {
       <ActiveRequests role={profile?.role ?? null} />
       <TodayTasks role={profile?.role ?? null} />
 
+      {donor && <DonorDigest donor={donor} />}
       <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />
 
       <div className="grid gap-6 lg:grid-cols-3">

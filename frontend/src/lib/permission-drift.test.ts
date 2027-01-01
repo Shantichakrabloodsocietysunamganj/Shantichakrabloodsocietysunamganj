@@ -53,6 +53,12 @@ const PHASE13 = readFileSync(
   join(ROOT, "supabase", "phase13-owner-decisions-2026-12-14.sql"),
   "utf8",
 );
+// phase27 (সংগঠন ব্যবস্থাপনা): পাঁচটি org অনুমতি — officers সবগুলো,
+// team_leader শুধু teams/attendance; moderator ও volunteer কিছুই নয়।
+const PHASE27 = readFileSync(
+  join(ROOT, "supabase", "phase27-org-management.sql"),
+  "utf8",
+);
 const ROLES_TS = readFileSync(join(process.cwd(), "src", "lib", "roles.ts"), "utf8");
 
 /** phase10-এ বাদ দেওয়া জোড়া — seed পড়ার পরে বাদ দিতে হয়। */
@@ -184,6 +190,19 @@ for (const [role, key] of PERMS_DELETED) PERMS.get(key)?.delete(role);
   }
 }
 
+// phase27: দুটি VALUES ব্লক — তিনটি কীতে officers, teams/attendance-এ
+// officers + team_leader। শুধু যোগ হয়, কিছু মোছা হয় না।
+{
+  for (const m of PHASE27.matchAll(
+    /insert into public\.role_permissions[\s\S]*?values([\s\S]*?)on conflict/gi,
+  )) {
+    for (const t of m[1].matchAll(/\(\s*'([a-z_]+)'\s*,\s*'([a-z._]+)'\s*\)/g)) {
+      if (!PERMS.has(t[2])) PERMS.set(t[2], new Set());
+      PERMS.get(t[2])!.add(t[1]);
+    }
+  }
+}
+
 /** ইতিহ্যবাহী (inverse) ছক: role → permission keys, ডেটাবেস seed থেকে। */
 function seededForRole(role: string): Set<string> {
   const out = new Set<string>();
@@ -253,6 +272,18 @@ describe("permission sources agree (DB seed ↔ DB helpers ↔ frontend)", () =>
       "general_secretary",
       "president",
     ]);
+  });
+
+  it("phase27 org permissions: officers hold all five; team_leader only teams + attendance", () => {
+    const officers = ["admin", "founder", "general_secretary", "president"];
+    for (const key of ["volunteers.manage", "meetings.manage", "areas.manage"]) {
+      expect([...(PERMS.get(key) ?? [])].sort(), key).toEqual(officers);
+    }
+    for (const key of ["teams.manage", "attendance.manage"]) {
+      expect([...(PERMS.get(key) ?? [])].sort(), key).toEqual(
+        [...officers, "team_leader"].sort(),
+      );
+    }
   });
 
   it("phase13 guard: senior-role changes need founder/admin or president actor", () => {

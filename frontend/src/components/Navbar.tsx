@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/lazy";
 import NotificationBell from "@/components/NotificationBell";
+import MessagesBadge from "@/components/MessagesBadge";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
 import { openCommandPalette } from "@/lib/commandPalette";
@@ -29,6 +30,7 @@ import ServiceIcon from "@/components/ui/ServiceIcon";
 /* App-style navigation: ৪টি মূল গন্তব্য + একটাই "সেবা" hub।
  আগে ৮টি টপ-লেভেল লিংক + মেগা-মেনু ছিল — মোবাইলে খুব লম্বা হচ্ছিল। */
 const primaryLinks: { href: string; label: (language: Lang) => string }[] = [
+  { href: "/community", label: (language) => t("nav.community", language) },
   { href: "/donors", label: (language) => t("nav.donors", language) },
   { href: "/requests", label: (language) => t("nav.urgent", language) },
   { href: "/about", label: (language) => t("nav.about", language) },
@@ -283,6 +285,7 @@ export default function Navbar({
                     : tx("স্টাফ")}
                 </Link>
               )}
+              <MessagesBadge />
               <NotificationBell />
               <Link
                 href="/dashboard"

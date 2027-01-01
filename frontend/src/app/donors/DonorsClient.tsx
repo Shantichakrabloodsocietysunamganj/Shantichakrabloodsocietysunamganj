@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { BLOOD_COMPATIBILITY, BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
+import { proximityTier } from "@/lib/community";
 import type { PublicDonor } from "@/lib/types";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
@@ -53,6 +54,10 @@ export type DonorDirectoryInitial = {
   q: string;
   page: number;
   requestId: string | null;
+  available?: boolean;
+  /** Phase22: approximate-area anchor for closest-first ordering. */
+  nearDistrict?: string;
+  nearUpazila?: string;
 };
 
 export default function DonorsPage({ initial }: { initial: DonorDirectoryInitial }) {
@@ -82,6 +87,36 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
   const [searchInput, setSearchInput] = useState(initial.q);
   const [q, setQ] = useState(initial.q);
   const [page, setPage] = useState(initial.page);
+  const [availableOnly, setAvailableOnly] = useState(Boolean(initial.available));
+  const [nearDistrict, setNearDistrict] = useState(initial.nearDistrict ?? "");
+  const [nearUpazila, setNearUpazila] = useState(initial.nearUpazila ?? "");
+
+  // Prefill the "near me" anchor from the signed-in donor's saved
+  // preferred locations (phase23). URL params always win; signed-out
+  // visitors and RPC failures simply leave the finder manual.
+  useEffect(() => {
+    if (initial.nearDistrict || initial.nearUpazila) return;
+    let alive = true;
+    (async () => {
+      try {
+        const supabase = await getClient();
+        const { data, error } = await supabase.rpc("get_my_notification_preferences", {});
+        if (!alive || error || !data || typeof data !== "object") return;
+        const prefs = data as Record<string, unknown>;
+        if (typeof prefs.preferred_district === "string" && prefs.preferred_district) {
+          setNearDistrict(prefs.preferred_district);
+        }
+        if (typeof prefs.preferred_upazila === "string" && prefs.preferred_upazila) {
+          setNearUpazila(prefs.preferred_upazila);
+        }
+      } catch {
+        /* finder stays manual */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [getClient, initial.nearDistrict, initial.nearUpazila]);
 
   const [donors, setDonors] = useState<PublicDonor[]>([]);
   const [contactRequestDonor, setContactRequestDonor] = useState<PublicDonor | null>(null);
@@ -162,6 +197,35 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     setError(false);
     try {
       const supabase = await getClient();
+      const startAt = (page - 1) * PAGE_SIZE;
+      if (availableOnly) {
+        // Consent-scoped RPC for donors who chose public listing AND are
+        // currently marked available. Phone numbers are never returned.
+        const { data, error: rpcError } = await supabase.rpc("search_public_donors", {
+          p_blood_group: group || null,
+          p_district: district || null,
+          p_upazila: upazila || null,
+          p_search: safeSearchTerm(q) || null,
+          p_available_only: true,
+          p_limit: PAGE_SIZE,
+          p_offset: startAt,
+        });
+        if (rpcError) throw rpcError;
+        const list = ((data ?? []) as Array<PublicDonor & { total_count?: number | string }>).map(
+          ({ total_count: _totalCount, ...donor }) => donor,
+        );
+        const count = list.length > 0 ? Number((data as Array<{ total_count?: number | string }>)[0]?.total_count ?? list.length) : 0;
+        setDonors(list);
+        setResultCount(Number.isFinite(count) ? count : list.length);
+        if (group || district || upazila || q) {
+          trackEvent("donor_search", {
+            blood_group: group || "all",
+            district: district || "all",
+            results: Number.isFinite(count) ? count : list.length,
+          });
+        }
+        return;
+      }
       let query = supabase
         .from("public_donor_directory")
         .select(PUBLIC_DONOR_FIELDS, { count: "exact" })
@@ -184,7 +248,16 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
         count,
       } = await query.range(start, start + PAGE_SIZE - 1);
       if (queryError) throw queryError;
-      const list = (data as PublicDonor[] | null) ?? [];
+      const rawList = (data as PublicDonor[] | null) ?? [];
+      // Phase22 directory path: annotate approximate-area tiers and
+      // order this page closest-first (the RPC path orders globally).
+      const list = rawList.map((d) => ({
+        ...d,
+        proximity_tier: proximityTier(d.district, d.upazila, nearDistrict, nearUpazila),
+      }));
+      if (nearDistrict || nearUpazila) {
+        list.sort((a, b) => (a.proximity_tier ?? 2) - (b.proximity_tier ?? 2));
+      }
       setDonors(list);
       setResultCount(count ?? list.length);
       // Phase 5 funnel: সার্চ করা হয়েছে কি না, ফল মিলল কি না —
@@ -204,7 +277,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     } finally {
       setLoading(false);
     }
-  }, [getClient, group, district, upazila, q, page]);
+  }, [getClient, group, district, upazila, q, page, availableOnly, nearDistrict, nearUpazila]);
 
   useEffect(() => {
     if (!requestedDonorId) return;
@@ -228,13 +301,16 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     if (group) searchParams.set("group", group);
     if (district) searchParams.set("district", district);
     if (upazila) searchParams.set("upazila", upazila);
+    if (nearDistrict) searchParams.set("near_district", nearDistrict);
+    if (nearUpazila) searchParams.set("near_upazila", nearUpazila);
     if (q) searchParams.set("q", q);
+    if (availableOnly) searchParams.set("available", "1");
     if (page > 1) searchParams.set("page", String(page));
     const queryString = searchParams.toString();
     router.replace(queryString ? `/donors?${queryString}` : "/donors", {
       scroll: false,
     });
-  }, [fetchDonors, group, district, upazila, q, page, router]);
+  }, [fetchDonors, group, district, upazila, q, page, availableOnly, nearDistrict, nearUpazila, router]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, PublicDonor[]>();
@@ -246,7 +322,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     return Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
   }, [donors]);
 
-  const hasFilter = Boolean(group || district || upazila || searchInput.trim());
+  const hasFilter = Boolean(group || district || upazila || searchInput.trim() || availableOnly);
   const pageCount = Math.max(1, Math.ceil(resultCount / PAGE_SIZE));
 
   useEffect(() => {
@@ -259,6 +335,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     setUpazila("");
     setSearchInput("");
     setQ("");
+    setAvailableOnly(false);
     setPage(1);
   };
 
@@ -425,6 +502,27 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
               ))}
             </Select>
           </FormField>
+        </div>
+
+        <div className="mt-4">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-surface-2 px-3 py-2">
+            <input
+              type="checkbox"
+              checked={availableOnly}
+              onChange={(event) => {
+                setAvailableOnly(event.target.checked);
+                setPage(1);
+              }}
+              className="h-5 w-5 shrink-0 accent-blood-600"
+            />
+            <span className="text-sm font-semibold text-ink">{tx("Available donors only")}</span>
+            <span className="text-xs text-ink-3">{tx("Donors who marked themselves ready to donate")}</span>
+          </label>
+          {(nearDistrict || nearUpazila) && (
+            <p className="mt-2 text-xs leading-5 text-ink-3">
+              {tx("Closest donors first within each group (approximate area only — no exact location is stored or shown).")}
+            </p>
+          )}
         </div>
 
         <CardBody className="mt-5 border-t border-line pt-4">

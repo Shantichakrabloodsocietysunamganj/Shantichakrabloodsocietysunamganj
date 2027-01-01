@@ -141,6 +141,7 @@ export const ADMIN: Record<string, string> = {
   "সভাপতি": "President",
   "সাধারণ সম্পাদক": "General Secretary",
   "ক্যাশিয়ার": "Cashier",
+  "দলনেতা": "Team Leader",
   // "মডারেটর" is already an unquoted key at the top of this file.
   "সহযোগী সংগঠন": "Partner organization",
   // "সদস্য" already has a key further down in this file — don't duplicate it.

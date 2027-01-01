@@ -11,6 +11,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/donors",
     "/donors-roster",
     "/campaigns",
+    "/community",
+    "/awareness",
     "/request-blood",
     "/requests",
     "/become-donor",
