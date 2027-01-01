@@ -11,6 +11,7 @@ import { Card, CardBody } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import PushToggle from "@/components/notifications/PushToggle";
 
 // =============================================================
 // নিরাপত্তা সেটিংস — ২-স্তরের যাচাই (২FA, TOTP)
@@ -352,6 +353,9 @@ export default function SecuritySettingsPage() {
         </p>
         </CardBody>
       </Card>
+
+      {/* Web Push (Phase 29) */}
+      <PushToggle />
     </div>
   );
 }
