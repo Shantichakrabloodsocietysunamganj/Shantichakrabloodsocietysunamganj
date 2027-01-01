@@ -1,0 +1,262 @@
+// =============================================================
+//  Server-side reads for the blood community feed.
+//  Everything comes from the phone-free public projections created
+//  in supabase/phase19-blood-social-feed.sql. Any failure (including
+//  "migration not applied yet") degrades to an empty/error state —
+//  never to fabricated rows.
+// =============================================================
+
+import { createClient } from "@/lib/supabase/server";
+import { isPostCategory, type CommunityComment, type CommunityPost, type PlatformStats, type ReactionType } from "@/lib/community";
+import { getSession } from "@/lib/auth";
+import { isStaffRole } from "@/lib/roles";
+
+export const COMMUNITY_POST_FIELDS =
+  "id, author_id, category, content, image_urls, blood_group, linked_request_id, linked_campaign_id, status, created_at, updated_at, author_name, author_avatar_url, author_blood_group, author_is_verified_member, author_is_verified_donor, author_availability, reaction_count, like_count, support_count, comment_count, share_count, linked_request_blood_group, linked_request_units_needed, linked_request_hospital, linked_request_district, linked_request_upazila, linked_request_needed_date, linked_request_status, linked_campaign_title, linked_campaign_starts_at, linked_campaign_venue";
+
+export const COMMUNITY_COMMENT_FIELDS =
+  "id, post_id, author_id, parent_id, body, created_at, updated_at, deleted_at, author_name, author_avatar_url, author_blood_group, author_is_verified_donor";
+
+function num(v: unknown): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function normalizePost(row: Record<string, unknown>): CommunityPost {
+  return {
+    ...(row as unknown as CommunityPost),
+    image_urls: Array.isArray(row.image_urls) ? (row.image_urls as string[]) : [],
+    reaction_count: num(row.reaction_count),
+    like_count: num(row.like_count),
+    support_count: num(row.support_count),
+    comment_count: num(row.comment_count),
+    share_count: num(row.share_count),
+  };
+}
+
+export async function fetchCommunityPosts(opts: {
+  category?: string | null;
+  authorId?: string | null;
+  limit?: number;
+}): Promise<{ posts: CommunityPost[]; error: boolean }> {
+  try {
+    const supabase = await createClient();
+    let query = supabase
+      .from("public_community_posts")
+      .select(COMMUNITY_POST_FIELDS)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(Math.min(Math.max(opts.limit ?? 20, 1), 100));
+    if (opts.category && isPostCategory(opts.category)) query = query.eq("category", opts.category);
+    if (opts.authorId) query = query.eq("author_id", opts.authorId);
+    const { data, error } = await query;
+    if (error) return { posts: [], error: true };
+    return { posts: ((data ?? []) as Array<Record<string, unknown>>).map(normalizePost), error: false };
+  } catch {
+    return { posts: [], error: true };
+  }
+}
+
+export async function fetchCommunityPost(id: string): Promise<{ post: CommunityPost | null; error: boolean }> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("public_community_posts")
+      .select(COMMUNITY_POST_FIELDS)
+      .eq("id", id)
+      .maybeSingle();
+    if (error) return { post: null, error: true };
+    return { post: data ? normalizePost(data as Record<string, unknown>) : null, error: false };
+  } catch {
+    return { post: null, error: true };
+  }
+}
+
+export async function fetchCommunityComments(postIds: string[]): Promise<CommunityComment[]> {
+  if (postIds.length === 0) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("public_community_comments")
+      .select(COMMUNITY_COMMENT_FIELDS)
+      .in("post_id", postIds)
+      .order("created_at", { ascending: true })
+      .limit(500);
+    if (error) return [];
+    return (data ?? []) as CommunityComment[];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchOwnReactions(
+  postIds: string[],
+  userId: string | null,
+): Promise<Record<string, ReactionType>> {
+  const out: Record<string, ReactionType> = {};
+  if (!userId || postIds.length === 0) return out;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("post_reactions")
+      .select("post_id, reaction")
+      .eq("user_id", userId)
+      .in("post_id", postIds);
+    if (error) return out;
+    for (const row of (data ?? []) as Array<{ post_id: string; reaction: string }>) {
+      if (row.reaction === "like" || row.reaction === "support") out[row.post_id] = row.reaction;
+    }
+    return out;
+  } catch {
+    return out;
+  }
+}
+
+export async function fetchOwnSavedPosts(postIds: string[], userId: string | null): Promise<string[]> {
+  if (!userId || postIds.length === 0) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("saved_posts")
+      .select("post_id")
+      .eq("user_id", userId)
+      .in("post_id", postIds);
+    if (error) return [];
+    return ((data ?? []) as Array<{ post_id: string }>).map((r) => r.post_id);
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPlatformStats(): Promise<{ stats: PlatformStats | null; error: boolean }> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("get_blood_platform_stats");
+    if (error || !Array.isArray(data) || data.length === 0) return { stats: null, error: true };
+    const row = data[0] as Record<string, unknown>;
+    const monthlyRaw = Array.isArray(row.monthly_donations) ? (row.monthly_donations as Array<Record<string, unknown>>) : [];
+    return {
+      stats: {
+        total_donors: num(row.total_donors),
+        verified_donors: num(row.verified_donors),
+        available_donors: num(row.available_donors),
+        active_requests: num(row.active_requests),
+        fulfilled_requests: num(row.fulfilled_requests),
+        verified_donations: num(row.verified_donations),
+        verified_donation_units: num(row.verified_donation_units),
+        total_posts: num(row.total_posts),
+        total_request_responses: num(row.total_request_responses),
+        campaign_participants: num(row.campaign_participants),
+        blood_group_distribution:
+          row.blood_group_distribution && typeof row.blood_group_distribution === "object"
+            ? Object.fromEntries(
+                Object.entries(row.blood_group_distribution as Record<string, unknown>).map(([k, v]) => [k, num(v)]),
+              )
+            : {},
+        monthly_donations: monthlyRaw.map((m) => ({
+          month: String(m.month ?? ""),
+          donations: num(m.donations),
+          units: num(m.units),
+        })),
+      },
+      error: false,
+    };
+  } catch {
+    return { stats: null, error: true };
+  }
+}
+
+
+export type CommunityViewer = {
+  userId: string | null;
+  name: string | null;
+  avatarUrl: string | null;
+  bloodGroup: string | null;
+  isVerifiedDonor: boolean;
+  isStaff: boolean;
+};
+
+/** Current signed-in viewer for the community UI (never selects phone). */
+export async function getCommunityViewer(): Promise<CommunityViewer> {
+  const empty: CommunityViewer = {
+    userId: null,
+    name: null,
+    avatarUrl: null,
+    bloodGroup: null,
+    isVerifiedDonor: false,
+    isStaff: false,
+  };
+  try {
+    const session = await getSession();
+    if (!session.user) return empty;
+    const supabase = await createClient();
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name, avatar_url, blood_group, role")
+      .eq("id", session.user.id)
+      .maybeSingle();
+    let isVerifiedDonor = false;
+    if (profile) {
+      const { data: donor } = await supabase
+        .from("donors")
+        .select("is_verified, approved, deleted_at")
+        .eq("user_id", session.user.id)
+        .is("deleted_at", null)
+        .order("is_verified", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      isVerifiedDonor = Boolean(donor?.is_verified && donor?.approved);
+    }
+    return {
+      userId: session.user.id,
+      name: profile?.full_name ?? session.profile?.full_name ?? null,
+      avatarUrl: profile?.avatar_url ?? session.profile?.avatar_url ?? null,
+      bloodGroup: profile?.blood_group ?? null,
+      isVerifiedDonor,
+      isStaff: isStaffRole((profile?.role ?? session.profile?.role) as string | null),
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export type LinkedRequestLite = {
+  id: string;
+  blood_group: string;
+  hospital: string;
+  upazila: string;
+  needed_date: string;
+  status: string;
+  units_needed: number;
+};
+
+export type LinkedCampaignLite = { id: string; title: string; starts_at: string; venue: string | null };
+
+/** Phone-free options for the composer's optional link selects. */
+export async function fetchLinkedOptions(): Promise<{
+  requests: LinkedRequestLite[];
+  campaigns: LinkedCampaignLite[];
+}> {
+  try {
+    const supabase = await createClient();
+    const [requests, campaigns] = await Promise.all([
+      supabase
+        .from("public_blood_requests")
+        .select("id, blood_group, hospital, upazila, needed_date, status, units_needed")
+        .in("status", ["pending", "approved", "responding"])
+        .order("needed_date", { ascending: true })
+        .limit(30),
+      supabase
+        .from("public_blood_campaigns")
+        .select("id, title, starts_at, venue")
+        .order("starts_at", { ascending: true })
+        .limit(30),
+    ]);
+    return {
+      requests: (requests.data ?? []) as LinkedRequestLite[],
+      campaigns: (campaigns.data ?? []) as LinkedCampaignLite[],
+    };
+  } catch {
+    return { requests: [], campaigns: [] };
+  }
+}

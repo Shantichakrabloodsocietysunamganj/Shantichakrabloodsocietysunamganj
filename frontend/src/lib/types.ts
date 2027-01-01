@@ -42,6 +42,10 @@ export type PublicDonor = {
   blood_group: string;
   district: string;
   upazila: string;
+  /** Only present on the consent-scoped search_public_donors() results. */
+  availability_status?: string | null;
+  is_verified?: boolean | null;
+  last_donation_date?: string | null;
 };
 
 export type NewDonor = Omit<Donor, "id" | "created_at" | "district"> & { district?: string };
@@ -69,7 +73,7 @@ export type BloodRequest = {
   disease: string | null;
   blood_component: string | null;
   request_type?: string;
-  status: "pending" | "approved" | "completed" | "cancelled";
+  status: "pending" | "approved" | "responding" | "arranged" | "completed" | "cancelled" | "expired";
   requested_by?: string | null;
   deleted_at?: string | null;
   created_at: string;
@@ -93,7 +97,7 @@ export type PublicBloodRequest = {
   message: string | null;
   blood_component: string | null;
   request_type?: string;
-  status: "pending" | "approved" | "completed" | "cancelled";
+  status: "pending" | "approved" | "responding" | "arranged" | "completed" | "cancelled" | "expired";
   created_at: string;
 };
 

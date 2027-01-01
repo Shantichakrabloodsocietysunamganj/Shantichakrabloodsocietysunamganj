@@ -48,6 +48,33 @@ export function getRequestStatus(
       pulse: false,
     };
   }
+  if (req.status === "expired") {
+    return {
+      key: "closed",
+      label: en ? "Expired" : "মেয়াদ শেষ",
+      color: "text-zinc-400",
+      dot: "bg-zinc-300",
+      pulse: false,
+    };
+  }
+  if (req.status === "arranged") {
+    return {
+      key: "closed",
+      label: en ? "Blood arranged" : "রক্তের ব্যবস্থা হয়েছে",
+      color: "text-emerald-600",
+      dot: "bg-emerald-500",
+      pulse: false,
+    };
+  }
+  if (req.status === "responding") {
+    return {
+      key: "urgent",
+      label: en ? "Donors responding" : "দাতারা সাড়া দিচ্ছেন",
+      color: "text-amber-600",
+      dot: "bg-amber-500",
+      pulse: true,
+    };
+  }
 
   const h = hoursUntilNeeded(req.needed_date);
   if (h < 0) {

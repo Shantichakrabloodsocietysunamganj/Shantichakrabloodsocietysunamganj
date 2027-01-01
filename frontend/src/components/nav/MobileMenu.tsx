@@ -31,6 +31,7 @@ const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
     titleEn: "Blood support",
     hrefs: [
       "/request-blood",
+      "/community",
       "/donors",
       "/campaigns",
       "/donors-roster",
@@ -45,6 +46,7 @@ const mobileGroups: { titleBn: string; titleEn: string; hrefs: string[] }[] = [
     titleEn: "For donors",
     hrefs: [
       "/become-donor",
+      "/awareness",
       "/eligibility",
       "/guide",
       "/compatibility",

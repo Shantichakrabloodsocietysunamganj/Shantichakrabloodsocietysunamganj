@@ -49,6 +49,7 @@ export default async function DonorsPage({
     q: textParam(record, "q").slice(0, 80),
     page: Number.isFinite(rawPage) ? Math.min(10000, Math.max(1, rawPage)) : 1,
     requestId: looksLikeRequestId(rawRequest) ? rawRequest : null,
+    available: textParam(record, "available") === "1",
   };
   return (
     <>

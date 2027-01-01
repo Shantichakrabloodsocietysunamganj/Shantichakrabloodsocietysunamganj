@@ -42,6 +42,12 @@ export default function NotificationsPage() {
     load();
   }, [load]);
 
+  const markOne = async (id: string) => {
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+    const supabase = await getBrowserClient();
+    await supabase.from("notifications").update({ is_read: true }).eq("id", id);
+  };
+
   const markAll = async () => {
     const supabase = await getBrowserClient();
     const {
@@ -68,6 +74,9 @@ export default function NotificationsPage() {
             {tx("আপনার সাম্প্রতিক নোটিফিকেশন।")}
           </p>
         </div>
+        <Link href="/profile" className="btn-outline min-h-11">
+          {tx("Notification settings")}
+        </Link>
         {!failed && !loading && items.some((i) => !i.is_read) && (
           <button onClick={markAll} className="btn-outline">
             {tx("সব পঠিত হিসেবে চিহ্নিত করুন")}
@@ -100,11 +109,31 @@ export default function NotificationsPage() {
               className={`p-5 ${n.is_read ? "opacity-70" : "ring-1 ring-brand-200"}`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-ink">{n.title}</p>
-                  {n.body && (
-                    <p className="mt-1 text-sm text-ink-2">{n.body}</p>
+                <div className="min-w-0">
+                  {n.link ? (
+                    <Link
+                      href={n.link}
+                      onClick={() => void markOne(n.id)}
+                      className="font-semibold text-ink hover:text-brand hover:underline"
+                    >
+                      {n.title}
+                    </Link>
+                  ) : (
+                    <p className="font-semibold text-ink">{n.title}</p>
                   )}
+                  {n.body && (
+                    <p className="mt-1 break-words text-sm text-ink-2">{n.body}</p>
+                  )}
+                  <p className="mt-1.5 text-xs text-ink-3">
+                    {new Intl.DateTimeFormat(lang === "en" ? "en-US" : "bn-BD", {
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "Asia/Dhaka",
+                    }).format(new Date(n.created_at))}
+                    {n.link ? ` · ${tx("Tap the title to open")}` : ""}
+                  </p>
                 </div>
                 {!n.is_read && (
                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />

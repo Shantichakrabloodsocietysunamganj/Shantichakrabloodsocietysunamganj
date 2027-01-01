@@ -130,6 +130,12 @@ export default function DashboardPage() {
               {tx("সার্টিফিকেট")}
             </Link>
           )}
+          <Link href="/profile" className="btn-outline btn-sm min-h-11 text-sm">
+            {tx("My community profile")}
+          </Link>
+          <Link href="/community" className="btn-outline btn-sm min-h-11 text-sm">
+            {tx("Blood community")}
+          </Link>
           <Link href="/" className="btn-outline btn-sm text-sm">
             {tx("হোমে যান")}
           </Link>

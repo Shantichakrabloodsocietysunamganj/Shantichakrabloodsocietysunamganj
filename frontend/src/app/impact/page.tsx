@@ -22,6 +22,7 @@ import { getLang } from "@/lib/i18n-server";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { tr } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site-url";
+import { fetchPlatformStats } from "@/lib/community-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   // স্ট্যাটিক metadata কুকি পড়তে পারে না — তাই ইংরেজি বেছে নিলেও
@@ -75,6 +76,10 @@ export default async function ImpactPage() {
       }))
       .sort((a, b) => b.value - a.value);
   } catch {}
+
+  const platform = await fetchPlatformStats().catch(() => ({ stats: null, error: true }));
+  const monthly = platform.stats?.monthly_donations ?? [];
+  const monthlyMax = Math.max(1, ...monthly.map((m) => m.units));
 
   const counters = [
     {
@@ -187,6 +192,41 @@ export default async function ImpactPage() {
           </Card>
         </Reveal>
       </div>
+
+      {platform.stats && monthly.length > 0 && (
+        <Reveal>
+          <Card className="mt-12">
+            <CardHeader title={tx("Verified donations by month")} />
+            <CardBody>
+              <p className="text-sm text-ink-2">
+                {tx("Counted only from staff-verified donation records in the last 12 months.")}
+              </p>
+              <div className="mt-5 flex items-end gap-2 overflow-x-auto pb-1" role="img" aria-label={tx("Monthly verified donation units chart")}>
+                {monthly.map((m) => {
+                  const date = new Date(`${m.month}-01T00:00:00+06:00`);
+                  const label = new Intl.DateTimeFormat(en ? "en-US" : "bn-BD", { month: "short", timeZone: "Asia/Dhaka" }).format(date);
+                  const height = m.units > 0 ? Math.max(12, Math.round((m.units / monthlyMax) * 120)) : 4;
+                  return (
+                    <div key={m.month} className="flex min-w-12 flex-1 flex-col items-center gap-1.5">
+                      <span className="text-xs font-bold text-ink-2">{m.units.toLocaleString(en ? "en-US" : "bn-BD")}</span>
+                      <span
+                        className={`w-full rounded-t-lg ${m.units > 0 ? "bg-blood-500" : "bg-surface-2"}`}
+                        style={{ height: `${height}px` }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs text-ink-3">{label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-sm text-ink-2">
+                {tx("Community responses to blood requests:")} {platform.stats.total_request_responses.toLocaleString(en ? "en-US" : "bn-BD")} ·{" "}
+                {tx("Campaign participants:")} {platform.stats.campaign_participants.toLocaleString(en ? "en-US" : "bn-BD")}
+              </p>
+            </CardBody>
+          </Card>
+        </Reveal>
+      )}
 
       <Reveal>
         <Card className="mt-12">

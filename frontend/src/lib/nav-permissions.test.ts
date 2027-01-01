@@ -42,6 +42,7 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
   "/admin/activity": (role) => isStaffRole(role),
   "/admin/reports": (role) => roleHas(role, "finance.read"),
   "/admin/donations": (role) => isStaffRole(role),
+  "/admin/community": (role) => isStaffRole(role),
   "/admin/broadcast": (role) => roleHas(role, "site.identity.manage"),
   "/admin/blog": (role) => roleHas(role, "content.manage"),
   "/admin/events": (role) => roleHas(role, "content.manage"),

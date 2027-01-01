@@ -2,7 +2,8 @@ import type { PublicDonor } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import BloodGroupBadge from "./BloodGroupBadge";
 import Link from "next/link";
-import { MapPin, Phone, UsersRound } from "lucide-react";
+import { BadgeCheck, MapPin, Phone, UsersRound } from "lucide-react";
+import { fmtDate } from "@/lib/format";
 
 import { tr } from "@/lib/i18n";
 export default function DonorCard({
@@ -40,6 +41,28 @@ export default function DonorCard({
         </div>
         <BloodGroupBadge group={donor.blood_group} />
       </div>
+
+      {(donor.availability_status || donor.is_verified || donor.last_donation_date) && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {donor.availability_status === "available" && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              {en ? "Available now" : "এখন প্রস্তুত আছেন"}
+            </span>
+          )}
+          {Boolean(donor.is_verified) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-tint px-2 py-0.5 text-xs font-bold text-brand">
+              <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {en ? "Verified donor" : "যাচাইকৃত দাতা"}
+            </span>
+          )}
+          {donor.last_donation_date && (
+            <span className="inline-flex items-center rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-ink-2 ring-1 ring-line">
+              {en ? `Last donation ${fmtDate(donor.last_donation_date, lang)}` : `শেষ দান ${fmtDate(donor.last_donation_date, lang)}`}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="mt-4 border-t border-line pt-3">
         <div className="flex items-center justify-between gap-2">

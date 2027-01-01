@@ -25,6 +25,20 @@ function unavailable() {
 export async function GET() {
   try {
     const supabase = await createClient();
+    const extended = await supabase
+      .from("campaigns")
+      .select("id, title, kind, starts_at, ends_at, venue, district, upazila, details, is_public, cover_url, report_text, report_url")
+      .eq("is_public", true)
+      .is("deleted_at", null)
+      .order("starts_at", { ascending: true })
+      .limit(50);
+
+    if (!extended.error) {
+      return NextResponse.json({ campaigns: extended.data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    // Pre-phase19 databases lack cover/report columns — retry with the
+    // original field list instead of failing the whole list.
     const { data, error } = await supabase
       .from("campaigns")
       .select("id, title, kind, starts_at, ends_at, venue, district, upazila, details, is_public")
