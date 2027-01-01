@@ -27,6 +27,7 @@ import {
   MyDonations,
   MyRequests,
 } from "@/components/dashboard/DonorPanels";
+import DonorDigest from "@/components/dashboard/DonorDigest";
 
 export default function DashboardPage() {
   const { t: tx, lang } = useTr();
@@ -160,6 +161,7 @@ export default function DashboardPage() {
       <ActiveRequests role={profile?.role ?? null} />
       <TodayTasks role={profile?.role ?? null} />
 
+      {donor && <DonorDigest donor={donor} />}
       <QuickActions role={profile?.role ?? null} hasDonorProfile={!!donor} />
 
       <div className="grid gap-6 lg:grid-cols-3">

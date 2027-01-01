@@ -1340,6 +1340,13 @@ export const EN_COPY: Record<string, string> = {
   "New message": "নতুন বার্তা",
   "sent you a message": "আপনাকে একটি বার্তা পাঠিয়েছেন",
   "View conversation": "কথোপকথন দেখুন",
+  "Your donor digest": "আপনার দাতা ডাইজেস্ট",
+  "Loading your digest…": "আপনার ডাইজেস্ট লোড হচ্ছে…",
+  "Blood requests matching your group near you": "আপনার গ্রুপের সাথে মিলে এমন কাছাকাছি রক্তের অনুরোধ",
+  "No matching requests right now. We will alert you in-app when one appears.": "এখন আপনার গ্রুপের সাথে মিলে এমন কোনো অনুরোধ নেই। কোনো অনুরোধ এলে আমরা ইন-অ্যাপে জানিয়ে দেব।",
+  "You donated recently. Please follow your doctor's guidance on safe donation spacing — availability here is never a medical decision.": "আপনি সম্প্রতি রক্তদান করেছেন। নিরাপদ রক্তদানের ব্যবধান সম্পর্কে অনুগ্রহ করে আপনার চিকিৎসকের পরামর্শ অনুসরণ করুন — এখানে প্রাপ্যতা কখনোই চিকিৎসা-সিদ্ধান্ত নয়।",
+  "Donations awaiting your confirmation": "আপনার নিশ্চিতকরণের অপেক্ষায় থাকা রক্তদান",
+  "Unread messages": "অপঠিত বার্তা",
 };
 
 /** Bangla → English, the other direction (same pairs). */
@@ -2670,6 +2677,13 @@ export const CODEX: Record<string, string> = {
   "নতুন বার্তা": "New message",
   "আপনাকে একটি বার্তা পাঠিয়েছেন": "sent you a message",
   "কথোপকথন দেখুন": "View conversation",
+  "আপনার দাতা ডাইজেস্ট": "Your donor digest",
+  "আপনার ডাইজেস্ট লোড হচ্ছে…": "Loading your digest…",
+  "আপনার গ্রুপের সাথে মিলে এমন কাছাকাছি রক্তের অনুরোধ": "Blood requests matching your group near you",
+  "এখন আপনার গ্রুপের সাথে মিলে এমন কোনো অনুরোধ নেই। কোনো অনুরোধ এলে আমরা ইন-অ্যাপে জানিয়ে দেব।": "No matching requests right now. We will alert you in-app when one appears.",
+  "আপনি সম্প্রতি রক্তদান করেছেন। নিরাপদ রক্তদানের ব্যবধান সম্পর্কে অনুগ্রহ করে আপনার চিকিৎসকের পরামর্শ অনুসরণ করুন — এখানে প্রাপ্যতা কখনোই চিকিৎসা-সিদ্ধান্ত নয়।": "You donated recently. Please follow your doctor's guidance on safe donation spacing — availability here is never a medical decision.",
+  "আপনার নিশ্চিতকরণের অপেক্ষায় থাকা রক্তদান": "Donations awaiting your confirmation",
+  "অপঠিত বার্তা": "Unread messages",
 };
 
 /** ফাইলভিত্তিক ব্যতিক্রম: একই ইংরেজি শব্দ ভিন্ন প্রেক্ষাপটে ভিন্ন বাংলা। */
