@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  achievementLabel,
   availabilityLabel,
   categoryLabel,
+  deriveRequestStage,
   escapeIlikePattern,
   isPostCategory,
+  ownerNextStatuses,
   participationKindLabel,
   participationStatusLabel,
+  proximityLabel,
+  proximityTier,
   requestResponseStatusLabel,
   threadRootId,
+  timelineEventLabel,
   validatePostDraft,
   type CommunityComment,
 } from "./community";
@@ -114,5 +120,71 @@ describe("campaign participation labels (phase21)", () => {
     expect(participationKindLabel("donor", "en")).toBe("Donor");
     expect(participationKindLabel("volunteer", "bn")).toBe("স্বেচ্ছাসেবক");
     expect(participationStatusLabel(null, "en")).toBe("");
+  });
+});
+
+describe("live tracking stages (phase22)", () => {
+  it("labels every recorded event in both languages", () => {
+    expect(timelineEventLabel("submitted", "en")).toBe("Submitted");
+    expect(timelineEventLabel("approved", "bn")).toBe("যাচাই ও তালিকাভুক্ত");
+    expect(timelineEventLabel("donors_notified", "en")).toBe("Potential donors notified");
+    expect(timelineEventLabel("donor_responded", "bn")).toBe("একজন দাতা সাড়া দিয়েছেন");
+    expect(timelineEventLabel("arranged", "en")).toBe("Donation arranged");
+    expect(timelineEventLabel("unknown_thing", "en")).toBe("unknown_thing");
+    expect(timelineEventLabel(null, "bn")).toBe("");
+  });
+
+  it("derives the furthest reached stage from status + events", () => {
+    expect(deriveRequestStage("pending", ["submitted"])).toEqual({ index: 0, terminal: null });
+    expect(deriveRequestStage("approved", ["submitted", "approved"])).toEqual({ index: 1, terminal: null });
+    expect(deriveRequestStage("approved", ["submitted", "approved", "donors_notified"])).toEqual({ index: 2, terminal: null });
+    expect(deriveRequestStage("responding", ["submitted", "approved", "donors_notified"])).toEqual({ index: 3, terminal: null });
+    expect(deriveRequestStage("arranged", ["submitted"])).toEqual({ index: 4, terminal: null });
+    expect(deriveRequestStage("completed", [])).toEqual({ index: 5, terminal: null });
+  });
+
+  it("marks cancelled and expired as terminal regardless of events", () => {
+    expect(deriveRequestStage("cancelled", ["submitted", "approved"])).toEqual({ index: -1, terminal: "cancelled" });
+    expect(deriveRequestStage("approved", ["submitted", "expired"])).toEqual({ index: -1, terminal: "expired" });
+  });
+
+  it("mirrors the status-update RPC transition rules", () => {
+    expect(ownerNextStatuses("approved", false)).toEqual(["arranged", "completed", "cancelled"]);
+    expect(ownerNextStatuses("pending", false)).toEqual(["arranged", "completed", "cancelled"]);
+    expect(ownerNextStatuses("arranged", false)).toEqual(["completed", "cancelled"]);
+    expect(ownerNextStatuses("completed", false)).toEqual([]);
+    expect(ownerNextStatuses("cancelled", false)).toEqual([]);
+    expect(ownerNextStatuses("approved", true)).not.toContain("approved");
+    expect(ownerNextStatuses("approved", true)).toContain("cancelled");
+    expect(ownerNextStatuses(null, false)).toEqual([]);
+  });
+});
+
+describe("proximity tiers (phase22)", () => {
+  it("returns null without an anchor and tiers by approximate area only", () => {
+    expect(proximityTier("Sunamganj", "Sadar", "", "")).toBeNull();
+    expect(proximityTier("Sunamganj", "Sadar", "Sunamganj", "Sadar")).toBe(0);
+    expect(proximityTier("Sunamganj", "Dharmapasha", "Sunamganj", "Sadar")).toBe(1);
+    expect(proximityTier("Sylhet", "Sadar", "Sunamganj", "Sadar")).toBe(2);
+    expect(proximityTier("Sunamganj", "Sadar", null, "Sadar")).toBe(0);
+    expect(proximityTier(null, null, "Sunamganj", null)).toBe(2);
+  });
+
+  it("labels tiers in both languages", () => {
+    expect(proximityLabel(0, "en")).toBe("Same upazila");
+    expect(proximityLabel(1, "bn")).toBe("একই জেলা");
+    expect(proximityLabel(2, "en")).toBe("Other area");
+    expect(proximityLabel(null, "en")).toBe("");
+  });
+});
+
+describe("donor achievement labels (phase22)", () => {
+  it("labels milestones in both languages and falls back gracefully", () => {
+    expect(achievementLabel("first_donation", "en")).toBe("First verified donation");
+    expect(achievementLabel("donations_10", "bn")).toBe("১০টি যাচাইকৃত রক্তদান");
+    expect(achievementLabel("community_helper", "en")).toBe("Community helper");
+    expect(achievementLabel("active_volunteer", "bn")).toBe("সক্রিয় স্বেচ্ছাসেবক");
+    expect(achievementLabel("nope", "en")).toBe("nope");
+    expect(achievementLabel(undefined, "bn")).toBe("");
   });
 });

@@ -137,6 +137,9 @@ export type MatchingDonor = {
   district: string;
   upazila: string;
   match_rank?: number;
+  /** Phase22: last verified donation date (null = none recorded). */
+  last_donation_date?: string | null;
+  is_verified?: boolean | null;
 };
 
 export type PostDraft = {
@@ -327,3 +330,201 @@ export function participationKindLabel(
       return kind ?? "";
   }
 }
+
+// ---------------------------------------------------------------------
+// Advanced features (phase22) — live tracking, achievements,
+// proximity, analytics. All data comes from phase22 RPCs; every
+// helper here is pure and defensive about missing backend data.
+// ---------------------------------------------------------------------
+
+export type RequestTimelineEvent = {
+  event_type: string;
+  status: string | null;
+  created_at: string;
+  metadata: Record<string, unknown> | null;
+};
+
+export function timelineEventLabel(
+  eventType: string | null | undefined,
+  lang: Lang,
+): string {
+  switch (eventType) {
+    case "submitted":
+      return lang === "en" ? "Submitted" : "জমা দেওয়া হয়েছে";
+    case "pending":
+      return lang === "en" ? "Submitted for review" : "যাচাইয়ের জন্য জমা";
+    case "approved":
+      return lang === "en" ? "Verified and listed" : "যাচাই ও তালিকাভুক্ত";
+    case "donors_notified":
+      return lang === "en" ? "Potential donors notified" : "সম্ভাব্য দাতাদের জানানো হয়েছে";
+    case "donor_responded":
+      return lang === "en" ? "A donor responded" : "একজন দাতা সাড়া দিয়েছেন";
+    case "responding":
+      return lang === "en" ? "Donors are responding" : "দাতারা সাড়া দিচ্ছেন";
+    case "arranged":
+      return lang === "en" ? "Donation arranged" : "রক্তদানের ব্যবস্থা হয়েছে";
+    case "completed":
+      return lang === "en" ? "Marked completed" : "সম্পন্ন হিসেবে চিহ্নিত";
+    case "cancelled":
+      return lang === "en" ? "Cancelled" : "বাতিল করা হয়েছে";
+    case "expired":
+      return lang === "en" ? "Expired" : "মেয়াদ শেষ হয়েছে";
+    default:
+      return eventType ?? "";
+  }
+}
+
+/** Ordered public stages of a blood request (phase22 live tracking). */
+export const REQUEST_STAGES = [
+  "submitted",
+  "approved",
+  "donors_notified",
+  "donor_responded",
+  "arranged",
+  "completed",
+] as const;
+
+export type RequestStageInfo = {
+  /** Index into REQUEST_STAGES, or -1 for terminal cancelled/expired. */
+  index: number;
+  terminal: "cancelled" | "expired" | null;
+};
+
+export function deriveRequestStage(
+  status: string | null | undefined,
+  eventTypes: readonly string[],
+): RequestStageInfo {
+  const has = (t: string) => eventTypes.includes(t);
+  if (status === "cancelled" || has("cancelled")) return { index: -1, terminal: "cancelled" };
+  if (status === "expired" || has("expired")) return { index: -1, terminal: "expired" };
+  let index = 0; // submitted
+  if (status === "approved" || status === "responding" || status === "arranged" || status === "completed" || has("approved")) {
+    index = 1;
+  }
+  if (has("donors_notified") || status === "responding" || status === "arranged" || status === "completed") {
+    index = Math.max(index, 2);
+  }
+  if (has("donor_responded") || status === "responding" || status === "arranged" || status === "completed") {
+    index = Math.max(index, 3);
+  }
+  if (status === "arranged" || status === "completed" || has("arranged")) index = Math.max(index, 4);
+  if (status === "completed" || has("completed")) index = 5;
+  return { index, terminal: null };
+}
+
+/**
+ * Statuses the signed-in owner may move a request to — mirrors the
+ * update_my_blood_request_status RPC rules exactly. Staff may set any.
+ */
+export function ownerNextStatuses(
+  status: string | null | undefined,
+  isStaff: boolean,
+): string[] {
+  if (isStaff) {
+    return ["pending", "approved", "responding", "arranged", "completed", "cancelled", "expired"].filter(
+      (s) => s !== status,
+    );
+  }
+  if (status === "pending" || status === "approved" || status === "responding") {
+    return ["arranged", "completed", "cancelled"];
+  }
+  if (status === "arranged") return ["completed", "cancelled"];
+  return [];
+}
+
+/** Approximate-area proximity only (district/upazila text; never coordinates). */
+export function proximityTier(
+  donorDistrict: string | null | undefined,
+  donorUpazila: string | null | undefined,
+  nearDistrict: string | null | undefined,
+  nearUpazila: string | null | undefined,
+): number | null {
+  const nd = (nearDistrict ?? "").trim();
+  const nu = (nearUpazila ?? "").trim();
+  if (!nd && !nu) return null;
+  // Upazila names repeat across districts (e.g. "Sadar"), so tier 0
+  // also requires the district to match when an anchor district is set.
+  if (nu && (donorUpazila ?? "") === nu && (!nd || (donorDistrict ?? "") === nd)) return 0;
+  if (nd && (donorDistrict ?? "") === nd) return 1;
+  return 2;
+}
+
+export function proximityLabel(tier: number | null | undefined, lang: Lang): string {
+  if (tier === 0) return lang === "en" ? "Same upazila" : "একই উপজেলা";
+  if (tier === 1) return lang === "en" ? "Same district" : "একই জেলা";
+  if (tier === 2) return lang === "en" ? "Other area" : "অন্য এলাকা";
+  return "";
+}
+
+export type DonorAchievement = {
+  achievement_key: string;
+  threshold: number;
+  current_value: number;
+  unlocked: boolean;
+  unlocked_at: string | null;
+};
+
+export function achievementLabel(key: string | null | undefined, lang: Lang): string {
+  switch (key) {
+    case "first_donation":
+      return lang === "en" ? "First verified donation" : "প্রথম যাচাইকৃত রক্তদান";
+    case "donations_3":
+      return lang === "en" ? "3 verified donations" : "৩টি যাচাইকৃত রক্তদান";
+    case "donations_5":
+      return lang === "en" ? "5 verified donations" : "৫টি যাচাইকৃত রক্তদান";
+    case "donations_10":
+      return lang === "en" ? "10 verified donations" : "১০টি যাচাইকৃত রক্তদান";
+    case "community_helper":
+      return lang === "en" ? "Community helper" : "সম্প্রদায়ের সহায়ক";
+    case "active_volunteer":
+      return lang === "en" ? "Active volunteer" : "সক্রিয় স্বেচ্ছাসেবক";
+    default:
+      return key ?? "";
+  }
+}
+
+export type BloodAnalytics = {
+  period_days: number;
+  total_donors: number;
+  verified_donors: number;
+  available_donors: number;
+  new_donors_in_period: number;
+  active_requests: number;
+  emergency_active_requests: number;
+  requests_in_period: number;
+  completed_in_period: number;
+  donations_in_period: number;
+  donation_units_in_period: number;
+  responses_in_period: number;
+  monthly_donations: Array<{ month: string; donations: number; units: number }>;
+  blood_group_distribution: Record<string, number>;
+  donors_by_district: Array<{ name: string; count: number }>;
+  donors_by_upazila: Array<{ name: string; count: number }>;
+  request_status_distribution: Record<string, number>;
+  response_status_distribution: Record<string, number>;
+  campaigns: Array<{
+    id: string;
+    title: string;
+    starts_at: string | null;
+    registered: number;
+    attended: number;
+    volunteers: number;
+  }>;
+};
+
+export type DuplicateRequestCandidate = {
+  request_id: string;
+  patient_name: string;
+  blood_group: string;
+  hospital: string;
+  needed_date: string;
+  status: string;
+  request_type: string | null;
+  created_at: string;
+};
+
+export type SuspiciousMetric = {
+  metric_key: string;
+  metric_value: number;
+  detail: string | null;
+};

@@ -46,6 +46,8 @@ export type PublicDonor = {
   availability_status?: string | null;
   is_verified?: boolean | null;
   last_donation_date?: string | null;
+  /** Phase22: 0 = same upazila as the "near" anchor, 1 = same district, 2 = other area. */
+  proximity_tier?: number | null;
 };
 
 export type NewDonor = Omit<Donor, "id" | "created_at" | "district"> & { district?: string };

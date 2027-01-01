@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { BLOOD_COMPATIBILITY, BLOOD_GROUPS, DISTRICTS, upazilasOf } from "@/data/constants";
+import { proximityTier } from "@/lib/community";
 import type { PublicDonor } from "@/lib/types";
 import DonorResults, { bloodGroupHeadingId } from "./DonorResults";
 import BloodGroupOverview from "@/components/donors/BloodGroupOverview";
@@ -54,6 +55,9 @@ export type DonorDirectoryInitial = {
   page: number;
   requestId: string | null;
   available?: boolean;
+  /** Phase22: approximate-area anchor for closest-first ordering. */
+  nearDistrict?: string;
+  nearUpazila?: string;
 };
 
 export default function DonorsPage({ initial }: { initial: DonorDirectoryInitial }) {
@@ -84,6 +88,8 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
   const [q, setQ] = useState(initial.q);
   const [page, setPage] = useState(initial.page);
   const [availableOnly, setAvailableOnly] = useState(Boolean(initial.available));
+  const [nearDistrict, setNearDistrict] = useState(initial.nearDistrict ?? "");
+  const [nearUpazila, setNearUpazila] = useState(initial.nearUpazila ?? "");
 
   const [donors, setDonors] = useState<PublicDonor[]>([]);
   const [contactRequestDonor, setContactRequestDonor] = useState<PublicDonor | null>(null);
@@ -215,7 +221,16 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
         count,
       } = await query.range(start, start + PAGE_SIZE - 1);
       if (queryError) throw queryError;
-      const list = (data as PublicDonor[] | null) ?? [];
+      const rawList = (data as PublicDonor[] | null) ?? [];
+      // Phase22 directory path: annotate approximate-area tiers and
+      // order this page closest-first (the RPC path orders globally).
+      const list = rawList.map((d) => ({
+        ...d,
+        proximity_tier: proximityTier(d.district, d.upazila, nearDistrict, nearUpazila),
+      }));
+      if (nearDistrict || nearUpazila) {
+        list.sort((a, b) => (a.proximity_tier ?? 2) - (b.proximity_tier ?? 2));
+      }
       setDonors(list);
       setResultCount(count ?? list.length);
       // Phase 5 funnel: সার্চ করা হয়েছে কি না, ফল মিলল কি না —
@@ -235,7 +250,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     } finally {
       setLoading(false);
     }
-  }, [getClient, group, district, upazila, q, page, availableOnly]);
+  }, [getClient, group, district, upazila, q, page, availableOnly, nearDistrict, nearUpazila]);
 
   useEffect(() => {
     if (!requestedDonorId) return;
@@ -259,6 +274,8 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     if (group) searchParams.set("group", group);
     if (district) searchParams.set("district", district);
     if (upazila) searchParams.set("upazila", upazila);
+    if (nearDistrict) searchParams.set("near_district", nearDistrict);
+    if (nearUpazila) searchParams.set("near_upazila", nearUpazila);
     if (q) searchParams.set("q", q);
     if (availableOnly) searchParams.set("available", "1");
     if (page > 1) searchParams.set("page", String(page));
@@ -266,7 +283,7 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
     router.replace(queryString ? `/donors?${queryString}` : "/donors", {
       scroll: false,
     });
-  }, [fetchDonors, group, district, upazila, q, page, availableOnly, router]);
+  }, [fetchDonors, group, district, upazila, q, page, availableOnly, nearDistrict, nearUpazila, router]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, PublicDonor[]>();
@@ -474,6 +491,11 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
             <span className="text-sm font-semibold text-ink">{tx("Available donors only")}</span>
             <span className="text-xs text-ink-3">{tx("Donors who marked themselves ready to donate")}</span>
           </label>
+          {(nearDistrict || nearUpazila) && (
+            <p className="mt-2 text-xs leading-5 text-ink-3">
+              {tx("Closest donors first within each group (approximate area only — no exact location is stored or shown).")}
+            </p>
+          )}
         </div>
 
         <CardBody className="mt-5 border-t border-line pt-4">

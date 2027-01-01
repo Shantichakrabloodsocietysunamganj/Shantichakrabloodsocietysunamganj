@@ -7,7 +7,7 @@
 // =============================================================
 
 import { createClient } from "@/lib/supabase/server";
-import { escapeIlikePattern, isPostCategory, type CommunityComment, type CommunityPost, type MyRequestResponseLite, type PlatformStats, type ReactionType, type RequestResponseLite } from "@/lib/community";
+import { escapeIlikePattern, isPostCategory, type BloodAnalytics, type CommunityComment, type CommunityPost, type DonorAchievement, type DuplicateRequestCandidate, type MyRequestResponseLite, type PlatformStats, type ReactionType, type RequestResponseLite, type RequestTimelineEvent, type SuspiciousMetric } from "@/lib/community";
 import { getSession } from "@/lib/auth";
 import { isStaffRole } from "@/lib/roles";
 
@@ -327,6 +327,151 @@ export async function fetchMyRequestResponses(): Promise<MyRequestResponseLite[]
     const { data, error } = await rpc("get_my_request_responses", {});
     if (error || !Array.isArray(data)) return [];
     return data as MyRequestResponseLite[];
+  } catch {
+    return [];
+  }
+}
+
+// ---------------------------------------------------------------------
+// Phase22: live request timeline, donor achievements, analytics,
+// duplicate candidates, suspicious-activity signals. All degrade to
+// empty/null while the migration is absent — never fabricated rows.
+// ---------------------------------------------------------------------
+
+/** Append-only activity timeline for one request (phone-free). */
+export async function fetchBloodRequestTimeline(
+  requestId: string,
+): Promise<RequestTimelineEvent[]> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_blood_request_timeline", {
+      p_request_id: requestId,
+    });
+    if (error || !Array.isArray(data)) return [];
+    return data as RequestTimelineEvent[];
+  } catch {
+    return [];
+  }
+}
+
+/** Verified-only donor achievements for a public donor profile. */
+export async function fetchDonorAchievements(
+  donorId: string,
+): Promise<DonorAchievement[]> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_public_donor_achievements", {
+      p_donor_id: donorId,
+    });
+    if (error || !Array.isArray(data)) return [];
+    return data as DonorAchievement[];
+  } catch {
+    return [];
+  }
+}
+
+function numRecord(v: unknown): Record<string, number> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>).map(([k, val]) => [k, num(val)]),
+  );
+}
+
+function namedCounts(v: unknown): Array<{ name: string; count: number }> {
+  if (!Array.isArray(v)) return [];
+  return v.map((row) => {
+    const r = (row ?? {}) as Record<string, unknown>;
+    return { name: String(r.name ?? ""), count: num(r.count) };
+  });
+}
+
+/** Staff-only real-data analytics (RPC enforces is_staff()). */
+export async function fetchBloodAnalytics(
+  days: number,
+): Promise<BloodAnalytics | null> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return null;
+    const { data, error } = await rpc("get_blood_analytics", { p_days: days });
+    if (error || !data || typeof data !== "object" || Array.isArray(data)) return null;
+    const row = data as Record<string, unknown>;
+    const monthlyRaw = Array.isArray(row.monthly_donations)
+      ? (row.monthly_donations as Array<Record<string, unknown>>)
+      : [];
+    const campaignsRaw = Array.isArray(row.campaigns)
+      ? (row.campaigns as Array<Record<string, unknown>>)
+      : [];
+    return {
+      period_days: num(row.period_days),
+      total_donors: num(row.total_donors),
+      verified_donors: num(row.verified_donors),
+      available_donors: num(row.available_donors),
+      new_donors_in_period: num(row.new_donors_in_period),
+      active_requests: num(row.active_requests),
+      emergency_active_requests: num(row.emergency_active_requests),
+      requests_in_period: num(row.requests_in_period),
+      completed_in_period: num(row.completed_in_period),
+      donations_in_period: num(row.donations_in_period),
+      donation_units_in_period: num(row.donation_units_in_period),
+      responses_in_period: num(row.responses_in_period),
+      monthly_donations: monthlyRaw.map((m) => ({
+        month: String(m.month ?? ""),
+        donations: num(m.donations),
+        units: num(m.units),
+      })),
+      blood_group_distribution: numRecord(row.blood_group_distribution),
+      donors_by_district: namedCounts(row.donors_by_district),
+      donors_by_upazila: namedCounts(row.donors_by_upazila),
+      request_status_distribution: numRecord(row.request_status_distribution),
+      response_status_distribution: numRecord(row.response_status_distribution),
+      campaigns: campaignsRaw.map((c) => ({
+        id: String(c.id ?? ""),
+        title: String(c.title ?? ""),
+        starts_at: typeof c.starts_at === "string" ? c.starts_at : null,
+        registered: num(c.registered),
+        attended: num(c.attended),
+        volunteers: num(c.volunteers),
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Staff-only possible-duplicate open requests (same hospital/group/date). */
+export async function fetchDuplicateRequestCandidates(): Promise<
+  DuplicateRequestCandidate[]
+> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_duplicate_blood_request_candidates", {});
+    if (error || !Array.isArray(data)) return [];
+    return data as DuplicateRequestCandidate[];
+  } catch {
+    return [];
+  }
+}
+
+/** Staff-only suspicious-activity metrics for the control center. */
+export async function fetchSuspiciousActivitySummary(): Promise<SuspiciousMetric[]> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_suspicious_activity_summary", {});
+    if (error || !Array.isArray(data)) return [];
+    return (data as SuspiciousMetric[]).map((m) => ({
+      metric_key: String(m.metric_key ?? ""),
+      metric_value: num(m.metric_value),
+      detail: m.detail ?? null,
+    }));
   } catch {
     return [];
   }

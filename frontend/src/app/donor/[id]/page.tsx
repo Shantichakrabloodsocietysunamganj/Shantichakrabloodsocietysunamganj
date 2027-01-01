@@ -3,16 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { site } from "@/data/site";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Droplets, UsersRound } from "lucide-react";
+import { Award, BadgeCheck, Crown, Droplets, Handshake, HeartHandshake, Medal, Trophy, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { CommunityPostCard } from "@/components/community/CommunityFeed";
-import { availabilityLabel, type CommunityComment, type ReactionType } from "@/lib/community";
+import { achievementLabel, availabilityLabel, type CommunityComment, type ReactionType } from "@/lib/community";
 import { fmtDate } from "@/lib/format";
 import {
   fetchCommunityComments,
   fetchCommunityPosts,
+  fetchDonorAchievements,
   fetchOwnReactions,
   fetchOwnSavedPosts,
   getCommunityViewer,
@@ -104,9 +105,10 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
       return { data: null, error: new Error("unavailable") };
     }
   };
-  const [profileResult, historyResult] = await Promise.all([
+  const [profileResult, historyResult, achievements] = await Promise.all([
     safeRpc("get_public_donor_profile", { p_donor_id: donor.id }),
     safeRpc("get_public_donor_donation_history", { p_donor_id: donor.id }),
+    fetchDonorAchievements(donor.id),
   ]);
   const prof = (!profileResult.error && Array.isArray(profileResult.data) && profileResult.data[0]
     ? (profileResult.data[0] as PublicProfileRow)
@@ -127,6 +129,16 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
         fetchOwnSavedPosts(donorPostIds, viewer?.userId ?? null),
       ])
     : [[], {}, []];
+
+  const achievementIcons: Record<string, typeof Award> = {
+    first_donation: Award,
+    donations_3: Medal,
+    donations_5: Trophy,
+    donations_10: Crown,
+    community_helper: HeartHandshake,
+    active_volunteer: Handshake,
+  };
+  const achievementLocale = lang === "en" ? "en-US" : "bn-BD";
 
   return (
     <div className="container-page py-12">
@@ -236,6 +248,53 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
           <p className="mt-3 text-sm text-ink-2">{tx("No verified donation records to show yet.")}</p>
         )}
       </section>
+
+      {achievements.length > 0 && (
+        <section aria-label={tx("Donor achievements")} className="mt-8">
+          <h2 className="font-display text-xl font-bold text-ink">{tx("Donor achievements")}</h2>
+          <p className="mt-1 text-sm text-ink-2">{tx("Only verified donations and recorded community help unlock these badges.")}</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {achievements.map((a) => {
+              const Icon = achievementIcons[a.achievement_key] ?? Award;
+              return (
+                <li
+                  key={a.achievement_key}
+                  className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${
+                    a.unlocked
+                      ? "border-success-500/40 bg-success-500/10"
+                      : "border-line bg-surface text-ink-3"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                      a.unlocked ? "bg-success-500 text-white" : "bg-surface-2 text-ink-3 ring-1 ring-line"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className={`block font-semibold ${a.unlocked ? "text-ink" : ""}`}>
+                      {achievementLabel(a.achievement_key, lang)}
+                    </span>
+                    {a.unlocked ? (
+                      <span className="block text-xs text-ink-2">
+                        {tx("Earned")}
+                        {a.unlocked_at ? ` · ${fmtDate(a.unlocked_at, lang)}` : ""}
+                      </span>
+                    ) : (
+                      <span className="block text-xs">
+                        {tx("Progress")}: {Number(a.current_value).toLocaleString(achievementLocale)} /{" "}
+                        {Number(a.threshold).toLocaleString(achievementLocale)}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {prof?.user_id && donorPosts.length > 0 && (
         <section aria-label={tx("Community posts by this donor")} className="mt-8 space-y-4">

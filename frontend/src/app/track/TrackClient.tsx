@@ -7,7 +7,9 @@ import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { Card } from "@/components/ui/Card";
 import { looksLikeRequestId, sanitizePublicSearch } from "@/lib/sos";
 import { getOwnedBloodRequests } from "@/lib/requestOwnership";
-import { shortDate } from "@/lib/format";
+import { fmtDate, shortDate } from "@/lib/format";
+import RequestStageTracker from "@/components/community/RequestStageTracker";
+import { timelineEventLabel, type RequestTimelineEvent } from "@/lib/community";
 import { maskName } from "@/lib/sanitize";
 import type { PublicBloodRequest } from "@/lib/types";
 import { useTr } from "@/lib/useLang";
@@ -159,7 +161,10 @@ export default function TrackClient() {
 }
 
 function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
-  const live = r.status === "pending" || r.status === "approved";
+  const [open, setOpen] = useState(false);
+  const [events, setEvents] = useState<RequestTimelineEvent[] | null>(null);
+  const [loadingEvents, setLoadingEvents] = useState(false);
+  const live = ["pending", "approved", "responding", "arranged"].includes(r.status ?? "");
   const label =
     r.status === "completed"
       ? lang === "en"
@@ -169,42 +174,104 @@ function ResultCard({ r, lang }: { r: PublicBloodRequest; lang: "bn" | "en" }) {
         ? lang === "en"
           ? "Marked cancelled"
           : "বাতিল হিসেবে চিহ্নিত"
-        : lang === "en"
-          ? "Marked active"
-          : "সক্রিয় হিসেবে চিহ্নিত";
+        : r.status === "expired"
+          ? lang === "en"
+            ? "Expired"
+            : "মেয়াদ শেষ"
+          : r.status === "responding"
+            ? lang === "en"
+              ? "Donors responding"
+              : "দাতারা সাড়া দিচ্ছেন"
+            : r.status === "arranged"
+              ? lang === "en"
+                ? "Donation arranged"
+                : "রক্তদানের ব্যবস্থা হয়েছে"
+              : lang === "en"
+                ? "Marked active"
+                : "সক্রিয় হিসেবে চিহ্নিত";
   const tone = live
     ? "bg-brand-500"
     : r.status === "completed"
       ? "bg-success-500"
       : "bg-surface-20";
 
+  const toggleProgress = async () => {
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    if (!nextOpen || events !== null || loadingEvents) return;
+    setLoadingEvents(true);
+    try {
+      const supabase = await getBrowserClient();
+      const rpc = (supabase as unknown as {
+        rpc?: (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+      }).rpc;
+      if (typeof rpc === "function") {
+        const { data, error } = await rpc("get_blood_request_timeline", { p_request_id: r.id });
+        setEvents(!error && Array.isArray(data) ? (data as RequestTimelineEvent[]) : []);
+      } else {
+        setEvents([]);
+      }
+    } catch {
+      setEvents([]);
+    } finally {
+      setLoadingEvents(false);
+    }
+  };
+
   return (
-    <Card
-      as={Link}
-      href={`/requests/${r.id}`}
-      className="flex items-start gap-4 p-4"
-    >
-      <BloodGroupBadge group={r.blood_group} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="font-semibold text-ink">{maskName(r.patient_name)}</p>
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${tone}`}
-          >
-            {label}
-          </span>
+    <Card className="p-4">
+      <Link href={`/requests/${r.id}`} className="flex items-start gap-4">
+        <BloodGroupBadge group={r.blood_group} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold text-ink">{maskName(r.patient_name)}</p>
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${tone}`}
+            >
+              {label}
+            </span>
+          </div>
+          <p className="mt-0.5 truncate text-sm text-ink-3">
+            {r.units_needed} {tr("ইউনিট", lang)} • {r.hospital} •{" "}
+            {r.upazila}
+          </p>
+          <p className="mt-0.5 text-xs text-ink-3">
+            {shortDate(r.needed_date, lang)}
+          </p>
         </div>
-        <p className="mt-0.5 truncate text-sm text-ink-3">
-          {r.units_needed} {tr("ইউনিট", lang)} • {r.hospital} •{" "}
-          {r.upazila}
-        </p>
-        <p className="mt-0.5 text-xs text-ink-3">
-          {shortDate(r.needed_date, lang)}
-        </p>
+        <span className="shrink-0 text-sm font-semibold text-brand">
+          {tr("দেখুন", lang)} →
+        </span>
+      </Link>
+      <div className="mt-3 border-t border-line pt-3">
+        <button
+          type="button"
+          onClick={() => void toggleProgress()}
+          aria-expanded={open}
+          className="text-sm font-semibold text-brand hover:underline"
+        >
+          {open ? tr("Hide progress", lang) : tr("View progress", lang)}
+        </button>
+        {open && loadingEvents && (
+          <p className="mt-2 text-sm text-ink-3">{tr("Loading progress…", lang)}</p>
+        )}
+        {open && !loadingEvents && events !== null && events.length > 0 && (
+          <div className="mt-3">
+            <RequestStageTracker status={r.status ?? "pending"} events={events} lang={lang} />
+            <ul className="mt-3 space-y-1.5 border-l-2 border-line pl-4 text-sm">
+              {events.map((e, i) => (
+                <li key={`${e.event_type}-${e.created_at}-${i}`}>
+                  <span className="font-medium text-ink">{timelineEventLabel(e.event_type, lang)}</span>{" "}
+                  <span className="text-ink-3">{fmtDate(e.created_at, lang)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {open && !loadingEvents && events !== null && events.length === 0 && (
+          <p className="mt-2 text-sm text-ink-3">{tr("No recorded activity yet.", lang)}</p>
+        )}
       </div>
-      <span className="shrink-0 text-sm font-semibold text-brand">
-        {tr("দেখুন", lang)} →
-      </span>
     </Card>
   );
 }

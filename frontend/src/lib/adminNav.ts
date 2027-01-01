@@ -19,6 +19,7 @@ import {
   ClipboardList,
   Droplets,
   FileText,
+  Gauge,
   Handshake,
   HelpCircle,
   Image as ImageIcon,
@@ -28,6 +29,7 @@ import {
   Settings,
   ShieldCheck,
   Trash2,
+  TrendingUp,
   Upload,
   Users,
   Wallet,
@@ -86,6 +88,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleBn: "রক্ত সেবা",
     titleEn: "Blood operations",
     items: [
+      { href: "/admin/control-center", labelBn: "কন্ট্রোল সেন্টার", labelEn: "Control center", Icon: Gauge, permissions: STAFF_VIEW_PERMISSION },
       { href: "/admin/donations", labelBn: "রক্তদান রেকর্ড", labelEn: "Donation records", Icon: Droplets, permissions: STAFF_VIEW_PERMISSION },
       { href: "/admin/community", labelBn: "সম্প্রদায় পরিচালনা", labelEn: "Community moderation", Icon: Users, permissions: STAFF_VIEW_PERMISSION },
       { href: "/admin/donor-requests", labelBn: "দাতার ফোন অনুরোধ", labelEn: "Donor phone requests", Icon: Bell, permissions: ["donor.contact.requests.manage"] },

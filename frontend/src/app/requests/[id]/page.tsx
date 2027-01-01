@@ -1,7 +1,10 @@
 import RequestRecordTimeline from "@/components/RequestRecordTimeline";
 import RequestResponseCard from "@/components/community/RequestResponseCard";
 import RequestResponsesPanel from "@/components/community/RequestResponsesPanel";
-import { fetchRequestResponses, getCommunityViewer } from "@/lib/community-data";
+import RequestStageTracker from "@/components/community/RequestStageTracker";
+import RequestStatusUpdater from "@/components/community/RequestStatusUpdater";
+import { fetchBloodRequestTimeline, fetchRequestResponses, getCommunityViewer } from "@/lib/community-data";
+import { proximityLabel, proximityTier } from "@/lib/community";
 import { MapPin } from "lucide-react";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import type { Metadata } from "next";
@@ -109,9 +112,11 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
     ? await safeRpc("get_matching_donors", { p_request_id: id, p_limit: 6 }).then(({ data, error }) =>
         error || !Array.isArray(data)
           ? []
-          : (data as Array<{ id: string; full_name: string; blood_group: string; district: string; upazila: string; match_rank: number }>),
+          : (data as Array<{ id: string; full_name: string; blood_group: string; district: string; upazila: string; match_rank: number; last_donation_date?: string | null; is_verified?: boolean | null }>),
       )
     : [];
+  // Phase22 live tracking: phone-free recorded activity (public-safe).
+  const timelineEvents = await fetchBloodRequestTimeline(id).catch(() => []);
   // Phone-free response loop (phase20): owner/staff see every offer,
   // a responder sees their own. Empty for everyone else.
   const responses = currentUserId ? await fetchRequestResponses(id).catch(() => []) : [];
@@ -213,6 +218,10 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               />
             )}
 
+            {canManageResponses && (
+              <RequestStatusUpdater requestId={id} status={status} isStaff={Boolean(viewer?.isStaff)} />
+            )}
+
             {matchingDonors.length > 0 && (
               <section aria-label={tx("Donors shown for reference")} className="mt-5 rounded-2xl border border-line bg-surface-2 p-4">
                 <h2 className="font-semibold text-ink">{tx("Nearby donors in a compatible group")}</h2>
@@ -243,7 +252,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               {tx("This is a request record listed on the site. Details, status, and contact access may be outdated or unavailable; donor availability and response are not guaranteed. For urgent needs, contact a hospital or blood bank directly.")}
             </p>
 
-            <RequestRecordTimeline createdAt={r.created_at} neededDate={r.needed_date} status={status} lang={lang} />
+            <RequestRecordTimeline createdAt={r.created_at} neededDate={r.needed_date} status={status} lang={lang} events={timelineEvents} />
 
             {/* CTAs — contact always goes through the rate-limited endpoint */}
             <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">

@@ -6,6 +6,7 @@ import { BadgeCheck, MapPin, Phone, UsersRound } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 
 import { tr } from "@/lib/i18n";
+import { proximityLabel } from "@/lib/community";
 export default function DonorCard({
   donor,
   lang = "bn",
