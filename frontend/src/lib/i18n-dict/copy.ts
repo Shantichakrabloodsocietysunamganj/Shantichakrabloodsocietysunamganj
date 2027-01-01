@@ -1524,6 +1524,15 @@ export const EN_COPY: Record<string, string> = {
   "New meeting notices will appear here once published.": "নতুন সভার নোটিশ প্রকাশ হলেই এখানে দেখা যাবে।",
   "Recent meetings": "সাম্প্রতিক সভা",
   "Area": "এলাকা",
+  "Push notifications": "পুশ নোটিফিকেশন",
+  "Get new notices and urgent alerts instantly, even when the browser is closed.": "ব্রাউজার বন্ধ থাকলেও নতুন নোটিশ ও জরুরি সতর্কতা সঙ্গে সঙ্গে পাবেন।",
+  "This browser does not support push notifications.": "এই ব্রাউজার পুশ নোটিফিকেশন সমর্থন করে না।",
+  "Push is not enabled on the server yet.": "সার্ভারে পুশ এখনো চালু হয়নি।",
+  "Permission not granted. Allow it in your browser settings.": "অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে অনুমতি দিন।",
+  "Push is on for this device": "এই ডিভাইসে পুশ চালু আছে",
+  "Turn push off": "পুশ বন্ধ করুন",
+  "Turn push on": "পুশ চালু করুন",
+  "Loading…": "লোড হচ্ছে…",
 };
 /** Bangla → English, the other direction (same pairs). */
 export const CODEX: Record<string, string> = {
@@ -3041,6 +3050,15 @@ export const CODEX: Record<string, string> = {
   "সাম্প্রতিক সভা": "Recent meetings",
   "সম্পাদনা": "Edit",
   "এলাকা": "Area",
+  "পুশ নোটিফিকেশন": "Push notifications",
+  "ব্রাউজার বন্ধ থাকলেও নতুন নোটিশ ও জরুরি সতর্কতা সঙ্গে সঙ্গে পাবেন।": "Get new notices and urgent alerts instantly, even when the browser is closed.",
+  "এই ব্রাউজার পুশ নোটিফিকেশন সমর্থন করে না।": "This browser does not support push notifications.",
+  "সার্ভারে পুশ এখনো চালু হয়নি।": "Push is not enabled on the server yet.",
+  "অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে অনুমতি দিন।": "Permission not granted. Allow it in your browser settings.",
+  "এই ডিভাইসে পুশ চালু আছে": "Push is on for this device",
+  "পুশ বন্ধ করুন": "Turn push off",
+  "পুশ চালু করুন": "Turn push on",
+  "লোড হচ্ছে…": "Loading…",
 };
 /** ফাইলভিত্তিক ব্যতিক্রম: একই ইংরেজি শব্দ ভিন্ন প্রেক্ষাপটে ভিন্ন বাংলা। */
 export const COPY_OVERRIDES: Record<string, Record<string, string>> = {
