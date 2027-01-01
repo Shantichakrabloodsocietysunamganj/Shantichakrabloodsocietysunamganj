@@ -15,6 +15,7 @@ const AIAssistant = dynamic(() => import("@/components/AIAssistant"), {
   loading: LoadingAssistant,
 });
 const LiveRequestAlert = dynamic(() => import("@/components/LiveRequestAlert"), { ssr: false });
+const LiveMessageAlert = dynamic(() => import("@/components/LiveMessageAlert"), { ssr: false });
 const RequesterFollowUp = dynamic(() => import("@/components/RequesterFollowUp"), { ssr: false });
 const CommandPalette = dynamic(() => import("@/components/CommandPalette"), { ssr: false });
 
@@ -71,6 +72,7 @@ export default function DeferredGlobalTools() {
       {ready ? (
         <>
           <LiveRequestAlert />
+          <LiveMessageAlert />
           <RequesterFollowUp />
 
         </>

@@ -1337,6 +1337,9 @@ export const EN_COPY: Record<string, string> = {
   "new": "নতুন",
   "Completed": "সম্পন্ন",
   "Verified donation": "যাচাইকৃত রক্তদান",
+  "New message": "নতুন বার্তা",
+  "sent you a message": "আপনাকে একটি বার্তা পাঠিয়েছেন",
+  "View conversation": "কথোপকথন দেখুন",
 };
 
 /** Bangla → English, the other direction (same pairs). */
@@ -2664,6 +2667,9 @@ export const CODEX: Record<string, string> = {
   "যেমন: সুনামগঞ্জ": "e.g. Sunamganj",
   "রক্তদান করার জন্য": "for generously donating blood",
   "নতুন": "new",
+  "নতুন বার্তা": "New message",
+  "আপনাকে একটি বার্তা পাঠিয়েছেন": "sent you a message",
+  "কথোপকথন দেখুন": "View conversation",
 };
 
 /** ফাইলভিত্তিক ব্যতিক্রম: একই ইংরেজি শব্দ ভিন্ন প্রেক্ষাপটে ভিন্ন বাংলা। */
