@@ -7,7 +7,7 @@
 // =============================================================
 
 import { createClient } from "@/lib/supabase/server";
-import { escapeIlikePattern, isPostCategory, type BloodAnalytics, type CommunityComment, type CommunityPost, type DonorAchievement, type DuplicateRequestCandidate, type MyRequestResponseLite, type PlatformStats, type ReactionType, type RequestResponseLite, type RequestTimelineEvent, type SuspiciousMetric } from "@/lib/community";
+import { escapeIlikePattern, isPostCategory, type BloodAnalytics, type CommunityComment, type CommunityPost, type ConversationReportRow, type DailyOpsReport, type DeliveryStats, type DonorAchievement, type DuplicateRequestCandidate, type FraudFlagRow, type MyRequestResponseLite, type PlatformStats, type PublicDonationCertificate, type ReactionType, type RequestResponseLite, type RequestTimelineEvent, type SuspiciousMetric } from "@/lib/community";
 import { getSession } from "@/lib/auth";
 import { isStaffRole } from "@/lib/roles";
 
@@ -474,5 +474,93 @@ export async function fetchSuspiciousActivitySummary(): Promise<SuspiciousMetric
     }));
   } catch {
     return [];
+  }
+}
+
+// ---------------------------------------------------------------------
+// Phase 23 — trust & operations server reads (staff-gated in SQL)
+// ---------------------------------------------------------------------
+
+/** Daily operations report for the admin trust page (CSV/print export). */
+export async function fetchDailyOpsReport(
+  days = 30,
+): Promise<DailyOpsReport | null> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return null;
+    const { data, error } = await rpc("get_daily_operations_report", {
+      p_days: days,
+    });
+    if (error || !data || typeof data !== "object") return null;
+    return data as DailyOpsReport;
+  } catch {
+    return null;
+  }
+}
+
+/** Notification delivery statistics (honest channel configuration). */
+export async function fetchDeliveryStats(
+  days = 30,
+): Promise<DeliveryStats | null> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return null;
+    const { data, error } = await rpc("get_notification_delivery_stats", {
+      p_days: days,
+    });
+    if (error || !data || typeof data !== "object") return null;
+    return data as DeliveryStats;
+  } catch {
+    return null;
+  }
+}
+
+/** Open fraud-review flags (staff only; nothing is auto-punished). */
+export async function fetchFraudFlags(): Promise<FraudFlagRow[]> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_fraud_flags", {});
+    if (error || !Array.isArray(data)) return [];
+    return data as FraudFlagRow[];
+  } catch {
+    return [];
+  }
+}
+
+/** Open conversation message reports (staff only). */
+export async function fetchConversationReports(): Promise<
+  ConversationReportRow[]
+> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_conversation_reports", {});
+    if (error || !Array.isArray(data)) return [];
+    return data as ConversationReportRow[];
+  } catch {
+    return [];
+  }
+}
+
+/** Public, phone-free donation certificate lookup by QR token. */
+export async function fetchPublicDonationCertificate(
+  token: string,
+): Promise<PublicDonationCertificate | null> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc || !token) return null;
+    const { data, error } = await rpc("get_public_donation_certificate", {
+      p_token: token,
+    });
+    if (error || !data || typeof data !== "object") return null;
+    return data as PublicDonationCertificate;
+  } catch {
+    return null;
   }
 }

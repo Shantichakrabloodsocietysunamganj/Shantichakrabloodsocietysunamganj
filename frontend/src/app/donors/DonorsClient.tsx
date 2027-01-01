@@ -91,6 +91,33 @@ function DonorsContent({ initial }: { initial: DonorDirectoryInitial }) {
   const [nearDistrict, setNearDistrict] = useState(initial.nearDistrict ?? "");
   const [nearUpazila, setNearUpazila] = useState(initial.nearUpazila ?? "");
 
+  // Prefill the "near me" anchor from the signed-in donor's saved
+  // preferred locations (phase23). URL params always win; signed-out
+  // visitors and RPC failures simply leave the finder manual.
+  useEffect(() => {
+    if (initial.nearDistrict || initial.nearUpazila) return;
+    let alive = true;
+    (async () => {
+      try {
+        const supabase = await getClient();
+        const { data, error } = await supabase.rpc("get_my_notification_preferences", {});
+        if (!alive || error || !data || typeof data !== "object") return;
+        const prefs = data as Record<string, unknown>;
+        if (typeof prefs.preferred_district === "string" && prefs.preferred_district) {
+          setNearDistrict(prefs.preferred_district);
+        }
+        if (typeof prefs.preferred_upazila === "string" && prefs.preferred_upazila) {
+          setNearUpazila(prefs.preferred_upazila);
+        }
+      } catch {
+        /* finder stays manual */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [getClient, initial.nearDistrict, initial.nearUpazila]);
+
   const [donors, setDonors] = useState<PublicDonor[]>([]);
   const [contactRequestDonor, setContactRequestDonor] = useState<PublicDonor | null>(null);
   // মোবাইলে ফিল্টার বন্ধ থাকে — প্রথম ফল প্রথম পর্দায়; ডেস্কটপে CSS-ই খুলে রাখে।

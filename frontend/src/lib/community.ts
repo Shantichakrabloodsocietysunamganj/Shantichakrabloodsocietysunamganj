@@ -528,3 +528,159 @@ export type SuspiciousMetric = {
   metric_value: number;
   detail: string | null;
 };
+
+// ---------------------------------------------------------------------
+// Phase 23 — automation & trust ecosystem types/labels
+// ---------------------------------------------------------------------
+
+export type MyConversation = {
+  id: string;
+  request_id: string;
+  blood_group: string | null;
+  hospital: string | null;
+  upazila: string | null;
+  needed_date: string | null;
+  request_status: string | null;
+  other_user_id: string;
+  other_name: string | null;
+  other_avatar_url: string | null;
+  last_message_body: string | null;
+  last_message_at: string | null;
+  unread_count: number;
+  i_am_requester: boolean;
+};
+
+export type ConversationMessageLite = {
+  id: string;
+  sender_id: string;
+  body: string;
+  read_at: string | null;
+  created_at: string;
+  is_mine: boolean;
+};
+
+export type ConversationThreadData = {
+  conversation: {
+    id: string;
+    request_id: string;
+    status: string;
+    i_am_requester: boolean;
+    other_user_id: string;
+    other_name: string | null;
+    other_avatar_url: string | null;
+    blood_group: string | null;
+    hospital: string | null;
+    upazila: string | null;
+    district: string | null;
+    needed_date: string | null;
+    request_status: string | null;
+  };
+  messages: ConversationMessageLite[];
+};
+
+export type MyDonationRecord = DonationRecordLite & {
+  request_id: string | null;
+  request_status: string | null;
+  submitted_by: string | null;
+  can_confirm: boolean;
+  can_review: boolean;
+  qr_token: string | null;
+  certificate_id: string | null;
+  certificate_issued_at: string | null;
+};
+
+export type PublicDonationCertificate = {
+  organization: string;
+  donor_name: string | null;
+  donated_on: string;
+  certificate_id: string | null;
+  verified: boolean;
+  verified_at: string | null;
+  issued_at: string | null;
+  qr_token: string;
+};
+
+export type DeliveryStats = {
+  period_days: number;
+  in_app_sent: number;
+  distinct_recipients: number;
+  distinct_requests: number;
+  telegram_broadcasts: number;
+  push_configured: boolean;
+  email_configured: boolean;
+  sms_configured: boolean;
+};
+
+export type FraudFlagRow = {
+  id: string;
+  entity_type: string;
+  entity_id: string;
+  flag_type: string;
+  reason: string;
+  status: string;
+  created_at: string;
+};
+
+export type ConversationReportRow = {
+  report_id: string;
+  message_id: string | null;
+  conversation_id: string | null;
+  request_id: string | null;
+  reporter_name: string | null;
+  reason: string;
+  details: string | null;
+  status: string;
+  message_body: string | null;
+  message_sender_id: string | null;
+  created_at: string;
+};
+
+export type DailyOpsReport = {
+  period_days: number;
+  generated_at: string;
+  requests_total: number;
+  requests_completed: number;
+  requests_cancelled: number;
+  requests_expired: number;
+  requests_pending: number;
+  requests_approved: number;
+  donations_verified: number;
+  donations_pending: number;
+  donations_rejected: number;
+  new_donors: number;
+  new_users: number;
+  campaigns: number;
+  by_blood_group: Record<string, number>;
+  by_status: Record<string, number>;
+  unfulfilled: number;
+  open_reports_posts: number;
+  open_conversation_reports: number;
+  open_fraud_flags: number;
+};
+
+export function fraudFlagTypeLabel(
+  flagType: string | null | undefined,
+  lang: Lang,
+): string {
+  switch (flagType) {
+    case "duplicate_donation":
+      return lang === "en" ? "Possible duplicate donation" : "সম্ভাব্য ডুপ্লিকেট রক্তদান";
+    case "rapid_responses":
+      return lang === "en" ? "Rapid responses" : "দ্রুত সাড়া দেওয়া";
+    case "multiple_requests":
+      return lang === "en" ? "Many requests" : "অসংখ্য অনুরোধ";
+    case "repeated_reports":
+      return lang === "en" ? "Repeated reports" : "বারবার রিপোর্ট";
+    case "new_account_donation":
+      return lang === "en" ? "New-account donation" : "নতুন অ্যাকাউন্টের রক্তদান";
+    default:
+      return lang === "en" ? "Needs review" : "পর্যালোচনা প্রয়োজন";
+  }
+}
+
+/** Returned by get_my_notification_preferences (jsonb raw object). */
+export type MyNotificationPreferences = {
+  preferred_district?: string;
+  preferred_upazila?: string;
+  [key: string]: unknown;
+};

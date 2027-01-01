@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { BadgeCheck, Droplets, LayoutDashboard, MapPin } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SocialProfileForm from "@/components/community/SocialProfileForm";
+import MyDonationRecords from "@/components/community/MyDonationRecords";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
@@ -168,6 +169,8 @@ export default async function ProfilePage() {
             }}
             donations={donations}
           />
+
+          <MyDonationRecords />
 
           {myResponses.length > 0 && (
             <Card className="mt-5 p-5">

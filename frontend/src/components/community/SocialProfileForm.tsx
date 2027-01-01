@@ -77,6 +77,9 @@ export default function SocialProfileForm({
     campaigns: true,
   });
   const [prefsBusy, setPrefsBusy] = useState(false);
+  const [preferredDistrict, setPreferredDistrict] = useState("");
+  const [preferredUpazila, setPreferredUpazila] = useState("");
+  const rawPrefsRef = useRef<Record<string, unknown>>({});
 
   const [donationDate, setDonationDate] = useState(todayDateOnly());
   const [units, setUnits] = useState(1);
@@ -98,6 +101,9 @@ export default function SocialProfileForm({
           .maybeSingle();
         if (!alive || error || !data) return;
         const raw = (data.preferences ?? {}) as Record<string, unknown>;
+        rawPrefsRef.current = raw;
+        if (typeof raw.preferred_district === "string") setPreferredDistrict(raw.preferred_district);
+        if (typeof raw.preferred_upazila === "string") setPreferredUpazila(raw.preferred_upazila);
         setPrefs((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next) as NotificationPreferenceKey[]) {
@@ -154,7 +160,12 @@ export default function SocialProfileForm({
       const { error } = await supabase.from("notification_preferences").upsert(
         {
           user_id: userId,
-          preferences: prefs,
+          preferences: {
+            ...rawPrefsRef.current,
+            ...prefs,
+            preferred_district: preferredDistrict.trim() || null,
+            preferred_upazila: preferredUpazila.trim() || null,
+          },
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id" },
@@ -362,6 +373,37 @@ export default function SocialProfileForm({
             </li>
           ))}
         </ul>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="preferred-district">
+              {tx("Preferred district")}
+            </label>
+            <input
+              id="preferred-district"
+              type="text"
+              value={preferredDistrict}
+              onChange={(e) => setPreferredDistrict(e.target.value)}
+              placeholder={tx("e.g. Sunamganj")}
+              className="input min-h-11"
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="preferred-upazila">
+              {tx("Preferred upazila")}
+            </label>
+            <input
+              id="preferred-upazila"
+              type="text"
+              value={preferredUpazila}
+              onChange={(e) => setPreferredUpazila(e.target.value)}
+              placeholder={tx("e.g. Sadar")}
+              className="input min-h-11"
+            />
+          </div>
+        </div>
+        <p className="mt-1.5 text-xs text-ink-3">
+          {tx("Used to highlight nearby donors in the donor finder. Availability is never a medical eligibility decision.")}
+        </p>
         <button type="button" onClick={() => void savePrefs()} disabled={prefsBusy} className="btn-outline mt-4 min-h-11">
           {prefsBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           {tx("Save notification preferences")}

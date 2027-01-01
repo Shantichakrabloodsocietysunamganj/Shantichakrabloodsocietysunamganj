@@ -5,6 +5,7 @@ import {
   categoryLabel,
   deriveRequestStage,
   escapeIlikePattern,
+  fraudFlagTypeLabel,
   isPostCategory,
   ownerNextStatuses,
   participationKindLabel,
@@ -186,5 +187,16 @@ describe("donor achievement labels (phase22)", () => {
     expect(achievementLabel("active_volunteer", "bn")).toBe("সক্রিয় স্বেচ্ছাসেবক");
     expect(achievementLabel("nope", "en")).toBe("nope");
     expect(achievementLabel(undefined, "bn")).toBe("");
+  });
+});
+
+describe("fraud flag labels (phase23)", () => {
+  it("labels known flags bilingually and defaults to human review wording", () => {
+    expect(fraudFlagTypeLabel("duplicate_donation", "en")).toBe(
+      "Possible duplicate donation",
+    );
+    expect(fraudFlagTypeLabel("rapid_responses", "bn")).toBe("দ্রুত সাড়া দেওয়া");
+    expect(fraudFlagTypeLabel("generic", "en")).toBe("Needs review");
+    expect(fraudFlagTypeLabel(null, "bn")).toBe("পর্যালোচনা প্রয়োজন");
   });
 });

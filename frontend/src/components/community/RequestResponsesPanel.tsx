@@ -19,6 +19,7 @@ import { useToast } from "@/components/Toast";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
+import ConversationStarter from "@/components/community/ConversationStarter";
 import { fmtDate } from "@/lib/format";
 import {
   requestResponseStatusLabel,
@@ -121,6 +122,7 @@ export default function RequestResponsesPanel({
 
               {showManagerActions && (
                 <div className="mt-3 flex flex-wrap gap-2">
+                  <ConversationStarter requestId={requestId} donorUserId={r.donor_user_id} />
                   {r.status !== "contact_requested" && (
                     <button
                       type="button"
@@ -156,15 +158,18 @@ export default function RequestResponsesPanel({
               )}
 
               {r.is_mine && r.status !== "withdrawn" && r.status !== "declined" && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void setStatus(r.id, "withdrawn")}
-                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-blood transition hover:bg-blood-50 dark:hover:bg-blood-950/60"
-                >
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Undo2 className="h-4 w-4" aria-hidden="true" />}
-                  {tx("Withdraw my response")}
-                </button>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <ConversationStarter requestId={requestId} donorUserId={null} />
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void setStatus(r.id, "withdrawn")}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-blood transition hover:bg-blood-50 dark:hover:bg-blood-950/60"
+                  >
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Undo2 className="h-4 w-4" aria-hidden="true" />}
+                    {tx("Withdraw my response")}
+                  </button>
+                </div>
               )}
 
               {r.is_mine && r.status === "withdrawn" && (
