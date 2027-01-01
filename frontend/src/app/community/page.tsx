@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BookOpen, CalendarDays, Droplets, HeartHandshake, Siren } from "lucide-react";
+import { Bookmark, BookOpen, CalendarDays, Droplets, HeartHandshake, Search, Siren } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import CommunityFeed from "@/components/community/CommunityFeed";
 import { Card } from "@/components/ui/Card";
@@ -54,14 +54,45 @@ export default async function CommunityPage({
   const rawCategory = textParam(record, "category");
   const category = isPostCategory(rawCategory) ? rawCategory : null;
   const requestId = textParam(record, "request").slice(0, 80) || null;
+  const searchTerm = textParam(record, "q").slice(0, 80);
+  const rawOffset = Number.parseInt(textParam(record, "offset") || "0", 10);
+  const PAGE_SIZE = 20;
+  const offset = Number.isFinite(rawOffset) ? Math.min(Math.max(rawOffset, 0), 400) : 0;
 
   const viewer = await getCommunityViewer();
   const onlyMine = textParam(record, "author") === "me" && Boolean(viewer.userId);
+  const onlySaved = textParam(record, "saved") === "me" && Boolean(viewer.userId);
   const [{ posts }, linked, stats] = await Promise.all([
-    fetchCommunityPosts({ category, authorId: onlyMine ? viewer.userId : null, limit: 20 }),
+    fetchCommunityPosts({
+      category,
+      authorId: onlyMine && !onlySaved ? viewer.userId : null,
+      limit: PAGE_SIZE,
+      offset,
+      search: searchTerm || null,
+      onlySavedByUserId: onlySaved ? viewer.userId : null,
+    }),
     fetchLinkedOptions(),
     fetchPlatformStats(),
   ]);
+
+  // Filter-aware navigation links (search text is preserved across
+  // category / saved / paging changes; offset resets on filter change).
+  const pageHref = (overrides: Record<string, string | null>) => {
+    const values: Record<string, string | null> = {
+      category: category ?? null,
+      author: onlyMine && !onlySaved ? "me" : null,
+      saved: onlySaved ? "me" : null,
+      q: searchTerm || null,
+      offset: offset > 0 ? String(offset) : null,
+      ...overrides,
+    };
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) {
+      if (value && !(key === "offset" && value === "0")) params.set(key, value);
+    }
+    const qs = params.toString();
+    return qs ? `/community?${qs}` : "/community";
+  };
   const postIds = posts.map((p) => p.id);
   const [comments, reactions, savedIds] = await Promise.all([
     fetchCommunityComments(postIds),
@@ -109,27 +140,65 @@ export default async function CommunityPage({
           )}
         </header>
 
-        <nav aria-label={tx("Filter posts by category")} className="mt-5 flex gap-2 overflow-x-auto pb-1">
-          {viewer.userId && (
-            <Link
-              href="/community?author=me"
-              aria-current={onlyMine ? "page" : undefined}
-              className={`chip min-h-11 shrink-0 ${onlyMine ? "border-blood-600 bg-blood-600 text-white" : ""}`}
-            >
-              {tx("My posts")}
+        <form method="get" action="/community" role="search" className="mt-5 flex gap-2">
+          {category && <input type="hidden" name="category" value={category} />}
+          {onlyMine && !onlySaved && <input type="hidden" name="author" value="me" />}
+          {onlySaved && <input type="hidden" name="saved" value="me" />}
+          <label className="sr-only" htmlFor="community-search">{tx("Search post text")}</label>
+          <input
+            id="community-search"
+            name="q"
+            type="search"
+            defaultValue={searchTerm}
+            maxLength={80}
+            placeholder={tx("Search posts")}
+            className="input min-h-11 min-w-0 flex-1"
+          />
+          <button type="submit" className="btn-primary min-h-11 shrink-0">
+            <Search className="h-4 w-4" aria-hidden="true" />
+            {tx("Search posts")}
+          </button>
+        </form>
+        {searchTerm && (
+          <p className="mt-2 text-sm text-ink-2">
+            {tx("Search results for")} &ldquo;{searchTerm}&rdquo;{" "}
+            <Link href={pageHref({ q: null, offset: null })} className="font-semibold text-brand hover:underline">
+              {tx("Clear search")}
             </Link>
+          </p>
+        )}
+
+        <nav aria-label={tx("Filter posts by category")} className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {viewer.userId && (
+            <>
+              <Link
+                href={pageHref({ author: "me", saved: null, offset: null })}
+                aria-current={onlyMine && !onlySaved ? "page" : undefined}
+                className={`chip min-h-11 shrink-0 ${onlyMine && !onlySaved ? "border-blood-600 bg-blood-600 text-white" : ""}`}
+              >
+                {tx("My posts")}
+              </Link>
+              <Link
+                href={pageHref({ saved: "me", author: null, offset: null })}
+                aria-current={onlySaved ? "page" : undefined}
+                className={`chip min-h-11 shrink-0 ${onlySaved ? "border-blood-600 bg-blood-600 text-white" : ""}`}
+              >
+                <Bookmark className="h-4 w-4" aria-hidden="true" />
+                {tx("Saved posts")}
+              </Link>
+            </>
           )}
           <Link
             href="/community"
-            aria-current={category === null ? "page" : undefined}
-            className={`chip min-h-11 shrink-0 ${category === null ? "border-blood-600 bg-blood-600 text-white" : ""}`}
+            aria-current={category === null && !onlyMine && !onlySaved && !searchTerm ? "page" : undefined}
+            className={`chip min-h-11 shrink-0 ${category === null && !onlyMine && !onlySaved && !searchTerm ? "border-blood-600 bg-blood-600 text-white" : ""}`}
           >
             {tx("All posts")}
           </Link>
           {POST_CATEGORIES.map((c) => (
             <Link
               key={c.value}
-              href={`/community?category=${c.value}`}
+              href={pageHref({ category: c.value, offset: null })}
               aria-current={category === c.value ? "page" : undefined}
               className={`chip min-h-11 shrink-0 ${category === c.value ? "border-blood-600 bg-blood-600 text-white" : ""}`}
             >
@@ -142,6 +211,7 @@ export default async function CommunityPage({
           <main className="min-w-0">
             <Suspense fallback={null}>
               <CommunityFeed
+                key={`${category ?? "all"}-${onlyMine ? "mine-" : ""}${onlySaved ? "saved-" : ""}${offset}-${searchTerm}`}
                 initialPosts={posts}
                 initialComments={comments}
                 currentUserId={viewer.userId}
@@ -157,6 +227,20 @@ export default async function CommunityPage({
                 initialRequestId={requestId}
               />
             </Suspense>
+            {(offset > 0 || posts.length >= PAGE_SIZE) && (
+              <nav aria-label={tx("More posts")} className="mt-4 flex flex-wrap gap-2">
+                {offset > 0 && (
+                  <Link href={pageHref({ offset: offset - PAGE_SIZE > 0 ? String(offset - PAGE_SIZE) : null })} className="btn-outline min-h-11">
+                    {tx("Newer posts")}
+                  </Link>
+                )}
+                {posts.length >= PAGE_SIZE && (
+                  <Link href={pageHref({ offset: String(offset + PAGE_SIZE) })} className="btn-outline min-h-11">
+                    {tx("Load more posts")}
+                  </Link>
+                )}
+              </nav>
+            )}
           </main>
 
           <aside className="space-y-4 lg:sticky lg:top-24" aria-label={tx("Blood community help")}>

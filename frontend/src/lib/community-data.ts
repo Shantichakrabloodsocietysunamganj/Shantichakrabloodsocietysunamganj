@@ -7,7 +7,7 @@
 // =============================================================
 
 import { createClient } from "@/lib/supabase/server";
-import { isPostCategory, type CommunityComment, type CommunityPost, type PlatformStats, type ReactionType } from "@/lib/community";
+import { escapeIlikePattern, isPostCategory, type CommunityComment, type CommunityPost, type MyRequestResponseLite, type PlatformStats, type ReactionType, type RequestResponseLite } from "@/lib/community";
 import { getSession } from "@/lib/auth";
 import { isStaffRole } from "@/lib/roles";
 
@@ -38,17 +38,41 @@ export async function fetchCommunityPosts(opts: {
   category?: string | null;
   authorId?: string | null;
   limit?: number;
+  offset?: number;
+  search?: string | null;
+  onlySavedByUserId?: string | null;
 }): Promise<{ posts: CommunityPost[]; error: boolean }> {
   try {
     const supabase = await createClient();
+    const limit = Math.min(Math.max(opts.limit ?? 20, 1), 100);
+    const offset = Math.min(Math.max(opts.offset ?? 0, 0), 500);
+
+    // Saved-only view: resolve the viewer's bookmarks first (own rows
+    // only, via RLS), then read those posts from the public projection.
+    let savedIds: string[] | null = null;
+    if (opts.onlySavedByUserId) {
+      const { data: savedRows, error: savedError } = await supabase
+        .from("saved_posts")
+        .select("post_id")
+        .eq("user_id", opts.onlySavedByUserId)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (savedError) return { posts: [], error: true };
+      savedIds = ((savedRows ?? []) as Array<{ post_id: string }>).map((r) => r.post_id);
+      if (savedIds.length === 0) return { posts: [], error: false };
+    }
+
     let query = supabase
       .from("public_community_posts")
       .select(COMMUNITY_POST_FIELDS)
       .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(Math.min(Math.max(opts.limit ?? 20, 1), 100));
+      .order("id", { ascending: false });
+    query = offset > 0 ? query.range(offset, offset + limit - 1) : query.limit(limit);
     if (opts.category && isPostCategory(opts.category)) query = query.eq("category", opts.category);
     if (opts.authorId) query = query.eq("author_id", opts.authorId);
+    if (savedIds) query = query.in("id", savedIds);
+    const term = (opts.search ?? "").trim().slice(0, 80);
+    if (term) query = query.ilike("content", `%${escapeIlikePattern(term)}%`);
     const { data, error } = await query;
     if (error) return { posts: [], error: true };
     return { posts: ((data ?? []) as Array<Record<string, unknown>>).map(normalizePost), error: false };
@@ -258,5 +282,52 @@ export async function fetchLinkedOptions(): Promise<{
     };
   } catch {
     return { requests: [], campaigns: [] };
+  }
+}
+
+// ---------------------------------------------------------------------
+// Request responses (phase20) — phone-free RPC reads. Defensive:
+// a client without rpc() (tests, pre-migration) yields empty lists.
+// ---------------------------------------------------------------------
+
+type RpcFn = (
+  name: string,
+  args: Record<string, unknown>,
+) => Promise<{ data: unknown; error: unknown }>;
+
+function rpcFnOf(supabase: unknown): RpcFn | null {
+  const rpc = (supabase as { rpc?: unknown }).rpc;
+  return typeof rpc === "function" ? (rpc as RpcFn) : null;
+}
+
+/** Responses visible to the viewer (request owner, staff, or own). */
+export async function fetchRequestResponses(
+  requestId: string,
+): Promise<RequestResponseLite[]> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_blood_request_responses", {
+      p_request_id: requestId,
+    });
+    if (error || !Array.isArray(data)) return [];
+    return data as RequestResponseLite[];
+  } catch {
+    return [];
+  }
+}
+
+/** The signed-in donor's own help offers, for the profile page. */
+export async function fetchMyRequestResponses(): Promise<MyRequestResponseLite[]> {
+  try {
+    const supabase = await createClient();
+    const rpc = rpcFnOf(supabase);
+    if (!rpc) return [];
+    const { data, error } = await rpc("get_my_request_responses", {});
+    if (error || !Array.isArray(data)) return [];
+    return data as MyRequestResponseLite[];
+  } catch {
+    return [];
   }
 }

@@ -1,6 +1,7 @@
 import RequestRecordTimeline from "@/components/RequestRecordTimeline";
 import RequestResponseCard from "@/components/community/RequestResponseCard";
-import { getCommunityViewer } from "@/lib/community-data";
+import RequestResponsesPanel from "@/components/community/RequestResponsesPanel";
+import { fetchRequestResponses, getCommunityViewer } from "@/lib/community-data";
 import { MapPin } from "lucide-react";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import type { Metadata } from "next";
@@ -111,6 +112,12 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
           : (data as Array<{ id: string; full_name: string; blood_group: string; district: string; upazila: string; match_rank: number }>),
       )
     : [];
+  // Phone-free response loop (phase20): owner/staff see every offer,
+  // a responder sees their own. Empty for everyone else.
+  const responses = currentUserId ? await fetchRequestResponses(id).catch(() => []) : [];
+  const canManageResponses = ownRequest || Boolean(viewer?.isStaff);
+  const myResponse = responses.find((r) => r.is_mine) ?? null;
+
   const en = lang === "en";
   const statusInfo = getRequestStatus(r, en);
   const diffH = (new Date(`${r.needed_date}T00:00:00+06:00`).getTime() - Date.now()) / 3600000;
@@ -194,7 +201,17 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
               currentUserId={currentUserId}
               isOwnRequest={ownRequest}
               isOpen={isOpen}
+              existingStatus={myResponse?.status ?? null}
+              existingResponseId={myResponse?.id ?? null}
             />
+
+            {(canManageResponses || responses.length > 0) && (
+              <RequestResponsesPanel
+                requestId={id}
+                responses={responses}
+                canManage={canManageResponses}
+              />
+            )}
 
             {matchingDonors.length > 0 && (
               <section aria-label={tx("Donors shown for reference")} className="mt-5 rounded-2xl border border-line bg-surface-2 p-4">

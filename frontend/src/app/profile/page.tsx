@@ -13,8 +13,8 @@ import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/format";
 import { roleLabelBn } from "@/lib/roles";
-import { availabilityLabel, type DonationRecordLite } from "@/lib/community";
-import { fetchCommunityPosts } from "@/lib/community-data";
+import { availabilityLabel, requestResponseStatusLabel, type DonationRecordLite } from "@/lib/community";
+import { fetchCommunityPosts, fetchMyRequestResponses } from "@/lib/community-data";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +77,7 @@ export default async function ProfilePage() {
   }
 
   const { posts: myPosts } = await fetchCommunityPosts({ authorId: uid, limit: 5 }).catch(() => ({ posts: [] }));
+  const myResponses = await fetchMyRequestResponses().catch(() => []);
 
   const name = (profile?.full_name as string | null) ?? session.profile?.full_name ?? tx("Community member");
   const bloodGroup = (donor?.blood_group as string | null) ?? (profile?.blood_group as string | null) ?? null;
@@ -167,6 +168,29 @@ export default async function ProfilePage() {
             }}
             donations={donations}
           />
+
+          {myResponses.length > 0 && (
+            <Card className="mt-5 p-5">
+              <h2 className="font-display text-title-xs font-bold text-ink">{tx("My help responses")}</h2>
+              <p className="mt-1 text-sm text-ink-2">{tx("Requests where you offered to help")}</p>
+              <ul className="mt-3 space-y-2">
+                {myResponses.slice(0, 10).map((r) => (
+                  <li key={r.response_id}>
+                    <Link href={`/requests/${r.request_id}`} className="block rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-ink transition hover:ring-1 hover:ring-brand-200">
+                      <span className="flex flex-wrap items-center gap-2">
+                        {r.blood_group && <BloodGroupBadge group={r.blood_group} size="sm" />}
+                        <span className="font-semibold break-words">{r.hospital}</span>
+                        <span className="chip min-h-9">{requestResponseStatusLabel(r.status, lang)}</span>
+                      </span>
+                      <span className="mt-1 block text-xs text-ink-3">
+                        {[r.needed_date ? fmtDate(r.needed_date, lang) : null, r.upazila].filter(Boolean).join(" · ")}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           {myPosts.length > 0 && (
             <Card className="mt-5 p-5">

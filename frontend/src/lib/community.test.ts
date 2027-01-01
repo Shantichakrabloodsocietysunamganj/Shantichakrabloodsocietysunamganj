@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   availabilityLabel,
   categoryLabel,
+  escapeIlikePattern,
   isPostCategory,
+  requestResponseStatusLabel,
   threadRootId,
   validatePostDraft,
   type CommunityComment,
@@ -74,5 +76,30 @@ describe("threadRootId", () => {
     const comments = [c("a", "b"), c("b", "a")];
     const byId = new Map(comments.map((x) => [x.id, x]));
     expect(["a", "b"]).toContain(threadRootId(comments[0], byId));
+  });
+});
+
+describe("request response status labels (phase20)", () => {
+  it("labels every lifecycle state in both languages", () => {
+    expect(requestResponseStatusLabel("interested", "bn")).toBe("সাড়া দিয়েছেন");
+    expect(requestResponseStatusLabel("interested", "en")).toBe("Responded");
+    expect(requestResponseStatusLabel("contact_requested", "en")).toBe("Contact requested");
+    expect(requestResponseStatusLabel("confirmed", "bn")).toBe("নিশ্চিত করা হয়েছে");
+    expect(requestResponseStatusLabel("declined", "en")).toBe("Not taken");
+    expect(requestResponseStatusLabel("withdrawn", "bn")).toBe("প্রত্যাহার করেছেন");
+  });
+
+  it("falls back to the raw value for unknown statuses", () => {
+    expect(requestResponseStatusLabel("something", "en")).toBe("something");
+    expect(requestResponseStatusLabel(null, "bn")).toBe("");
+  });
+});
+
+describe("escapeIlikePattern", () => {
+  it("escapes LIKE wildcards so user search stays literal", () => {
+    expect(escapeIlikePattern("50%")).toBe("50\\%");
+    expect(escapeIlikePattern("a_b")).toBe("a\\_b");
+    expect(escapeIlikePattern("a\\b")).toBe("a\\\\b");
+    expect(escapeIlikePattern("plain text")).toBe("plain text");
   });
 });

@@ -205,3 +205,70 @@ export function verificationStatusLabel(status: string | null | undefined, lang:
   if (status === "pending") return lang === "en" ? "Pending verification" : "যাচাই অপেক্ষমাণ";
   return status ?? "";
 }
+
+// ---------------------------------------------------------------------
+// Blood-request responses ("I can help" offers) — phase20
+// ---------------------------------------------------------------------
+
+export type RequestResponseStatus =
+  | "interested"
+  | "contact_requested"
+  | "confirmed"
+  | "declined"
+  | "withdrawn";
+
+export type RequestResponseLite = {
+  id: string;
+  request_id: string;
+  donor_user_id: string;
+  donor_id: string | null;
+  message: string | null;
+  status: RequestResponseStatus;
+  created_at: string;
+  updated_at: string;
+  responder_name: string | null;
+  responder_avatar_url: string | null;
+  responder_blood_group: string | null;
+  responder_is_verified_donor: boolean;
+  is_mine: boolean;
+};
+
+export type MyRequestResponseLite = {
+  response_id: string;
+  request_id: string;
+  message: string | null;
+  status: RequestResponseStatus;
+  created_at: string;
+  updated_at: string;
+  blood_group: string | null;
+  hospital: string | null;
+  district: string | null;
+  upazila: string | null;
+  needed_date: string | null;
+  request_status: string | null;
+};
+
+export function requestResponseStatusLabel(
+  status: string | null | undefined,
+  lang: Lang,
+): string {
+  switch (status) {
+    case "interested":
+      return lang === "en" ? "Responded" : "সাড়া দিয়েছেন";
+    case "contact_requested":
+      return lang === "en" ? "Contact requested" : "যোগাযোগের অনুরোধ হয়েছে";
+    case "confirmed":
+      return lang === "en" ? "Confirmed" : "নিশ্চিত করা হয়েছে";
+    case "declined":
+      return lang === "en" ? "Not taken" : "নেওয়া হয়নি";
+    case "withdrawn":
+      return lang === "en" ? "Withdrawn" : "প্রত্যাহার করেছেন";
+    default:
+      return status ?? "";
+  }
+}
+
+/** Escape a user term for use inside a PostgREST/SQL ILIKE pattern. */
+export function escapeIlikePattern(term: string): string {
+  return term.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+}

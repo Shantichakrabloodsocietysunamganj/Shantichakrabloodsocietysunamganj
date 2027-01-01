@@ -10,7 +10,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { HeartHandshake, Loader2, Send } from "lucide-react";
+import { HeartHandshake, Loader2, RotateCcw, Send } from "lucide-react";
+import { requestResponseStatusLabel, type RequestResponseStatus } from "@/lib/community";
 import { useTr } from "@/lib/useLang";
 import { dbErrorMessage } from "@/lib/dbError";
 import { getBrowserClient } from "@/lib/supabase/lazy";
@@ -22,17 +23,42 @@ export default function RequestResponseCard({
   currentUserId,
   isOwnRequest,
   isOpen,
+  existingStatus = null,
+  existingResponseId = null,
 }: {
   requestId: string;
   currentUserId: string | null;
   isOwnRequest: boolean;
   isOpen: boolean;
+  /** The viewer's own earlier response, when the server found one. */
+  existingStatus?: RequestResponseStatus | null;
+  existingResponseId?: string | null;
 }) {
   const { t: tx, lang } = useTr();
   const toast = useToast();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [reactivated, setReactivated] = useState(false);
+
+  const respondAgain = async () => {
+    if (busy || !existingResponseId) return;
+    setBusy(true);
+    try {
+      const supabase = await getBrowserClient();
+      const { error } = await supabase.rpc("update_blood_request_response_status", {
+        p_response_id: existingResponseId,
+        p_status: "interested",
+      });
+      if (error) throw error;
+      setReactivated(true);
+      toast("success", tx("Your response has been sent."));
+    } catch (err) {
+      toast("error", dbErrorMessage(err as { code?: string; message?: string }, lang));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -40,7 +66,42 @@ export default function RequestResponseCard({
     return (
       <Card className="mt-5 p-4">
         <p className="text-sm leading-6 text-ink-2">
-          {tx("This is your request. Responses from willing donors reach you as notifications here and by phone through the society.")}
+          {tx("Donor responses are listed below — confirm or decline each one here. Phone numbers stay private.")}
+        </p>
+      </Card>
+    );
+  }
+
+  // The viewer already responded earlier: show that state (and a way
+  // back from withdrawn) instead of a form that would collide with
+  // the one-response-per-request rule.
+  if (existingStatus && !reactivated) {
+    if (existingStatus === "withdrawn") {
+      return (
+        <Card className="mt-5 p-4">
+          <p className="text-sm leading-6 text-ink-2">
+            {tx("You withdrew your response. You can respond again if you are still willing to help.")}
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void respondAgain()}
+            className="btn-blood mt-3 min-h-11"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            {tx("Respond again")}
+          </button>
+        </Card>
+      );
+    }
+    return (
+      <Card className="mt-5 p-4">
+        <p role="status" className="font-semibold text-ink">{tx("You have responded to this request.")}</p>
+        <p className="mt-1 text-sm leading-6 text-ink-2">
+          {tx("Response status")}: {requestResponseStatusLabel(existingStatus, lang)}
+        </p>
+        <p className="mt-1 text-sm leading-6 text-ink-2">
+          {tx("The requester and the society team are notified. Please confirm suitability with the hospital or blood bank before donating.")}
         </p>
       </Card>
     );
