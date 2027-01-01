@@ -145,7 +145,7 @@ export default function AdminUsersPage() {
 
   // রোলের নাম বাংলায় — `roleLabelBn` আগেই ছিল, কিন্তু এই তালিকা সেটা
   // ব্যবহার করত না, তাই বাংলা UI-তে ইংরেজি নাম দেখাত।
-  const ROLES = ["member", "moderator", "cashier", "general_secretary", "president", "founder"].map(
+  const ROLES = ["member", "volunteer", "team_leader", "moderator", "cashier", "general_secretary", "president", "founder"].map(
     (value) => ({ value, label: roleLabelBn(value) }),
   );
 

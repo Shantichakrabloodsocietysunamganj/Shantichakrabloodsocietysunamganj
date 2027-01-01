@@ -13,6 +13,11 @@
 
 import {
   Activity,
+  Building2,
+  CalendarCheck2,
+  MapPin,
+  NotebookText,
+  UsersRound,
   BarChart3,
   Bell,
   CalendarDays,
@@ -109,6 +114,18 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
+    id: "organization",
+    titleBn: "সংগঠন",
+    titleEn: "Organization",
+    items: [
+      { href: "/admin/organization", labelBn: "সংগঠন ড্যাশবোর্ড", labelEn: "Organization dashboard", Icon: Building2, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/teams", labelBn: "দল ব্যবস্থাপনা", labelEn: "Teams", Icon: UsersRound, permissions: ["teams.manage"] },
+      { href: "/admin/attendance", labelBn: "উপস্থিতি", labelEn: "Attendance", Icon: CalendarCheck2, permissions: ["attendance.manage"] },
+      { href: "/admin/meetings", labelBn: "সভা", labelEn: "Meetings", Icon: NotebookText, permissions: ["meetings.manage"] },
+      { href: "/admin/areas", labelBn: "এলাকা ও শাখা", labelEn: "Areas & branches", Icon: MapPin, permissions: ["areas.manage"] },
+    ],
+  },
+  {
     id: "content",
     titleBn: "কনটেন্ট",
     titleEn: "Content",
@@ -127,7 +144,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     titleEn: "People",
     items: [
       { href: "/admin/committee", labelBn: "কমিটি", labelEn: "Committee", Icon: Users, permissions: CONTENT_PERMISSION },
-      { href: "/admin/volunteers", labelBn: "স্বেচ্ছাসেবক", labelEn: "Volunteers", Icon: Users, permissions: STAFF_VIEW_PERMISSION },
+      { href: "/admin/volunteers", labelBn: "স্বেচ্ছাসেবক", labelEn: "Volunteers", Icon: Users, permissions: ["volunteers.manage"] },
       // ব্যবহারকারী ও রোল — পদ দেওয়া/কাড়া; স্পষ্টভাবে members.manage
       { href: "/admin/users", labelBn: "ব্যবহারকারী ও রোল", labelEn: "Users & roles", Icon: ShieldCheck, permissions: ["members.manage"] },
       { href: "/admin/partners", labelBn: "সহযোগী সংগঠন", labelEn: "Partners", Icon: Handshake, permissions: ["organizations.manage"] },

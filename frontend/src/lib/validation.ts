@@ -128,6 +128,12 @@ export const volunteerSchema = z.object({
   email: emailSchema,
   upazila: z.string().min(1, "required"),
   role: z.string().max(100).optional(),
+  // Phase 27 richer volunteer profile (all optional at registration;
+  // officers complete the rest during approval).
+  blood_group: z.string().max(4).optional(),
+  district: z.string().max(60).optional(),
+  skills: z.string().max(500).optional(),
+  availability: z.string().max(200).optional(),
 });
 
 export const newsletterSchema = z.object({

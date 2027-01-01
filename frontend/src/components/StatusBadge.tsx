@@ -11,6 +11,8 @@ const MAP: Record<string, { label: string; cls: string }> = {
   open: { label: "চলমান", cls: "bg-tint text-brand" },
   active: { label: "সক্রিয়", cls: "bg-success-50 dark:bg-success-950 text-success dark:text-success-300" },
   inactive: { label: "নিষ্ক্রিয়", cls: "bg-surface-3 text-ink-2" },
+  suspended: { label: "স্থগিত", cls: "bg-red-50 dark:bg-red-950 text-blood dark:text-red-300" },
+  assigned: { label: "বরাদ্দ", cls: "bg-tint text-brand" },
   upcoming: { label: "আসন্ন", cls: "bg-tint text-brand" },
 };
 

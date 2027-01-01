@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { SYLHET_DISTRICTS } from "@/data/constants";
+import { BLOOD_GROUPS, DISTRICTS, SYLHET_DISTRICTS } from "@/data/constants";
 import { useSubmissionLock } from "@/lib/useSubmissionLock";
 import { useTr } from "@/lib/useLang";
 import { Card, CardBody } from "@/components/ui/Card";
@@ -17,7 +17,17 @@ export default function VolunteerPage() {
   const { t: tx } = useTr();
   const submission = useSubmissionLock();
   const [serverError, setServerError] = useState("");
-  const [form, setForm] = useState({ full_name: "", phone: "", email: "", upazila: "", role: "" });
+  const [form, setForm] = useState({
+    full_name: "",
+    phone: "",
+    email: "",
+    upazila: "",
+    role: "",
+    blood_group: "",
+    district: "",
+    skills: "",
+    availability: "",
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -41,12 +51,19 @@ export default function VolunteerPage() {
       // Supabase ক্লায়েন্ট শুধু সাবমিটে — পেজের প্রাথমিক বান্ডলে থাকে না।
       const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
+      // status is deliberately not sent: applications land as
+      // 'pending' (column default + RLS policy) until an officer
+      // approves them in /admin/volunteers.
       const { error } = await supabase.from("volunteers").insert({
         full_name: parsed.data.full_name,
         phone: normalizeBdPhone(parsed.data.phone),
         email: parsed.data.email || null,
         upazila: parsed.data.upazila,
         role: parsed.data.role || null,
+        blood_group: parsed.data.blood_group || null,
+        district: parsed.data.district || null,
+        skills: parsed.data.skills || null,
+        availability: parsed.data.availability || null,
       });
       if (error) throw error;
       setDone(true);
@@ -148,6 +165,54 @@ export default function VolunteerPage() {
               </select>
             </FormField>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label={tx("জেলা")} htmlFor="vol-district">
+              <select
+                id="vol-district"
+                className="input"
+                value={form.district}
+                onChange={(e) => set("district", e.target.value)}
+              >
+                <option value="">{tx("নির্বাচন করুন")}</option>
+                {DISTRICTS.map((d) => (
+                  <option key={d} value={d}>
+                    {tx(d)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label={tx("রক্তের গ্রুপ")} htmlFor="vol-blood">
+              <select
+                id="vol-blood"
+                className="input"
+                value={form.blood_group}
+                onChange={(e) => set("blood_group", e.target.value)}
+              >
+                <option value="">{tx("নির্বাচন করুন")}</option>
+                {BLOOD_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          </div>
+          <FormField label={tx("দক্ষতা ও অভিজ্ঞতা")} htmlFor="vol-skills" hint={tx("যেমন: প্রচার, ছবি তোলা, রক্তদাতা সমন্বয়")}>
+            <input
+              id="vol-skills"
+              className="input"
+              value={form.skills}
+              onChange={(e) => set("skills", e.target.value)}
+            />
+          </FormField>
+          <FormField label={tx("সময় দিতে পারবেন")} htmlFor="vol-availability" hint={tx("যেমন: সপ্তাহান্তে, বিকেলে")}>
+            <input
+              id="vol-availability"
+              className="input"
+              value={form.availability}
+              onChange={(e) => set("availability", e.target.value)}
+            />
+          </FormField>
           <FormField label={tx("আপনি কীভাবে সাহায্য করতে চান?")} htmlFor="vol-skill" hint={tx("যেমন: রক্তদাতা সমন্বয়, প্রচার, ইভেন্ট ব্যবস্থাপনা")}>
             <input
               id="vol-skill"
