@@ -152,7 +152,7 @@ export default function MyDonationRecords() {
                 <span className="text-sm font-semibold text-ink">
                   {rec.donated_at ? fmtDate(rec.donated_at, lang) : "—"}
                 </span>
-                <span className="chip min-h-9">
+                <span className="chip min-h-11">
                   {verificationStatusLabel(rec.verification_status, lang)}
                 </span>
                 {rec.units ? (
@@ -173,7 +173,7 @@ export default function MyDonationRecords() {
                     type="button"
                     disabled={busyId === rec.id}
                     onClick={() => confirmByRequester(rec.id)}
-                    className="btn-outline min-h-9 px-3 text-xs"
+                    className="btn-outline min-h-11 px-3 text-xs"
                   >
                     {busyId === rec.id ? (
                       <Loader2 size={14} className="animate-spin" aria-hidden />
@@ -189,7 +189,7 @@ export default function MyDonationRecords() {
                       type="button"
                       disabled={busyId === rec.id}
                       onClick={() => review(rec.id, "verified")}
-                      className="btn-outline min-h-9 px-3 text-xs"
+                      className="btn-outline min-h-11 px-3 text-xs"
                     >
                       <Check size={14} aria-hidden />
                       {tx("Verify")}
@@ -198,7 +198,7 @@ export default function MyDonationRecords() {
                       type="button"
                       disabled={busyId === rec.id}
                       onClick={() => review(rec.id, "rejected")}
-                      className="btn-outline min-h-9 px-3 text-xs"
+                      className="btn-outline min-h-11 px-3 text-xs"
                     >
                       <X size={14} aria-hidden />
                       {tx("Reject")}
@@ -210,7 +210,7 @@ export default function MyDonationRecords() {
                     type="button"
                     disabled={busyId === rec.id}
                     onClick={() => openCertificate(rec)}
-                    className="btn-blood min-h-9 px-3 text-xs"
+                    className="btn-blood min-h-11 px-3 text-xs"
                   >
                     {busyId === rec.id ? (
                       <Loader2 size={14} className="animate-spin" aria-hidden />

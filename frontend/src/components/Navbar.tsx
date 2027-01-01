@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/lazy";
 import NotificationBell from "@/components/NotificationBell";
+import MessagesBadge from "@/components/MessagesBadge";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
 import { openCommandPalette } from "@/lib/commandPalette";
@@ -284,6 +285,7 @@ export default function Navbar({
                     : tx("স্টাফ")}
                 </Link>
               )}
+              <MessagesBadge />
               <NotificationBell />
               <Link
                 href="/dashboard"

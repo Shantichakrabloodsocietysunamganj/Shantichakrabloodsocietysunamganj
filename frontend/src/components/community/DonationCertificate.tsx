@@ -135,7 +135,7 @@ export default function DonationCertificate({
         <button
           type="button"
           onClick={() => window.print()}
-          className="btn-outline min-h-10 shrink-0 print:hidden"
+          className="btn-outline min-h-11 shrink-0 print:hidden"
         >
           <Printer size={15} aria-hidden />
           {tx("Print / save as PDF")}

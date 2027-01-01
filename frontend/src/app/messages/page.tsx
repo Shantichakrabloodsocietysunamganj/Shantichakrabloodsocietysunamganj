@@ -43,6 +43,13 @@ export default function MessagesInboxPage() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
   return (
     <div className="container-page py-10">
       <header className="mb-6">

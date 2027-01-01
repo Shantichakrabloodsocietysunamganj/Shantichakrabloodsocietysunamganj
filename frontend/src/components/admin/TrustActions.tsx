@@ -70,7 +70,7 @@ export function TrustExportButtons({ report }: { report: DailyOpsReport }) {
       <button
         type="button"
         onClick={() => downloadOpsReportCsv(report)}
-        className="btn-outline min-h-10 px-3 text-xs"
+        className="btn-outline min-h-11 px-3 text-xs"
       >
         <Download size={15} aria-hidden />
         {tx("Download CSV")}
@@ -78,7 +78,7 @@ export function TrustExportButtons({ report }: { report: DailyOpsReport }) {
       <button
         type="button"
         onClick={() => window.print()}
-        className="btn-outline min-h-10 px-3 text-xs"
+        className="btn-outline min-h-11 px-3 text-xs"
       >
         <Printer size={15} aria-hidden />
         {tx("Print / save as PDF")}
@@ -117,7 +117,7 @@ export function FraudFlagActions({ flagId }: { flagId: string }) {
         type="button"
         disabled={busy}
         onClick={() => review("resolved")}
-        className="btn-outline min-h-9 px-2.5 text-xs"
+        className="btn-outline min-h-11 px-2.5 text-xs"
         aria-label={tx("Mark flag resolved")}
       >
         <Check size={13} aria-hidden />
@@ -127,7 +127,7 @@ export function FraudFlagActions({ flagId }: { flagId: string }) {
         type="button"
         disabled={busy}
         onClick={() => review("dismissed")}
-        className="btn-outline min-h-9 px-2.5 text-xs"
+        className="btn-outline min-h-11 px-2.5 text-xs"
         aria-label={tx("Dismiss flag")}
       >
         <X size={13} aria-hidden />
@@ -165,7 +165,7 @@ export function RefreshFraudFlagsButton() {
       type="button"
       onClick={refresh}
       disabled={busy}
-      className="btn-outline min-h-10 px-3 text-xs print:hidden"
+      className="btn-outline min-h-11 px-3 text-xs print:hidden"
     >
       {busy ? (
         <Loader2 size={15} className="animate-spin" aria-hidden />
@@ -207,7 +207,7 @@ export function ConversationReportActions({ reportId }: { reportId: string }) {
         type="button"
         disabled={busy}
         onClick={() => review("resolved")}
-        className="btn-outline min-h-9 px-2.5 text-xs"
+        className="btn-outline min-h-11 px-2.5 text-xs"
         aria-label={tx("Mark report resolved")}
       >
         <Check size={13} aria-hidden />
@@ -217,7 +217,7 @@ export function ConversationReportActions({ reportId }: { reportId: string }) {
         type="button"
         disabled={busy}
         onClick={() => review("dismissed")}
-        className="btn-outline min-h-9 px-2.5 text-xs"
+        className="btn-outline min-h-11 px-2.5 text-xs"
         aria-label={tx("Dismiss report")}
       >
         <X size={13} aria-hidden />

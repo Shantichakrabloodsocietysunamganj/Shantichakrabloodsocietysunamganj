@@ -55,7 +55,7 @@ export default function ConversationStarter({
       type="button"
       onClick={start}
       disabled={busy}
-      className={className ?? "btn-outline min-h-9 shrink-0 px-3 text-xs"}
+      className={className ?? "btn-outline min-h-11 shrink-0 px-3 text-xs"}
     >
       {busy ? (
         <Loader2 size={14} className="animate-spin" aria-hidden />

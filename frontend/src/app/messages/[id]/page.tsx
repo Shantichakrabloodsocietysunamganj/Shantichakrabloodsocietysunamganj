@@ -7,7 +7,7 @@
 //  reporting and blocking all go through security-definer RPCs.
 // =============================================================
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Ban, Flag, Loader2, Send } from "lucide-react";
@@ -39,8 +39,11 @@ export default function ConversationThreadPage() {
   const [reportFor, setReportFor] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState<ReportReason>("spam");
   const [busy, setBusy] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef(false);
+  const prevCountRef = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     const supabase = await getBrowserClient();
     const {
       data: { user },
@@ -54,7 +57,7 @@ export default function ConversationThreadPage() {
     });
     if (!error && data && typeof data === "object") {
       setThread(data as ConversationThreadData);
-    } else if (error) {
+    } else if (error && !silent) {
       toast("error", dbErrorMessage(error as { code?: string; message?: string }, lang));
       router.push("/messages");
     }
@@ -64,6 +67,28 @@ export default function ConversationThreadPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Gentle live refresh: poll only while the tab is visible, and
+  // keep the view pinned to the newest message only when the
+  // reader was already near the bottom.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      stickRef.current =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 240;
+      void load(true);
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  const messageCount = thread?.messages.length ?? 0;
+  useEffect(() => {
+    if (messageCount > prevCountRef.current && stickRef.current) {
+      bottomRef.current?.scrollIntoView({ block: "end" });
+    }
+    prevCountRef.current = messageCount;
+  }, [messageCount]);
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +103,7 @@ export default function ConversationThreadPage() {
       });
       if (error) throw error;
       setDraft("");
+      stickRef.current = true;
       await load();
     } catch (err) {
       toast("error", dbErrorMessage(err as { code?: string; message?: string }, lang));
@@ -162,7 +188,7 @@ export default function ConversationThreadPage() {
                 {conv.hospital ?? ""} · {conv.upazila ?? ""} · {conv.district ?? ""}
               </p>
             </div>
-            <Link href={`/requests/${conv.request_id}`} className="btn-outline min-h-9 px-3 text-xs">
+            <Link href={`/requests/${conv.request_id}`} className="btn-outline min-h-11 px-3 text-xs">
               {tx("View request")}
             </Link>
             {!closed && (
@@ -170,7 +196,7 @@ export default function ConversationThreadPage() {
                 type="button"
                 onClick={blockOther}
                 disabled={busy}
-                className="btn-outline min-h-9 px-3 text-xs"
+                className="btn-outline min-h-11 px-3 text-xs"
               >
                 <Ban size={14} aria-hidden />
                 {tx("Block")}
@@ -218,7 +244,7 @@ export default function ConversationThreadPage() {
                               aria-label={tx("Report reason")}
                               value={reportReason}
                               onChange={(e) => setReportReason(e.target.value as ReportReason)}
-                              className="min-h-9 rounded-lg border border-brand-200 bg-surface px-2 text-xs text-ink"
+                              className="min-h-11 rounded-lg border border-brand-200 bg-surface px-2 text-xs text-ink"
                             >
                               {REPORT_REASONS.map((r) => (
                                 <option key={r.value} value={r.value}>
@@ -230,14 +256,14 @@ export default function ConversationThreadPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => submitReport(m.id)}
-                              className="btn-outline min-h-9 px-2.5 text-xs"
+                              className="btn-outline min-h-11 px-2.5 text-xs"
                             >
                               {tx("Send report")}
                             </button>
                             <button
                               type="button"
                               onClick={() => setReportFor(null)}
-                              className="btn-ghost min-h-9 px-2.5 text-xs"
+                              className="btn-ghost min-h-11 px-2.5 text-xs"
                             >
                               {tx("Cancel")}
                             </button>
@@ -260,6 +286,7 @@ export default function ConversationThreadPage() {
             )}
           </div>
 
+          <div ref={bottomRef} />
           {!closed && (
             <form onSubmit={send} className="mt-4 flex items-end gap-2 border-t border-brand-100 pt-3">
               <label className="sr-only" htmlFor="message-draft">
