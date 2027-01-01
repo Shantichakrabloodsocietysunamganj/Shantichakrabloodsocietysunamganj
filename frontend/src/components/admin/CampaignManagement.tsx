@@ -22,6 +22,7 @@ import { useToast } from "@/components/Toast";
 import { dbErrorMessage } from "@/lib/dbError";
 import { shortDate } from "@/lib/format";
 import AdminGate from "@/components/admin/AdminGate";
+import CampaignParticipantsPanel from "@/components/community/CampaignParticipantsPanel";
 import {
   CAMPAIGN_KIND_BN,
   stateOf,
@@ -381,6 +382,10 @@ export default function AdminCampaignsPage() {
                   {tx("তালিকায় নাম")}: {counts[c.id] ?? 0}
                 </div>
               </dl>
+
+              <div className="mt-3">
+                <CampaignParticipantsPanel campaignId={c.id} />
+              </div>
 
               <div className="mt-3 flex gap-1 border-t border-line pt-3">
                 <button

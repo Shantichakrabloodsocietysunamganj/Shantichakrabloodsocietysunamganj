@@ -272,3 +272,58 @@ export function requestResponseStatusLabel(
 export function escapeIlikePattern(term: string): string {
   return term.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
 }
+
+// ---------------------------------------------------------------------
+// Campaign participations (phase21) — organizer view + public counts
+// ---------------------------------------------------------------------
+
+export type CampaignParticipantLite = {
+  participation_id: string;
+  campaign_id: string;
+  user_id: string;
+  kind: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  participant_name: string | null;
+  avatar_url: string | null;
+  blood_group: string | null;
+  is_verified_donor: boolean;
+};
+
+export type CampaignParticipantCounts = {
+  campaign_id: string;
+  registered_count: number;
+  attended_count: number;
+  volunteer_count: number;
+};
+
+export function participationStatusLabel(
+  status: string | null | undefined,
+  lang: Lang,
+): string {
+  switch (status) {
+    case "registered":
+      return lang === "en" ? "Registered" : "নিবন্ধিত";
+    case "attended":
+      return lang === "en" ? "Attended" : "উপস্থিত ছিলেন";
+    case "cancelled":
+      return lang === "en" ? "Cancelled" : "বাতিল করেছেন";
+    default:
+      return status ?? "";
+  }
+}
+
+export function participationKindLabel(
+  kind: string | null | undefined,
+  lang: Lang,
+): string {
+  switch (kind) {
+    case "donor":
+      return lang === "en" ? "Donor" : "দাতা";
+    case "volunteer":
+      return lang === "en" ? "Volunteer" : "স্বেচ্ছাসেবক";
+    default:
+      return kind ?? "";
+  }
+}

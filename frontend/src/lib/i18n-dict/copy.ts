@@ -1153,6 +1153,14 @@ export const EN_COPY: Record<string, string> = {
   "Search results for": "খোঁজার ফল",
   "My help responses": "সাহায্যের জন্য আমার সাড়া",
   "Requests where you offered to help": "যে অনুরোধগুলোতে আপনি সাহায্যের সাড়া দিয়েছেন",
+// ---- phase21: campaign participants ----
+  "Campaign registrations": "ক্যাম্পেইনের নিবন্ধন",
+  "No registrations yet": "এখনো কোনো নিবন্ধন নেই",
+  "Mark attended": "উপস্থিত হিসেবে চিহ্নিত করুন",
+  "Undo attendance": "উপস্থিতি বাতিল করুন",
+  "Attendance updated": "উপস্থিতির অবস্থা হালনাগাদ হয়েছে",
+  "Registrations could not be loaded. Please try again.": "নিবন্ধনের তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "registered participants": "জন নিবন্ধন করেছেন",
 };
 
 /** Bangla → English, the other direction (same pairs). */
@@ -2303,6 +2311,14 @@ export const CODEX: Record<string, string> = {
   "খোঁজার ফল": "Search results for",
   "সাহায্যের জন্য আমার সাড়া": "My help responses",
   "যে অনুরোধগুলোতে আপনি সাহায্যের সাড়া দিয়েছেন": "Requests where you offered to help",
+// ---- phase21: campaign participants (reverse) ----
+  "ক্যাম্পেইনের নিবন্ধন": "Campaign registrations",
+  "এখনো কোনো নিবন্ধন নেই": "No registrations yet",
+  "উপস্থিত হিসেবে চিহ্নিত করুন": "Mark attended",
+  "উপস্থিতি বাতিল করুন": "Undo attendance",
+  "উপস্থিতির অবস্থা হালনাগাদ হয়েছে": "Attendance updated",
+  "নিবন্ধনের তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।": "Registrations could not be loaded. Please try again.",
+  "জন নিবন্ধন করেছেন": "registered participants",
 };
 
 /** ফাইলভিত্তিক ব্যতিক্রম: একই ইংরেজি শব্দ ভিন্ন প্রেক্ষাপটে ভিন্ন বাংলা। */

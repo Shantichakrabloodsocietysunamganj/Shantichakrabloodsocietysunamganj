@@ -4,6 +4,8 @@ import {
   categoryLabel,
   escapeIlikePattern,
   isPostCategory,
+  participationKindLabel,
+  participationStatusLabel,
   requestResponseStatusLabel,
   threadRootId,
   validatePostDraft,
@@ -101,5 +103,16 @@ describe("escapeIlikePattern", () => {
     expect(escapeIlikePattern("a_b")).toBe("a\\_b");
     expect(escapeIlikePattern("a\\b")).toBe("a\\\\b");
     expect(escapeIlikePattern("plain text")).toBe("plain text");
+  });
+});
+
+describe("campaign participation labels (phase21)", () => {
+  it("labels statuses and kinds in both languages", () => {
+    expect(participationStatusLabel("registered", "bn")).toBe("নিবন্ধিত");
+    expect(participationStatusLabel("attended", "en")).toBe("Attended");
+    expect(participationStatusLabel("cancelled", "bn")).toBe("বাতিল করেছেন");
+    expect(participationKindLabel("donor", "en")).toBe("Donor");
+    expect(participationKindLabel("volunteer", "bn")).toBe("স্বেচ্ছাসেবক");
+    expect(participationStatusLabel(null, "en")).toBe("");
   });
 });

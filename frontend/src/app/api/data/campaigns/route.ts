@@ -22,6 +22,44 @@ function unavailable() {
   );
 }
 
+
+type CampaignRow = Record<string, unknown> & { id: string };
+
+/**
+ * Merge public aggregate registration counts (phase21) when the RPC
+ * exists. Any failure leaves the rows untouched — counts are a
+ * transparency extra, never a reason to fail the list. Aggregate
+ * numbers only; no participant data leaves the database here.
+ */
+async function withParticipantCounts(
+  supabase: unknown,
+  rows: CampaignRow[],
+): Promise<CampaignRow[]> {
+  try {
+    const rpc = (supabase as { rpc?: unknown }).rpc;
+    if (typeof rpc !== "function" || rows.length === 0) return rows;
+    const { data, error } = await (rpc as (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: unknown }>)(
+      "get_public_campaign_participant_counts",
+      {},
+    );
+    if (error || !Array.isArray(data)) return rows;
+    const counts = new Map<string, number>();
+    for (const r of data as Array<Record<string, unknown>>) {
+      const total = Number(r.registered_count ?? 0) + Number(r.attended_count ?? 0);
+      if (typeof r.campaign_id === "string" && Number.isFinite(total)) {
+        counts.set(r.campaign_id, total);
+      }
+    }
+    if (counts.size === 0) return rows;
+    return rows.map((c) => (counts.has(c.id) ? { ...c, participant_count: counts.get(c.id) } : c));
+  } catch {
+    return rows;
+  }
+}
+
 export async function GET() {
   try {
     const supabase = await createClient();
@@ -34,7 +72,7 @@ export async function GET() {
       .limit(50);
 
     if (!extended.error) {
-      return NextResponse.json({ campaigns: extended.data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ campaigns: await withParticipantCounts(supabase, (extended.data ?? []) as CampaignRow[]) }, { headers: { "Cache-Control": "no-store" } });
     }
 
     // Pre-phase19 databases lack cover/report columns — retry with the
@@ -50,7 +88,7 @@ export async function GET() {
     if (error) {
       return unavailable();
     }
-    return NextResponse.json({ campaigns: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ campaigns: await withParticipantCounts(supabase, (data ?? []) as CampaignRow[]) }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return unavailable();
   }

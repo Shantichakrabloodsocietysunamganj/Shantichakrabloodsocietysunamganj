@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, PhoneCall } from "lucide-react";
+import { CalendarDays, Clock, MapPin, PhoneCall, Users } from "lucide-react";
 import { site } from "@/data/site";
 import {
   CAMPAIGN_KIND_BN,
@@ -92,6 +92,14 @@ function CampaignCard({ c, now }: { c: Campaign; now: Date }) {
           <div className="flex items-start gap-2">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
             <dd>{place}</dd>
+          </div>
+        )}
+        {(c.participant_count ?? 0) > 0 && (
+          <div className="flex items-start gap-2">
+            <Users className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+            <dd>
+              {(c.participant_count ?? 0).toLocaleString(en ? "en-US" : "bn-BD")} {t("registered participants")}
+            </dd>
           </div>
         )}
       </dl>
