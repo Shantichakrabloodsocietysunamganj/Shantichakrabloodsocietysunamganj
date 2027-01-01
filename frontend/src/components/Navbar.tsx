@@ -25,6 +25,7 @@ import { SERVICE_CATEGORIES, SERVICES, serviceTitle } from "@/data/services";
 import { site } from "@/data/site";
 import { t, type Lang } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
+import { roleHas } from "@/lib/roles";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 
 /* App-style navigation: ৪টি মূল গন্তব্য + একটাই "সেবা" hub।
@@ -274,7 +275,9 @@ export default function Navbar({
               {(profile.role === "admin" ||
                 profile.role === "moderator" ||
                 profile.role === "founder" ||
-                profile.role === "president") && (
+                profile.role === "president" ||
+                roleHas(profile.role, "teams.manage") ||
+                roleHas(profile.role, "attendance.manage")) && (
                 <Link
                   href="/admin"
                   className="btn-ghost btn-sm inline-flex items-center gap-1.5"

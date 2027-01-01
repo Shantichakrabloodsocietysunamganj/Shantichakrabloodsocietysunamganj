@@ -38,7 +38,10 @@ const PAGE_GUARD: Record<string, (role: string) => boolean> = {
     roleHas(role, "finance.read") ||
     roleHas(role, "members.manage") ||
     roleHas(role, "organizations.manage") ||
-    roleHas(role, "site.identity.manage"),
+    roleHas(role, "site.identity.manage") ||
+    // phase27: দলনেতা /admin-এ এলে /admin/teams-এ পাঠানো হয়
+    roleHas(role, "teams.manage") ||
+    roleHas(role, "attendance.manage"),
   "/admin/activity": (role) => isStaffRole(role),
   "/admin/analytics": (role) => isStaffRole(role),
   "/admin/control-center": (role) => isStaffRole(role),

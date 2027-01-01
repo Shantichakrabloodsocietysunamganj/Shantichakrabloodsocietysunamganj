@@ -14,7 +14,7 @@ import { logActivity } from "@/lib/activity";
 import DonutChart from "@/components/DonutChart";
 import { getEligibility } from "@/lib/donation";
 import { useTr } from "@/lib/useLang";
-import { isAdminRole, isFinanceRole, isStaffRole } from "@/lib/roles";
+import { isAdminRole, isFinanceRole, isStaffRole, roleHas } from "@/lib/roles";
 import { ADMIN_GROUPS } from "@/lib/adminNav";
 import { ChevronRight } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -113,6 +113,14 @@ export default function AdminPage() {
       .eq("id", user.id)
       .single();
     if (!isStaffRole(prof?.role)) {
+      // phase27: দলনেতা স্টাফ নন, কিন্তু তাঁর নিজের পাতা আছে — সোজা সেখানে
+      if (
+        roleHas(prof?.role, "teams.manage") ||
+        roleHas(prof?.role, "attendance.manage")
+      ) {
+        router.replace("/admin/teams");
+        return;
+      }
       setLoading(false);
       return;
     }

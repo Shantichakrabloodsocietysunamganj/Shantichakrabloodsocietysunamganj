@@ -122,6 +122,11 @@ export default function DashboardShell({
       "members.manage",
       "organizations.manage",
       "site.identity.manage",
+      "volunteers.manage",
+      "teams.manage",
+      "attendance.manage",
+      "meetings.manage",
+      "areas.manage",
     ]) ||
     partner
   )
