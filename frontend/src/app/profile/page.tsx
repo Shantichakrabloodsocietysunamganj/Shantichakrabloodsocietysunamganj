@@ -8,6 +8,7 @@ import MyDonationRecords from "@/components/community/MyDonationRecords";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { getSession } from "@/lib/auth";
@@ -102,6 +103,11 @@ export default async function ProfilePage() {
       <div className="container-page py-6 sm:py-10">
         <div className="mx-auto max-w-3xl">
           <header className="mb-5 overflow-hidden rounded-3xl border border-line bg-surface">
+            {typeof profile?.cover_url === "string" && profile.cover_url && (
+              <div className="relative h-32 bg-surface-2 sm:h-40">
+                <SmartImage src={profile.cover_url as string} alt={tx("Profile cover photo")} sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+              </div>
+            )}
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-start gap-4">
                 <Avatar name={name} src={(profile?.avatar_url as string | null) ?? session.profile?.avatar_url ?? null} size="lg" className="h-16 w-16 rounded-2xl text-xl" />

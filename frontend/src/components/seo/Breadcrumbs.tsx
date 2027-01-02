@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { absoluteUrl } from "@/lib/site-url";
-import { tr } from "@/lib/i18n";
+import { tr, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
 export interface BreadcrumbItem {
@@ -20,10 +20,21 @@ export interface BreadcrumbItem {
  * সার্ভার কম্পোনেন্ট হিসেবে ব্যবহারযোগ্য (কোনো state নেই); ক্রমটি
  * হোম → … → বর্তমান পেজ, শেষটি লিংক নয় বরং `aria-current="page"`।
  */
-export default async function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+/**
+ * Sync presentational core (Phase 30d): pages that already resolved
+ * `lang` server-side render this directly — an async child component
+ * breaks test renderers that await only the page component, and adds
+ * nothing when lang is already in hand.
+ */
+export function BreadcrumbList({
+  items,
+  lang,
+}: {
+  items: BreadcrumbItem[];
+  lang: Lang;
+}) {
   if (items.length === 0) return null;
 
-  const lang = await getLang();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -75,4 +86,9 @@ export default async function Breadcrumbs({ items }: { items: BreadcrumbItem[] }
       </nav>
     </>
   );
+}
+
+export default async function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+  const lang = await getLang();
+  return <BreadcrumbList items={items} lang={lang} />;
 }

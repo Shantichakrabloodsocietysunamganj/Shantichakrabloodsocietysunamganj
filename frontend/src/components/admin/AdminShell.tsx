@@ -181,7 +181,7 @@ export default function AdminShell({
         {/* ---- Content ---- */}
         <div className="min-w-0">
           {/* Mobile header: current module + drawer trigger */}
-          <div className="mb-4 flex items-center gap-2 lg:hidden">
+          <div className="sticky top-3 z-30 mb-4 flex items-center gap-2 rounded-2xl border border-line bg-surface/95 p-2 shadow-xs backdrop-blur lg:hidden">
             <button
               type="button"
               onClick={() => setDrawer(true)}
