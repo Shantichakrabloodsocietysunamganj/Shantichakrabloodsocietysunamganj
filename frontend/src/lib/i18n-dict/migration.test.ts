@@ -62,6 +62,10 @@ const RELEASE_BASE = "1ca0e8353a9974170833607dc5b15ec5676ea5d6";
  * কারণ লিখুন — তালিকায় না থাকলে লেখা হারালে টেস্ট লাল হবে।
  */
 const RETIRED = [
+  // ২০২৭-০১-০২ (Phase 34): RequesterFollowUp কাস্টম overlay থেকে shared
+  // Sheet-এ গেল; নিজের X বাটনের "Remind me later" লেবেলের বদলে এখন
+  // Sheet-এর মানক "Close dialog" — আচরণ একই (dismiss = 6h পিছিয়ে)।
+  "src/components/RequesterFollowUp.tsx: Remind me later",
   // ২০২৬-১২-২২: দুই ট্যাবের প্রায় একই নাম ছিল; এখন "By date" / "By blood group"।
   "src/components/RequestsTabs.tsx: Request list",
   // ২০২৬-১২-২৪: তিন ধাপের বদলে এক পাতার ফর্ম; ধাপ, অগ্রগতি ও পর্যালোচনার লেখা নেই।
