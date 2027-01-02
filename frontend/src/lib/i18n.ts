@@ -15,6 +15,8 @@ export const DICT: Record<string, { bn: string; en: string }> = {
   "nav.donors": { bn: "রক্তদাতা", en: "Donors" },
   "nav.needBlood": { bn: "রক্ত লাগবে?", en: "Need Blood?" },
   "nav.urgent": { bn: "জরুরি", en: "Urgent" },
+  "nav.bloodFeed": { bn: "রক্ত ফিড", en: "Blood Feed" },
+  "nav.campaigns": { bn: "ক্যাম্পেইন", en: "Campaigns" },
   "nav.account": { bn: "অ্যাকাউন্ট", en: "Account" },
   "nav.gallery": { bn: "গ্যালারি", en: "Gallery" },
   "nav.blog": { bn: "ব্লগ", en: "Blog" },
