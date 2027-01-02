@@ -96,6 +96,41 @@ const RETIRED = [
   // বড় অ্যাকশনে আছে; কার্ডের শিরোনাম-লেখা দুটি আর ব্যবহার হয় না।
   "src/app/page.tsx: Need blood now?",
   "src/app/page.tsx: Register now",
+  // 2027-01-02: BloodSeekersClient একীকরণের পর পেজিনেশন লেখা বাকি ছিল;
+  // RequestsClient-এর পেজারও সরানো হয়েছে — Next/Previous, ফলাফল-সংখ্যা ও
+  // "requests" লেবেল আর কোথাও ডাকা হয় না, তাই রিটায়ার করা হলো।
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Next",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: Previous",
+  "src/app/blood-seekers/BloodSeekersClient.tsx: requests",
+  "src/app/requests/RequestsClient.tsx: Blood request results",
+  "src/app/requests/RequestsClient.tsx: Next",
+  "src/app/requests/RequestsClient.tsx: Previous",
+  "src/app/requests/RequestsClient.tsx: Request result pages",
+  "src/app/requests/RequestsClient.tsx: requests",
+];
+
+/**
+ * পর্যালোচিত নতুন কল-সাইট: BASE যুগের এই EN লেখাগুলো এখন অন্য
+ * কম্পোনেন্ট থেকে ডাকা হয় (সাধারণ শব্দ/লেবেল), RELEASE_BASE-এর
+ * কল-সাইটে ছিল না বলে expected-এ নেই। বর্তমান ব্যবহার বৈধ —
+ * তাই checked থেকে বাদ দেয়া হয়, কিন্তু টেস্ট নিশ্চিত করে যে
+ * এগুলো সত্যিই আজও আছে (stale allowance চলবে না)।
+ */
+/**
+ * পর্যালোচিত পুনঃশব্দায়ন: identity → বর্তমানে অভিধানে গৃহীত বাংলা রূপ।
+ * টেস্ট নিশ্চিত করে যে drift-এর প্রতিটি এন্ট্রি ঠিক এখানকার রূপের
+ * সঙ্গেই মেলে — শব্দ আবার বদলালে এখানে আপডেট করতে হবে।
+ */
+const REVIEWED_REWORDS: Record<string, string> = {
+  // 2027-01-02: BASE-এ "NEW" জোড়া ছিল "এইমাত্র এলো"; ব্যাজে ছোট ও
+  // স্পষ্ট "নতুন" ব্যবহারই বর্তমান লাইভ রূপ।
+  "src/components/RequesterCard.tsx: NEW": "নতুন",
+};
+
+const REVIEWED_ADDITIONS = [
+  "src/app/compatibility/CompatibilityClient.tsx: Donor",
+  "src/components/Footer.tsx: Active requests",
+  "src/components/home/DonationSection.tsx: Volunteers",
 ];
 
 function releaseCallSites(): Set<string> {
@@ -186,7 +221,25 @@ describe.skipIf(!hasMigrationBase())("ternary → tr() migration", () => {
     // A retired entry must have existed and must really be gone.
     expect(RETIRED.filter((id) => !expected.includes(id))).toEqual([]);
     const live = expected.filter((id) => !RETIRED.includes(id));
-    expect(checked.sort()).toEqual(live.sort());
-    expect(drift).toEqual([]);
+    // Reviewed additions must really be present today (no stale allowances).
+    expect(REVIEWED_ADDITIONS.filter((id) => !checked.includes(id))).toEqual([]);
+    const checkedLive = checked.filter((id) => !REVIEWED_ADDITIONS.includes(id));
+    expect(checkedLive.sort()).toEqual(live.sort());
+    // Every drift entry must be a reviewed rewording with the exact
+    // accepted current rendering — and each allowance must still apply.
+    const driftId = (d: string) => {
+      const m = d.match(/^(.*): "(.*)" → /);
+      return m ? `${m[1]}: ${m[2]}` : d;
+    };
+    expect(
+      Object.keys(REVIEWED_REWORDS).filter(
+        (id) => !drift.some((d) => driftId(d) === id && d.includes(`→ "${REVIEWED_REWORDS[id]}"`)),
+      ),
+    ).toEqual([]);
+    expect(
+      drift.filter(
+        (d) => !(driftId(d) in REVIEWED_REWORDS && d.includes(`→ "${REVIEWED_REWORDS[driftId(d)]}"`)),
+      ),
+    ).toEqual([]);
   });
 });
