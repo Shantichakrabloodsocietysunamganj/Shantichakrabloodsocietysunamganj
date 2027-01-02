@@ -8,6 +8,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 import FloatingActions from "@/components/FloatingActions";
 import BottomNav from "@/components/BottomNav";
 import PublicChrome, { MainRegion } from "@/components/PublicChrome";
+import PublicRails from "@/components/rails/PublicRails";
 import CookieBanner from "@/components/CookieBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import TrafficPing from "@/components/TrafficPing";
@@ -207,7 +208,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   তার নিচে ঢুকে যেত। তাই ওই উচ্চতা সমান ফাঁকা জায়গা রাখা হয়
                   (safe-area ছাড়া, ওটা nav নিজেই যোগ করে; অ্যাডমিনে ট্যাব নেই,
                   তাই ফাঁকাও নেই)। */}
-              <MainRegion>{children}</MainRegion>
+              <MainRegion>
+                <PublicRails
+                  profile={profile}
+                  emergencyPhone={settings.phone || site.phone}
+                >
+                  {children}
+                </PublicRails>
+              </MainRegion>
               <PublicChrome>
                 <Footer settings={settings} lang={lang} className="pb-[4.25rem] lg:pb-0" />
                 <BackToTop />

@@ -22,6 +22,7 @@ import { Card, CardBody } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
 import { Badge } from "@/components/ui/Badge";
 import AdminGate from "@/components/admin/AdminGate";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import {
   StatCard,
@@ -293,17 +294,11 @@ export default function AdminPage() {
 
   return (
     <div className="container-page py-10">
-      <Card className="mb-6 bg-app-hero p-4 sm:p-6">
-        <CardBody className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-              {tx("ব্যবস্থাপনা ড্যাশবোর্ড")}
-            </h1>
-            <p className="text-sm text-ink-2">
-              {tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+      <AdminPageHeader
+        title={tx("ব্যবস্থাপনা ড্যাশবোর্ড")}
+        description={tx("সমিতির সম্পূর্ণ ব্যবস্থাপনা এক জায়গায়।")}
+        action={
+          <>
             <Link href="/" className="btn-outline">
               {tx("হোমে যান")}
             </Link>
@@ -312,9 +307,9 @@ export default function AdminPage() {
                 {tx("⚙️ সেটিংস")}
               </Link>
             )}
-          </div>
-        </CardBody>
-      </Card>
+          </>
+        }
+      />
 
       <nav className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(["overview", "requests", "donors", "contacts"] as Tab[]).map((t) => (
