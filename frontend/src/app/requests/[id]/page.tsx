@@ -12,6 +12,7 @@ import Link from "next/link";
 import { Clock3, Phone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import RequestPostHeader from "@/components/RequestPostHeader";
+import { BreadcrumbList } from "@/components/seo/Breadcrumbs";
 import { Card } from "@/components/ui/Card";
 import { notFound } from "next/navigation";
 import { site } from "@/data/site";
@@ -139,6 +140,14 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="container-page pb-28 pt-10 lg:pb-10">
+      <BreadcrumbList
+        lang={lang}
+        items={[
+          { name: tx("হোম"), href: "/" },
+          { name: tx("জরুরি অনুরোধ তালিকা"), href: "/requests" },
+          { name: `${maskName(r.patient_name)} · ${r.blood_group}`, href: `/requests/${id}` },
+        ]}
+      />
       <div className="mx-auto max-w-2xl">
         <Link
           href="/requests"

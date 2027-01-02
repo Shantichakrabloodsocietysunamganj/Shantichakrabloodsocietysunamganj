@@ -21,6 +21,7 @@ import {
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import PublicRecordQr from "@/components/PublicRecordQr";
+import { BreadcrumbList } from "@/components/seo/Breadcrumbs";
 import { SITE_URL } from "@/lib/site-url";
 import Reveal from "@/components/Reveal";
 import { Card, CardBody } from "@/components/ui/Card";
@@ -142,6 +143,14 @@ export default async function DonorVerifyPage({ params }: { params: Promise<{ id
 
   return (
     <div className="container-page py-12">
+      <BreadcrumbList
+        lang={lang}
+        items={[
+          { name: tx("হোম"), href: "/" },
+          { name: tx("রক্তদাতা খুঁজুন"), href: "/donors" },
+          { name: donor.full_name, href: `/donor/${id}` },
+        ]}
+      />
       <div className="mx-auto max-w-2xl">
         <Reveal variant="scale">
         <Card className="overflow-hidden">

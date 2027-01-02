@@ -249,6 +249,10 @@ export default async function Home() {
 
 
 
+      {/* Phase 30b: feed zone — composer, live requests and community in
+          one Facebook-style band. Stats and every section below keep
+          their own place; nothing is moved out or removed. */}
+      <div className="bg-surface-2/60">
       {/* ---- কম্পোজার: Facebook-এর বক্সের মতো — "রক্ত লাগবে? এখানে জানান" ---- */}
       <HomeComposer lang={lang} phone={settings.phone} />
 
@@ -261,6 +265,8 @@ export default async function Home() {
       <Suspense fallback={null}>
         <HomeCommunity lang={lang} en={en} />
       </Suspense>
+      <div aria-hidden="true" className="pb-5 sm:pb-7" />
+      </div>
 
       {/* ---- এক নজরে পরিসংখ্যান ---- */}
       <section className="container-page pb-2">

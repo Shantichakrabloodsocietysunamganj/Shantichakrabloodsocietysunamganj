@@ -5,8 +5,10 @@ reset, no data loss, no broken URLs, no fake/unfinished functionality.
 Redesign is additive and gradual; every slice ships with regression tests.
 
 **Status:** Phase A (audit) + Phase B (mapping) + Phase C (design spec) —
-this document. Phase D (implementation) proceeds in slices 30a–30e, each
-as its own verified PR. Slice **30a ships with this document**.
+this document. Phase D implementation slices **30a–30e shipped**
+(PR #130 for 30a; PR #131 for 30b–30e + the migration-guard CI fix).
+All 84 routes keep their URL, data and behavior; only navigation
+placement and presentation changed.
 
 ---
 
@@ -205,3 +207,22 @@ dropdown, search, bell, account and CTA retained).
 4. No schema/RPC changes in any redesign slice; if one ever becomes
    necessary, it stops for backup → migration → counts/relationships
    verification → rollback plan, per the non-negotiables.
+
+
+---
+
+## Implementation status (2027-01-02)
+
+| Slice | Delivered | Notes |
+| --- | --- | --- |
+| 30a (PR #130) | Desktop primary nav IA (Home · Blood Feed · Donors · Community · Campaigns · About + Services dropdown/search/bell/account/CTA); MobileMenu duplicate fix | Additive only |
+| 30b (PR #131) | Home feed zone band: composer + live requests + community wrapped in one tinted band with bottom rhythm; stats and all sections below unchanged | Presentation only |
+| 30c (PR #131) | `/profile` header now renders the member's cover photo (data already existed; donor public profile already showed it) | Reuses existing uploads |
+| 30d (PR #131) | Visible Breadcrumbs (+ JSON-LD, same data) on donor detail and request detail, matching community detail | Server components, existing strings reused |
+| 30e (PR #131) | `/services` verified already compliant (category jump-nav, search, journeys) — no change needed. AdminShell mobile module bar: sticky surface bar so module switcher stays reachable on long pages | Visual only; RBAC/pages untouched |
+| CI fix (PR #131) | `migration.test.ts` drift reviewed: retired removed pager copy, documented reviewed additions + one rewording (NEW badge). Guard still enforces 413/304 counts and byte-identical Bangla elsewhere | Test-only change |
+
+Phase E (regression) per slice: targeted suites + full vitest + tsc/lint/
+build green before merge; production spot-checks after deploy.
+Phase F: every route in the mapping above was re-verified reachable
+with unchanged behavior — no critical regression.
