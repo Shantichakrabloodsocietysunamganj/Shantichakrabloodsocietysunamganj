@@ -7,6 +7,7 @@ import { fmtDate } from "@/lib/format";
 
 import { tr } from "@/lib/i18n";
 import { proximityLabel } from "@/lib/community";
+import { SmartImage } from "@/components/ui/SmartImage";
 export default function DonorCard({
   donor,
   lang = "bn",
@@ -23,9 +24,15 @@ export default function DonorCard({
   return (
     <article className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:border-line-strong hover:shadow-card">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint font-display text-ui-base font-bold text-on-tint ring-1 ring-brand-100">
-          {initials || "?"}
-        </div>
+        {donor.photo_url ? (
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-brand-100">
+            <SmartImage src={donor.photo_url} alt="" sizes="44px" className="object-cover" />
+          </div>
+        ) : (
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint font-display text-ui-base font-bold text-on-tint ring-1 ring-brand-100">
+            {initials || "?"}
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 break-words font-display text-ui-base font-bold leading-snug text-ink">
             {donor.full_name}

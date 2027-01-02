@@ -37,7 +37,7 @@ const DonorPhoneRequestDialog = dynamic(
 import SavedDirectoryFilter from "@/components/donors/SavedDirectoryFilter";
 
 const PAGE_SIZE = 24;
-const PUBLIC_DONOR_FIELDS = "id, full_name, blood_group, district, upazila";
+const PUBLIC_DONOR_FIELDS = "id, full_name, blood_group, district, upazila, photo_url";
 
 function safeSearchTerm(value: string) {
   return value

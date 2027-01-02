@@ -165,7 +165,7 @@ async function getSecondary() {
     const [featured, events, faqItems] = await Promise.all([
       supabase
         .from("public_donors")
-        .select("id, full_name, blood_group, district, upazila")
+        .select("id, full_name, blood_group, district, upazila, photo_url")
         .order("full_name", { ascending: true })
         .limit(3),
       supabase

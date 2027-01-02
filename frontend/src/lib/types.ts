@@ -42,6 +42,8 @@ export type PublicDonor = {
   blood_group: string;
   district: string;
   upazila: string;
+  /** Linked profile avatar (Phase 31) — same photo the public profile shows. */
+  photo_url?: string | null;
   /** Only present on the consent-scoped search_public_donors() results. */
   availability_status?: string | null;
   is_verified?: boolean | null;
