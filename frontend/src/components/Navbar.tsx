@@ -30,10 +30,19 @@ import ServiceIcon from "@/components/ui/ServiceIcon";
 
 /* App-style navigation: ৪টি মূল গন্তব্য + একটাই "সেবা" hub।
  আগে ৮টি টপ-লেভেল লিংক + মেগা-মেনু ছিল — মোবাইলে খুব লম্বা হচ্ছিল। */
+// Phase 30 (Facebook-inspired IA, preserve-everything): primary row =
+// Home · Blood Feed (/requests — /blood-seekers 308-redirects here) ·
+// Find Donors · Community · Campaigns · About, then the Services
+// dropdown (every other service), search, notifications bell,
+// profile/account, and the red Request Blood CTA. No destination was
+// removed — Community/About stay in the row, everything else remains
+// one tap away in Services / MobileMenu / Footer.
 const primaryLinks: { href: string; label: (language: Lang) => string }[] = [
-  { href: "/community", label: (language) => t("nav.community", language) },
+  { href: "/", label: (language) => t("nav.home", language) },
+  { href: "/requests", label: (language) => t("nav.bloodFeed", language) },
   { href: "/donors", label: (language) => t("nav.donors", language) },
-  { href: "/requests", label: (language) => t("nav.urgent", language) },
+  { href: "/community", label: (language) => t("nav.community", language) },
+  { href: "/campaigns", label: (language) => t("nav.campaigns", language) },
   { href: "/about", label: (language) => t("nav.about", language) },
 ];
 

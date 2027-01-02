@@ -1,5 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import webpush from "web-push";
+type WebpushLib = typeof import("web-push");
+let webpushP: Promise<WebpushLib> | null = null;
+
+/**
+ * web-push is CommonJS (`export =`): Next's bundler provides NO default
+ * export for it, so a static default import is undefined at runtime and
+ * the first real subscription crashed this route with 500 (verified in
+ * production 2027-01-02). A dynamic import of a CJS module always
+ * exposes `default` = module.exports in Node — load it lazily instead.
+ */
+function loadWebpush(): Promise<WebpushLib> {
+  if (!webpushP) {
+    webpushP = (async () => {
+      const m = (await import("web-push")) as unknown as {
+        default?: WebpushLib;
+      } & WebpushLib;
+      return m.default ?? m;
+    })();
+  }
+  return webpushP;
+}
 import { createClient } from "@/lib/supabase/server";
 import { buildPushPayload, type PushDispatchBody } from "@/lib/push-payload";
 
@@ -77,7 +97,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, sent: 0, skipped: 1 });
   }
 
-  webpush.setVapidDetails(subject, pub, priv);
+  let sendNotification: WebpushLib["sendNotification"];
+  try {
+    const webpush = await loadWebpush();
+    webpush.setVapidDetails(subject, pub, priv);
+    sendNotification = webpush.sendNotification.bind(webpush);
+  } catch (e) {
+    await log({
+      status: "failed",
+      reason: `vapid init failed: ${String((e as Error)?.message ?? e)}`.slice(0, 290),
+    });
+    return NextResponse.json({ ok: false, error: "vapid_init_failed" }, { status: 503 });
+  }
   const payload = JSON.stringify(buildPushPayload(body));
   let sent = 0;
   let failed = 0;
@@ -85,7 +116,7 @@ export async function POST(req: NextRequest) {
 
   for (const s of list) {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         payload,
         { TTL: 3600, urgency: "normal" },
