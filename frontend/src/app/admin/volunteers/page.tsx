@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, MapPin, Phone } from "lucide-react";
@@ -212,14 +214,10 @@ export default function AdminVolunteersPage() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("স্বেচ্ছাসেবক ব্যবস্থাপনা")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {tx("আবেদন অনুমোদন, স্থগিত ও পুনঃসক্রিয়করণ, সম্পূর্ণ প্রোফাইল ও কার্যকলাপের ইতিহাস।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("স্বেচ্ছাসেবক ব্যবস্থাপনা")}</>}
+              description={<>{tx("আবেদন অনুমোদন, স্থগিত ও পুনঃসক্রিয়করণ, সম্পূর্ণ প্রোফাইল ও কার্যকলাপের ইতিহাস।")}</>}
+            />
 
       {failed && (
         <Callout tone="blood">{tx("স্বেচ্ছাসেবক তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।")}</Callout>

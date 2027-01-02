@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
@@ -219,17 +221,10 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("⚙️ ওয়েবসাইট সেটিংস")}
-          </h1>
-          <p className="text-sm text-ink-2">
-            {tx("এখান থেকে লোগো, যোগাযোগ ও গ্যালারি পরিবর্তন করুন।")}
-          </p>
-        </div>
-        <div className="flex gap-2"></div>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("⚙️ ওয়েবসাইট সেটিংস")}</>}
+              description={<>{tx("এখান থেকে লোগো, যোগাযোগ ও গ্যালারি পরিবর্তন করুন।")}</>}
+            />
 
       {savedMsg && (
         <div className="mb-6 rounded-xl bg-success-50 dark:bg-success-950 p-3 text-sm font-medium text-success dark:text-success-300">

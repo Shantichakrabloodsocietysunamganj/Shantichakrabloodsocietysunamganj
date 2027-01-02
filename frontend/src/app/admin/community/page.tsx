@@ -1,3 +1,4 @@
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -114,18 +115,12 @@ export default async function AdminCommunityPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-            <ShieldCheck className="h-6 w-6 text-brand" aria-hidden="true" />
-            {tx("Community moderation")}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">
-            {tx("Review member-submitted donation records, member reports and recent posts. Every count on this page comes from live database records.")}
-          </p>
-        </div>
-        <ExpireStaleRequestsButton />
-      </header>
+      <AdminPageHeader
+              title={<span className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-brand" aria-hidden="true" />
+            {tx("Community moderation")}</span>}
+              description={<>{tx("Review member-submitted donation records, member reports and recent posts. Every count on this page comes from live database records.")}</>}
+              action={<><ExpireStaleRequestsButton /></>}
+            />
 
       {stats ? (
         <section aria-label={tx("Platform statistics")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">

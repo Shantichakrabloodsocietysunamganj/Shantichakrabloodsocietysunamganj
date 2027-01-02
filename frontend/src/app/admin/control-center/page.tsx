@@ -1,3 +1,4 @@
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -98,12 +99,10 @@ export default async function AdminControlCenterPage() {
 
   return (
     <div className="container-page py-10">
-      <header>
-        <h1 className="font-display text-2xl font-bold text-ink">{tx("Admin control center")}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-ink-2">
-          {tx("One place for every review queue: donor and donation verification, request verification, emergency monitoring, duplicate detection, reports and suspicious-activity signals.")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("Admin control center")}</>}
+              description={<>{tx("One place for every review queue: donor and donation verification, request verification, emergency monitoring, duplicate detection, reports and suspicious-activity signals.")}</>}
+            />
 
       <section aria-label={tx("Open queues")} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {queues.map(({ href, title, desc, Icon, badge }) => (

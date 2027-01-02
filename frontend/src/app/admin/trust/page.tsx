@@ -1,3 +1,4 @@
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -86,17 +87,11 @@ export default async function AdminTrustPage({
 
   return (
     <div className="container-page py-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
-            <ScrollText className="h-6 w-6 text-brand" aria-hidden />
-            {tx("Trust & operations reports")}
-          </h1>
-          <p className="mt-1 max-w-xl text-sm text-ink-2">
-            {tx("Notification delivery health, donation verification, fraud-review flags and scheduled exports. Automated flags only queue human review — nothing is punished automatically.")}
-          </p>
-        </div>
-        <nav aria-label={tx("Period")} className="flex gap-2 print:hidden">
+      <AdminPageHeader
+              title={<span className="flex items-center gap-2"><ScrollText className="h-6 w-6 text-brand" aria-hidden />
+            {tx("Trust & operations reports")}</span>}
+              description={<>{tx("Notification delivery health, donation verification, fraud-review flags and scheduled exports. Automated flags only queue human review — nothing is punished automatically.")}</>}
+              action={<><nav aria-label={tx("Period")} className="flex gap-2 print:hidden">
           {PERIODS.map((d) => (
             <Link
               key={d}
@@ -111,8 +106,8 @@ export default async function AdminTrustPage({
               {periodLabel(d)}
             </Link>
           ))}
-        </nav>
-      </header>
+        </nav></>}
+            />
 
       {report && (
         <div className="mt-4 flex flex-wrap items-center gap-3">

@@ -1,3 +1,4 @@
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -54,14 +55,10 @@ export default async function AdminAnalyticsPage({
 
   return (
     <div className="container-page py-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-ink">{tx("Blood analytics")}</h1>
-          <p className="mt-1 max-w-xl text-sm text-ink-2">
-            {tx("Live counts from donor, request, donation and campaign records. Completed counts come from the recorded activity timeline.")}
-          </p>
-        </div>
-        <nav aria-label={tx("Period")} className="flex gap-2">
+      <AdminPageHeader
+              title={<>{tx("Blood analytics")}</>}
+              description={<>{tx("Live counts from donor, request, donation and campaign records. Completed counts come from the recorded activity timeline.")}</>}
+              action={<><nav aria-label={tx("Period")} className="flex gap-2">
           {PERIODS.map((d) => (
             <Link
               key={d}
@@ -76,8 +73,8 @@ export default async function AdminAnalyticsPage({
               {periodLabel(d)}
             </Link>
           ))}
-        </nav>
-      </header>
+        </nav></>}
+            />
 
       {!data ? (
         <Card className="mt-6 p-6 text-sm text-ink-2">

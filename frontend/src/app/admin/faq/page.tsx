@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
@@ -79,11 +81,9 @@ export default function AdminFaqPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("❓ FAQ ব্যবস্থাপনা")}
-        </h1>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("❓ FAQ ব্যবস্থাপনা")}</>}
+            />
 
       <Card className="mb-6">
       <CardBody className="p-5">

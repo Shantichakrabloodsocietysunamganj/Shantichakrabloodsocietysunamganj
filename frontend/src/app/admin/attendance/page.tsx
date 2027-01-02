@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListSkeleton } from "@/components/ui/Skeleton";
@@ -196,14 +198,10 @@ export default function AdminAttendancePage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("উপস্থিতি ব্যবস্থাপনা")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {tx("অবস্থা জানা সদস্যদেরই রেকর্ড করুন; ফাঁকা মানে 'জানা নেই' — অনুপস্থিতি কখনো নিজে থেকে বসবে না।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("উপস্থিতি ব্যবস্থাপনা")}</>}
+              description={<>{tx("অবস্থা জানা সদস্যদেরই রেকর্ড করুন; ফাঁকা মানে 'জানা নেই' — অনুপস্থিতি কখনো নিজে থেকে বসবে না।")}</>}
+            />
 
       {failed && (
         <Callout tone="blood">{tx("উপস্থিতির তথ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।")}</Callout>

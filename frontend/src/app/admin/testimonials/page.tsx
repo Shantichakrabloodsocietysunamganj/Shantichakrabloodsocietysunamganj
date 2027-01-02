@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
@@ -95,12 +97,10 @@ export default function AdminTestimonialsPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
-          <MessageSquare className="h-6 w-6 text-brand" aria-hidden />
-          Testimonials
-        </h1>
-      </header>
+      <AdminPageHeader
+              title={<span className="flex items-center gap-2"><MessageSquare className="h-6 w-6 text-brand" aria-hidden />
+          Testimonials</span>}
+            />
 
       <Card className="mb-6">
       <CardBody className="p-5">
