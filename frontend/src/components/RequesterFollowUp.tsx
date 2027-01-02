@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Clock3, Droplets, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, Clock3, Droplets } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/lazy";
 import {
   forgetOwnedBloodRequest,
@@ -10,8 +10,8 @@ import {
   type OwnedBloodRequest,
 } from "@/lib/requestOwnership";
 import { useToast } from "@/components/Toast";
+import Sheet from "@/components/ui/Sheet";
 import { useLang } from "@/lib/useLang";
-import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { tr } from "@/lib/i18n";
 
 /** Only appears in the browser that originally posted the request. */
@@ -21,20 +21,13 @@ export default function RequesterFollowUp() {
   const toast = useToast();
   const [request, setRequest] = useState<OwnedBloodRequest | null>(null);
   const [busy, setBusy] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-
   const dismiss = useCallback(() => {
     if (!request) return;
     postponeOwnedBloodRequest(request.id, 6);
     setRequest(null);
   }, [request]);
 
-  // ডায়ালগ খোলা থাকলে Tab ভেতরে আটকে থাকে, Esc-এ বন্ধ হয়, বন্ধ হলে ফোকাস ফেরে
-  useFocusTrap({
-    active: Boolean(request),
-    containerRef: panelRef,
-    onEscape: dismiss,
-  });
+  // ফোকাস-ট্র্যাপ ও Esc Sheet primitive-এর ভেতরেই আছে (Phase 34)।
 
   const check = useCallback(async () => {
     const supabase = await getBrowserClient();
@@ -127,42 +120,20 @@ export default function RequesterFollowUp() {
   if (!request) return null;
 
   return (
-    <div className="fixed inset-0 z-sheet flex items-end justify-center bg-zinc-950/45 p-4 sm:items-center">
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        className="animate-fade-up w-full max-w-md overflow-hidden rounded-2xl border border-white/20 bg-surface shadow-2xl"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="request-follow-up-title"
-        aria-describedby="request-follow-up-desc"
-      >
-        <div className="relative bg-gradient-to-br from-blood-600 to-brand-700 px-6 pb-7 pt-6 text-white">
-          <button
-            type="button"
-            onClick={dismiss}
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
-            aria-label={tr("Remind me later", lang)}
-          >
-            <X className="h-5 w-5" />
-          </button>
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface">
-            <Droplets className="h-7 w-7" />
-          </span>
-          <h2
-            id="request-follow-up-title"
-            className="mt-4 font-display text-2xl font-extrabold"
-          >
-            {tr("Did you receive blood?", lang)}
-          </h2>
-          <p id="request-follow-up-desc" className="mt-2 text-sm leading-relaxed text-white/80">
-            {en
-              ? `${request.patientName}'s ${request.bloodGroup} blood request was posted from this device.`
-              : `এই ফোন থেকে ${request.patientName}-এর জন্য ${request.bloodGroup} রক্তের অনুরোধ করা হয়েছিল।`}
-          </p>
-        </div>
-
-        <div className="space-y-3 p-5 sm:p-6">
+    <Sheet
+      open
+      onClose={dismiss}
+      title={tr("Did you receive blood?", lang)}
+      description={
+        en
+          ? `${request.patientName}'s ${request.bloodGroup} blood request was posted from this device.`
+          : `এই ফোন থেকে ${request.patientName}-এর জন্য ${request.bloodGroup} রক্তের অনুরোধ করা হয়েছিল।`
+      }
+    >
+      <div className="space-y-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blood-50 text-blood dark:bg-blood-950/60">
+          <Droplets className="h-6 w-6" aria-hidden="true" />
+        </span>
           <button
             type="button"
             disabled={busy}
@@ -201,8 +172,7 @@ export default function RequesterFollowUp() {
               lang,
             )}
           </p>
-        </div>
       </div>
-    </div>
+    </Sheet>
   );
 }

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/lazy";
 import { GridSkeleton } from "@/components/ui/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
+import NotificationItem from "@/components/notifications/NotificationItem";
 import { Card } from "@/components/ui/Card";
 import { useTr } from "@/lib/useLang";
 import { BellOff } from "lucide-react";
@@ -92,54 +94,15 @@ export default function NotificationsPage() {
       ) : loading ? (
         <GridSkeleton count={2} />
       ) : items.length === 0 ? (
-        <Card className="p-12 text-center">
-          <BellOff className="mx-auto mb-3 h-10 w-10 text-ink-3" aria-hidden />
-          <p className="mt-2 font-medium text-ink">
-            {tx("কোনো নোটিফিকেশন নেই")}
-          </p>
-          <Link href="/" className="btn-outline mt-4">
-            {tx("হোমে যান")}
-          </Link>
-        </Card>
+        <EmptyState
+          icon={<BellOff className="h-7 w-7" aria-hidden />}
+          title={tx("কোনো নোটিফিকেশন নেই")}
+          action={{ href: "/", label: tx("হোমে যান"), variant: "outline" }}
+        />
       ) : (
         <div className="space-y-3">
           {items.map((n) => (
-            <Card
-              key={n.id}
-              className={`p-5 ${n.is_read ? "opacity-70" : "ring-1 ring-brand-200"}`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  {n.link ? (
-                    <Link
-                      href={n.link}
-                      onClick={() => void markOne(n.id)}
-                      className="font-semibold text-ink hover:text-brand hover:underline"
-                    >
-                      {n.title}
-                    </Link>
-                  ) : (
-                    <p className="font-semibold text-ink">{n.title}</p>
-                  )}
-                  {n.body && (
-                    <p className="mt-1 break-words text-sm text-ink-2">{n.body}</p>
-                  )}
-                  <p className="mt-1.5 text-xs text-ink-3">
-                    {new Intl.DateTimeFormat(lang === "en" ? "en-US" : "bn-BD", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                      timeZone: "Asia/Dhaka",
-                    }).format(new Date(n.created_at))}
-                    {n.link ? ` · ${tx("Tap the title to open")}` : ""}
-                  </p>
-                </div>
-                {!n.is_read && (
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-                )}
-              </div>
-            </Card>
+            <NotificationItem key={n.id} n={n} lang={lang} tx={tx} onOpen={markOne} />
           ))}
         </div>
       )}

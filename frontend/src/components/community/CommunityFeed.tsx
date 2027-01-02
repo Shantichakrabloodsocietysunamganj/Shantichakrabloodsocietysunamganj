@@ -55,6 +55,7 @@ import { getBrowserClient } from "@/lib/supabase/lazy";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Card } from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
 import { SmartImage } from "@/components/ui/SmartImage";
 import BloodGroupBadge from "@/components/BloodGroupBadge";
@@ -1365,18 +1366,13 @@ export default function CommunityFeed({
         ))}
 
       {posts.length === 0 ? (
-        <Card className="p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blood-50 text-blood dark:bg-blood-950/60" aria-hidden="true">
-            <Droplet className="h-7 w-7" />
-          </span>
-          <p className="mt-3 font-semibold text-ink">{tx("No posts in this category yet")}</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">
-            {tx("Blood needs, donation stories and campaign news from members will appear here.")}
-          </p>
-          <Link href="/request-blood" className="btn-blood mt-4 min-h-11">
-            {tx("Need blood? Post a request")}
-          </Link>
-        </Card>
+        <EmptyState
+          icon={<Droplet className="h-7 w-7" aria-hidden="true" />}
+          tone="blood"
+          title={tx("No posts in this category yet")}
+          description={tx("Blood needs, donation stories and campaign news from members will appear here.")}
+          action={{ href: "/request-blood", label: tx("Need blood? Post a request"), variant: "blood" }}
+        />
       ) : (
         posts.map((post) => (
           <CommunityPostCard
