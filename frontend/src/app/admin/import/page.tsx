@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useState, useMemo, useEffect, useRef } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { importDuplicateRows } from "@/lib/import-database-review";
@@ -138,11 +140,9 @@ export default function AdminImportPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("CSV Import — দাতা")}
-        </h1>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("CSV Import — দাতা")}</>}
+            />
 
       <Card>
       <CardBody className="p-6">

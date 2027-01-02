@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { getEligibility } from "@/lib/donation";
@@ -108,12 +110,9 @@ export default function AdminReportsPage() {
   return (
     <div className="space-y-5">
       <Callout tone="info">{en ? "CSV exports include only reporting categories and record references from data you can access. Names, contact details, notes and medical history are excluded. Exports may be incomplete due to server row limits. Keep downloaded files private and delete them when no longer needed." : "CSV-তে কেবল আপনার অনুমোদিত তথ্যের রিপোর্টিং ক্যাটাগরি ও রেকর্ডের পরিচিতি থাকে। নাম, যোগাযোগ, নোট ও চিকিৎসার ইতিহাস থাকে না। সার্ভারের সীমার কারণে সব সারি নাও থাকতে পারে। ডাউনলোড করা ফাইল গোপন রাখুন ও প্রয়োজন শেষে মুছে দিন।"}</Callout>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("রিপোর্ট")}
-        </h1>
-        <div className="flex flex-wrap gap-2">
-          <button
+      <AdminPageHeader
+              title={<>{tx("রিপোর্ট")}</>}
+              action={<><button
             onClick={() => exportCSV("donors.csv", donorReportRows(donors))}
             className="btn-outline btn-sm text-xs"
           >
@@ -130,9 +129,8 @@ export default function AdminReportsPage() {
             className="btn-primary btn-sm text-xs"
           >
             {tx("PDF হিসেবে সেভ করুন")}
-          </button>
-        </div>
-      </header>
+          </button></>}
+            />
 
       <Card className="min-w-0 p-4 sm:p-8">
       <CardBody>

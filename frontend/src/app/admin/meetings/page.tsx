@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -151,14 +153,10 @@ export default function AdminMeetingsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("সভা ব্যবস্থাপনা")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {tx("সভার সময়সূচি, নোটিশ, এজেন্ডা, মিনিট, সিদ্ধান্ত ও উপস্থিতি; প্রকাশ করলে সদস্যরা নোটিফিকেশন পান।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("সভা ব্যবস্থাপনা")}</>}
+              description={<>{tx("সভার সময়সূচি, নোটিশ, এজেন্ডা, মিনিট, সিদ্ধান্ত ও উপস্থিতি; প্রকাশ করলে সদস্যরা নোটিফিকেশন পান।")}</>}
+            />
 
       {failed && (
         <Callout tone="blood">{tx("সভার তথ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।")}</Callout>

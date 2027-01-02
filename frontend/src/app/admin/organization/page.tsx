@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -103,14 +105,10 @@ export default function AdminOrganizationPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("সংগঠন ড্যাশবোর্ড")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {tx("সব সংখ্যা সরাসরি ডাটাবেস থেকে — সদস্য, দাতা, স্বেচ্ছাসেবক, দল, সভা ও অর্থ।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("সংগঠন ড্যাশবোর্ড")}</>}
+              description={<>{tx("সব সংখ্যা সরাসরি ডাটাবেস থেকে — সদস্য, দাতা, স্বেচ্ছাসেবক, দল, সভা ও অর্থ।")}</>}
+            />
 
       {failed && (
         <Callout tone="blood">

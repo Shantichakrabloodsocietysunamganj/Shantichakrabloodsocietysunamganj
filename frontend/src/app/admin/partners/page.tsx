@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 // =============================================================
 // সহযোগী সংগঠন ব্যবস্থাপনা (প্রতিষ্ঠাতা / সভাপতি)
 //
@@ -236,27 +238,21 @@ export default function AdminPartnerOrgsPage() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-            <Building2 className="h-6 w-6 text-brand" aria-hidden="true" />
-            {tx("সহযোগী সংগঠন")}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">
-            {tx(
+      <AdminPageHeader
+              title={<span className="flex items-center gap-2"><Building2 className="h-6 w-6 text-brand" aria-hidden="true" />
+            {tx("সহযোগী সংগঠন")}</span>}
+              description={<>{tx(
               "প্রতিটি সংগঠন শুধু নিজের নাম, লোগো ও নিজের দাতা তালিকা পরিচালনা করতে পারে। আমাদের দাতা, সদস্য বা অর্থের হিসাব তারা দেখতে বা বদলাতে পারে না।",
-            )}
-          </p>
-        </div>
-        <button
+            )}</>}
+              action={<><button
           type="button"
           onClick={() => void load()}
           className="btn-outline btn-sm min-h-11"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           {tx("রিফ্রেশ")}
-        </button>
-      </header>
+        </button></>}
+            />
 
       {status && <StatusLine kind={status.kind}>{status.text}</StatusLine>}
 

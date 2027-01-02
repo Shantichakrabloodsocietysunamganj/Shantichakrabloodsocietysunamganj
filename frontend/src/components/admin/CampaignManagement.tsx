@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 // =============================================================
 //  ক্যাম্পেইন ব্যবস্থাপনা — `/admin/campaigns`
 //
@@ -218,14 +220,10 @@ export default function AdminCampaignsPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("ক্যাম্পেইন")}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">
-          {tx("শুরু ও শেষের সময় দিন — সময় হলে সাইটে নিজেই “ক্যাম্পেইন চলছে” দেখাবে, শেষ হলে মিলিয়ে যাবে।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("ক্যাম্পেইন")}</>}
+              description={<>{tx("শুরু ও শেষের সময় দিন — সময় হলে সাইটে নিজেই “ক্যাম্পেইন চলছে” দেখাবে, শেষ হলে মিলিয়ে যাবে।")}</>}
+            />
 
       {live.length > 0 && (
         <p className="rounded-xl border border-blood/30 bg-blood-50 px-4 py-3 text-sm text-blood dark:border-blood-500/30 dark:bg-blood-950 dark:text-blood-300">

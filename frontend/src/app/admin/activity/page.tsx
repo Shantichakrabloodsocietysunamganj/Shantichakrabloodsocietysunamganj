@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
@@ -89,11 +91,9 @@ export default function AdminActivityPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("অ্যাক্টিভিটি লগ")}
-        </h1>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("অ্যাক্টিভিটি লগ")}</>}
+            />
       <div className="space-y-2">
         {logs.map((l) => (
           <Card key={l.id} className="flex items-center justify-between gap-3 p-3 text-sm">

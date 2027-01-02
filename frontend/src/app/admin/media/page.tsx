@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
@@ -178,16 +180,10 @@ export default function AdminMediaPage() {
     <div className="space-y-5">
       {indexIncomplete && <Callout tone="info">{en ? "Some media sources could not be loaded. The index and reference counts are incomplete." : "কিছু ছবির উৎস লোড করা যায়নি। তালিকা ও সংযোগের সংখ্যা অসম্পূর্ণ।"}</Callout>}
       {mutationError && <Callout tone="blood">{mutationError}</Callout>}
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("মিডিয়া লাইব্রেরি")}
-          </h1>
-          <p className="text-sm text-ink-2">
-            {tx("সাইটে ব্যবহৃত সব ছবি —")} {items.length} {tx("টি।")}
-          </p>
-        </div>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("মিডিয়া লাইব্রেরি")}</>}
+              description={<>{tx("সাইটে ব্যবহৃত সব ছবি —")} {items.length} {tx("টি।")}</>}
+            />
 
       <div className="mb-5 flex flex-wrap gap-2">
         {CATS.map((c) => (

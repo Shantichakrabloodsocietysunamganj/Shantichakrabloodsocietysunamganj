@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/Toast";
@@ -110,16 +112,10 @@ export default function AdminTrashPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("ট্র্যাশ — মুছে ফেলা আইটেম")}
-          </h1>
-          <p className="text-sm text-ink-2">
-            {tx("soft-delete করা আইটেম এখানে — restore বা স্থায়ীভাবে মুছুন।")}
-          </p>
-        </div>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("ট্র্যাশ — মুছে ফেলা আইটেম")}</>}
+              description={<>{tx("soft-delete করা আইটেম এখানে — restore বা স্থায়ীভাবে মুছুন।")}</>}
+            />
 
       <nav className="mb-6 flex gap-2">
         <button

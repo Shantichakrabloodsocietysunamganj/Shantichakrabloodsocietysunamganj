@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 // =============================================================
 //  নম্বরের অনুরোধ — `/admin/contact-requests`
 //
@@ -128,22 +130,16 @@ export default function AdminContactRequestsPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-            {tx("নম্বরের অনুরোধ")}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">
-            {tx("দাতার নম্বর চাইলে অনুরোধ এখানে আসে। ফোন করে কথা বলে নিশ্চিত হয়ে অনুমোদন দিন — এরপর তিনি কেবল")}{" "}
+      <AdminPageHeader
+              title={<>{tx("নম্বরের অনুরোধ")}</>}
+              description={<>{tx("দাতার নম্বর চাইলে অনুরোধ এখানে আসে। ফোন করে কথা বলে নিশ্চিত হয়ে অনুমোদন দিন — এরপর তিনি কেবল")}{" "}
             {CONTACT_REVEAL_MINUTES}{" "}
-            {tx("মিনিটের জন্য নম্বরটি দেখতে পাবেন।")}
-          </p>
-        </div>
-        <button type="button" onClick={load} className="btn-ghost btn-sm">
+            {tx("মিনিটের জন্য নম্বরটি দেখতে পাবেন।")}</>}
+              action={<><button type="button" onClick={load} className="btn-ghost btn-sm">
           <RefreshCw className="mr-1 inline h-4 w-4" aria-hidden="true" />
           {tx("রিফ্রেশ")}
-        </button>
-      </header>
+        </button></>}
+            />
 
       <div className="flex flex-wrap gap-2" role="tablist">
         {TABS.map((t) => (

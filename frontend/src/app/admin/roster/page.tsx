@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 // =============================================================
 //  দাতা-তালিকা (কাগজের খাতার বদলে) — `/admin/roster`
 //
@@ -274,14 +276,10 @@ export default function AdminRosterPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("দাতা-তালিকা (খাতার বদলে)")}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">
-          {tx("খাতার নাম-নম্বর এখানে তুলুন। ওয়েবসাইটে সবার জন্য খোঁজা যাবে — তবে নম্বর আধা ঢাকা থাকবে; কেউ চাইলে অনুমোদনের পর ৩ মিনিটের জন্য পাবেন।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("দাতা-তালিকা (খাতার বদলে)")}</>}
+              description={<>{tx("খাতার নাম-নম্বর এখানে তুলুন। ওয়েবসাইটে সবার জন্য খোঁজা যাবে — তবে নম্বর আধা ঢাকা থাকবে; কেউ চাইলে অনুমোদনের পর ৩ মিনিটের জন্য পাবেন।")}</>}
+            />
 
       <Card>
       <CardBody className="p-5">

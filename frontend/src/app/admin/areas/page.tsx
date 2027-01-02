@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListSkeleton } from "@/components/ui/Skeleton";
@@ -120,14 +122,10 @@ export default function AdminAreasPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("এলাকা ও শাখা ব্যবস্থাপনা")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {tx("জেলা, উপজেলা, ইউনিয়ন ও শাখা — এলাকাভিত্তিক দাতা, স্বেচ্ছাসেবক, অনুরোধ ও কর্মসূচির হিসাব।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("এলাকা ও শাখা ব্যবস্থাপনা")}</>}
+              description={<>{tx("জেলা, উপজেলা, ইউনিয়ন ও শাখা — এলাকাভিত্তিক দাতা, স্বেচ্ছাসেবক, অনুরোধ ও কর্মসূচির হিসাব।")}</>}
+            />
 
       {failed && (
         <Callout tone="blood">{tx("এলাকার তথ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।")}</Callout>

@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
@@ -129,16 +131,10 @@ export default function AdminSeoPage() {
 
   return (
     <div className="space-y-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-ink">
-            <Search className="h-6 w-6 text-brand" aria-hidden />SEO Settings
-          </h1>
-          <p className="text-sm text-ink-2">
-            Search engine optimization — meta tags, keywords, analytics।
-          </p>
-        </div>
-      </header>
+      <AdminPageHeader
+              title={<span className="flex items-center gap-2"><Search className="h-6 w-6 text-brand" aria-hidden />SEO Settings</span>}
+              description={<>Search engine optimization — meta tags, keywords, analytics।</>}
+            />
 
       {saved && (
         <Callout tone="success">{tx("✓ সংরক্ষিত হয়েছে")}</Callout>

@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListSkeleton } from "@/components/ui/Skeleton";
@@ -304,14 +306,10 @@ export default function AdminTeamsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          {tx("দল ব্যবস্থাপনা")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          {tx("রক্তদান দল তৈরি, নেতা ও সদস্য নিয়োগ, এলাকা ও কর্মসূচি বরাদ্দ।")}
-        </p>
-      </header>
+      <AdminPageHeader
+              title={<>{tx("দল ব্যবস্থাপনা")}</>}
+              description={<>{tx("রক্তদান দল তৈরি, নেতা ও সদস্য নিয়োগ, এলাকা ও কর্মসূচি বরাদ্দ।")}</>}
+            />
 
       {failed && (
         <Callout tone="blood">{tx("দলের তথ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।")}</Callout>
