@@ -16,6 +16,9 @@ import {
   Droplet,
   ShieldCheck,
   UserPlus,
+  User,
+  Bell,
+  MessageCircle,
 } from "lucide-react";
 import { t as tKey } from "@/lib/i18n";
 import { useTr } from "@/lib/useLang";
@@ -172,6 +175,26 @@ export default function DashboardShell({
                 <p className="text-xs text-ink-3">{t("রক্তের গ্রুপ")}</p>
                 <p className="text-sm font-bold text-blood">{profile.blood_group ?? "—"}</p>
               </div>
+            </div>
+            {/* Phase 31 (P-3): quick actions mirroring the mobile bottom-nav
+                profile tab — one tap between dashboard and app profile. */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/profile" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink-2 transition-colors hover:bg-tint hover:text-brand">
+                <User className="h-4 w-4" aria-hidden="true" />
+                {tKey("nav.profile", lang)}
+              </Link>
+              <Link href="/notifications" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink-2 transition-colors hover:bg-tint hover:text-brand">
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                {tKey("nav.notifications", lang)}
+              </Link>
+              <Link href="/messages" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink-2 transition-colors hover:bg-tint hover:text-brand">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {t("বার্তা")}
+              </Link>
+              <Link href="/request-blood" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink-2 transition-colors hover:bg-tint hover:text-brand">
+                <Droplet className="h-4 w-4" aria-hidden="true" />
+                {tKey("nav.needBlood", lang)}
+              </Link>
             </div>
           </Card>
 
