@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import StatTile from "@/components/ui/StatTile";
 import { SearchField } from "@/components/ui/SearchField";
 import { FormField } from "@/components/ui/FormField";
+import Sheet from "@/components/ui/Sheet";
 import { useLiveRequests } from "@/lib/useLiveRequests";
 import { getRequestStatus } from "@/lib/request";
 import { t } from "@/lib/i18n";
@@ -34,6 +35,150 @@ import {
 } from "@/lib/filterParams";
 
 const PAGE_SIZE = 12;
+
+/**
+ * RequestFilterFields — ফিল্টার ক্ষেত্রসমূহ (identifier গুলো useId দিয়ে,
+ * তাই ডেস্কটপ কার্ড ও মোবাইল Sheet — দুই instance-এও id সংঘর্ষ হয় না)।
+ */
+function RequestFilterFields({
+  group,
+  district,
+  upazila,
+  query,
+  urgentOnly,
+  includeClosed,
+  onGroupChange,
+  onDistrictChange,
+  onUpazilaChange,
+  onQueryChange,
+  onUrgentOnlyChange,
+  onIncludeClosedChange,
+}: {
+  group: string;
+  district: string;
+  upazila: string;
+  query: string;
+  urgentOnly: boolean;
+  includeClosed: boolean;
+  onGroupChange: (v: string) => void;
+  onDistrictChange: (v: string) => void;
+  onUpazilaChange: (v: string) => void;
+  onQueryChange: (v: string) => void;
+  onUrgentOnlyChange: (v: boolean) => void;
+  onIncludeClosedChange: (v: boolean) => void;
+}) {
+  const { t: tx } = useTr();
+  const lang = useLang();
+  const uid = useId().replace(/:/g, "");
+  const groupId = `${uid}-group`;
+  const districtId = `${uid}-district`;
+  const upazilaId = `${uid}-upazila`;
+  const searchId = `${uid}-search`;
+  const urgentId = `${uid}-urgent`;
+  const closedId = `${uid}-closed`;
+
+  return (
+    <>
+<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div>
+            <label htmlFor={groupId} className="label">
+              {t("donors.group", lang)}
+            </label>
+            <select
+              id={groupId}
+              className="input min-h-12"
+              value={group}
+              onChange={(event) => onGroupChange(event.target.value)}
+            >
+              <option value="">{t("donors.allGroups", lang)}</option>
+              {BLOOD_GROUPS.map((bloodGroup) => (
+                <option key={bloodGroup} value={bloodGroup}>
+                  {bloodGroup}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={districtId} className="label">
+              {t("donors.district", lang)}
+            </label>
+            <select
+              id={districtId}
+              className="input min-h-12"
+              value={district}
+              onChange={(event) => {
+                onDistrictChange(event.target.value);
+              }}
+            >
+              <option value="">{t("donors.allDistricts", lang)}</option>
+              {DISTRICTS.map((item) => (
+                <option key={item} value={item}>
+                  {tx(item)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={upazilaId} className="label">
+              {t("donors.upazila", lang)}
+            </label>
+            <select
+              id={upazilaId}
+              className="input min-h-12"
+              value={upazila}
+              onChange={(event) => onUpazilaChange(event.target.value)}
+              disabled={!district}
+            >
+              <option value="">{t("donors.allUpazilas", lang)}</option>
+              {(district ? upazilasOf(district) : []).map((item) => (
+                <option key={item} value={item}>
+                  {tx(item)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <FormField label={tx("Search name or place")}>
+              <SearchField
+                id={searchId}
+                value={query}
+                onChange={onQueryChange}
+                placeholder={tx("Patient, hospital, area")}
+                ariaLabel={tx("Search name or place")}
+              />
+            </FormField>
+          </div>
+        </div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4"><label
+              htmlFor={urgentId}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
+            >
+              <input
+                id={urgentId}
+                type="checkbox"
+                checked={urgentOnly}
+                onChange={(event) => onUrgentOnlyChange(event.target.checked)}
+                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
+              />
+              {tx("Urgent or critical only")}
+            </label>
+            <label
+              htmlFor={closedId}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
+            >
+              <input
+                id={closedId}
+                type="checkbox"
+                checked={includeClosed}
+                onChange={(event) => onIncludeClosedChange(event.target.checked)}
+                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
+              />
+              {t("seekers.includeClosed", lang)}
+            </label>
+          </div>
+    </>
+  );
+}
 
 export default function RequestsPage({
   initialFilters,
@@ -53,6 +198,7 @@ export default function RequestsPage({
   const [urgentOnly, setUrgentOnly] = useState(initialFilters.urgent);
   const [includeClosed, setIncludeClosed] = useState(initialFilters.open);
   const [page, setPage] = useState(initialFilters.page);
+  const [mobileFilters, setMobileFilters] = useState(false);
 
   const { requests, loading, error, freshIds, live, lastUpdated, refresh } =
     useLiveRequests({
@@ -145,6 +291,28 @@ export default function RequestsPage({
     setPage(1);
   };
 
+  const handleDistrict = (value: string) => {
+    setDistrict(value);
+    setUpazila("");
+  };
+
+  const filterFields = (
+    <RequestFilterFields
+      group={group}
+      district={district}
+      upazila={upazila}
+      query={query}
+      urgentOnly={urgentOnly}
+      includeClosed={includeClosed}
+      onGroupChange={setGroup}
+      onDistrictChange={handleDistrict}
+      onUpazilaChange={setUpazila}
+      onQueryChange={setQuery}
+      onUrgentOnlyChange={setUrgentOnly}
+      onIncludeClosedChange={setIncludeClosed}
+    />
+  );
+
   return (
     <div className="container-page py-8 sm:py-12">
       <header className="flex flex-wrap items-end justify-between gap-5">
@@ -188,112 +356,15 @@ export default function RequestsPage({
         </div>
       </Reveal>
 
-      <Card className="mt-7" aria-label={tx("Filter blood requests")}>
+      <div className="mt-7 hidden lg:block">
+        <Card aria-label={tx("Filter blood requests")}>
         <CardHeader
           icon={<SlidersHorizontal className="h-5 w-5" aria-hidden="true" />}
           title={tx("Find a request")}
         />
         <CardBody>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div>
-            <label htmlFor="request-group-filter" className="label">
-              {t("donors.group", lang)}
-            </label>
-            <select
-              id="request-group-filter"
-              className="input min-h-12"
-              value={group}
-              onChange={(event) => setGroup(event.target.value)}
-            >
-              <option value="">{t("donors.allGroups", lang)}</option>
-              {BLOOD_GROUPS.map((bloodGroup) => (
-                <option key={bloodGroup} value={bloodGroup}>
-                  {bloodGroup}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="request-district-filter" className="label">
-              {t("donors.district", lang)}
-            </label>
-            <select
-              id="request-district-filter"
-              className="input min-h-12"
-              value={district}
-              onChange={(event) => {
-                setDistrict(event.target.value);
-                setUpazila("");
-              }}
-            >
-              <option value="">{t("donors.allDistricts", lang)}</option>
-              {DISTRICTS.map((item) => (
-                <option key={item} value={item}>
-                  {tx(item)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="request-upazila-filter" className="label">
-              {t("donors.upazila", lang)}
-            </label>
-            <select
-              id="request-upazila-filter"
-              className="input min-h-12"
-              value={upazila}
-              onChange={(event) => setUpazila(event.target.value)}
-              disabled={!district}
-            >
-              <option value="">{t("donors.allUpazilas", lang)}</option>
-              {(district ? upazilasOf(district) : []).map((item) => (
-                <option key={item} value={item}>
-                  {tx(item)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <FormField label={tx("Search name or place")}>
-              <SearchField
-                id="request-search"
-                value={query}
-                onChange={setQuery}
-                placeholder={tx("Patient, hospital, area")}
-                ariaLabel={tx("Search name or place")}
-              />
-            </FormField>
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <div className="flex flex-wrap items-center gap-x-4">
-            <label
-              htmlFor="urgent-only"
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
-            >
-              <input
-                id="urgent-only"
-                type="checkbox"
-                checked={urgentOnly}
-                onChange={(event) => setUrgentOnly(event.target.checked)}
-                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
-              />
-              {tx("Urgent or critical only")}
-            </label>
-            <label
-              htmlFor="include-closed"
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink-2"
-            >
-              <input
-                id="include-closed"
-                type="checkbox"
-                checked={includeClosed}
-                onChange={(event) => setIncludeClosed(event.target.checked)}
-                className="h-5 w-5 rounded border-line-strong text-blood focus:ring-blood-500"
-              />
-              {t("seekers.includeClosed", lang)}
-            </label>
-          </div>
+        {filterFields}
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
           <div className="flex flex-wrap items-center gap-3">
             <p
               className="text-sm text-ink-2"
@@ -325,7 +396,40 @@ export default function RequestsPage({
           </div>
         </div>
         </CardBody>
-      </Card>
+        </Card>
+        </div>
+
+      <div className="mt-5 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFilters(true)}
+          className="btn-outline min-h-11 gap-2"
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          {tx("Find a request")}
+          {hasFilter && (
+            <span className="h-2 w-2 rounded-full bg-blood-500" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+      <Sheet
+        open={mobileFilters}
+        onClose={() => setMobileFilters(false)}
+        title={tx("Find a request")}
+        footer={
+          hasFilter ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand hover:bg-tint"
+            >
+              {t("donors.clearFilters", lang)}
+            </button>
+          ) : undefined
+        }
+      >
+        {filterFields}
+      </Sheet>
 
       <section
         id="request-feed-results"
